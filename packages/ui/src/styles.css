@@ -702,3 +702,31 @@ button.reih-danger {
 .reih-plan-total {
   font-weight: 600;
 }
+
+/* ---------------------------------------------------------------- units (P4.4c) */
+
+.reih-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+/* A price edited in its row: the field and its buttons side by side, wrapping when narrow. */
+.reih-inline-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reih-inline-edit input {
+  width: 10rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.reih-inline-edit input[aria-invalid='true'] {
+  border-color: var(--color-down);
+}

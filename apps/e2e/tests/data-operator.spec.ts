@@ -613,6 +613,152 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(rows.nth(0)).toContainText(second);
   });
 
+  test('FR-DAT-08 FR-DAT-09 BR-16 units: a price edited in its row and a status change land in the history "by you"', async () => {
+    const units = projectCopy.units;
+    const typeName = `E2E Type ${stamp}`;
+    const layoutName = `E2E Layout ${stamp}`;
+    // The Platform Admin's reference data, set up through the API (FR-ADM-04 has its own tests).
+    await admin.goto(`${OPS}/en`);
+    const type = await apiCall(admin, 'post', '/admin/reference/property-types', {
+      code: `e2e_type_${stamp}`,
+      nameAr: `نوع ${stamp}`,
+      nameEn: typeName,
+    });
+    expect(type.status).toBe(201);
+    const layout = await apiCall(admin, 'post', '/admin/reference/layouts', {
+      code: `e2e_layout_${stamp}`,
+      nameAr: `تصميم ${stamp}`,
+      nameEn: layoutName,
+      bedrooms: 2,
+    });
+    expect(layout.status).toBe(201);
+
+    const rows = operator.getByRole('table', { name: units.title }).locator('tbody tr');
+    const row = (unit: string) => rows.filter({ hasText: unit });
+    const dialog = operator.getByRole('dialog');
+    const create = async (unit: string, floor: string, price: string, status = 'available') => {
+      await operator.getByRole('button', { name: units.new }).click();
+      await dialog.getByLabel(units.fields.unitNumber, { exact: true }).fill(unit);
+      await dialog
+        .getByLabel(units.fields.propertyTypeId, { exact: true })
+        .selectOption({ label: typeName });
+      await dialog
+        .getByLabel(units.fields.layoutId, { exact: true })
+        .selectOption({ label: layoutName });
+      await dialog.getByLabel(units.fields.internalAreaSqm, { exact: true }).fill('85.5');
+      await dialog.getByLabel(units.fields.floorLabel, { exact: true }).fill(floor);
+      await dialog.getByLabel(units.fields.priceAed, { exact: true }).fill(price);
+      await dialog.getByLabel(units.fields.status, { exact: true }).selectOption(status);
+      await dialog.getByRole('button', { name: units.create }).click();
+      await expect(dialog).toBeHidden();
+      await expect(row(unit)).toHaveCount(1);
+    };
+    const openHistory = async (unit: string) => {
+      await row(unit).getByRole('button', { name: units.history.open }).click();
+      await expect(
+        dialog.getByRole('heading', { name: shown(units.history.title, { unit }) }),
+      ).toBeVisible();
+      return dialog.getByRole('table', { name: units.history.caption }).locator('tbody tr');
+    };
+    let patches = 0;
+    const countPatches = (request: { method: () => string; url: () => string }) => {
+      if (request.method() === 'PATCH' && request.url().includes(`/content${projectPath}/units/`)) {
+        patches += 1;
+      }
+    };
+
+    await operator.goto(`${OPS}/en${projectPath}?tab=units`);
+    await expect(operator.getByRole('tab', { selected: true })).toHaveText(projectCopy.tabs.units);
+    await expect(operator.getByText(units.empty)).toBeVisible();
+    await create('E2E-101', '1', '1250000');
+    await create('E2E-102', '1', '1400000.5');
+    // A price is required unless the unit is on request (docs/decisions.md 2026-11-14, Q4).
+    await create('E2E-201', '2', '', 'on_request');
+    await expect(rows).toHaveCount(3);
+    // AED from the decimal string, grouped, never through a float.
+    await expect(row('E2E-101')).toContainText('AED 1,250,000.00');
+    await expect(row('E2E-102')).toContainText('AED 1,400,000.50');
+    await expect(row('E2E-201')).toContainText(units.noPrice);
+    await expect(row('E2E-101')).toContainText(typeName);
+
+    // Esc cancels the inline edit and sends nothing.
+    operator.on('request', countPatches);
+    await row('E2E-101').getByRole('button', { name: units.editPrice }).click();
+    const priceField = operator.getByLabel(shown(units.priceOf, { unit: 'E2E-101' }));
+    await expect(priceField).toBeFocused();
+    await priceField.fill('999');
+    await priceField.press('Escape');
+    await expect(priceField).toBeHidden();
+    await expect(row('E2E-101').getByRole('button', { name: units.editPrice })).toBeFocused();
+    await expect(row('E2E-101')).toContainText('AED 1,250,000.00');
+    expect(patches).toBe(0);
+    // A price cannot be removed once set: said at once, nothing sent.
+    await row('E2E-101').getByRole('button', { name: units.editPrice }).click();
+    await priceField.fill('');
+    await priceField.press('Enter');
+    await expect(row('E2E-101').getByRole('alert')).toHaveText(units.priceCannotClear);
+    await priceField.press('Escape');
+    expect(patches).toBe(0);
+
+    // Enter saves, and the history names the change "you".
+    await row('E2E-101').getByRole('button', { name: units.editPrice }).click();
+    await priceField.fill('1300000');
+    await priceField.press('Enter');
+    await expect(row('E2E-101')).toContainText('AED 1,300,000.00');
+    expect(patches).toBe(1);
+    let history = await openHistory('E2E-101');
+    await expect(history).toHaveCount(1);
+    await expect(history.nth(0)).toContainText(units.history.fields.price);
+    await expect(history.nth(0)).toContainText('AED 1,250,000.00');
+    await expect(history.nth(0)).toContainText('AED 1,300,000.00');
+    await expect(history.nth(0)).toContainText(units.history.you);
+    await dialog.getByRole('button', { name: en.dialog.close }).click();
+    await expect(dialog).toBeHidden();
+
+    // A status change is saved at once and lands in the history too.
+    await row('E2E-102')
+      .getByLabel(shown(units.statusOf, { unit: 'E2E-102' }))
+      .selectOption('reserved');
+    await expect.poll(() => patches).toBe(2);
+    history = await openHistory('E2E-102');
+    await expect(history).toHaveCount(1);
+    await expect(history.nth(0)).toContainText(units.history.fields.status);
+    await expect(history.nth(0)).toContainText(`${units.status.available}`);
+    await expect(history.nth(0)).toContainText(`${units.status.reserved}`);
+    await expect(history.nth(0)).toContainText(units.history.you);
+    await operator.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    operator.off('request', countPatches);
+
+    // A unit with history cannot be deleted (UNIT_IN_USE); one without, of a never published
+    // project, can.
+    await row('E2E-101').getByRole('button', { name: en.content.common.delete }).click();
+    await dialog.getByRole('button', { name: en.content.common.delete }).click();
+    await expect(dialog.getByText(en.errors.UNIT_IN_USE)).toBeVisible();
+    await dialog.getByRole('button', { name: en.dialog.cancel }).click();
+    await row('E2E-201').getByRole('button', { name: en.content.common.delete }).click();
+    await dialog.getByRole('button', { name: en.content.common.delete }).click();
+    await expect(dialog).toBeHidden();
+    await expect(rows).toHaveCount(2);
+
+    // FR-ADM-04: a layout deactivated later stays on the unit, by name and marked, through include.
+    const off = await apiCall(admin, 'patch', `/admin/reference/layouts/${layout.body.id}`, {
+      isActive: false,
+    });
+    expect(off.status).toBe(200);
+    await operator.reload();
+    const marked = `${layoutName} ${units.deactivated}`;
+    await expect(row('E2E-102')).toContainText(marked);
+    await row('E2E-102').getByRole('button', { name: en.content.common.edit, exact: true }).click();
+    const layoutSelect = dialog.getByLabel(units.fields.layoutId, { exact: true });
+    await expect(layoutSelect.locator('option:checked')).toHaveText(marked);
+    await expect(dialog.getByLabel(units.fields.unitNumber, { exact: true })).toHaveValue(
+      'E2E-102',
+    );
+    await dialog.getByRole('button', { name: en.dialog.cancel }).click();
+    await expect(dialog).toBeHidden();
+  });
+
   test('FR-DAT-04 an archived project is read-only, and Restore makes it an editable draft again', async () => {
     // The Archive button comes with the publish screens (part d); the API archives it here.
     await operator.goto(`${OPS}/en${projectPath}?tab=details`);
@@ -663,6 +809,33 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     ]) {
       await expect(operator.getByRole('button', { name, exact: true })).toHaveCount(0);
     }
+    // Units: shown with no change at all, and History still opens and closes.
+    const units = projectCopy.units;
+    await operator.getByRole('tab', { name: projectCopy.tabs.units }).click();
+    await expect(operator).toHaveURL(/\?tab=units$/);
+    await expect(operator.getByText(units.readOnly)).toBeVisible();
+    const unitTable = operator.getByRole('table', { name: units.title });
+    await expect(unitTable.locator('tbody tr')).toHaveCount(2);
+    await expect(unitTable.getByRole('combobox')).toHaveCount(0);
+    for (const name of [
+      units.new,
+      units.editPrice,
+      en.content.common.edit,
+      en.content.common.delete,
+    ]) {
+      await expect(operator.getByRole('button', { name })).toHaveCount(0);
+    }
+    await unitTable
+      .locator('tbody tr')
+      .filter({ hasText: 'E2E-101' })
+      .getByRole('button', { name: units.history.open })
+      .click();
+    const historyDialog = operator.getByRole('dialog');
+    await expect(
+      historyDialog.getByRole('table', { name: units.history.caption }).locator('tbody tr'),
+    ).toHaveCount(1);
+    await historyDialog.getByRole('button', { name: en.dialog.close }).click();
+    await expect(historyDialog).toBeHidden();
     await operator.getByRole('tab', { name: projectCopy.tabs.amenities }).click();
 
     await header.getByRole('button', { name: projectCopy.restore }).click();
@@ -798,7 +971,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
         operator.getByRole('heading', { name: projects.newTitle, level: 1 }),
       ).toBeVisible();
       await expect(operator.getByText(copy.map.clickHint)).toBeVisible();
-      for (const tab of ['details', 'amenities', 'media', 'plans'] as const) {
+      for (const tab of ['details', 'amenities', 'media', 'plans', 'units'] as const) {
         await operator.goto(`${OPS}/${lang}${projectPath}?tab=${tab}`);
         await expect(operator.getByRole('tab', { selected: true })).toHaveText(projects.tabs[tab]);
         await expect(operator.getByRole('tabpanel')).not.toContainText(copy.state.loading);
@@ -848,6 +1021,35 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
           ).toBeVisible();
           await editor.getByRole('button', { name: copy.dialog.cancel }).click();
           await expect(editor).toBeHidden();
+        }
+        if (tab === 'units') {
+          // The list, the inline price, the History, edit and new-unit dialogs.
+          const units = projects.units;
+          const unitRow = operator
+            .getByRole('table', { name: units.title })
+            .locator('tbody tr')
+            .filter({ hasText: 'E2E-101' });
+          await expect(unitRow).toContainText('AED 1,300,000.00');
+          await unitRow.getByRole('button', { name: units.history.open }).click();
+          const dialog = operator.getByRole('dialog');
+          await expect(
+            dialog.getByRole('table', { name: units.history.caption }).locator('tbody tr').first(),
+          ).toContainText(units.history.you);
+          await operator.keyboard.press('Escape');
+          await expect(dialog).toBeHidden();
+          await unitRow.getByRole('button', { name: units.editPrice }).click();
+          await operator.getByLabel(shown(units.priceOf, { unit: 'E2E-101' })).press('Escape');
+          await unitRow
+            .getByRole('button', { name: copy.content.common.edit, exact: true })
+            .click();
+          await expect(
+            dialog.getByLabel(units.fields.floorPlanMediaId, { exact: true }),
+          ).toBeVisible();
+          await dialog.getByRole('button', { name: copy.dialog.cancel }).click();
+          await operator.getByRole('button', { name: units.new }).click();
+          await expect(dialog.getByRole('group', { name: units.fields.tagIds })).toBeVisible();
+          await dialog.getByRole('button', { name: copy.dialog.cancel }).click();
+          await expect(dialog).toBeHidden();
         }
       }
     }

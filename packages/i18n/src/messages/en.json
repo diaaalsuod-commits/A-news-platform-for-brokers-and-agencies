@@ -121,6 +121,7 @@
     "termsRequired": "Accept the terms of use and the privacy policy to continue.",
     "summary": "Please correct the fields marked below.",
     "dateInFuture": "Choose today or an earlier date (UAE time).",
+    "priceRequired": "Enter a price, or choose the status On request.",
     "server": {
       "not_found": "This item no longer exists. Reload the page and choose again.",
       "not_allowed": "This field must be left empty here.",
@@ -755,7 +756,8 @@
         "details": "Details",
         "amenities": "Amenities",
         "media": "Media",
-        "plans": "Payment plans"
+        "plans": "Payment plans",
+        "units": "Units"
       },
       "chooseDeveloper": "Choose a developer",
       "chooseCommunity": "Choose a community",
@@ -914,6 +916,86 @@
         "totalIncomplete": "Total: <ltr>{total}%</ltr>. It must be exactly <ltr>100.00%</ltr> before the plan can be saved.",
         "totalInvalid": "Some percentages are not valid numbers and are not counted.",
         "save": "Save plan"
+      },
+      "units": {
+        "title": "Units",
+        "hint": "Change a price or a status in its row; every change is kept in the unit's history.",
+        "readOnly": "This project is archived: its units and their history can be viewed but not changed.",
+        "new": "New unit",
+        "newTitle": "New unit",
+        "editTitle": "Edit unit <ltr>{unit}</ltr>",
+        "create": "Create unit",
+        "deleteTitle": "Delete this unit?",
+        "deleteBody": "Unit <ltr>{unit}</ltr> will be deleted.",
+        "empty": "No units yet. Add the first one with \"New unit\".",
+        "emptyReadOnly": "This project has no units.",
+        "deactivated": "(deactivated)",
+        "columns": {
+          "unit": "Unit",
+          "type": "Property type",
+          "layout": "Layout",
+          "floor": "Floor",
+          "area": "Internal area",
+          "price": "Price"
+        },
+        "sqm": "<ltr>{area} m²</ltr>",
+        "aed": "<ltr>AED {price}</ltr>",
+        "noPrice": "No price (on request)",
+        "editPrice": "Edit price",
+        "editPriceOf": "Edit price of unit {unit}",
+        "priceOf": "Price in AED of unit {unit}",
+        "savePrice": "Save",
+        "priceInvalid": "Enter a price in AED greater than 0, with up to two decimals and no commas.",
+        "priceCannotClear": "A price cannot be removed once set. To hide it from brokers, change the status to On request.",
+        "statusOf": "Status of unit {unit}",
+        "status": {
+          "available": "Available",
+          "reserved": "Reserved",
+          "sold": "Sold",
+          "on_request": "On request"
+        },
+        "fields": {
+          "unitNumber": "Unit number",
+          "status": "Status",
+          "propertyTypeId": "Property type",
+          "layoutId": "Layout",
+          "unitLevelId": "Unit level",
+          "furnishingTypeId": "Furnishing",
+          "internalAreaSqm": "Internal area (m²)",
+          "totalAreaSqm": "Total area (m²)",
+          "priceAed": "Price (AED)",
+          "bathrooms": "Bathrooms",
+          "floorLabel": "Floor",
+          "view": "View",
+          "floorPlanMediaId": "Floor plan",
+          "tagIds": "Tags"
+        },
+        "choose": "Choose…",
+        "none": "None",
+        "decimalHint": "Up to two decimals, for example <ltr>85.5</ltr>.",
+        "priceHint": "Required unless the status is On request. Greater than 0, up to two decimals, no commas. Once set, a price cannot be removed.",
+        "floorHint": "<ltr>B</ltr>, <ltr>B1</ltr> to <ltr>B5</ltr>, <ltr>G</ltr>, <ltr>M</ltr> or <ltr>1</ltr> to <ltr>200</ltr>.",
+        "noFloorPlans": "Upload a floor plan on the Media tab to link it here.",
+        "noTags": "No unit tags are set up yet.",
+        "history": {
+          "open": "History",
+          "title": "History of unit <ltr>{unit}</ltr>",
+          "hint": "Every change of price and status, newest first. The history is permanent.",
+          "caption": "Price and status changes",
+          "empty": "No price or status change yet.",
+          "when": "When (UAE time)",
+          "field": "Field",
+          "change": "Change",
+          "who": "By",
+          "to": "to",
+          "none": "none",
+          "you": "you",
+          "operator": "an operator",
+          "fields": {
+            "price": "Price",
+            "status": "Status"
+          }
+        }
       }
     }
   },

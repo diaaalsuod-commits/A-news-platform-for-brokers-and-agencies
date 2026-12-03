@@ -45,6 +45,7 @@ import { LocationFields } from './location-fields';
 import { DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { MediaTab } from './project-media';
 import { PlansTab } from './project-plans';
+import { UnitsTab } from './project-units';
 import {
   amenityCheckable,
   asNullableNumber,
@@ -59,8 +60,8 @@ const DEVELOPERS = '/content/developers';
 const AREAS = '/content/areas';
 const REFERENCE = '/content/reference';
 
-/** The editor's tabs; Units joins in part c2d. */
-const TABS = ['details', 'amenities', 'media', 'plans'] as const;
+/** The editor's tabs (P4.4 parts b and c). */
+const TABS = ['details', 'amenities', 'media', 'plans', 'units'] as const;
 type ProjectTab = (typeof TABS)[number];
 
 // ---------------------------------------------------------------- list (FR-DAT-04, UC-05.4)
@@ -307,19 +308,24 @@ function ProjectEditor({ projectId }: { projectId: string }) {
               tabs={TABS.map((id) => ({
                 id,
                 label: t(`tabs.${id}`),
-                content: (
-                  // An archived project is read-only (Q4): every field and button of the tab is
-                  // disabled; the tabs themselves still switch.
-                  <fieldset
-                    className="reih-plain-fieldset"
-                    disabled={project.data.status === 'archived'}
-                  >
-                    {id === 'details' && <ProjectDetailsForm project={project.data} />}
-                    {id === 'amenities' && <AmenitiesTab project={project.data} />}
-                    {id === 'media' && <MediaTab project={project.data} />}
-                    {id === 'plans' && <PlansTab project={project.data} />}
-                  </fieldset>
-                ),
+                content:
+                  id === 'units' ? (
+                    // Units leaves out every change itself on an archived project, so its History
+                    // button and dialog stay usable there (a disabled fieldset would disable them).
+                    <UnitsTab project={project.data} />
+                  ) : (
+                    // An archived project is read-only (Q4): every field and button of the tab is
+                    // disabled; the tabs themselves still switch.
+                    <fieldset
+                      className="reih-plain-fieldset"
+                      disabled={project.data.status === 'archived'}
+                    >
+                      {id === 'details' && <ProjectDetailsForm project={project.data} />}
+                      {id === 'amenities' && <AmenitiesTab project={project.data} />}
+                      {id === 'media' && <MediaTab project={project.data} />}
+                      {id === 'plans' && <PlansTab project={project.data} />}
+                    </fieldset>
+                  ),
               }))}
             />
           </>
