@@ -5,6 +5,8 @@ import {
   createDeveloperRequestSchema,
   createProjectRequestSchema,
   createSalesContactRequestSchema,
+  MEDIA_MAX_BYTES,
+  MEDIA_MIME_TYPES,
   needsVerificationQuerySchema,
   salesContactListQuerySchema,
   updateAreaRequestSchema,
@@ -217,5 +219,18 @@ describe('project requests', () => {
     );
     expect(verifyProjectRequestSchema.safeParse({ source: 'Call' }).success).toBe(false);
     expect(needsVerificationQuerySchema.safeParse({ status: 'archived' }).success).toBe(false);
+  });
+});
+
+describe('media file types (FR-DAT-06)', () => {
+  it('FR-DAT-06 images are JPEG, PNG or WebP; plans and brochures PDF; videos MP4', () => {
+    expect(MEDIA_MIME_TYPES).toEqual({
+      image: ['image/jpeg', 'image/png', 'image/webp'],
+      floor_plan: ['application/pdf'],
+      brochure: ['application/pdf'],
+      master_plan: ['application/pdf'],
+      video: ['video/mp4'],
+    });
+    expect(Object.keys(MEDIA_MIME_TYPES).sort()).toEqual(Object.keys(MEDIA_MAX_BYTES).sort());
   });
 });

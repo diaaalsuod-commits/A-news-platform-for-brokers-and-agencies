@@ -425,6 +425,19 @@ export const MEDIA_MAX_BYTES = {
   video: 200 * MB,
 } as const satisfies Record<MediaType, number>;
 
+/**
+ * FR-DAT-06: the file types each media type accepts, as MIME types. The API judges the real type
+ * by the file's bytes against this list (content/domain/media.ts); a browser uses it only for a
+ * quick check and the file picker's accept list.
+ */
+export const MEDIA_MIME_TYPES = {
+  image: ['image/jpeg', 'image/png', 'image/webp'],
+  floor_plan: ['application/pdf'],
+  brochure: ['application/pdf'],
+  master_plan: ['application/pdf'],
+  video: ['video/mp4'],
+} as const satisfies Record<MediaType, readonly string[]>;
+
 /** The multipart form field that carries the file; the text fields must come before it. */
 export const mediaFileField = 'file';
 export const MEDIA_NOTE_MAX = 1000;
