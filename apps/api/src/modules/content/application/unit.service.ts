@@ -4,6 +4,7 @@ import type {
   ReferenceKind,
   Unit,
   UnitDetail,
+  UnitHistoryEntry,
   UnitListQuery,
   UnitListResponse,
   UpdateUnitRequest,
@@ -27,6 +28,7 @@ import {
   type UnitValues,
 } from '../infrastructure/unit.repository.js';
 import { assertNoIssue, notFound, validationFailed } from './errors.js';
+import { OperatorNamesPort } from './ports.js';
 import { projectArchived } from './project.service.js';
 
 /** FR-DAT-08: the unique constraint, not a check before the insert, decides a duplicate. */
@@ -43,8 +45,16 @@ function toUnit(row: UnitRow): Unit {
   };
 }
 
-function toHistory(row: UnitHistoryRow) {
-  return { ...row, changedAt: row.changedAt.toISOString() };
+/** P4.4 rule 5: the name next to the id, null when the user has none or is not found. */
+function toHistory(row: UnitHistoryRow, names: Map<string, string | null>): UnitHistoryEntry {
+  return {
+    field: row.field,
+    oldValue: row.oldValue,
+    newValue: row.newValue,
+    changedBy: row.changedBy,
+    changedByName: names.get(row.changedBy) ?? null,
+    changedAt: row.changedAt.toISOString(),
+  };
 }
 
 /** The floor columns of a label: left out stays out, null clears both, an unknown label is 400. */
@@ -90,6 +100,7 @@ export class UnitService {
     private readonly projects: ProjectRepository,
     private readonly database: DatabaseService,
     private readonly referenceData: ReferenceDataReader,
+    private readonly operatorNames: OperatorNamesPort,
   ) {}
 
   async list(projectId: string, query: UnitListQuery): Promise<UnitListResponse> {
@@ -102,7 +113,8 @@ export class UnitService {
     const row = await this.units.find(projectId, unitId);
     if (!row) throw notFound();
     const history = await this.units.history(unitId);
-    return { ...toUnit(row), history: history.map(toHistory) };
+    const names = await this.operatorNames.displayNames(history.map((entry) => entry.changedBy));
+    return { ...toUnit(row), history: history.map((entry) => toHistory(entry, names)) };
   }
 
   async create(projectId: string, input: CreateUnitRequest, userId: string): Promise<UnitDetail> {

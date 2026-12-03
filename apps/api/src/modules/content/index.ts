@@ -1,4 +1,5 @@
 export { ContentModule } from './content.module.js';
+export { OperatorNamesPort } from './application/ports.js';
 export { isStale } from './domain/project.js';
 export {
   type PublishedMedia,

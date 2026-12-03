@@ -134,6 +134,19 @@ export class DirectoryRepository {
     return row ?? null;
   }
 
+  /**
+   * P4.4 rule 5: the display name of each user found, of any role and status, and nothing else; an
+   * unknown id is left out. Only the id and full_name columns are read.
+   */
+  async displayNames(userIds: readonly string[]): Promise<Map<string, string | null>> {
+    if (userIds.length === 0) return new Map();
+    const rows = await this.db
+      .select({ id: users.id, fullName: users.fullName })
+      .from(users)
+      .where(inArray(users.id, [...userIds]));
+    return new Map(rows.map((row) => [row.id, row.fullName]));
+  }
+
   /** The newest open invitation of each user. */
   async openInvitationsOf(userIds: string[]): Promise<Map<string, OpenInvitationRow>> {
     if (userIds.length === 0) return new Map();

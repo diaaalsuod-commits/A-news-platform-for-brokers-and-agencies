@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
+import { ContentPortsModule } from './content-ports.module.js';
 import { IdentityPortsModule } from './identity-ports.module.js';
 import { AdminModule } from './modules/admin/index.js';
 import { AgencyModule } from './modules/agency/index.js';
@@ -41,6 +42,7 @@ import {
     AgencyModule,
     AdminModule,
     ContentModule,
+    ContentPortsModule,
     ExploreModule,
     ProjectQueryModule,
     ContactModule,

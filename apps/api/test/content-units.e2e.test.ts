@@ -1,5 +1,7 @@
 import type pg from 'pg';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { OperatorNamesPort } from '../src/modules/content/index.js';
+import { UserDirectory } from '../src/modules/identity/index.js';
 import { DB_POOL } from '../src/shared/database/database.tokens.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';
@@ -62,6 +64,11 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
     h.post(unitsOf(projectId), { session, body: unitBody(overrides) });
   const patchUnit = (projectId: string, unitId: string, body: Body) =>
     h.send('patch', `${unitsOf(projectId)}/${unitId}`, { session, body });
+
+  async function fullNameOf(userId: string): Promise<string | null> {
+    const { rows } = await h.db.query('SELECT full_name FROM users WHERE id = $1', [userId]);
+    return (rows[0] as { full_name: string | null }).full_name;
+  }
 
   async function historyOf(unitId: string) {
     const { rows } = await h.db.query(
@@ -333,6 +340,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
           oldValue: '1250000.00',
           newValue: '1300000.00',
           changedBy: operator.id,
+          changedByName: await fullNameOf(operator.id),
           changedAt: rows[0]!.changed_at.toISOString(),
         },
       ]);
@@ -448,6 +456,127 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
         '1270000.00',
         '1260000.00',
       ]);
+    });
+  });
+
+  describe('history names (FR-DAT-09, P4.4 rule 5)', () => {
+    /** A Data Operator with a session, a mobile and a WhatsApp number on the account. */
+    async function otherOperator(fullName: string | null) {
+      const user = await h.createUser({ role: 'data_operator' });
+      await h.db.query(
+        `UPDATE users SET full_name = $2, mobile = '+971501234567', whatsapp = '+971507654321'
+         WHERE id = $1`,
+        [user.id, fullName],
+      );
+      return { ...user, session: await h.sessionFor(user.email) };
+    }
+    const detail = (projectId: string, unitId: string) =>
+      h.get(`${unitsOf(projectId)}/${unitId}`, session);
+
+    it('P4.4 rule 5 OperatorNamesPort is bound to UserDirectory and returns names only', async () => {
+      const port = h.app.get(OperatorNamesPort);
+      expect(port).toBe(h.app.get(UserDirectory));
+
+      const named = await otherOperator('Port Check');
+      const unnamed = await otherOperator(null);
+      const broker = await h.createUser({ role: 'broker' });
+      const unknown = '00000000-0000-4000-8000-000000000000';
+      const names = await port.displayNames([named.id, unnamed.id, broker.id, unknown, named.id]);
+      expect([...names.entries()].sort()).toEqual(
+        [
+          [named.id, 'Port Check'],
+          [unnamed.id, null],
+          [broker.id, await fullNameOf(broker.id)],
+        ].sort(),
+      );
+      // Each value is a name or null: never an object carrying other columns.
+      for (const value of names.values())
+        expect(value === null || typeof value === 'string').toBe(true);
+      expect(await port.displayNames([])).toEqual(new Map());
+    });
+
+    it('FR-DAT-09 each history entry names who made it; two operators get their own names', async () => {
+      const second = await otherOperator('Second Operator');
+      const projectId = await newProject();
+      const unit = await createUnit(projectId);
+      await patchUnit(projectId, unit.body.id, { priceAed: '1260000' });
+      const bySecond = await h.send('patch', `${unitsOf(projectId)}/${unit.body.id}`, {
+        session: second.session,
+        body: { status: 'reserved' },
+      });
+      expect(bySecond.status).toBe(200);
+      // The PATCH answer carries the names as well as GET.
+      expect(bySecond.body.history[0]).toMatchObject({
+        field: 'status',
+        changedBy: second.id,
+        changedByName: 'Second Operator',
+      });
+
+      const response = await detail(projectId, unit.body.id);
+      expect(
+        response.body.history.map((entry: Body) => [
+          entry.field,
+          entry.changedBy,
+          entry.changedByName,
+        ]),
+      ).toEqual([
+        ['status', second.id, 'Second Operator'],
+        ['price', operator.id, await fullNameOf(operator.id)],
+      ]);
+    });
+
+    it('FR-DAT-09 an operator without a display name is null, so the screen says "an operator"', async () => {
+      const unnamed = await otherOperator(null);
+      const projectId = await newProject();
+      const unit = await createUnit(projectId);
+      await h.send('patch', `${unitsOf(projectId)}/${unit.body.id}`, {
+        session: unnamed.session,
+        body: { priceAed: '1300000' },
+      });
+      const response = await detail(projectId, unit.body.id);
+      expect(response.body.history).toHaveLength(1);
+      expect(response.body.history[0]).toMatchObject({
+        changedBy: unnamed.id,
+        changedByName: null,
+      });
+    });
+
+    it('BR-16 a deactivated operator keeps their name on the history', async () => {
+      const leaver = await otherOperator('Former Operator');
+      const projectId = await newProject();
+      const unit = await createUnit(projectId);
+      await h.send('patch', `${unitsOf(projectId)}/${unit.body.id}`, {
+        session: leaver.session,
+        body: { priceAed: '1300000' },
+      });
+      await h.db.query(`UPDATE users SET status = 'deactivated' WHERE id = $1`, [leaver.id]);
+      const response = await detail(projectId, unit.body.id);
+      expect(response.body.history[0]).toMatchObject({ changedByName: 'Former Operator' });
+    });
+
+    it('P4.4 rule 5 a history entry has exactly its six fields, and no email or phone leaves the API', async () => {
+      const second = await otherOperator('Shape Check');
+      const projectId = await newProject();
+      const unit = await createUnit(projectId);
+      const patched = await h.send('patch', `${unitsOf(projectId)}/${unit.body.id}`, {
+        session: second.session,
+        body: { priceAed: '1300000', status: 'reserved' },
+      });
+      const response = await detail(projectId, unit.body.id);
+      for (const body of [patched.body, response.body]) {
+        expect(body.history).toHaveLength(2);
+        for (const entry of body.history) {
+          expect(Object.keys(entry).sort()).toEqual(
+            ['changedAt', 'changedBy', 'changedByName', 'field', 'newValue', 'oldValue'].sort(),
+          );
+          expect(entry.changedByName).toBe('Shape Check');
+        }
+        const text = JSON.stringify(body);
+        for (const secret of [second.email, operator.email, '+971501234567', '+971507654321']) {
+          expect(text).not.toContain(secret);
+        }
+        expect(text).not.toMatch(/@reih\.test|password|mobile|whatsapp|email/i);
+      }
     });
   });
 

@@ -116,13 +116,15 @@ export type Unit = z.infer<typeof unitSchema>;
 
 /**
  * FR-DAT-09: one recorded change of price or status, append-only (BR-16). changedBy is the user's
- * id; names come with the screens (P4.4).
+ * id; changedByName is that user's display name, null when none is set (P4.4 rule 5). Nothing else
+ * about the user is sent: no email, no phone.
  */
 export const unitHistoryEntrySchema = z.object({
   field: z.enum(['price', 'status']),
   oldValue: z.string().nullable(),
   newValue: z.string(),
   changedBy: z.uuid(),
+  changedByName: z.string().nullable(),
   changedAt: isoDateTime,
 });
 export type UnitHistoryEntry = z.infer<typeof unitHistoryEntrySchema>;
