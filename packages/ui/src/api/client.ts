@@ -20,12 +20,23 @@ export interface RequestOptions<T> {
   redirectOnUnauthorized?: boolean;
 }
 
+export interface UploadOptions<T> {
+  /** Parses the answer; without it the answer is returned as JSON. */
+  schema?: z.ZodType<T>;
+  /** Bytes sent so far and in all, as the browser reports them. */
+  onProgress?: (loaded: number, total: number) => void;
+  /** Aborting it cancels the upload with ApiError UPLOAD_CANCELLED. */
+  signal?: AbortSignal;
+}
+
 export interface ApiClientOptions {
   /** The caller's language, sent as Accept-Language so API messages match the screen. */
   language: () => string;
   /** Called on a 401 from a call that needs a session. */
   onUnauthorized?: () => void;
   fetch?: typeof fetch;
+  /** Makes the XMLHttpRequest of an upload (tests pass a fake one). */
+  xhr?: () => XMLHttpRequest;
 }
 
 const MUTATING = new Set<Method>(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -37,9 +48,11 @@ const MUTATING = new Set<Method>(['POST', 'PUT', 'PATCH', 'DELETE']);
 export class ApiClient {
   private csrfToken: Promise<string> | null = null;
   private readonly fetchImpl: typeof fetch;
+  private readonly xhrImpl: () => XMLHttpRequest;
 
   constructor(private readonly options: ApiClientOptions) {
     this.fetchImpl = options.fetch ?? ((...args) => fetch(...args));
+    this.xhrImpl = options.xhr ?? (() => new XMLHttpRequest());
   }
 
   get<T>(path: string, options: RequestOptions<T> = {}) {
@@ -59,16 +72,68 @@ export class ApiClient {
   }
 
   async request<T>(method: Method, path: string, options: RequestOptions<T> = {}): Promise<T> {
+    return this.withCsrfRetry(() => this.send(method, path, options));
+  }
+
+  /**
+   * A multipart POST with upload progress, which fetch cannot report (FR-DAT-06): the same CSRF
+   * token and retry, the same error mapping and 401 handling as every other call. Cancelling
+   * through the signal aborts the request and rejects with ApiError UPLOAD_CANCELLED.
+   */
+  upload<T>(path: string, formData: FormData, options: UploadOptions<T> = {}): Promise<T> {
+    return this.withCsrfRetry(() => this.sendUpload(path, formData, options));
+  }
+
+  /** A token from before a restart or another tab: get a fresh one and try once more. */
+  private async withCsrfRetry<T>(call: () => Promise<T>): Promise<T> {
     try {
-      return await this.send(method, path, options);
+      return await call();
     } catch (error) {
-      // A token from before a restart or another tab: get a fresh one and try once more.
       if (error instanceof ApiError && error.code === 'CSRF_TOKEN_INVALID') {
         this.csrfToken = null;
-        return this.send(method, path, options);
+        return call();
       }
       throw error;
     }
+  }
+
+  private async sendUpload<T>(
+    path: string,
+    formData: FormData,
+    options: UploadOptions<T>,
+  ): Promise<T> {
+    const cancelled = () => new ApiError('UPLOAD_CANCELLED', 0);
+    if (options.signal?.aborted) throw cancelled();
+    const token = await this.csrf();
+    if (options.signal?.aborted) throw cancelled();
+
+    const response = await new Promise<Response>((resolve, reject) => {
+      const xhr = this.xhrImpl();
+      const onAbort = () => xhr.abort();
+      const done = () => options.signal?.removeEventListener('abort', onAbort);
+      xhr.open('POST', `${API_BASE}${path}`);
+      xhr.setRequestHeader('Accept', 'application/json');
+      xhr.setRequestHeader('Accept-Language', this.options.language());
+      xhr.setRequestHeader(csrfHeaderName, token);
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) options.onProgress?.(event.loaded, event.total);
+      };
+      xhr.onload = () => {
+        done();
+        resolve(xhrResponse(xhr));
+      };
+      xhr.onerror = () => {
+        done();
+        reject(new ApiError('NETWORK_ERROR', 0));
+      };
+      xhr.onabort = () => {
+        done();
+        reject(cancelled());
+      };
+      options.signal?.addEventListener('abort', onAbort, { once: true });
+      xhr.send(formData);
+    });
+    return this.finish(response, options.schema, true);
   }
 
   private async send<T>(method: Method, path: string, options: RequestOptions<T>): Promise<T> {
@@ -100,9 +165,18 @@ export class ApiClient {
       throw new ApiError('NETWORK_ERROR', 0);
     }
 
+    return this.finish(response, options.schema, options.redirectOnUnauthorized !== false);
+  }
+
+  /** An answer as the caller's value, or an ApiError; a 401 sends the user to log in. */
+  private async finish<T>(
+    response: Response,
+    schema: z.ZodType<T> | undefined,
+    redirectOnUnauthorized: boolean,
+  ): Promise<T> {
     if (!response.ok) {
       const error = await toApiError(response);
-      if (error.status === 401 && options.redirectOnUnauthorized !== false) {
+      if (error.status === 401 && redirectOnUnauthorized) {
         this.options.onUnauthorized?.();
       }
       throw error;
@@ -112,7 +186,7 @@ export class ApiClient {
       return undefined as T;
     }
     const json: unknown = JSON.parse(text);
-    return options.schema ? options.schema.parse(json) : (json as T);
+    return schema ? schema.parse(json) : (json as T);
   }
 
   private csrf(): Promise<string> {
@@ -139,6 +213,17 @@ export class ApiClient {
     }
     return csrfResponseSchema.parse(await response.json()).token;
   }
+}
+
+/** An XMLHttpRequest's answer as a Response, so uploads share the one error mapping. */
+function xhrResponse(xhr: XMLHttpRequest): Response {
+  const headers: Record<string, string> = {};
+  for (const name of ['Content-Type', 'Retry-After']) {
+    const value = xhr.getResponseHeader(name);
+    if (value !== null) headers[name] = value;
+  }
+  const empty = xhr.status === 204 || xhr.status === 205 || xhr.status === 304;
+  return new Response(empty ? null : xhr.responseText, { status: xhr.status, headers });
 }
 
 async function toApiError(response: Response): Promise<ApiError> {

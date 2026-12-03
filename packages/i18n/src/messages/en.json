@@ -107,7 +107,8 @@
   },
   "clientErrors": {
     "NETWORK_ERROR": "The server could not be reached. Check your connection and try again.",
-    "TOO_MANY_REQUESTS_RETRY": "Too many attempts. Please try again in <ltr>{minutes}</ltr> minutes."
+    "TOO_MANY_REQUESTS_RETRY": "Too many attempts. Please try again in <ltr>{minutes}</ltr> minutes.",
+    "UPLOAD_CANCELLED": "Upload cancelled."
   },
   "validation": {
     "required": "This field is required.",

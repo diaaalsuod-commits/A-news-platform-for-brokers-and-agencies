@@ -1,7 +1,7 @@
 import { messages } from '@reih/i18n';
 
 /** An API error code, or one the client gives itself when no answer arrived. */
-export type ClientErrorCode = 'NETWORK_ERROR';
+export type ClientErrorCode = 'NETWORK_ERROR' | 'UPLOAD_CANCELLED';
 
 /** A failed API call. code is the API's error.code, never shown as such (CLAUDE.md, API conventions). */
 export class ApiError extends Error {
@@ -30,6 +30,14 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * The user pressed Cancel on an upload: a neutral status (clientErrors.UPLOAD_CANCELLED), never shown
+ * in the error style.
+ */
+export function isUploadCancelled(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'UPLOAD_CANCELLED';
+}
+
 const KNOWN_CODES = new Set(Object.keys(messages.en.errors));
 
 /** A message key in packages/i18n and its values, ready for next-intl's t(). */
@@ -46,8 +54,8 @@ export function errorMessageRef(error: unknown): MessageRef {
   if (!(error instanceof ApiError)) {
     return { key: 'errors.INTERNAL_ERROR' };
   }
-  if (error.code === 'NETWORK_ERROR') {
-    return { key: 'clientErrors.NETWORK_ERROR' };
+  if (error.code === 'NETWORK_ERROR' || error.code === 'UPLOAD_CANCELLED') {
+    return { key: `clientErrors.${error.code}` };
   }
   if (error.status === 429 || error.code === 'TOO_MANY_REQUESTS') {
     return error.retryAfterSeconds
