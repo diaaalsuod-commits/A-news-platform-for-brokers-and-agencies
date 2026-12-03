@@ -6,10 +6,12 @@ const local = {
   NODE_ENV: 'development',
   APP_URL: 'https://app.localhost',
   OPS_URL: 'https://ops.localhost',
+  DATABASE_URL: 'postgres://reih:secret-db-password@localhost:5432/reih',
+  REDIS_URL: 'redis://localhost:6379',
 };
 
-describe('e2e:invite guard', () => {
-  it('allows a development stack on *.localhost', () => {
+describe('e2e commands guard', () => {
+  it('allows a development stack on *.localhost with the database and Redis on this machine', () => {
     expect(() => assertE2eAllowed(local)).not.toThrow();
     expect(() => assertE2eAllowed({ ...local, NODE_ENV: 'test' })).not.toThrow();
   });
@@ -33,5 +35,42 @@ describe('e2e:invite guard', () => {
     expect(() => assertE2eAllowed({ ...local, OPS_URL: 'https://ops.reih.ae' })).toThrow(
       SeedRefused,
     );
+  });
+
+  it.each([
+    'postgres://reih:pw@localhost:5432/reih',
+    'postgres://reih:pw@127.0.0.1:5432/reih',
+    'postgresql://reih:pw@[::1]:5432/reih',
+    'postgres://reih:pw@db.localhost:5432/reih',
+  ])('allows a DATABASE_URL of %s', (url) => {
+    expect(() => assertE2eAllowed({ ...local, DATABASE_URL: url })).not.toThrow();
+  });
+
+  it.each([
+    'postgres://reih:pw@db.reih.ae:5432/reih',
+    'postgres://reih:pw@postgres:5432/reih',
+    'postgres://reih:pw@10.0.0.5:5432/reih',
+    'postgres://reih:pw@localhost.evil.test:5432/reih',
+    'postgres://localhost:pw@evil.test:5432/reih',
+    'not a url',
+  ])('refuses a DATABASE_URL of %s, naming the variable but not its value', (url) => {
+    const run = () => assertE2eAllowed({ ...local, DATABASE_URL: url });
+    expect(run).toThrow(SeedRefused);
+    expect(run).toThrow(/DATABASE_URL/);
+    expect(run).not.toThrow(/pw|evil|reih\.ae|10\.0\.0\.5/);
+  });
+
+  it.each(['redis://cache.reih.ae:6379', 'redis://redis:6379', 'rediss://192.168.1.20:6380'])(
+    'refuses a REDIS_URL of %s',
+    (url) => {
+      const run = () => assertE2eAllowed({ ...local, REDIS_URL: url });
+      expect(run).toThrow(SeedRefused);
+      expect(run).toThrow(/REDIS_URL/);
+    },
+  );
+
+  it('allows a REDIS_URL on 127.0.0.1 or [::1]', () => {
+    expect(() => assertE2eAllowed({ ...local, REDIS_URL: 'redis://127.0.0.1:6379' })).not.toThrow();
+    expect(() => assertE2eAllowed({ ...local, REDIS_URL: 'redis://[::1]:6379' })).not.toThrow();
   });
 });
