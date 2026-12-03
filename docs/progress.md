@@ -2,7 +2,7 @@
 
 One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update its module counter and the total.
 
-**Total: 14 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
+**Total: 22 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
 
 ## ACC: Accounts and access
 
@@ -112,29 +112,29 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## DAT: Content management
 
-**2 / 12 done** (10 Must, 2 Should)
+**9 / 12 done** (10 Must, 2 Should)
 
-- [ ] FR-DAT-01 (Must) Manage developers
+- [x] FR-DAT-01 (Must) Manage developers
 - [ ] FR-DAT-02 (Must) Manage sales contacts
 - [x] FR-DAT-03 (Must) Manage emirates and communities
-- [ ] FR-DAT-04 (Must) Create and edit projects
-- [ ] FR-DAT-05 (Must) Publish only complete projects
-- [ ] FR-DAT-06 (Must) Upload media and documents with source and license note
-- [ ] FR-DAT-07 (Must) Manage payment plans
-- [ ] FR-DAT-08 (Must) Manage units
+- [x] FR-DAT-04 (Must) Create and edit projects
+- [x] FR-DAT-05 (Must) Publish only complete projects
+- [x] FR-DAT-06 (Must) Upload media and documents with source and license note
+- [x] FR-DAT-07 (Must) Manage payment plans
+- [x] FR-DAT-08 (Must) Manage units
 - [x] FR-DAT-09 (Must) Permanent unit price and status history
-- [ ] FR-DAT-10 (Must) Verify project, "Needs verification" list
+- [x] FR-DAT-10 (Must) Verify project, "Needs verification" list
 - [ ] FR-DAT-11 (Should) Upload community boundary as GeoJSON
 - [ ] FR-DAT-12 (Should) Import units from CSV or XLSX
 
 ## ADM: Platform administration
 
-**3 / 10 done** (6 Must, 4 Should)
+**4 / 10 done** (6 Must, 4 Should)
 
 - [x] FR-ADM-01 (Must) Manage agencies, first Agency Admin invitation
 - [x] FR-ADM-02 (Must) Suspend or reactivate agency
 - [x] FR-ADM-03 (Must) Manage staff accounts and invitations
-- [ ] FR-ADM-04 (Must) Manage reference data — backend and screen done; content forms pending
+- [x] FR-ADM-04 (Must) Manage reference data
 - [ ] FR-ADM-05 (Must) Display currencies and dated exchange rates — backend and screen done; converted prices and catalog rate pending
 - [ ] FR-ADM-06 (Must) Settings: stale threshold, invitation validity, reveal limit — backend and screen done; stale badges pending
 - [ ] FR-ADM-07 (Should) Review reveal log
