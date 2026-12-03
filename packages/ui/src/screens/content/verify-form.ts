@@ -1,0 +1,20 @@
+import { verifyProjectRequestSchema } from '@reih/contracts';
+import { uaeToday } from '../../format';
+
+/**
+ * FR-DAT-10: the Verify form is the contract's body (a date, a required source, optional notes)
+ * plus what the screen adds: the date is no later than today in the UAE, which the API checks again
+ * (400 date: in_future). today is read at each check, so a dialog left open past midnight still
+ * follows the UAE day.
+ */
+export function verifyFormSchema(today: () => string = () => uaeToday()) {
+  return verifyProjectRequestSchema.refine((value) => value.date <= today(), {
+    path: ['date'],
+    message: 'validation.dateInFuture',
+  });
+}
+
+/** Today's UAE day by default; the source and notes start empty. */
+export function verifyFormDefaults(now: Date = new Date()) {
+  return { date: uaeToday(now), source: '', notes: '' };
+}

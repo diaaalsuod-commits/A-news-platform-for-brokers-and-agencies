@@ -730,3 +730,29 @@ button.reih-danger {
 .reih-inline-edit input[aria-invalid='true'] {
   border-color: var(--color-down);
 }
+
+/* P4.4 part d: the announcement after a status change or a verification (role="status"). It takes
+   the focus when the pressed button is replaced, so it keeps the visible focus ring. */
+.reih-status-notice {
+  margin: 0.5rem 0 0;
+  color: var(--color-muted);
+}
+
+.reih-status-notice:empty {
+  margin: 0;
+}
+
+/* The publishing checklist: each missing item with where to fix it. */
+.reih-checklist {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding-inline-start: 1.25rem;
+}
+
+.reih-checklist li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}

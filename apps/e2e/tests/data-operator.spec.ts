@@ -1052,6 +1052,48 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
           await expect(dialog).toBeHidden();
         }
       }
+
+      // P4.4 part d: the status actions of a draft and their dialogs, each closed with Esc so the
+      // project stays a never-verified draft (Publish is refused with the checklist).
+      await operator.goto(`${OPS}/${lang}${projectPath}?tab=details`);
+      const header = operator.getByRole('region', { name: copy.content.common.status });
+      const dialog = operator.getByRole('dialog');
+      await expect(header.getByText(projects.status.draft, { exact: true })).toBeVisible();
+      await header.getByRole('button', { name: projects.actions.verify }).click();
+      await expect(dialog.getByLabel(projects.verify.date)).toBeVisible();
+      await expect(dialog.getByLabel(projects.verify.source)).toBeVisible();
+      await expect(dialog.getByLabel(projects.verify.notes)).toBeVisible();
+      await operator.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await header.getByRole('button', { name: projects.actions.archive }).click();
+      await expect(dialog.getByRole('heading', { name: projects.archiveTitle })).toBeVisible();
+      await operator.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await header.getByRole('button', { name: projects.actions.publish }).click();
+      await expect(
+        dialog.getByRole('heading', { name: projects.publish.checklistTitle }),
+      ).toBeVisible();
+      await expect(dialog.getByText(projects.publish.blockers.verification_missing)).toBeVisible();
+      await expect(dialog.getByRole('button', { name: projects.publish.verifyNow })).toBeVisible();
+      await operator.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(header.getByText(projects.status.draft, { exact: true })).toBeVisible();
+
+      // Needs verification: its header link, the status filter, and Verify on a row.
+      const needs = copy.content.needsVerification;
+      await operator.getByRole('link', { name: copy.nav.needsVerification }).click();
+      await expect(operator).toHaveURL(`${OPS}/${lang}/needs-verification`);
+      await expect(operator.getByRole('heading', { name: needs.title, level: 1 })).toBeVisible();
+      const table = operator.getByRole('table', { name: needs.title });
+      await expect(table).not.toContainText(copy.state.loading);
+      await operator.getByLabel(needs.statusFilter).selectOption('draft');
+      await expect(table).not.toContainText(copy.state.loading);
+      const firstRow = table.locator('tbody tr').first();
+      await expect(firstRow).toContainText(projects.status.draft);
+      await firstRow.getByRole('button', { name: needs.verify }).click();
+      await expect(dialog.getByLabel(projects.verify.source)).toBeVisible();
+      await operator.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
     }
     expect(missing).toEqual([]);
   });

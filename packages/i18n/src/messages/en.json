@@ -161,7 +161,8 @@
     "developers": "Developers",
     "salesContacts": "Sales contacts",
     "areas": "Areas",
-    "projects": "Projects"
+    "projects": "Projects",
+    "needsVerification": "Needs verification"
   },
   "roles": {
     "broker": "Broker",
@@ -791,6 +792,51 @@
       "restore": "Restore",
       "restoreTitle": "Restore this project?",
       "restoreBody": "<strong>{name}</strong> becomes a draft again. Brokers do not see it until it is published.",
+      "actions": {
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "archive": "Archive",
+        "verify": "Verify"
+      },
+      "statusChanged": {
+        "published": "Published. Brokers can now see this project.",
+        "unpublished": "Unpublished. The project is a draft again.",
+        "archived": "Archived. The project is read-only.",
+        "restored": "Restored as a draft.",
+        "verified": "Verification saved."
+      },
+      "publish": {
+        "checklistTitle": "Not ready to publish",
+        "checklistIntro": "Publishing was refused. Complete these items, then publish again:",
+        "fixIn": "Fix in {tab}",
+        "verifyNow": "Verify now",
+        "blockers": {
+          "developer_missing": "The project has no developer.",
+          "developer_archived": "Its developer is archived. Choose an active developer, or restore this one on the Developers screen.",
+          "community_missing": "The project has no community.",
+          "location_missing": "The project has no location.",
+          "location_outside_uae": "Its location is outside the UAE.",
+          "stage_missing": "The project has no stage.",
+          "expected_handover_missing": "The expected handover (quarter and year) is missing; it is required unless the project is ready.",
+          "licensed_image_missing": "There is no image with a source and a license note.",
+          "verification_missing": "The project has never been verified."
+        }
+      },
+      "unpublishTitle": "Unpublish this project?",
+      "unpublishBody": "<strong>{name}</strong> goes back to draft. Brokers no longer see it until it is published again.",
+      "archiveTitle": "Archive this project?",
+      "archiveBody": "<strong>{name}</strong> becomes read-only and leaves the Needs verification list. Brokers no longer see it. You can restore it later as a draft.",
+      "verify": {
+        "title": "Verify {name}",
+        "intro": "Confirm the project's prices and availability with the developer, then record when and from what source.",
+        "date": "Verification date",
+        "dateHint": "Today in the UAE by default; never a later day.",
+        "source": "Source",
+        "sourceHint": "Where the prices and availability were confirmed, for example a call with the developer or their price list.",
+        "notes": "Notes",
+        "notesHint": "Optional.",
+        "submit": "Save verification"
+      },
       "amenities": {
         "hint": "Tick the amenities this project offers.",
         "empty": "No amenities are set up yet.",
@@ -997,6 +1043,16 @@
           }
         }
       }
+    },
+    "needsVerification": {
+      "title": "Needs verification",
+      "intro": "Draft and published projects whose last verification is older than the stale threshold: never verified first, then the oldest.",
+      "statusFilter": "Status",
+      "empty": "No project needs verification.",
+      "noMatch": "No project with this status needs verification.",
+      "verify": "Verify",
+      "verifyLabel": "Verify {name}",
+      "verified": "<strong>{name}</strong>: verification saved."
     }
   },
   "map": {

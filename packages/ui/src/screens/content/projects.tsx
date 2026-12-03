@@ -20,7 +20,6 @@ import { ApiError } from '../../api/errors';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, usePagedList, useRefreshLists, withQuery } from '../../api/lists';
 import { type Column, DataTable } from '../../data-table';
-import { ConfirmDialog } from '../../dialog';
 import {
   ApiForm,
   CheckboxField,
@@ -45,6 +44,8 @@ import { LocationFields } from './location-fields';
 import { DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { MediaTab } from './project-media';
 import { PlansTab } from './project-plans';
+import { ProjectStatusActions } from './project-status';
+import { PROJECT_TABS, type ProjectTab, projectTabHref } from './project-tabs';
 import { UnitsTab } from './project-units';
 import {
   amenityCheckable,
@@ -59,10 +60,6 @@ const PATH = '/content/projects';
 const DEVELOPERS = '/content/developers';
 const AREAS = '/content/areas';
 const REFERENCE = '/content/reference';
-
-/** The editor's tabs (P4.4 parts b and c). */
-const TABS = ['details', 'amenities', 'media', 'plans', 'units'] as const;
-type ProjectTab = (typeof TABS)[number];
 
 // ---------------------------------------------------------------- list (FR-DAT-04, UC-05.4)
 
@@ -283,7 +280,7 @@ function ProjectEditor({ projectId }: { projectId: string }) {
     queryFn: () => api.get<Project>(path, { schema: projectSchema }),
   });
   const requested = params.get('tab');
-  const tab: ProjectTab = TABS.includes(requested as ProjectTab)
+  const tab: ProjectTab = PROJECT_TABS.includes(requested as ProjectTab)
     ? (requested as ProjectTab)
     : 'details';
 
@@ -304,8 +301,8 @@ function ProjectEditor({ projectId }: { projectId: string }) {
             <Tabs
               label={t('tabsLabel')}
               selected={tab}
-              onSelect={(id) => router.replace(`/projects/${projectId}?tab=${id}`)}
-              tabs={TABS.map((id) => ({
+              onSelect={(id) => router.replace(projectTabHref(projectId, id as ProjectTab))}
+              tabs={PROJECT_TABS.map((id) => ({
                 id,
                 label: t(`tabs.${id}`),
                 content:
@@ -335,14 +332,13 @@ function ProjectEditor({ projectId }: { projectId: string }) {
   );
 }
 
+/**
+ * Status and last verification (FR-DAT-10: the day the API answered, at once after Verify), then the
+ * status actions of P4.4 part d.
+ */
 function ProjectHeader({ project }: { project: Project }) {
   const t = useTranslations('content.projects');
   const tCommon = useTranslations('content.common');
-  const locale = useLocale();
-  const api = useApi();
-  const refresh = useRefreshLists();
-  const [restoring, setRestoring] = useState(false);
-  const archived = project.status === 'archived';
   return (
     <section className="reih-card" aria-labelledby="project-status-title">
       <h2 id="project-status-title" className="reih-visually-hidden">
@@ -362,29 +358,12 @@ function ProjectHeader({ project }: { project: Project }) {
           </dd>
         </div>
       </dl>
-      {archived && (
-        <>
-          <p className="reih-alert" data-tone="info">
-            {t('archivedNotice')}
-          </p>
-          <div className="reih-actions">
-            <button type="button" className="reih-primary" onClick={() => setRestoring(true)}>
-              {t('restore')}
-            </button>
-          </div>
-          <ConfirmDialog
-            open={restoring}
-            onClose={() => setRestoring(false)}
-            title={t('restoreTitle')}
-            body={t.rich('restoreBody', { name: localName(project, locale), ...richTags })}
-            confirmLabel={t('restore')}
-            onConfirm={async () => {
-              await api.post(`${PATH}/${project.id}/restore`, { schema: projectSchema });
-              await refresh(PATH);
-            }}
-          />
-        </>
+      {project.status === 'archived' && (
+        <p className="reih-alert" data-tone="info">
+          {t('archivedNotice')}
+        </p>
       )}
+      <ProjectStatusActions project={project} />
     </section>
   );
 }

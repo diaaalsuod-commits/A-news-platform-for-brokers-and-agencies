@@ -14,6 +14,7 @@ describe('navigation by role (FR-ACC-04)', () => {
     expect(labels('ops', 'data_operator')).toEqual([
       'home',
       'projects',
+      'needsVerification',
       'developers',
       'salesContacts',
       'areas',
