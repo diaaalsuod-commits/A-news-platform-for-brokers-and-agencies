@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, type Route, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
 import {
   apiCall,
@@ -13,6 +13,12 @@ import {
 } from './support';
 
 const en = messages.en;
+
+/** A 1×1 PNG made here (D-02): the API judges the type by these bytes. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 /**
  * P4.4 parts a and b: the Data Operator's developers, sales contacts, areas and projects screens.
@@ -409,6 +415,100 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(marked).toBeChecked();
   });
 
+  test('FR-DAT-06 BR-14 files are uploaded from the Media tab, reordered, edited and deleted', async () => {
+    const media = projectCopy.media;
+    const lobby = `E2E Lobby ${stamp}`;
+    const pool = `E2E Pool ${stamp}`;
+    const list = operator.getByRole('table', { name: media.listTitle });
+    const rows = list.locator('tbody tr');
+    const upload = async (title: string, file: { name: string; mimeType: string }) => {
+      await operator.getByLabel(media.fields.title).fill(title);
+      await operator.getByLabel(media.fields.sourceNote).fill('Own photo of the show apartment');
+      await operator.getByLabel(media.fields.licenseNote).fill('Self-produced, all rights held');
+      await operator
+        .getByLabel(media.fields.file, { exact: true })
+        .setInputFiles({ ...file, buffer: PNG });
+      await operator.getByRole('button', { name: media.upload, exact: true }).click();
+    };
+
+    await operator.goto(`${OPS}/en${projectPath}?tab=media`);
+    await expect(operator.getByRole('tab', { selected: true })).toHaveText(projectCopy.tabs.media);
+    await expect(operator.getByText(media.empty)).toBeVisible();
+
+    // The browser's quick check: a PDF is not an image, and nothing is sent.
+    let posts = 0;
+    const countPosts = (request: { method: () => string; url: () => string }) => {
+      if (request.method() === 'POST' && request.url().endsWith(`/content${projectPath}/media`)) {
+        posts += 1;
+      }
+    };
+    operator.on('request', countPosts);
+    await upload(lobby, { name: 'plan.pdf', mimeType: 'application/pdf' });
+    await expect(operator.getByText(media.fileProblem.wrongType)).toBeVisible();
+    expect(posts).toBe(0);
+
+    await upload(lobby, { name: 'lobby.png', mimeType: 'image/png' });
+    await expect(operator.getByRole('status').filter({ hasText: lobby })).toBeVisible();
+    await upload(pool, { name: 'pool.png', mimeType: 'image/png' });
+    await expect(operator.getByRole('status').filter({ hasText: pool })).toBeVisible();
+    expect(posts).toBe(2);
+    operator.off('request', countPosts);
+    // Both without an order (0): shown by upload time.
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText(lobby);
+    await expect(rows.nth(1)).toContainText(pool);
+    // The source and license notes go with the file (BR-14).
+    await expect(rows.nth(0)).toContainText('Self-produced, all rights held');
+
+    // Cancel while the upload is held: a neutral status, and nothing new in the list.
+    // Only this route is removed afterwards: the page keeps the local map style of earlier tests.
+    const uploadsPath = `**/api/v1/content${projectPath}/media`;
+    const holdUpload = async (route: Route) => {
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+      await route.continue().catch(() => undefined);
+    };
+    await operator.route(uploadsPath, holdUpload);
+    await upload(`E2E Cancelled ${stamp}`, { name: 'cancelled.png', mimeType: 'image/png' });
+    await expect(operator.getByText(media.uploading)).toBeVisible();
+    await operator.getByRole('button', { name: media.cancel }).click();
+    const cancelled = operator
+      .getByRole('status')
+      .filter({ hasText: en.clientErrors.UPLOAD_CANCELLED });
+    await expect(cancelled).toBeVisible();
+    await expect(cancelled).toHaveAttribute('data-tone', 'info');
+    await operator.unroute(uploadsPath, holdUpload);
+    await operator.reload();
+    await expect(rows).toHaveCount(2);
+
+    // Move down: with shared orders the list is numbered again, and the focus follows the file.
+    await rows.nth(0).getByRole('button', { name: media.moveDown }).click();
+    await expect(rows.nth(0)).toContainText(pool);
+    await expect(rows.nth(1)).toContainText(lobby);
+    await expect(rows.nth(1).getByRole('button', { name: media.moveUp })).toBeFocused();
+    await expect(rows.nth(0).getByRole('cell').first()).toHaveText('0');
+    await expect(rows.nth(1).getByRole('cell').first()).toHaveText('1');
+    await expect(rows.nth(0).getByRole('button', { name: media.moveUp })).toBeDisabled();
+    await expect(rows.nth(1).getByRole('button', { name: media.moveDown })).toBeDisabled();
+
+    // Edit in a dialog; the type stays.
+    await rows.nth(0).getByRole('button', { name: en.content.common.edit }).click();
+    const dialog = operator.getByRole('dialog');
+    await expect(dialog.getByLabel(media.fields.title)).toHaveValue(pool);
+    await dialog.getByLabel(media.fields.title).fill(`${pool} deck`);
+    await dialog.getByRole('button', { name: en.content.common.save }).click();
+    await expect(dialog).toBeHidden();
+    await expect(rows.nth(0)).toContainText(`${pool} deck`);
+
+    // Delete behind a confirmation.
+    await rows.nth(1).getByRole('button', { name: en.content.common.delete }).click();
+    await operator
+      .getByRole('dialog')
+      .getByRole('button', { name: en.content.common.delete })
+      .click();
+    await expect(rows).toHaveCount(1);
+    await expect(list).not.toContainText(lobby);
+  });
+
   test('FR-DAT-04 an archived project is read-only, and Restore makes it an editable draft again', async () => {
     // The Archive button comes with the publish screens (part d); the API archives it here.
     await operator.goto(`${OPS}/en${projectPath}?tab=details`);
@@ -426,6 +526,23 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await operator.getByRole('tab', { name: projectCopy.tabs.amenities }).click();
     await expect(operator).toHaveURL(/\?tab=amenities$/);
     await expect(operator.getByRole('button', { name: projectCopy.amenities.save })).toBeDisabled();
+    // Media: the files stay visible; upload, reorder, edit and delete are gone.
+    await operator.getByRole('tab', { name: projectCopy.tabs.media }).click();
+    await expect(operator).toHaveURL(/\?tab=media$/);
+    await expect(operator.getByText(projectCopy.media.readOnly)).toBeVisible();
+    await expect(
+      operator.getByRole('table', { name: projectCopy.media.listTitle }).getByRole('link'),
+    ).toHaveCount(1);
+    for (const name of [
+      projectCopy.media.upload,
+      projectCopy.media.moveUp,
+      projectCopy.media.moveDown,
+      en.content.common.edit,
+      en.content.common.delete,
+    ]) {
+      await expect(operator.getByRole('button', { name, exact: true })).toHaveCount(0);
+    }
+    await operator.getByRole('tab', { name: projectCopy.tabs.amenities }).click();
 
     await header.getByRole('button', { name: projectCopy.restore }).click();
     await operator.getByRole('dialog').getByRole('button', { name: projectCopy.restore }).click();
@@ -560,12 +677,36 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
         operator.getByRole('heading', { name: projects.newTitle, level: 1 }),
       ).toBeVisible();
       await expect(operator.getByText(copy.map.clickHint)).toBeVisible();
-      for (const tab of ['details', 'amenities'] as const) {
+      for (const tab of ['details', 'amenities', 'media'] as const) {
         await operator.goto(`${OPS}/${lang}${projectPath}?tab=${tab}`);
         await expect(operator.getByRole('tab', { selected: true })).toHaveText(projects.tabs[tab]);
         await expect(operator.getByRole('tabpanel')).not.toContainText(copy.state.loading);
+        if (tab === 'amenities') {
+          await expect(
+            operator.getByRole('button', { name: projects.amenities.save }),
+          ).toBeVisible();
+        }
       }
-      await expect(operator.getByRole('button', { name: projects.amenities.save })).toBeVisible();
+      // Media: the upload form, the file list, the edit dialog and the delete confirmation.
+      await expect(
+        operator.getByRole('heading', { name: projects.media.uploadTitle }),
+      ).toBeVisible();
+      await expect(operator.getByText(projects.media.dropHint)).toBeVisible();
+      const mediaRow = operator
+        .getByRole('table', { name: projects.media.listTitle })
+        .locator('tbody tr')
+        .first();
+      await expect(mediaRow).toContainText(projects.media.types.image);
+      await mediaRow.getByRole('button', { name: copy.content.common.edit }).click();
+      await expect(
+        operator.getByRole('dialog').getByLabel(projects.media.fields.licenseNote),
+      ).toBeVisible();
+      await operator.keyboard.press('Escape');
+      await mediaRow.getByRole('button', { name: copy.content.common.delete }).click();
+      await expect(
+        operator.getByRole('dialog').getByRole('heading', { name: projects.media.deleteTitle }),
+      ).toBeVisible();
+      await operator.keyboard.press('Escape');
     }
     expect(missing).toEqual([]);
   });

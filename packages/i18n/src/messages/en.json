@@ -753,7 +753,8 @@
       "tabsLabel": "Project sections",
       "tabs": {
         "details": "Details",
-        "amenities": "Amenities"
+        "amenities": "Amenities",
+        "media": "Media"
       },
       "chooseDeveloper": "Choose a developer",
       "chooseCommunity": "Choose a community",
@@ -795,6 +796,68 @@
         "deactivatedHint": "A deactivated amenity stays on the project until you untick it; it cannot be chosen again.",
         "save": "Save amenities",
         "saved": "Amenities saved."
+      },
+      "media": {
+        "uploadTitle": "Upload a file",
+        "readOnly": "This project is archived: its media can be viewed but not changed.",
+        "fields": {
+          "type": "Type",
+          "title": "Title",
+          "displayOrder": "Display order",
+          "sourceNote": "Source note",
+          "licenseNote": "License note",
+          "file": "File"
+        },
+        "types": {
+          "image": "Image",
+          "floor_plan": "Floor plan",
+          "brochure": "Brochure",
+          "master_plan": "Master plan",
+          "video": "Video"
+        },
+        "fileTypes": {
+          "image": "JPEG, PNG or WebP",
+          "floor_plan": "PDF",
+          "brochure": "PDF",
+          "master_plan": "PDF",
+          "video": "MP4"
+        },
+        "displayOrderHint": "Optional. A whole number from <ltr>0</ltr> to <ltr>9999</ltr>; lower numbers come first.",
+        "sourceNoteHint": "Required. Where the file comes from, for example \"Own photo\" or the developer's press kit.",
+        "licenseNoteHint": "Required. Who may use it and how, for example \"Licensed by the developer for marketing\".",
+        "fileHint": "{types}, at most <ltr>{max}</ltr>.",
+        "dropHint": "You can also drop a file here.",
+        "chosen": "Chosen: <ltr>{name}</ltr> (<ltr>{size}</ltr>)",
+        "fileProblem": {
+          "chooseFile": "Choose a file to upload.",
+          "wrongType": "This file type is not allowed for the chosen type.",
+          "tooLarge": "This file is larger than the limit for the chosen type."
+        },
+        "upload": "Upload",
+        "uploading": "Uploading…",
+        "cancel": "Cancel upload",
+        "uploaded": "<strong>{title}</strong> was uploaded.",
+        "listTitle": "Files of this project",
+        "columns": {
+          "order": "Order",
+          "title": "Title",
+          "type": "Type",
+          "size": "Size",
+          "source": "Source",
+          "license": "License"
+        },
+        "empty": "No files yet. Upload the first one above.",
+        "emptyReadOnly": "This project has no files.",
+        "licenseHint": "Brokers see only files with both a source and a license note. A published project needs at least one such image.",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "moving": "Saving the new order…",
+        "moveFailed": "The new order was not fully saved; the list shows the order as stored.",
+        "editTitle": "Edit file details",
+        "editType": "Type: <strong>{type}</strong>. The type cannot change after the upload.",
+        "deleteTitle": "Delete this file?",
+        "deleteBody": "<strong>{title}</strong> will be removed from this project.",
+        "deleteBlocked": "This is the last licensed image of a published project, so it cannot be deleted. Upload another licensed image first, or unpublish the project."
       }
     }
   },

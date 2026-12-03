@@ -634,3 +634,42 @@ button.reih-danger {
     height: 16rem;
   }
 }
+
+/* ---------------------------------------------------------------- project media (P4.4c) */
+
+.reih-upload-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Dropping a file is a mouse shortcut; the file button inside is the keyboard way. */
+.reih-dropzone {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 2px dashed var(--color-muted);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+}
+
+.reih-dropzone[data-active='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-info-bg);
+}
+
+.reih-dropzone[data-invalid='true'] {
+  border-color: var(--color-down);
+}
+
+.reih-upload-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.reih-upload-progress progress {
+  flex: 1 1 12rem;
+  height: 1rem;
+  accent-color: var(--color-accent);
+}

@@ -98,6 +98,7 @@ export function ConfirmDialog({
   confirmLabel,
   onConfirm,
   danger = false,
+  describeError,
 }: {
   open: boolean;
   onClose: () => void;
@@ -107,6 +108,8 @@ export function ConfirmDialog({
   /** Resolves when done; a rejection is shown in the dialog with its i18n message. */
   onConfirm: () => Promise<void>;
   danger?: boolean;
+  /** A screen's own message for a refusal it knows better; null falls back to the i18n message. */
+  describeError?: (error: unknown) => ReactNode | null;
 }) {
   const t = useTranslations('dialog');
   const errorText = useErrorText();
@@ -122,7 +125,7 @@ export function ConfirmDialog({
       <p>{body}</p>
       {error !== null && (
         <div role="alert" className="reih-alert" data-tone="error">
-          {errorText(error)}
+          {describeError?.(error) ?? errorText(error)}
         </div>
       )}
       <div className="reih-actions">

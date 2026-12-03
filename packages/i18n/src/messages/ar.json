@@ -753,7 +753,8 @@
       "tabsLabel": "أقسام المشروع",
       "tabs": {
         "details": "التفاصيل",
-        "amenities": "المرافق"
+        "amenities": "المرافق",
+        "media": "الوسائط"
       },
       "chooseDeveloper": "اختر مطوّرًا",
       "chooseCommunity": "اختر مجتمعًا",
@@ -795,6 +796,68 @@
         "deactivatedHint": "يبقى المرفق المعطّل على المشروع حتى تزيل تحديده؛ ولا يمكن اختياره من جديد.",
         "save": "احفظ المرافق",
         "saved": "حُفظت المرافق."
+      },
+      "media": {
+        "uploadTitle": "رفع ملف",
+        "readOnly": "هذا المشروع مؤرشف: يمكن عرض وسائطه دون تغييرها.",
+        "fields": {
+          "type": "النوع",
+          "title": "العنوان",
+          "displayOrder": "ترتيب العرض",
+          "sourceNote": "ملاحظة المصدر",
+          "licenseNote": "ملاحظة الترخيص",
+          "file": "الملف"
+        },
+        "types": {
+          "image": "صورة",
+          "floor_plan": "مخطط طابق",
+          "brochure": "كتيّب",
+          "master_plan": "مخطط عام",
+          "video": "فيديو"
+        },
+        "fileTypes": {
+          "image": "<ltr>JPEG</ltr> أو <ltr>PNG</ltr> أو <ltr>WebP</ltr>",
+          "floor_plan": "<ltr>PDF</ltr>",
+          "brochure": "<ltr>PDF</ltr>",
+          "master_plan": "<ltr>PDF</ltr>",
+          "video": "<ltr>MP4</ltr>"
+        },
+        "displayOrderHint": "اختياري. عدد صحيح من <ltr>0</ltr> إلى <ltr>9999</ltr>؛ الأرقام الأصغر تظهر أولًا.",
+        "sourceNoteHint": "مطلوب. مصدر الملف، مثل «تصوير خاص» أو الملف الصحفي للمطوّر.",
+        "licenseNoteHint": "مطلوب. من يحق له استخدامه وكيف، مثل «مرخّص من المطوّر للتسويق».",
+        "fileHint": "{types}، بحد أقصى <ltr>{max}</ltr>.",
+        "dropHint": "يمكنك أيضًا إفلات ملف هنا.",
+        "chosen": "الملف المختار: <ltr>{name}</ltr> (<ltr>{size}</ltr>)",
+        "fileProblem": {
+          "chooseFile": "اختر ملفًا لرفعه.",
+          "wrongType": "نوع هذا الملف غير مسموح به للنوع المختار.",
+          "tooLarge": "حجم هذا الملف أكبر من الحد المسموح للنوع المختار."
+        },
+        "upload": "رفع",
+        "uploading": "جارٍ الرفع…",
+        "cancel": "إلغاء الرفع",
+        "uploaded": "تم رفع <strong>{title}</strong>.",
+        "listTitle": "ملفات هذا المشروع",
+        "columns": {
+          "order": "الترتيب",
+          "title": "العنوان",
+          "type": "النوع",
+          "size": "الحجم",
+          "source": "المصدر",
+          "license": "الترخيص"
+        },
+        "empty": "لا توجد ملفات بعد. ارفع أول ملف من الأعلى.",
+        "emptyReadOnly": "لا توجد ملفات لهذا المشروع.",
+        "licenseHint": "لا يرى الوسطاء إلا الملفات التي لها ملاحظة مصدر وملاحظة ترخيص. ويحتاج المشروع المنشور إلى صورة واحدة كهذه على الأقل.",
+        "moveUp": "نقل لأعلى",
+        "moveDown": "نقل لأسفل",
+        "moving": "جارٍ حفظ الترتيب الجديد…",
+        "moveFailed": "لم يُحفظ الترتيب الجديد بالكامل؛ تعرض القائمة الترتيب المحفوظ.",
+        "editTitle": "تعديل بيانات الملف",
+        "editType": "النوع: <strong>{type}</strong>. لا يمكن تغيير النوع بعد الرفع.",
+        "deleteTitle": "حذف هذا الملف؟",
+        "deleteBody": "ستتم إزالة <strong>{title}</strong> من هذا المشروع.",
+        "deleteBlocked": "هذه آخر صورة مرخّصة لمشروع منشور، لذا لا يمكن حذفها. ارفع صورة مرخّصة أخرى أولًا، أو ألغِ نشر المشروع."
       }
     }
   },
