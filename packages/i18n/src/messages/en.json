@@ -754,7 +754,8 @@
       "tabs": {
         "details": "Details",
         "amenities": "Amenities",
-        "media": "Media"
+        "media": "Media",
+        "plans": "Payment plans"
       },
       "chooseDeveloper": "Choose a developer",
       "chooseCommunity": "Choose a community",
@@ -858,6 +859,61 @@
         "deleteTitle": "Delete this file?",
         "deleteBody": "<strong>{title}</strong> will be removed from this project.",
         "deleteBlocked": "This is the last licensed image of a published project, so it cannot be deleted. Upload another licensed image first, or unpublish the project."
+      },
+      "plans": {
+        "title": "Payment plans",
+        "hint": "Each plan's milestones add up to exactly 100%. Brokers see the default plan first.",
+        "readOnly": "This project is archived: its payment plans can be viewed but not changed.",
+        "new": "New payment plan",
+        "newTitle": "New payment plan",
+        "editTitle": "Edit payment plan",
+        "default": "Default",
+        "makeDefault": "Make default",
+        "defaultSet": "<strong>{name}</strong> is now the default plan.",
+        "created": "<strong>{name}</strong> was created.",
+        "saved": "<strong>{name}</strong> was saved.",
+        "columns": {
+          "name": "Plan",
+          "milestones": "Milestones"
+        },
+        "empty": "No payment plans yet. The first plan becomes the default.",
+        "emptyReadOnly": "This project has no payment plans.",
+        "deleteTitle": "Delete this payment plan?",
+        "deleteBody": "<strong>{name}</strong> and its milestones will be deleted.",
+        "fields": {
+          "name": "Plan name",
+          "labelAr": "Label in Arabic",
+          "labelEn": "Label in English",
+          "percentage": "Percentage",
+          "timing": "When it is due",
+          "dueDate": "Due date",
+          "constructionPct": "Construction completed (%)",
+          "monthsAfterHandover": "Months after handover"
+        },
+        "nameHint": "Shown as typed, for example \"60/40\".",
+        "milestonesTitle": "Milestones",
+        "milestone": "Milestone <ltr>{n}</ltr>",
+        "percentageHint": "Up to two decimals, for example <ltr>33.33</ltr>.",
+        "chooseTiming": "Choose…",
+        "rangeHint": "A whole number from <ltr>1</ltr> to <ltr>{max}</ltr>.",
+        "timing": {
+          "on_booking": "On booking",
+          "on_date": "On a date",
+          "construction_stage": "At a construction stage",
+          "on_handover": "On handover",
+          "after_handover": "After handover",
+          "onDateValue": "on <ltr>{date}</ltr>",
+          "constructionStageValue": "at <ltr>{pct}%</ltr> construction",
+          "afterHandoverValue": "<ltr>{months}</ltr> months after handover"
+        },
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "removeMilestone": "Remove milestone",
+        "addMilestone": "Add milestone",
+        "totalComplete": "Total: <ltr>{total}%</ltr>. The milestones add up to 100%.",
+        "totalIncomplete": "Total: <ltr>{total}%</ltr>. It must be exactly <ltr>100.00%</ltr> before the plan can be saved.",
+        "totalInvalid": "Some percentages are not valid numbers and are not counted.",
+        "save": "Save plan"
       }
     }
   },

@@ -201,3 +201,28 @@ export const planFormSchema = z
   });
 
 export type PlanFormValues = z.output<typeof planFormSchema>;
+
+const ROW_FIELD =
+  /^milestones\.\d+\.(labelEn|labelAr|percentage|timing|dueDate|constructionPct|monthsAfterHandover)$/;
+
+/**
+ * Where an issue of the API's VALIDATION_FAILED lands in the editor: name and a milestone row's
+ * own field as they are, the plan-level rules (total_not_100, empty) on the list of milestones
+ * ("milestones.root", react-hook-form's place for an array's own error), and anything else, such
+ * as a whole row, nowhere (null), so the editor shows it as a form-level message.
+ */
+export function planIssueField(path: string): string | null {
+  if (path === 'name' || ROW_FIELD.test(path)) return path;
+  if (path === 'milestones') return 'milestones.root';
+  return null;
+}
+
+/** FR-LOC-03: a milestone's label in the screen's language, or the other one when it is missing. */
+export function milestoneLabel(
+  milestone: { labelEn: string; labelAr: string | null },
+  locale: string,
+): string {
+  const ar = milestone.labelAr?.trim() ?? '';
+  const en = milestone.labelEn.trim();
+  return locale === 'ar' ? ar || en : en || ar;
+}

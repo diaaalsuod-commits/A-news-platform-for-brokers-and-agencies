@@ -754,7 +754,8 @@
       "tabs": {
         "details": "التفاصيل",
         "amenities": "المرافق",
-        "media": "الوسائط"
+        "media": "الوسائط",
+        "plans": "خطط الدفع"
       },
       "chooseDeveloper": "اختر مطوّرًا",
       "chooseCommunity": "اختر مجتمعًا",
@@ -858,6 +859,61 @@
         "deleteTitle": "حذف هذا الملف؟",
         "deleteBody": "ستتم إزالة <strong>{title}</strong> من هذا المشروع.",
         "deleteBlocked": "هذه آخر صورة مرخّصة لمشروع منشور، لذا لا يمكن حذفها. ارفع صورة مرخّصة أخرى أولًا، أو ألغِ نشر المشروع."
+      },
+      "plans": {
+        "title": "خطط الدفع",
+        "hint": "مجموع دفعات كل خطة يساوي <ltr>100%</ltr> تمامًا. يرى الوسطاء الخطة الافتراضية أولًا.",
+        "readOnly": "هذا المشروع مؤرشف: يمكن عرض خطط الدفع دون تغييرها.",
+        "new": "خطة دفع جديدة",
+        "newTitle": "خطة دفع جديدة",
+        "editTitle": "تعديل خطة الدفع",
+        "default": "افتراضية",
+        "makeDefault": "اجعلها افتراضية",
+        "defaultSet": "أصبحت <strong>{name}</strong> الخطة الافتراضية.",
+        "created": "تم إنشاء <strong>{name}</strong>.",
+        "saved": "تم حفظ <strong>{name}</strong>.",
+        "columns": {
+          "name": "الخطة",
+          "milestones": "الدفعات"
+        },
+        "empty": "لا توجد خطط دفع بعد. أول خطة تصبح الافتراضية.",
+        "emptyReadOnly": "لا توجد خطط دفع لهذا المشروع.",
+        "deleteTitle": "حذف خطة الدفع هذه؟",
+        "deleteBody": "سيتم حذف <strong>{name}</strong> ودفعاتها.",
+        "fields": {
+          "name": "اسم الخطة",
+          "labelAr": "الوصف بالعربية",
+          "labelEn": "الوصف بالإنجليزية",
+          "percentage": "النسبة",
+          "timing": "موعد الاستحقاق",
+          "dueDate": "تاريخ الاستحقاق",
+          "constructionPct": "نسبة إنجاز البناء (%)",
+          "monthsAfterHandover": "الأشهر بعد التسليم"
+        },
+        "nameHint": "يظهر كما كُتب، مثل <ltr>60/40</ltr>.",
+        "milestonesTitle": "الدفعات",
+        "milestone": "الدفعة <ltr>{n}</ltr>",
+        "percentageHint": "حتى منزلتين عشريتين، مثل <ltr>33.33</ltr>.",
+        "chooseTiming": "اختر…",
+        "rangeHint": "عدد صحيح من <ltr>1</ltr> إلى <ltr>{max}</ltr>.",
+        "timing": {
+          "on_booking": "عند الحجز",
+          "on_date": "في تاريخ محدد",
+          "construction_stage": "عند مرحلة بناء",
+          "on_handover": "عند التسليم",
+          "after_handover": "بعد التسليم",
+          "onDateValue": "في <ltr>{date}</ltr>",
+          "constructionStageValue": "عند إنجاز <ltr>{pct}%</ltr> من البناء",
+          "afterHandoverValue": "بعد التسليم بـ <ltr>{months}</ltr> شهرًا"
+        },
+        "moveUp": "نقل لأعلى",
+        "moveDown": "نقل لأسفل",
+        "removeMilestone": "إزالة الدفعة",
+        "addMilestone": "إضافة دفعة",
+        "totalComplete": "المجموع: <ltr>{total}%</ltr>. مجموع الدفعات يساوي <ltr>100%</ltr>.",
+        "totalIncomplete": "المجموع: <ltr>{total}%</ltr>. يجب أن يساوي <ltr>100.00%</ltr> تمامًا قبل حفظ الخطة.",
+        "totalInvalid": "بعض النسب ليست أرقامًا صحيحة ولا تُحتسب.",
+        "save": "حفظ الخطة"
       }
     }
   },

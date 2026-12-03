@@ -2,10 +2,12 @@ import { createPaymentPlanRequestSchema, type PaymentPlan } from '@reih/contract
 import { describe, expect, it } from 'vitest';
 import {
   emptyMilestone,
+  milestoneLabel,
   type MilestoneRow,
   moveRow,
   planDraft,
   planFormSchema,
+  planIssueField,
   planTotal,
   TIMING_FIELD,
 } from './plan-editor';
@@ -250,5 +252,28 @@ describe('plan editor (FR-DAT-07, BR-02)', () => {
     expect(issues({ name: 'P', milestones: [] })).toEqual([
       ['milestones', 'validation.server.empty'],
     ]);
+  });
+
+  it('FR-DAT-07 fields the API refuses land on the same fields of the editor', () => {
+    expect(planIssueField('name')).toBe('name');
+    expect(planIssueField('milestones.0.percentage')).toBe('milestones.0.percentage');
+    expect(planIssueField('milestones.12.dueDate')).toBe('milestones.12.dueDate');
+    expect(planIssueField('milestones.1.monthsAfterHandover')).toBe(
+      'milestones.1.monthsAfterHandover',
+    );
+    // BR-02 total_not_100 and empty name the list itself.
+    expect(planIssueField('milestones')).toBe('milestones.root');
+    for (const path of ['milestones.0', 'milestones.0.seq', 'isDefault', '']) {
+      expect(planIssueField(path), path).toBeNull();
+    }
+  });
+
+  it('FR-LOC-03 a milestone label falls back to the other language', () => {
+    const both = { labelEn: 'On booking', labelAr: 'عند الحجز' };
+    expect(milestoneLabel(both, 'en')).toBe('On booking');
+    expect(milestoneLabel(both, 'ar')).toBe('عند الحجز');
+    // A row stored before labelAr was required has none.
+    expect(milestoneLabel({ labelEn: 'On booking', labelAr: null }, 'ar')).toBe('On booking');
+    expect(milestoneLabel({ labelEn: 'On booking', labelAr: '  ' }, 'ar')).toBe('On booking');
   });
 });

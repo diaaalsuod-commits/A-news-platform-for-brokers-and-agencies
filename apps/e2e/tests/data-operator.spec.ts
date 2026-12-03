@@ -14,6 +14,13 @@ import {
 
 const en = messages.en;
 
+/** A message as the screen shows it: its values filled in and its rich-text tags removed. */
+function shown(message: string, values: Record<string, string | number> = {}): string {
+  return Object.entries(values)
+    .reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), message)
+    .replace(/<\/?[a-z]+>/g, '');
+}
+
 /** A 1×1 PNG made here (D-02): the API judges the type by these bytes. */
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -509,6 +516,103 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(list).not.toContainText(lobby);
   });
 
+  test('FR-DAT-07 BR-02 a plan of 33.33 + 33.33 + 33.34 shows 100.00 and saves; defaults and the refused delete', async () => {
+    const plans = projectCopy.plans;
+    const first = `E2E 33/33/34 ${stamp}`;
+    const second = `E2E Full payment ${stamp}`;
+    const rows = operator.getByRole('table', { name: plans.title }).locator('tbody tr');
+    const editor = operator.getByRole('dialog');
+    const milestone = (n: number) =>
+      editor.getByRole('group', { name: shown(plans.milestone, { n }) });
+    const fillMilestone = async (
+      n: number,
+      labelEn: string,
+      labelAr: string,
+      percentage: string,
+      timing: string,
+    ) => {
+      const row = milestone(n);
+      await row.getByLabel(plans.fields.labelAr).fill(labelAr);
+      await row.getByLabel(plans.fields.labelEn).fill(labelEn);
+      await row.getByLabel(plans.fields.percentage).fill(percentage);
+      await row.getByLabel(plans.fields.timing).selectOption(timing);
+    };
+    const total = (key: 'totalComplete' | 'totalIncomplete', value: string) =>
+      editor.getByText(shown(plans[key], { total: value }));
+    let writes = 0;
+    const countWrites = (request: { method: () => string; url: () => string }) => {
+      if (
+        request.method() === 'POST' &&
+        request.url().endsWith(`/content${projectPath}/payment-plans`)
+      ) {
+        writes += 1;
+      }
+    };
+
+    await operator.goto(`${OPS}/en${projectPath}?tab=plans`);
+    await expect(operator.getByRole('tab', { selected: true })).toHaveText(projectCopy.tabs.plans);
+    await expect(operator.getByText(plans.empty)).toBeVisible();
+
+    await operator.getByRole('button', { name: plans.new }).click();
+    await editor.getByLabel(plans.fields.name).fill(first);
+    await fillMilestone(1, 'On booking', 'عند الحجز', '33.33', 'on_booking');
+    await editor.getByRole('button', { name: plans.addMilestone }).click();
+    await fillMilestone(2, 'Half built', 'نصف البناء', '33.33', 'construction_stage');
+    await milestone(2).getByLabel(plans.fields.constructionPct).fill('50');
+    await editor.getByRole('button', { name: plans.addMilestone }).click();
+    // The live total, in hundredths: 33.33 + 33.33 is 66.66, never 66.66000000000001.
+    await expect(total('totalIncomplete', '66.66')).toBeVisible();
+    await fillMilestone(3, 'On handover', 'عند التسليم', '33.33', 'on_handover');
+    await expect(total('totalIncomplete', '99.99')).toBeVisible();
+
+    // A total other than 100.00 is not sent, and says why.
+    operator.on('request', countWrites);
+    await editor.getByRole('button', { name: plans.save }).click();
+    await expect(editor.getByText(en.validation.server.total_not_100)).toBeVisible();
+    expect(writes).toBe(0);
+
+    await milestone(3).getByLabel(plans.fields.percentage).fill('33.34');
+    await expect(total('totalComplete', '100.00')).toBeVisible();
+    await expect(editor.getByText(en.validation.server.total_not_100)).toBeHidden();
+    await editor.getByRole('button', { name: plans.save }).click();
+    await expect(editor).toBeHidden();
+    expect(writes).toBe(1);
+    operator.off('request', countWrites);
+    await expect(operator.getByText(shown(plans.created, { name: first }))).toBeVisible();
+    // The first plan is the default; its milestones are listed in order with their timing.
+    await expect(rows).toHaveCount(1);
+    await expect(rows.nth(0)).toContainText(plans.default);
+    await expect(rows.nth(0)).toContainText('33.34% On handover');
+    await expect(rows.nth(0)).toContainText(
+      shown(plans.timing.constructionStageValue, { pct: 50 }),
+    );
+
+    await operator.getByRole('button', { name: plans.new }).click();
+    await editor.getByLabel(plans.fields.name).fill(second);
+    await fillMilestone(1, 'In full', 'كامل المبلغ', '100', 'on_booking');
+    await editor.getByRole('button', { name: plans.save }).click();
+    await expect(editor).toBeHidden();
+    await expect(rows).toHaveCount(2);
+    const firstRow = rows.filter({ hasText: first });
+    const secondRow = rows.filter({ hasText: second });
+    await expect(secondRow).not.toContainText(plans.default);
+
+    // The default plan cannot be deleted while another plan exists.
+    await firstRow.getByRole('button', { name: en.content.common.delete }).click();
+    await editor.getByRole('button', { name: en.content.common.delete }).click();
+    await expect(editor.getByText(en.errors.DEFAULT_PLAN_REQUIRED)).toBeVisible();
+    await editor.getByRole('button', { name: en.dialog.cancel }).click();
+    await expect(rows).toHaveCount(2);
+
+    await secondRow.getByRole('button', { name: plans.makeDefault }).click();
+    await expect(operator.getByText(shown(plans.defaultSet, { name: second }))).toBeVisible();
+    await expect(secondRow).toContainText(plans.default);
+    await expect(firstRow).not.toContainText(plans.default);
+    await expect(firstRow.getByRole('button', { name: plans.makeDefault })).toBeVisible();
+    // The default comes first.
+    await expect(rows.nth(0)).toContainText(second);
+  });
+
   test('FR-DAT-04 an archived project is read-only, and Restore makes it an editable draft again', async () => {
     // The Archive button comes with the publish screens (part d); the API archives it here.
     await operator.goto(`${OPS}/en${projectPath}?tab=details`);
@@ -537,6 +641,23 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
       projectCopy.media.upload,
       projectCopy.media.moveUp,
       projectCopy.media.moveDown,
+      en.content.common.edit,
+      en.content.common.delete,
+    ]) {
+      await expect(operator.getByRole('button', { name, exact: true })).toHaveCount(0);
+    }
+    // Payment plans: both plans and the default badge stay; nothing can be created or changed.
+    await operator.getByRole('tab', { name: projectCopy.tabs.plans }).click();
+    await expect(operator).toHaveURL(/\?tab=plans$/);
+    await expect(operator.getByText(projectCopy.plans.readOnly)).toBeVisible();
+    const planRows = operator
+      .getByRole('table', { name: projectCopy.plans.title })
+      .locator('tbody tr');
+    await expect(planRows).toHaveCount(2);
+    await expect(planRows.nth(0)).toContainText(projectCopy.plans.default);
+    for (const name of [
+      projectCopy.plans.new,
+      projectCopy.plans.makeDefault,
       en.content.common.edit,
       en.content.common.delete,
     ]) {
@@ -677,7 +798,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
         operator.getByRole('heading', { name: projects.newTitle, level: 1 }),
       ).toBeVisible();
       await expect(operator.getByText(copy.map.clickHint)).toBeVisible();
-      for (const tab of ['details', 'amenities', 'media'] as const) {
+      for (const tab of ['details', 'amenities', 'media', 'plans'] as const) {
         await operator.goto(`${OPS}/${lang}${projectPath}?tab=${tab}`);
         await expect(operator.getByRole('tab', { selected: true })).toHaveText(projects.tabs[tab]);
         await expect(operator.getByRole('tabpanel')).not.toContainText(copy.state.loading);
@@ -686,27 +807,49 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
             operator.getByRole('button', { name: projects.amenities.save }),
           ).toBeVisible();
         }
+        if (tab === 'media') {
+          // The upload form, the file list, the edit dialog and the delete confirmation.
+          await expect(
+            operator.getByRole('heading', { name: projects.media.uploadTitle }),
+          ).toBeVisible();
+          await expect(operator.getByText(projects.media.dropHint)).toBeVisible();
+          const mediaRow = operator
+            .getByRole('table', { name: projects.media.listTitle })
+            .locator('tbody tr')
+            .first();
+          await expect(mediaRow).toContainText(projects.media.types.image);
+          await mediaRow.getByRole('button', { name: copy.content.common.edit }).click();
+          await expect(
+            operator.getByRole('dialog').getByLabel(projects.media.fields.licenseNote),
+          ).toBeVisible();
+          await operator.keyboard.press('Escape');
+          await mediaRow.getByRole('button', { name: copy.content.common.delete }).click();
+          await expect(
+            operator.getByRole('dialog').getByRole('heading', { name: projects.media.deleteTitle }),
+          ).toBeVisible();
+          await operator.keyboard.press('Escape');
+        }
+        if (tab === 'plans') {
+          // The list with its default badge and timings, and the editor with its live total.
+          const planRow = operator
+            .getByRole('table', { name: projects.plans.title })
+            .locator('tbody tr')
+            .first();
+          await expect(planRow).toContainText(projects.plans.default);
+          await operator.getByRole('button', { name: projects.plans.new }).click();
+          const editor = operator.getByRole('dialog');
+          const first = editor.getByRole('group', {
+            name: shown(projects.plans.milestone, { n: 1 }),
+          });
+          await first.getByLabel(projects.plans.fields.timing).selectOption('after_handover');
+          await expect(first.getByLabel(projects.plans.fields.monthsAfterHandover)).toBeVisible();
+          await expect(
+            editor.getByText(shown(projects.plans.totalIncomplete, { total: '0.00' })),
+          ).toBeVisible();
+          await editor.getByRole('button', { name: copy.dialog.cancel }).click();
+          await expect(editor).toBeHidden();
+        }
       }
-      // Media: the upload form, the file list, the edit dialog and the delete confirmation.
-      await expect(
-        operator.getByRole('heading', { name: projects.media.uploadTitle }),
-      ).toBeVisible();
-      await expect(operator.getByText(projects.media.dropHint)).toBeVisible();
-      const mediaRow = operator
-        .getByRole('table', { name: projects.media.listTitle })
-        .locator('tbody tr')
-        .first();
-      await expect(mediaRow).toContainText(projects.media.types.image);
-      await mediaRow.getByRole('button', { name: copy.content.common.edit }).click();
-      await expect(
-        operator.getByRole('dialog').getByLabel(projects.media.fields.licenseNote),
-      ).toBeVisible();
-      await operator.keyboard.press('Escape');
-      await mediaRow.getByRole('button', { name: copy.content.common.delete }).click();
-      await expect(
-        operator.getByRole('dialog').getByRole('heading', { name: projects.media.deleteTitle }),
-      ).toBeVisible();
-      await operator.keyboard.press('Escape');
     }
     expect(missing).toEqual([]);
   });

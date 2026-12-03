@@ -44,6 +44,7 @@ import { DateTime } from '../parts';
 import { LocationFields } from './location-fields';
 import { DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { MediaTab } from './project-media';
+import { PlansTab } from './project-plans';
 import {
   amenityCheckable,
   asNullableNumber,
@@ -58,8 +59,8 @@ const DEVELOPERS = '/content/developers';
 const AREAS = '/content/areas';
 const REFERENCE = '/content/reference';
 
-/** The editor's tabs; Payment plans and Units join in parts c2c and c2d. */
-const TABS = ['details', 'amenities', 'media'] as const;
+/** The editor's tabs; Units joins in part c2d. */
+const TABS = ['details', 'amenities', 'media', 'plans'] as const;
 type ProjectTab = (typeof TABS)[number];
 
 // ---------------------------------------------------------------- list (FR-DAT-04, UC-05.4)
@@ -316,6 +317,7 @@ function ProjectEditor({ projectId }: { projectId: string }) {
                     {id === 'details' && <ProjectDetailsForm project={project.data} />}
                     {id === 'amenities' && <AmenitiesTab project={project.data} />}
                     {id === 'media' && <MediaTab project={project.data} />}
+                    {id === 'plans' && <PlansTab project={project.data} />}
                   </fieldset>
                 ),
               }))}
