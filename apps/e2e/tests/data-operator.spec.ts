@@ -6,6 +6,8 @@ import {
   failMapStyle,
   MAP_STYLE_URL,
   OPS,
+  PNG,
+  shown,
   switchToArabic,
   useLocalMapStyle,
   useRealMapStyle,
@@ -13,19 +15,6 @@ import {
 } from './support';
 
 const en = messages.en;
-
-/** A message as the screen shows it: its values filled in and its rich-text tags removed. */
-function shown(message: string, values: Record<string, string | number> = {}): string {
-  return Object.entries(values)
-    .reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), message)
-    .replace(/<\/?[a-z]+>/g, '');
-}
-
-/** A 1×1 PNG made here (D-02): the API judges the type by these bytes. */
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-  'base64',
-);
 
 /**
  * P4.4 parts a and b: the Data Operator's developers, sales contacts, areas and projects screens.
@@ -760,14 +749,18 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
   });
 
   test('FR-DAT-04 an archived project is read-only, and Restore makes it an editable draft again', async () => {
-    // The Archive button comes with the publish screens (part d); the API archives it here.
+    // Archived with the header's Archive button, behind its confirmation (FR-DAT-04).
     await operator.goto(`${OPS}/en${projectPath}?tab=details`);
-    const archived = await apiCall(operator, 'post', `/content${projectPath}/archive`);
-    expect(archived.status).toBe(200);
-    expect(archived.body.status).toBe('archived');
+    const header = operator.getByRole('region', { name: en.content.common.status });
+    await header.getByRole('button', { name: projectCopy.actions.archive }).click();
+    await operator
+      .getByRole('dialog', { name: projectCopy.archiveTitle })
+      .getByRole('button', { name: projectCopy.actions.archive })
+      .click();
+    await expect(header.getByText(projectCopy.status.archived, { exact: true })).toBeVisible();
+    await expect(header.getByRole('status')).toHaveText(projectCopy.statusChanged.archived);
 
     await operator.reload();
-    const header = operator.getByRole('region', { name: en.content.common.status });
     await expect(header.getByText(projectCopy.status.archived, { exact: true })).toBeVisible();
     await expect(operator.getByText(projectCopy.archivedNotice)).toBeVisible();
     await expect(operator.getByLabel(en.content.common.nameEn)).toBeDisabled();

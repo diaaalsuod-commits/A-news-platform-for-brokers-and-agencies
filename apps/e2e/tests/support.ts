@@ -7,6 +7,19 @@ export const MAILPIT_API = `${process.env.MAILPIT_URL ?? 'http://localhost:8025'
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 const en = messages.en;
 
+/** A message as the screen shows it: its values filled in and its rich-text tags removed. */
+export function shown(message: string, values: Record<string, string | number> = {}): string {
+  return Object.entries(values)
+    .reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), message)
+    .replace(/<\/?[a-z]+>/g, '');
+}
+
+/** A 1×1 PNG made here (D-02): the API judges the type by these bytes. */
+export const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 /** The password every account activated by the e2e tests gets. */
 export const PASSWORD = 'e2e-password-long-1';
 export const OPS = 'https://ops.localhost';
@@ -109,6 +122,35 @@ export function createPlatformAdmin(): { email: string; password: string } {
   };
 }
 
+/** What e2e:read-project prints: the project as brokers' read model returns it, or null. */
+export interface ReadProjectResult {
+  project: {
+    id: string;
+    nameEn: string;
+    developer: { id: string; nameEn: string };
+    community: { id: string; nameEn: string };
+    lastVerificationSource: string;
+  } | null;
+  media: { id: string; type: string; title: string; mimeType: string }[];
+}
+
+/**
+ * A project through content's ProjectReadModel (published only, BR-08, with licensed media only,
+ * BR-14), by the e2e:read-project command (local stacks only; never an HTTP endpoint).
+ */
+export function readPublishedProject(id: string): ReadProjectResult {
+  const output = execSync(`pnpm --silent --filter @reih/api e2e:read-project --id ${id}`, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const line = output.split('\n').find((entry) => entry.startsWith('E2E_READ_PROJECT '));
+  if (!line) {
+    throw new Error(`e2e:read-project printed no result:\n${output}`);
+  }
+  return JSON.parse(line.slice('E2E_READ_PROJECT '.length)) as ReadProjectResult;
+}
+
 /**
  * A fresh, active Data Operator through the real invitation flow (FR-ADM-03): a new Platform
  * Admin invites them on the Staff screen, and they activate from the Mailpit email and log in to
@@ -133,9 +175,8 @@ export async function createDataOperator(
 }
 
 /**
- * A state-changing API call with this page's session and a CSRF token, for a step whose button
- * comes in a later part (archiving a project arrives with the publish screens, P4.4 part d) or
- * for Platform Admin set-up the test does not exercise.
+ * A state-changing API call with this page's session and a CSRF token, for set-up a test does not
+ * exercise on its screen (the Platform Admin's reference data, or projects to fill a list).
  */
 export async function apiCall(
   page: Page,
