@@ -35,7 +35,7 @@ import {
   useFieldErrorText,
   useZodForm,
 } from '../../forms';
-import { Ltr, richTags } from '../../text';
+import { Ltr, ltrMarkup, richTags } from '../../text';
 import {
   checkMediaFile,
   formatBytes,
@@ -194,7 +194,7 @@ function MediaUploadForm({ path }: { path: string }) {
           <TextField
             label={t('fields.displayOrder')}
             inputMode="numeric"
-            hint={t('displayOrderHint')}
+            hint={t.rich('displayOrderHint', richTags)}
             error={fieldError(errors.displayOrder?.message)}
             {...form.register('displayOrder')}
           />
@@ -244,7 +244,8 @@ function MediaUploadForm({ path }: { path: string }) {
               />
               <p id={`${fileId}-hint`} className="reih-hint">
                 {t.rich('fileHint', {
-                  types: t(`fileTypes.${type}`),
+                  // The Arabic list has its own <ltr> tags, and a value of t.rich must be text.
+                  types: t.markup(`fileTypes.${type}`, ltrMarkup),
                   max: formatBytes(MEDIA_MAX_BYTES[type]),
                   ...richTags,
                 })}
@@ -511,7 +512,7 @@ function MediaEditForm({
         inputMode="numeric"
         required
         aria-required="true"
-        hint={t('displayOrderHint')}
+        hint={t.rich('displayOrderHint', richTags)}
         error={fieldError(errors.displayOrder?.message)}
         {...form.form.register('displayOrder')}
       />

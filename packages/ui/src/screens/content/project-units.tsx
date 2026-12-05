@@ -292,7 +292,7 @@ function PriceCell({ path, unit, readOnly }: { path: string; unit: Unit; readOnl
   const save = async () => {
     const action = inlinePriceAction(text, unit.priceAed);
     if (action.kind === 'invalid') {
-      setProblem(t('priceInvalid'));
+      setProblem(t.rich('priceInvalid', richTags));
       return;
     }
     if (action.kind === 'cannotClear') {
@@ -461,9 +461,10 @@ function UnitHistory({ path }: { path: string }) {
       header: t('history.change'),
       cell: (entry) => (
         <>
-          {value(entry, entry.oldValue)} <span aria-hidden="true">→</span>
+          {/* Each value in its own span: two prices are both keyed "ltr0" by t.rich. */}
+          <span>{value(entry, entry.oldValue)}</span> <span aria-hidden="true">→</span>
           <span className="reih-visually-hidden">{t('history.to')}</span>{' '}
-          {value(entry, entry.newValue)}
+          <span>{value(entry, entry.newValue)}</span>
         </>
       ),
     },
@@ -625,7 +626,7 @@ function UnitForm({
           dir="ltr"
           required
           aria-required="true"
-          hint={t('decimalHint')}
+          hint={t.rich('decimalHint', richTags)}
           error={fieldError(errors.internalAreaSqm?.message)}
           {...register('internalAreaSqm')}
         />
@@ -633,7 +634,7 @@ function UnitForm({
           label={t('fields.totalAreaSqm')}
           inputMode="decimal"
           dir="ltr"
-          hint={t('decimalHint')}
+          hint={t.rich('decimalHint', richTags)}
           error={fieldError(errors.totalAreaSqm?.message)}
           {...register('totalAreaSqm')}
         />
@@ -641,7 +642,7 @@ function UnitForm({
           label={t('fields.priceAed')}
           inputMode="decimal"
           dir="ltr"
-          hint={t('priceHint')}
+          hint={t.rich('priceHint', richTags)}
           error={fieldError(errors.priceAed?.message)}
           {...register('priceAed')}
         />

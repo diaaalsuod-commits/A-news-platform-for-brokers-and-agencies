@@ -46,11 +46,21 @@ export async function activateAndLogIn(browser: Browser, email: string): Promise
   return page;
 }
 
-/** Collects every message next-intl could not find, from the browser console. */
+/**
+ * Collects, from the browser console, every message next-intl could not find or format (a tagged
+ * message shown with t() instead of t.rich logs FORMATTING_ERROR and puts its key on the screen)
+ * and React's duplicate-key warning (two t.rich results side by side both use "ltr0").
+ */
 export function watchMissingMessages(page: Page): string[] {
   const missing: string[] = [];
   page.on('console', (message) => {
-    if (/MISSING_MESSAGE|INSUFFICIENT_PATH/.test(message.text())) missing.push(message.text());
+    if (
+      /MISSING_MESSAGE|INSUFFICIENT_PATH|FORMATTING_ERROR|two children with the same key/.test(
+        message.text(),
+      )
+    ) {
+      missing.push(message.text());
+    }
   });
   return missing;
 }

@@ -153,7 +153,7 @@ export function PlansTab({ project }: { project: Project }) {
         <p className="reih-hint">{t('readOnly')}</p>
       ) : (
         <>
-          <p className="reih-hint">{t('hint')}</p>
+          <p className="reih-hint">{t.rich('hint', richTags)}</p>
           <div className="reih-actions">
             <button type="button" className="reih-primary" onClick={() => setEditing('new')}>
               {t('new')}
@@ -307,7 +307,7 @@ function PlanEditor({
           maxLength={120}
           required
           aria-required="true"
-          hint={t('nameHint')}
+          hint={t.rich('nameHint', richTags)}
           error={fieldError(errors.name?.message)}
           {...register('name')}
         />
@@ -346,7 +346,7 @@ function PlanEditor({
                   dir="ltr"
                   required
                   aria-required="true"
-                  hint={t('percentageHint')}
+                  hint={t.rich('percentageHint', richTags)}
                   error={fieldError(rowErrors?.percentage?.message)}
                   {...register(`milestones.${index}.percentage`)}
                 />
