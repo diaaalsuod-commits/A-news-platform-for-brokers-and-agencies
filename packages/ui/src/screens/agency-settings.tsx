@@ -124,57 +124,63 @@ function BrandingEditor({ branding }: { branding: Branding }) {
   );
 
   return (
-    <div className="reih-two-columns">
-      <section className="reih-card" aria-labelledby="branding-form-title">
+    <div className="reih-split">
+      <section className="reih-card reih-split-wide" aria-labelledby="branding-form-title">
         <h2 id="branding-form-title">{t('title')}</h2>
         {branding.isDefault && <p className="reih-hint">{t('defaultHint')}</p>}
         <ApiForm api={form} submitLabel={t('save')} pendingLabel={tDialog('working')}>
-          <TextField
-            label={t('marketingName')}
-            error={fieldError(errors.marketingName?.message)}
-            {...form.form.register('marketingName')}
-          />
-          {colorField('primaryColor', t('primaryColor'))}
-          {colorField('secondaryColor', t('secondaryColor'))}
-          <TextField
-            label={t('phone')}
-            type="tel"
-            dir="ltr"
-            hint={t.rich('phoneHint', richTags)}
-            error={fieldError(errors.phone?.message)}
-            {...form.form.register('phone')}
-          />
-          <TextField
-            label={t('email')}
-            type="email"
-            dir="ltr"
-            error={fieldError(errors.email?.message)}
-            {...form.form.register('email')}
-          />
-          <TextField
-            label={t('website')}
-            type="url"
-            dir="ltr"
-            hint={t('websiteHint')}
-            error={fieldError(errors.website?.message)}
-            {...form.form.register('website')}
-          />
-          <TextField
-            label={t('address')}
-            error={fieldError(errors.address?.message)}
-            {...form.form.register('address')}
-          />
-          <TextField
-            label={t('orn')}
-            dir="ltr"
-            inputMode="numeric"
-            hint={t('ornHint')}
-            error={fieldError(errors.orn?.message)}
-            {...form.form.register('orn')}
-          />
+          <div className="reih-form-grid" data-columns="2">
+            <div className="reih-span-all">
+              <TextField
+                label={t('marketingName')}
+                error={fieldError(errors.marketingName?.message)}
+                {...form.form.register('marketingName')}
+              />
+            </div>
+            {colorField('primaryColor', t('primaryColor'))}
+            {colorField('secondaryColor', t('secondaryColor'))}
+            <TextField
+              label={t('phone')}
+              type="tel"
+              dir="ltr"
+              hint={t.rich('phoneHint', richTags)}
+              error={fieldError(errors.phone?.message)}
+              {...form.form.register('phone')}
+            />
+            <TextField
+              label={t('email')}
+              type="email"
+              dir="ltr"
+              error={fieldError(errors.email?.message)}
+              {...form.form.register('email')}
+            />
+            <TextField
+              label={t('website')}
+              type="url"
+              dir="ltr"
+              hint={t('websiteHint')}
+              error={fieldError(errors.website?.message)}
+              {...form.form.register('website')}
+            />
+            <TextField
+              label={t('orn')}
+              dir="ltr"
+              inputMode="numeric"
+              hint={t('ornHint')}
+              error={fieldError(errors.orn?.message)}
+              {...form.form.register('orn')}
+            />
+            <div className="reih-span-all">
+              <TextField
+                label={t('address')}
+                error={fieldError(errors.address?.message)}
+                {...form.form.register('address')}
+              />
+            </div>
+          </div>
         </ApiForm>
       </section>
-      <div className="reih-stack">
+      <div className="reih-split-narrow reih-stack">
         <section className="reih-card" aria-labelledby="branding-preview-title">
           <h2 id="branding-preview-title">{t('preview')}</h2>
           <BrandPreview
@@ -270,7 +276,9 @@ function MembersTab({ meId }: { meId: string }) {
   const api = useApi();
   return (
     <section aria-labelledby="members-title">
-      <h2 id="members-title">{t('title')}</h2>
+      <h2 id="members-title" className="reih-visually-hidden">
+        {t('title')}
+      </h2>
       <p className="reih-hint">{t('lastAdminHint')}</p>
       <AccountsTable<Member>
         caption={t('title')}
@@ -317,41 +325,45 @@ function InvitationsTab() {
       <section className="reih-card" aria-labelledby="invite-title">
         <h2 id="invite-title">{t('title')}</h2>
         <ApiForm api={form} submitLabel={t('submit')} pendingLabel={tDialog('working')}>
-          <TextField
-            label={tInv('columns.email')}
-            type="email"
-            dir="ltr"
-            autoComplete="off"
-            error={fieldError(errors.email?.message)}
-            {...form.form.register('email')}
-          />
-          <SelectField
-            label={tInv('columns.role')}
-            error={fieldError(errors.role?.message)}
-            {...form.form.register('role')}
-          >
-            {memberRoleValues.map((role) => (
-              <option key={role} value={role}>
-                {tRoles(role)}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField
-            label={tInv('language')}
-            hint={tInv('languageHint')}
-            {...form.form.register('language', { setValueAs: (value) => value || undefined })}
-          >
-            <option value="">{tInv('languageDefault')}</option>
-            {langCodeValues.map((code) => (
-              <option key={code} value={code}>
-                {tCommon(`languageName.${code}`)}
-              </option>
-            ))}
-          </SelectField>
+          <div className="reih-form-grid">
+            <TextField
+              label={tInv('columns.email')}
+              type="email"
+              dir="ltr"
+              autoComplete="off"
+              error={fieldError(errors.email?.message)}
+              {...form.form.register('email')}
+            />
+            <SelectField
+              label={tInv('columns.role')}
+              error={fieldError(errors.role?.message)}
+              {...form.form.register('role')}
+            >
+              {memberRoleValues.map((role) => (
+                <option key={role} value={role}>
+                  {tRoles(role)}
+                </option>
+              ))}
+            </SelectField>
+            <SelectField
+              label={tInv('language')}
+              hint={tInv('languageHint')}
+              {...form.form.register('language', { setValueAs: (value) => value || undefined })}
+            >
+              <option value="">{tInv('languageDefault')}</option>
+              {langCodeValues.map((code) => (
+                <option key={code} value={code}>
+                  {tCommon(`languageName.${code}`)}
+                </option>
+              ))}
+            </SelectField>
+          </div>
         </ApiForm>
       </section>
-      <section className="reih-card" aria-labelledby="pending-title">
-        <h2 id="pending-title">{t('pending')}</h2>
+      <section aria-labelledby="pending-title">
+        <h2 id="pending-title" className="reih-visually-hidden">
+          {t('pending')}
+        </h2>
         <InvitationsTable
           caption={t('pending')}
           listPath="/agency/invitations"
