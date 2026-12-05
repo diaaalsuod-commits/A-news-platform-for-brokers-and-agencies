@@ -18,7 +18,7 @@ import {
 } from '../forms';
 import { isFinalLinkRefusal, useLinkToken } from '../link-token';
 import { Link } from '../navigation';
-import { LoadState, PageFrame, PublicHeader } from '../shell';
+import { LoadState, PublicFrame } from '../shell';
 import { richTags } from '../text';
 
 /** FR-ACC-01: the password rule of packages/contracts, typed twice, and the terms accepted. */
@@ -181,14 +181,14 @@ export function ActivateScreen() {
   }
 
   return (
-    <PageFrame header={<PublicHeader />}>
-      <section className="reih-card reih-narrow" aria-labelledby="activate-title">
+    <PublicFrame aside>
+      <section className="reih-auth-form" aria-labelledby="activate-title">
         <h1 id="activate-title">{t('title')}</h1>
         {body}
         <p>
           <Link href="/login">{tForgot('backToLogin')}</Link>
         </p>
       </section>
-    </PageFrame>
+    </PublicFrame>
   );
 }

@@ -43,11 +43,15 @@ export function ProfileScreen() {
       {(me) => (
         <>
           <h1>{t('title')}</h1>
-          <div className="reih-stack">
-            <ProfileDetails me={me} />
-            <PhotoSection me={me} />
-            <PreferencesSection me={me} />
-            <PasswordSection />
+          <div className="reih-split">
+            <div className="reih-split-wide reih-stack">
+              <ProfileDetails me={me} />
+              <PhotoSection me={me} />
+            </div>
+            <div className="reih-split-narrow reih-stack">
+              <PreferencesSection me={me} />
+              <PasswordSection />
+            </div>
           </div>
         </>
       )}
@@ -118,43 +122,45 @@ function ProfileDetails({ me }: { me: MeResponse }) {
         <FormMessage tone="error">{errorText(result.error)}</FormMessage>
       )}
       <form onSubmit={onSubmit} noValidate className="reih-form">
-        <TextField
-          label={t('fullName')}
-          autoComplete="name"
-          error={fieldError(errors.fullName?.message)}
-          {...form.register('fullName')}
-        />
-        <TextField
-          label={t('mobile')}
-          type="tel"
-          dir="ltr"
-          autoComplete="tel"
-          hint={phoneHint}
-          error={fieldError(errors.mobile?.message)}
-          {...form.register('mobile')}
-        />
-        <TextField
-          label={t('whatsapp')}
-          type="tel"
-          dir="ltr"
-          hint={phoneHint}
-          error={fieldError(errors.whatsapp?.message)}
-          {...form.register('whatsapp')}
-        />
-        <TextField
-          label={t('jobTitle')}
-          autoComplete="organization-title"
-          hint={t('optional')}
-          error={fieldError(errors.jobTitle?.message)}
-          {...form.register('jobTitle')}
-        />
-        <TextField
-          label={t.rich('brn', richTags)}
-          dir="ltr"
-          hint={t('optional')}
-          error={fieldError(errors.brn?.message)}
-          {...form.register('brn')}
-        />
+        <div className="reih-form-grid">
+          <TextField
+            label={t('fullName')}
+            autoComplete="name"
+            error={fieldError(errors.fullName?.message)}
+            {...form.register('fullName')}
+          />
+          <TextField
+            label={t('mobile')}
+            type="tel"
+            dir="ltr"
+            autoComplete="tel"
+            hint={phoneHint}
+            error={fieldError(errors.mobile?.message)}
+            {...form.register('mobile')}
+          />
+          <TextField
+            label={t('whatsapp')}
+            type="tel"
+            dir="ltr"
+            hint={phoneHint}
+            error={fieldError(errors.whatsapp?.message)}
+            {...form.register('whatsapp')}
+          />
+          <TextField
+            label={t('jobTitle')}
+            autoComplete="organization-title"
+            hint={t('optional')}
+            error={fieldError(errors.jobTitle?.message)}
+            {...form.register('jobTitle')}
+          />
+          <TextField
+            label={t.rich('brn', richTags)}
+            dir="ltr"
+            hint={t('optional')}
+            error={fieldError(errors.brn?.message)}
+            {...form.register('brn')}
+          />
+        </div>
         <SubmitButton pending={isSubmitting} label={t('submit')} pendingLabel={t('submitting')} />
       </form>
     </section>

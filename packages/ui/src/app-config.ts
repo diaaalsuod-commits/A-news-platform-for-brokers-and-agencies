@@ -34,12 +34,13 @@ const NAV_ITEMS: Record<AppKind, readonly NavItem[]> = {
   ],
   ops: [
     { href: '/', label: 'home', roles: ['data_operator', 'platform_admin'] },
-    // FR-DAT-01 to FR-DAT-10: Data Operator content screens (P4.4).
-    { href: '/projects', label: 'projects', roles: ['data_operator'] },
-    { href: '/needs-verification', label: 'needsVerification', roles: ['data_operator'] },
+    // FR-DAT-01 to FR-DAT-10: Data Operator content screens (P4.4), in the order of the
+    // reference sidebar (docs/design/ui/15-developers.html).
     { href: '/developers', label: 'developers', roles: ['data_operator'] },
     { href: '/sales-contacts', label: 'salesContacts', roles: ['data_operator'] },
     { href: '/areas', label: 'areas', roles: ['data_operator'] },
+    { href: '/projects', label: 'projects', roles: ['data_operator'] },
+    { href: '/needs-verification', label: 'needsVerification', roles: ['data_operator'] },
     // FR-ADM-01 to FR-ADM-06: Platform Admin screens.
     { href: '/agencies', label: 'agencies', roles: ['platform_admin'] },
     { href: '/staff', label: 'staff', roles: ['platform_admin'] },

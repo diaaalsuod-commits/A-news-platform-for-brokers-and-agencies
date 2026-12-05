@@ -186,25 +186,6 @@ button[aria-busy='true'] {
   color: var(--danger);
 }
 
-.reih-page {
-  max-width: 40rem;
-  margin-inline: auto;
-  padding: 2rem 1rem;
-}
-
-.reih-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-end: 1.5rem;
-}
-
-.reih-header h1 {
-  margin: 0;
-}
-
 /* A panel (reference: .panel.pad). */
 .reih-card {
   padding: 18px 20px;
@@ -240,9 +221,320 @@ main:focus {
 }
 
 .reih-app-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   font-size: 18px;
   font-weight: 700;
+}
+
+/* The REIH mark (reference: .logo i). */
+.reih-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-ctl);
+  background: var(--teal);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reih-small {
+  font-size: 13px;
+}
+
+/* Pages before a login (reference 01 to 03): the form column, with the navy panel on log in and
+   activation. The panel moves under the form on a narrow screen. */
+.reih-auth {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+}
+
+.reih-auth-column {
+  display: flex;
+  flex: 1 1 520px;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 48px 24px;
+}
+
+.reih-auth[data-aside='true'] .reih-auth-column {
+  justify-content: center;
+}
+
+.reih-auth-header,
+.reih-auth-column > main {
+  width: 100%;
+  max-width: 440px;
+}
+
+.reih-auth:not([data-aside='true']) .reih-auth-header,
+.reih-auth:not([data-aside='true']) .reih-auth-column > main {
+  max-width: 520px;
+}
+
+.reih-auth-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reih-auth-form h1 {
+  margin-block: 8px 16px;
+  font-size: 30px;
+}
+
+.reih-auth-form > p {
+  margin-block: 12px 0;
+}
+
+.reih-auth-aside {
+  display: flex;
+  flex: 1 1 520px;
+  align-items: center;
+  padding: 64px 72px;
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.reih-auth-aside > div {
+  max-width: 520px;
+}
+
+.reih-auth-headline {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.reih-auth-points {
+  display: grid;
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #e5e7eb;
+  font-size: 16px;
+}
+
+.reih-auth-points li::before {
+  content: '\2713';
+  /* Decorative: an empty alternative text keeps screen readers from reading "check mark". */
+  content: '\2713' / '';
+  margin-inline-end: 0.5em;
+}
+
+.reih-auth-note {
+  margin: 32px 0 0;
+  color: var(--navy-mute);
+}
+
+/* Operations Dashboard (reference 15): the navy sidebar and the content beside it. */
+.reih-ops {
+  display: flex;
+  min-height: 100vh;
+}
+
+.reih-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 0 256px;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 2px;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 20px 12px;
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.reih-side .reih-app-title {
+  padding: 0 8px 22px;
+  font-size: 16px;
+}
+
+.reih-side .reih-mark {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+
+.reih-side .reih-nav {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.reih-side .reih-nav a {
+  padding: 10px 12px;
+  border-radius: var(--r-ctl);
+  color: #e5e7eb;
+  font-size: 15px;
+}
+
+.reih-side .reih-nav a:hover {
+  background: var(--navy-2);
+  text-decoration: none;
+}
+
+.reih-side .reih-nav a[aria-current='page'] {
+  background: var(--navy-2);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* The teal ring is hard to see on navy: white inside the sidebar (NFR-14). */
+.reih-side :focus-visible {
+  outline-color: #ffffff;
+}
+
+.reih-side-foot {
+  display: grid;
+  gap: 12px;
+  margin-block-start: auto;
+  padding: 14px 8px 0;
+  border-block-start: 1px solid var(--navy-2);
+}
+
+.reih-who {
+  display: grid;
+  margin: 0;
+  color: var(--navy-mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.reih-who bdi {
+  color: #ffffff;
+}
+
+.reih-side button {
+  border-color: var(--navy-mute);
+  background: transparent;
+  color: #ffffff;
+}
+
+.reih-side button:hover:not(:disabled) {
+  background: var(--navy-2);
+}
+
+.reih-main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px;
+}
+
+.reih-main-inner {
+  max-width: 1400px;
+}
+
+.reih-main-inner > h1:first-child {
+  margin-block: 0 18px;
+}
+
+@media (max-width: 900px) {
+  /* The sidebar stacks above the content; navigation never disappears. */
+  .reih-ops {
+    flex-direction: column;
+  }
+
+  .reih-side {
+    position: static;
+    flex: none;
+    height: auto;
+  }
+
+  .reih-side .reih-nav {
+    flex-flow: row wrap;
+  }
+
+  .reih-main {
+    padding: 16px;
+  }
+}
+
+/* Broker Web App (reference 04): the top bar above a centred page. */
+.reih-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.reih-topbar .reih-nav {
+  gap: 4px;
+}
+
+.reih-topbar .reih-nav a {
+  padding: 8px 12px;
+  border-radius: var(--r-ctl);
+  color: var(--ink);
+}
+
+.reih-topbar .reih-nav a[aria-current='page'] {
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+
+.reih-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  margin-inline-start: auto;
+  line-height: 1.25;
+}
+
+.reih-user > span:last-child {
+  display: grid;
+}
+
+.reih-user-name {
+  font-weight: 600;
+}
+
+.reih-user-role {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.reih-page {
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: 22px 24px;
+}
+
+/* Two columns that wrap on a narrow screen (reference: .split). */
+.reih-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.reih-split-wide {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.reih-split-narrow {
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
 .reih-nav,
@@ -427,7 +719,7 @@ input[type='radio'] {
 /* ---------------------------------------------------------------- admin screens (P3.3) */
 
 .reih-page[data-wide='true'] {
-  max-width: 72rem;
+  max-width: 1400px;
 }
 
 .reih-visually-hidden {
@@ -990,6 +1282,7 @@ input[type='radio'] {
 .reih-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-items: start;
   gap: 14px 16px;
 }
 

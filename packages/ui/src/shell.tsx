@@ -18,81 +18,212 @@ import {
 import { ApiError } from './api/errors';
 import { withLocale } from './api/safe-next';
 import { navItemsFor, servesRole } from './app-config';
-import { Link } from './navigation';
+import { localName } from './names';
+import { Link, usePathname } from './navigation';
+import { richTags } from './text';
 
-/** Every page: a skip link, a header and the main landmark (NFR-14). */
-export function PageFrame({
-  header,
-  children,
-  wide = false,
-}: {
-  header: ReactNode;
-  children: ReactNode;
-  /** Tables and admin screens use the full width. */
-  wide?: boolean;
-}) {
+/** First on every page: a link that skips to the main landmark (NFR-14). */
+function SkipLink() {
   const t = useTranslations('nav');
   return (
+    <a href="#main" className="reih-skip-link">
+      {t('skipToContent')}
+    </a>
+  );
+}
+
+/** The REIH mark next to the app title; decorative, the title says the name. */
+function AppTitle() {
+  const app = useApp();
+  const t = useTranslations(app === 'broker' ? 'broker' : 'ops');
+  return (
+    <p className="reih-app-title">
+      <span className="reih-mark" aria-hidden="true">
+        RE
+      </span>
+      {t('title')}
+    </p>
+  );
+}
+
+/**
+ * The pages anyone may open: the app title and the language switch above the form. Log in and
+ * activation add the navy panel beside it (reference files 01 and 02).
+ */
+export function PublicFrame({
+  children,
+  aside = false,
+}: {
+  children: ReactNode;
+  /** The panel that says what the platform is for. */
+  aside?: boolean;
+}) {
+  return (
     <>
-      <a href="#main" className="reih-skip-link">
-        {t('skipToContent')}
-      </a>
-      <div className="reih-page" data-wide={wide ? 'true' : undefined}>
-        {header}
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
+      <SkipLink />
+      <div className="reih-auth" data-aside={aside ? 'true' : undefined}>
+        <div className="reih-auth-column">
+          <header className="reih-auth-header">
+            <AppTitle />
+            <LanguageSwitch />
+          </header>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+        </div>
+        {aside && <AuthAside />}
       </div>
     </>
   );
 }
 
-function AppTitle() {
-  const app = useApp();
-  const t = useTranslations(app === 'broker' ? 'broker' : 'ops');
-  return <p className="reih-app-title">{t('title')}</p>;
-}
-
-/** Header of the pages anyone may open. */
-export function PublicHeader() {
+function AuthAside() {
+  const t = useTranslations('auth.aside');
   return (
-    <header className="reih-header">
-      <AppTitle />
-      <LanguageSwitch />
-    </header>
+    <aside className="reih-auth-aside">
+      <div>
+        <p className="reih-auth-headline">{t('headline')}</p>
+        <ul className="reih-auth-points">
+          <li>{t('search')}</li>
+          <li>{t('units')}</li>
+          <li>{t.rich('catalogs', richTags)}</li>
+        </ul>
+        <p className="reih-auth-note">{t('note')}</p>
+      </div>
+    </aside>
   );
 }
 
-/** Header of the pages behind a login, with the links the user's role may use (FR-ACC-04). */
-export function AppHeader({ role }: { role: UserRole }) {
+/** The links the user's role may use (FR-ACC-04); the current screen's link is marked. */
+function MainNav({ role }: { role: UserRole }) {
   const t = useTranslations('nav');
   const app = useApp();
+  const pathname = usePathname();
+  const isCurrent = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+  return (
+    <nav aria-label={t('main')} className="reih-nav">
+      {navItemsFor(app, role).map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={isCurrent(item.href) ? 'page' : undefined}
+        >
+          {t(item.label)}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function LogoutButton() {
+  const t = useTranslations('nav');
   const logout = useLogout();
   const [leaving, setLeaving] = useState(false);
   return (
-    <header className="reih-header">
-      <AppTitle />
-      <nav aria-label={t('main')} className="reih-nav">
-        {navItemsFor(app, role).map((item) => (
-          <Link key={item.href} href={item.href}>
-            {t(item.label)}
-          </Link>
-        ))}
-      </nav>
-      <div className="reih-header-actions">
-        <LanguageSwitch />
-        <button
-          type="button"
-          disabled={leaving}
-          onClick={() => {
-            setLeaving(true);
-            void logout().finally(() => setLeaving(false));
-          }}
-        >
-          {leaving ? t('loggingOut') : t('logout')}
-        </button>
+    <button
+      type="button"
+      disabled={leaving}
+      onClick={() => {
+        setLeaving(true);
+        void logout().finally(() => setLeaving(false));
+      }}
+    >
+      {leaving ? t('loggingOut') : t('logout')}
+    </button>
+  );
+}
+
+/** The user's name, or the email while no name is saved. */
+const displayName = (me: MeResponse) => me.user.fullName?.trim() || me.user.email;
+
+/** Initials instead of a photo: no endpoint serves another member's photo yet (P3.3). */
+export function Avatar({ name, email }: { name: string | null; email: string }) {
+  const source = (name ?? email).trim();
+  const initials = source
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? '')
+    .join('')
+    .toUpperCase();
+  return (
+    <span className="reih-avatar" aria-hidden="true">
+      {initials}
+    </span>
+  );
+}
+
+/**
+ * The pages behind a login. The Operations Dashboard has a navy sidebar with the links, the user
+ * and the language switch (reference file 15); the Broker Web App has a top bar (reference 04).
+ */
+function AppFrame({ me, wide, children }: { me: MeResponse; wide: boolean; children: ReactNode }) {
+  const app = useApp();
+  const locale = useLocale();
+  const tRoles = useTranslations('roles');
+  const name = displayName(me);
+  const role = tRoles(me.role);
+
+  if (app === 'ops') {
+    return (
+      <>
+        <SkipLink />
+        <div className="reih-ops">
+          <header className="reih-side">
+            <AppTitle />
+            <MainNav role={me.role} />
+            <div className="reih-side-foot">
+              <p className="reih-who">
+                <bdi>{name}</bdi>
+                <span>{role}</span>
+              </p>
+              <div className="reih-header-actions">
+                <LanguageSwitch />
+                <LogoutButton />
+              </div>
+            </div>
+          </header>
+          <main id="main" tabIndex={-1} className="reih-main">
+            <div className="reih-main-inner">{children}</div>
+          </main>
+        </div>
+      </>
+    );
+  }
+
+  const agency = me.agency ? localName(me.agency, locale) : '';
+  return (
+    <>
+      <SkipLink />
+      <header className="reih-topbar">
+        <AppTitle />
+        <MainNav role={me.role} />
+        <p className="reih-user">
+          <Avatar name={me.user.fullName} email={me.user.email} />
+          <span>
+            <bdi className="reih-user-name">{name}</bdi>
+            <span className="reih-user-role">
+              {agency ? (
+                <>
+                  <bdi>{agency}</bdi> · {role}
+                </>
+              ) : (
+                role
+              )}
+            </span>
+          </span>
+        </p>
+        <div className="reih-header-actions">
+          <LanguageSwitch />
+          <LogoutButton />
+        </div>
+      </header>
+      <div className="reih-page" data-wide={wide ? 'true' : undefined}>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
       </div>
-    </header>
+    </>
   );
 }
 
@@ -237,28 +368,28 @@ export function AuthGate({
 
   if (me.isPending || wrongApp || wrongLanguage) {
     return (
-      <PageFrame header={<PublicHeader />}>
+      <PublicFrame>
         <p role="status" className="reih-muted">
           {t('checkingSession')}
         </p>
-      </PageFrame>
+      </PublicFrame>
     );
   }
   if (me.isError) {
     return (
-      <PageFrame header={<PublicHeader />}>
+      <PublicFrame>
         <div role="alert" className="reih-alert" data-tone="error">
           <p>{errorText(me.error)}</p>
           <button type="button" onClick={() => void me.refetch()}>
             {t('retry')}
           </button>
         </div>
-      </PageFrame>
+      </PublicFrame>
     );
   }
   const allowed = roles === undefined || roles.includes(me.data.role);
   return (
-    <PageFrame header={<AppHeader role={me.data.role} />} wide={wide}>
+    <AppFrame me={me.data} wide={wide}>
       {allowed ? (
         children(me.data)
       ) : (
@@ -266,6 +397,6 @@ export function AuthGate({
           <p>{errorText(new ApiError('FORBIDDEN', 403))}</p>
         </div>
       )}
-    </PageFrame>
+    </AppFrame>
   );
 }

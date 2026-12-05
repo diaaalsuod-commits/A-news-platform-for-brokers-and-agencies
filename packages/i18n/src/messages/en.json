@@ -185,7 +185,15 @@
       "submitting": "Logging in…",
       "forgot": "Forgot your password?",
       "activated": "Your account is active. You can log in now.",
-      "reset": "Your password was changed. Log in with the new password."
+      "reset": "Your password was changed. Log in with the new password.",
+      "invitationOnly": "Accounts are created by invitation only. Ask your Agency Admin."
+    },
+    "aside": {
+      "headline": "UAE off-plan projects on one map, and a catalog in your agency's brand in minutes.",
+      "search": "Search and filter by area, developer, price and handover.",
+      "units": "Units, prices and payment plans, with the date and source of the last check.",
+      "catalogs": "<ltr>PDF</ltr> catalogs in Arabic or English with your agency's logo.",
+      "note": "For brokers and agencies only. No sales, bookings or payments happen on the platform."
     },
     "forgot": {
       "title": "Forgot password",

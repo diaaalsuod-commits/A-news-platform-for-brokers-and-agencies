@@ -27,7 +27,7 @@ import {
   useZodForm,
 } from '../forms';
 import { Link } from '../navigation';
-import { PageFrame, PublicHeader } from '../shell';
+import { PublicFrame } from '../shell';
 
 export interface LoginScreenProps {
   /** ?next=: checked by safeNextPath, otherwise the role's home. */
@@ -90,8 +90,8 @@ export function LoginScreen({ next, done }: LoginScreenProps) {
   });
 
   return (
-    <PageFrame header={<PublicHeader />}>
-      <section className="reih-card reih-narrow" aria-labelledby="login-title">
+    <PublicFrame aside>
+      <section className="reih-auth-form" aria-labelledby="login-title">
         <h1 id="login-title">{t('title')}</h1>
         {done === 'activated' && <FormMessage tone="success">{t('activated')}</FormMessage>}
         {done === 'reset' && <FormMessage tone="success">{t('reset')}</FormMessage>}
@@ -118,7 +118,8 @@ export function LoginScreen({ next, done }: LoginScreenProps) {
         <p>
           <Link href="/forgot-password">{t('forgot')}</Link>
         </p>
+        <p className="reih-muted reih-small">{t('invitationOnly')}</p>
       </section>
-    </PageFrame>
+    </PublicFrame>
   );
 }

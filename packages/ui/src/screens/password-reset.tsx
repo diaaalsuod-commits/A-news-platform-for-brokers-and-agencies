@@ -16,7 +16,7 @@ import {
 } from '../forms';
 import { isFinalLinkRefusal, useLinkToken } from '../link-token';
 import { Link } from '../navigation';
-import { PageFrame, PublicHeader } from '../shell';
+import { PublicFrame } from '../shell';
 import { richTags } from '../text';
 
 /** FR-ACC-03: asks for a reset link. The answer is the same for every email. */
@@ -41,7 +41,7 @@ export function ForgotPasswordScreen() {
   });
 
   return (
-    <PageFrame header={<PublicHeader />}>
+    <PublicFrame>
       <section className="reih-card reih-narrow" aria-labelledby="forgot-title">
         <h1 id="forgot-title">{t('title')}</h1>
         {sent ? (
@@ -72,7 +72,7 @@ export function ForgotPasswordScreen() {
           <Link href="/login">{t('backToLogin')}</Link>
         </p>
       </section>
-    </PageFrame>
+    </PublicFrame>
   );
 }
 
@@ -116,7 +116,7 @@ export function ResetPasswordScreen() {
   const linkFailed = isFinalLinkRefusal(failure);
 
   return (
-    <PageFrame header={<PublicHeader />}>
+    <PublicFrame>
       <section className="reih-card reih-narrow" aria-labelledby="reset-title">
         <h1 id="reset-title">{t('title')}</h1>
         {!link.ready ? null : link.token === null ? (
@@ -156,6 +156,6 @@ export function ResetPasswordScreen() {
           <Link href="/login">{tForgot('backToLogin')}</Link>
         </p>
       </section>
-    </PageFrame>
+    </PublicFrame>
   );
 }

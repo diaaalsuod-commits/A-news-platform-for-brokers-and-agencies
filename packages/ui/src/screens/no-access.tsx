@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { useApp, useAppLinks } from '../api/hooks';
 import { otherApp } from '../app-config';
 import { Link } from '../navigation';
-import { PageFrame, PublicHeader } from '../shell';
+import { PublicFrame } from '../shell';
 
 /**
  * For a user who logged in to the other app: Brokers and Agency Admins work in the Broker Web App,
@@ -22,7 +22,7 @@ export function NoAccessScreen() {
   const href = `${links[target].replace(/\/+$/, '')}/${locale}/login`;
 
   return (
-    <PageFrame header={<PublicHeader />}>
+    <PublicFrame>
       <section className="reih-card reih-narrow" aria-labelledby="no-access-title">
         <h1 id="no-access-title">{t('title')}</h1>
         <p>{t.rich('body', values)}</p>
@@ -35,6 +35,6 @@ export function NoAccessScreen() {
           <Link href="/login">{t('backToLogin')}</Link>
         </p>
       </section>
-    </PageFrame>
+    </PublicFrame>
   );
 }

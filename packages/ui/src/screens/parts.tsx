@@ -9,6 +9,7 @@ import { type Column, DataTable } from '../data-table';
 import { ConfirmDialog, Dialog } from '../dialog';
 import { formatDateTime } from '../format';
 import { ApiForm, SelectField, useApiForm } from '../forms';
+import { Avatar } from '../shell';
 import { Ltr } from '../text';
 import { z } from 'zod';
 
@@ -23,22 +24,6 @@ export function UserStatusBadge({ status }: { status: UserStatus }) {
   return (
     <span className="reih-badge" data-tone={tone}>
       {t(status)}
-    </span>
-  );
-}
-
-/** Initials instead of a photo: no endpoint serves another member's photo yet (P3.3). */
-export function Avatar({ name, email }: { name: string | null; email: string }) {
-  const source = (name ?? email).trim();
-  const initials = source
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0] ?? '')
-    .join('')
-    .toUpperCase();
-  return (
-    <span className="reih-avatar" aria-hidden="true">
-      {initials}
     </span>
   );
 }
