@@ -23,6 +23,11 @@ export interface Column<T> {
 export interface DataTableProps<T> {
   /** Names the table for screen readers. */
   caption: ReactNode;
+  /**
+   * Keeps the caption for screen readers only, when a heading just above already says the same
+   * (the page title, a tab, "N units"), so the table shows no second heading.
+   */
+  hideCaption?: boolean;
   columns: readonly Column<T>[];
   /** Undefined while the list loads. */
   rows: readonly T[] | undefined;
@@ -55,6 +60,7 @@ export interface ServerPaging {
  */
 export function DataTable<T>({
   caption,
+  hideCaption = false,
   columns,
   rows,
   rowKey,
@@ -97,7 +103,9 @@ export function DataTable<T>({
       ) : (
         <div className="reih-table-wrap">
           <table className="reih-table">
-            <caption>{caption}</caption>
+            <caption className={hideCaption ? 'reih-visually-hidden' : undefined}>
+              {caption}
+            </caption>
             <thead>
               <tr>
                 {columns.map((column) => {

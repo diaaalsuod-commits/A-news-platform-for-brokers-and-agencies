@@ -24,7 +24,7 @@ import {
   useFieldErrorText,
 } from '../../forms';
 import { localName } from '../../names';
-import { AuthGate } from '../../shell';
+import { AuthGate, PageHeader } from '../../shell';
 import { Tabs } from '../../tabs';
 import { Ltr, richTags } from '../../text';
 import { LocationFields } from './location-fields';
@@ -50,8 +50,7 @@ export function AreasScreen() {
     <AuthGate roles={DATA_OPERATOR} wide>
       {() => (
         <>
-          <h1>{t('title')}</h1>
-          <p>{t.rich('country', richTags)}</p>
+          <PageHeader title={t('title')} meta={<p>{t.rich('country', richTags)}</p>} />
           <Tabs
             label={t('title')}
             selected={level}
@@ -201,7 +200,7 @@ function AreaTab({ level }: { level: AreaLevel }) {
         <button type="submit">{tCommon('apply')}</button>
         <button
           type="button"
-          className="reih-primary"
+          className="reih-primary reih-toolbar-end"
           onClick={() => setPending({ kind: 'create' })}
         >
           {t(`new.${level}`)}
@@ -214,6 +213,7 @@ function AreaTab({ level }: { level: AreaLevel }) {
       )}
       <DataTable
         caption={t(`tabs.${level}`)}
+        hideCaption
         columns={columns}
         rows={list.data}
         rowKey={(row) => row.id}

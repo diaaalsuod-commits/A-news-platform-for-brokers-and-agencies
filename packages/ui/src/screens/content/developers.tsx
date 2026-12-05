@@ -26,7 +26,7 @@ import {
 } from '../../forms';
 import { localName } from '../../names';
 import { Link, useRouter } from '../../navigation';
-import { AuthGate, LoadState } from '../../shell';
+import { AuthGate, LoadState, PageHeader } from '../../shell';
 import { Ltr, richTags } from '../../text';
 import { LogoUpload } from '../logo-upload';
 import { DateTime } from '../parts';
@@ -38,15 +38,9 @@ const PATH = '/content/developers';
 
 /** FR-DAT-01, UC-05.1: every developer, with search, a status filter and "New developer". */
 export function DevelopersScreen() {
-  const t = useTranslations('content.developers');
   return (
     <AuthGate roles={DATA_OPERATOR} wide>
-      {() => (
-        <>
-          <h1>{t('title')}</h1>
-          <DeveloperList />
-        </>
-      )}
+      {() => <DeveloperList />}
     </AuthGate>
   );
 }
@@ -104,6 +98,14 @@ function DeveloperList() {
 
   return (
     <>
+      <PageHeader
+        title={t('title')}
+        actions={
+          <button type="button" className="reih-primary" onClick={() => setCreating(true)}>
+            {t('new')}
+          </button>
+        }
+      />
       <form className="reih-toolbar" role="search" onSubmit={search}>
         <TextField
           label={t('search')}
@@ -121,12 +123,10 @@ function DeveloperList() {
           <option value="archived">{tCommon('archived')}</option>
         </SelectField>
         <button type="submit">{tCommon('apply')}</button>
-        <button type="button" className="reih-primary" onClick={() => setCreating(true)}>
-          {t('new')}
-        </button>
       </form>
       <DataTable
         caption={t('title')}
+        hideCaption
         columns={columns}
         rows={list.data}
         rowKey={(row) => row.id}
@@ -268,7 +268,7 @@ function DeveloperDetail({ developerId }: { developerId: string }) {
   });
   return (
     <>
-      <p>
+      <p className="reih-back">
         <Link href="/developers">{t('back')}</Link>
       </p>
       <LoadState
@@ -278,34 +278,38 @@ function DeveloperDetail({ developerId }: { developerId: string }) {
       >
         {developer.data && (
           <>
-            <h1>{localName(developer.data, locale)}</h1>
-            <div className="reih-stack">
-              <StatusSection developer={developer.data} />
-              <section className="reih-card" aria-labelledby="developer-edit-title">
+            <DeveloperHeader developer={developer.data} />
+            <div className="reih-split">
+              <section className="reih-card reih-split-wide" aria-labelledby="developer-edit-title">
                 <h2 id="developer-edit-title">{t('details')}</h2>
                 <DeveloperForm developer={developer.data} onDone={() => undefined} />
               </section>
-              <section className="reih-card" aria-labelledby="developer-logo-title">
-                <h2 id="developer-logo-title">{t('logoPreview')}</h2>
-                {developer.data.logoUrl ? (
-                  // A plain <img>: the API serves the logo behind the session, from the same origin.
-                  <img
-                    className="reih-logo-preview"
-                    src={developer.data.logoUrl}
-                    alt={t('logoAlt', { name: localName(developer.data, locale) })}
-                  />
-                ) : (
-                  <p className="reih-muted">{t('noLogo')}</p>
-                )}
-              </section>
-              <LogoUpload
-                messages="content.developers.logo"
-                path={`${path}/logo`}
-                field={developerLogoField}
-                maxBytes={DEVELOPER_LOGO_MAX_BYTES}
-                hasLogo={developer.data.logoUrl !== null}
-                onChanged={() => refresh(PATH)}
-              />
+              <div className="reih-split-narrow reih-stack">
+                <section className="reih-card" aria-labelledby="developer-logo-title">
+                  <h2 id="developer-logo-title">{t('logoPreview')}</h2>
+                  {developer.data.logoUrl ? (
+                    // A plain <img>: the API serves the logo behind the session, from the same origin.
+                    <img
+                      className="reih-logo-preview"
+                      src={developer.data.logoUrl}
+                      alt={t('logoAlt', { name: localName(developer.data, locale) })}
+                    />
+                  ) : (
+                    <p className="reih-muted">{t('noLogo')}</p>
+                  )}
+                </section>
+                <LogoUpload
+                  messages="content.developers.logo"
+                  path={`${path}/logo`}
+                  field={developerLogoField}
+                  maxBytes={DEVELOPER_LOGO_MAX_BYTES}
+                  hasLogo={developer.data.logoUrl !== null}
+                  onChanged={() => refresh(PATH)}
+                />
+                <p className="reih-alert" data-tone="info">
+                  {developer.data.status === 'archived' ? t('restoreHint') : t('archiveHint')}
+                </p>
+              </div>
             </div>
           </>
         )}
@@ -314,7 +318,11 @@ function DeveloperDetail({ developerId }: { developerId: string }) {
   );
 }
 
-function StatusSection({ developer }: { developer: Developer }) {
+/**
+ * The title row (reference 15b): the name with its status under it, and Archive or Restore and
+ * Delete at the end. The hint about archiving stands beside the form.
+ */
+function DeveloperHeader({ developer }: { developer: Developer }) {
   const t = useTranslations('content.developers');
   const tCommon = useTranslations('content.common');
   const locale = useLocale();
@@ -325,24 +333,30 @@ function StatusSection({ developer }: { developer: Developer }) {
   const archived = developer.status === 'archived';
   const name = localName(developer, locale);
   return (
-    <section className="reih-card" aria-labelledby="developer-status-title">
-      <h2 id="developer-status-title">{tCommon('status')}</h2>
-      <p>
-        <RecordStatusBadge status={developer.status} />
-      </p>
-      <p className="reih-hint">{archived ? t('restoreHint') : t('archiveHint')}</p>
-      <div className="reih-actions">
-        <button
-          type="button"
-          className={archived ? 'reih-primary' : undefined}
-          onClick={() => setPending('status')}
-        >
-          {archived ? t('restore') : t('archive')}
-        </button>
-        <button type="button" className="reih-danger" onClick={() => setPending('delete')}>
-          {tCommon('delete')}
-        </button>
-      </div>
+    <>
+      <PageHeader
+        title={name}
+        meta={
+          <p>
+            <span className="reih-visually-hidden">{tCommon('status')}: </span>
+            <RecordStatusBadge status={developer.status} />
+          </p>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              className={archived ? 'reih-primary' : undefined}
+              onClick={() => setPending('status')}
+            >
+              {archived ? t('restore') : t('archive')}
+            </button>
+            <button type="button" className="reih-danger" onClick={() => setPending('delete')}>
+              {tCommon('delete')}
+            </button>
+          </>
+        }
+      />
       <ConfirmDialog
         open={pending === 'status'}
         onClose={() => setPending(null)}
@@ -370,6 +384,6 @@ function StatusSection({ developer }: { developer: Developer }) {
           void refresh(PATH);
         }}
       />
-    </section>
+    </>
   );
 }

@@ -169,17 +169,20 @@ function AppFrame({ me, wide, children }: { me: MeResponse; wide: boolean; child
       <>
         <SkipLink />
         <div className="reih-ops">
+          {/* The navy column runs the full height of the page; its content stays in view. */}
           <header className="reih-side">
-            <AppTitle />
-            <MainNav role={me.role} />
-            <div className="reih-side-foot">
-              <p className="reih-who">
-                <bdi>{name}</bdi>
-                <span>{role}</span>
-              </p>
-              <div className="reih-header-actions">
-                <LanguageSwitch />
-                <LogoutButton />
+            <div className="reih-side-inner">
+              <AppTitle />
+              <MainNav role={me.role} />
+              <div className="reih-side-foot">
+                <p className="reih-who">
+                  <bdi>{name}</bdi>
+                  <span>{role}</span>
+                </p>
+                <div className="reih-header-actions">
+                  <LanguageSwitch />
+                  <LogoutButton />
+                </div>
               </div>
             </div>
           </header>
@@ -398,5 +401,29 @@ export function AuthGate({
         </div>
       )}
     </AppFrame>
+  );
+}
+
+/**
+ * A page's title row (reference files 15 to 20): the h1 with an optional line under it (a hint, a
+ * status), and the page's main actions at the end of the row.
+ */
+export function PageHeader({
+  title,
+  meta,
+  actions,
+}: {
+  title: ReactNode;
+  meta?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="reih-page-head">
+      <div className="reih-page-title">
+        <h1>{title}</h1>
+        {meta}
+      </div>
+      {actions && <div className="reih-actions">{actions}</div>}
+    </div>
   );
 }

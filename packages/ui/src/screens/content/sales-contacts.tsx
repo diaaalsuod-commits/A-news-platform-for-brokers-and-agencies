@@ -30,7 +30,7 @@ import {
 import { uaeToday } from '../../format';
 import { formatLanguageList, parseLanguageList } from '../../language-list';
 import { localName } from '../../names';
-import { AuthGate, LoadState } from '../../shell';
+import { AuthGate, LoadState, PageHeader } from '../../shell';
 import { Ltr, richTags } from '../../text';
 import { ActiveBadge, DATA_OPERATOR } from './parts';
 
@@ -57,16 +57,9 @@ type Pending = { kind: 'create' } | { kind: 'edit'; id: string } | null;
 
 /** FR-DAT-02, UC-05.2: sales contacts, their developer, languages, verification and projects. */
 export function SalesContactsScreen() {
-  const t = useTranslations('content.contacts');
   return (
     <AuthGate roles={DATA_OPERATOR} wide>
-      {() => (
-        <>
-          <h1>{t('title')}</h1>
-          <p className="reih-hint">{t('intro')}</p>
-          <ContactList />
-        </>
-      )}
+      {() => <ContactList />}
     </AuthGate>
   );
 }
@@ -178,6 +171,19 @@ function ContactList() {
 
   return (
     <>
+      <PageHeader
+        title={t('title')}
+        meta={<p className="reih-hint">{t('intro')}</p>}
+        actions={
+          <button
+            type="button"
+            className="reih-primary"
+            onClick={() => setPending({ kind: 'create' })}
+          >
+            {t('new')}
+          </button>
+        }
+      />
       <form className="reih-toolbar" role="search" onSubmit={search}>
         <TextField
           label={t('search')}
@@ -207,13 +213,6 @@ function ContactList() {
           <option value="false">{tCommon('inactive')}</option>
         </SelectField>
         <button type="submit">{tCommon('apply')}</button>
-        <button
-          type="button"
-          className="reih-primary"
-          onClick={() => setPending({ kind: 'create' })}
-        >
-          {t('new')}
-        </button>
       </form>
       {toggleError !== null && (
         <div role="alert" className="reih-alert" data-tone="error">
@@ -222,6 +221,7 @@ function ContactList() {
       )}
       <DataTable
         caption={t('title')}
+        hideCaption
         columns={columns}
         rows={list.data}
         rowKey={(row) => row.id}
