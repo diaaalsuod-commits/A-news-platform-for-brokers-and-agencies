@@ -71,23 +71,20 @@ h3 {
   font-weight: 600;
 }
 
-a,
-button {
+a {
   color: var(--teal);
-  font: inherit;
+  text-underline-offset: 2px;
 }
 
-button {
-  padding-block: 0.375rem;
-  padding-inline: 0.875rem;
-  border: 1px solid var(--teal);
-  border-radius: 0.375rem;
-  background: var(--surface);
-  cursor: pointer;
+/* Links that stand alone (tables, navigation) are underlined on hover only. */
+.reih-table a,
+.reih-nav a {
+  text-decoration: none;
 }
 
-button:disabled {
-  cursor: progress;
+.reih-table a:hover,
+.reih-nav a:hover {
+  text-decoration: underline;
 }
 
 :focus-visible {
@@ -95,35 +92,79 @@ button:disabled {
   outline-offset: 2px;
 }
 
-.reih-page {
-  max-width: 40rem;
-  margin-inline: auto;
-  padding: 2rem 1rem;
-}
+/* ---------------------------------------------------------------- buttons (D1b) */
 
-.reih-header {
-  display: flex;
-  flex-wrap: wrap;
+/* The secondary button is the default; .reih-primary and .reih-danger mark the others. */
+button {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-end: 1.5rem;
-}
-
-.reih-header h1 {
-  margin: 0;
-}
-
-.reih-card {
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-block: 0;
+  padding-inline: 16px;
+  border: 1px solid var(--ctl);
+  border-radius: var(--r-ctl);
   background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.reih-card h2 {
-  margin-block: 0 1rem;
+button:hover {
+  background: var(--subtle);
 }
+
+button.reih-primary,
+.reih-button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 40px;
+  padding-block: 0;
+  padding-inline: 16px;
+  border: 1px solid var(--teal);
+  border-radius: var(--r-ctl);
+  background: var(--teal);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+button.reih-primary:hover,
+.reih-button-link:hover {
+  border-color: var(--teal-ink);
+  background: var(--teal-ink);
+}
+
+button.reih-danger {
+  border-color: var(--danger);
+  background: var(--surface);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+button.reih-danger:hover {
+  background: var(--danger-tint);
+}
+
+button:disabled,
+button.reih-primary:disabled,
+button.reih-danger:disabled {
+  border-color: var(--line);
+  background: var(--line);
+  color: #4b5563;
+  cursor: not-allowed;
+}
+
+/* A button that waits for the server (SubmitButton) shows it is busy, not refused. */
+button[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* ---------------------------------------------------------------- page */
 
 .reih-health {
   display: grid;
@@ -145,6 +186,37 @@ button:disabled {
   color: var(--danger);
 }
 
+.reih-page {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 2rem 1rem;
+}
+
+.reih-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.reih-header h1 {
+  margin: 0;
+}
+
+/* A panel (reference: .panel.pad). */
+.reih-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.reih-card h2 {
+  margin-block: 0 14px;
+}
+
 /* ---------------------------------------------------------------- shell */
 
 .reih-skip-link {
@@ -153,8 +225,10 @@ button:disabled {
   top: -3rem;
   z-index: 10;
   padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  background: var(--surface);
+  border-radius: var(--r-ctl);
+  background: var(--teal);
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .reih-skip-link:focus {
@@ -167,8 +241,8 @@ main:focus {
 
 .reih-app-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .reih-nav,
@@ -179,7 +253,7 @@ main:focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 8px;
 }
 
 .reih-page h1 {
@@ -193,7 +267,7 @@ main:focus {
 
 .reih-stack {
   display: grid;
-  gap: 1.25rem;
+  gap: 18px;
 }
 
 .reih-muted {
@@ -204,27 +278,53 @@ main:focus {
 
 .reih-form {
   display: grid;
-  gap: 1rem;
+  gap: 14px;
   margin-block: 1rem;
 }
 
 .reih-field {
   display: grid;
-  gap: 0.25rem;
+  gap: 5px;
 }
 
 .reih-field label {
-  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
 }
 
-.reih-field input:not([type='checkbox']),
-.reih-field select {
+.reih-field input:not([type='checkbox'], [type='radio'], [type='file'], [type='color']),
+.reih-field select,
+.reih-field textarea {
   width: 100%;
-  padding: 0.5rem 0.625rem;
+  min-height: 42px;
+  padding-block: 0;
+  padding-inline: 12px;
   border: 1px solid var(--field);
-  border-radius: 0.375rem;
+  border-radius: var(--r-ctl);
   background: var(--surface);
   color: var(--ink);
+  font: inherit;
+}
+
+.reih-field textarea {
+  min-height: 84px;
+  padding-block: 10px;
+  resize: vertical;
+}
+
+.reih-field input[readonly] {
+  background: var(--chip);
+  color: var(--ink-2);
+}
+
+.reih-field input:disabled,
+.reih-field select:disabled,
+.reih-field textarea:disabled {
+  background: var(--chip);
+  color: var(--ink-2);
+}
+
+.reih-field input[type='file'] {
   font: inherit;
 }
 
@@ -234,14 +334,22 @@ main:focus {
   border-color: var(--danger);
 }
 
+input[type='checkbox'],
+input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+
 .reih-checkbox {
   grid-template-columns: auto 1fr;
-  align-items: start;
-  column-gap: 0.5rem;
+  align-items: center;
+  column-gap: 10px;
 }
 
 .reih-checkbox label {
-  font-weight: 400;
+  font-size: 14px;
 }
 
 .reih-checkbox .reih-field-error {
@@ -251,24 +359,31 @@ main:focus {
 .reih-hint {
   margin: 0;
   color: var(--mute);
-  font-size: 0.875rem;
+  font-size: 12px;
 }
 
 .reih-field-error,
 .reih-inline-error {
   margin: 0;
   color: var(--danger);
-  font-size: 0.875rem;
+  font-size: 12px;
 }
 
+/* Form messages, the error summary and the error-with-retry state (reference: .alert). */
 .reih-alert {
   margin-block: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.375rem;
+  padding: 12px 14px;
+  border-radius: var(--r-ctl);
+  background: var(--chip);
+  color: var(--ink);
 }
 
 .reih-alert p {
-  margin-block: 0 0.5rem;
+  margin-block: 0 8px;
+}
+
+.reih-alert p:last-child {
+  margin-block-end: 0;
 }
 
 .reih-alert[data-tone='error'] {
@@ -282,27 +397,21 @@ main:focus {
 }
 
 .reih-alert[data-tone='info'] {
-  background: var(--chip);
+  border: 1px solid var(--note-line);
+  background: var(--note-tint);
+  color: var(--amber-ink);
 }
 
-button.reih-primary,
-.reih-button-link {
-  justify-self: start;
-  padding-block: 0.5rem;
-  padding-inline: 1rem;
-  border: 1px solid var(--teal);
-  border-radius: 0.375rem;
-  background: var(--teal);
-  color: #ffffff;
-  font-weight: 600;
-  text-decoration: none;
+.reih-alert:focus-visible {
+  outline-offset: 2px;
 }
 
 .reih-legal {
   margin-block: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 0.375rem;
+  border-radius: var(--r-ctl);
+  background: var(--subtle);
 }
 
 .reih-legal summary {
@@ -330,15 +439,59 @@ button.reih-primary,
   white-space: nowrap;
 }
 
-.reih-empty {
-  padding: 1rem;
-  border: 1px dashed var(--line);
-  border-radius: 0.375rem;
-  color: var(--mute);
+/* Loading: the status line, and grey bars that only show that rows are on their way. */
+.reih-loading {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
 }
 
+.reih-loading p {
+  margin: 0;
+}
+
+.reih-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.reih-skeleton span {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef0f2, #f6f7f8, #eef0f2);
+}
+
+.reih-skeleton span:nth-child(2) {
+  width: 80%;
+}
+
+.reih-skeleton span:nth-child(3) {
+  width: 60%;
+}
+
+/* An empty list (reference: .state). */
+.reih-empty {
+  margin: 0;
+  padding: 48px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  color: var(--mute);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- tables */
+
+/* The one data table in a panel; wide tables scroll inside it (reference: .panel.tbl-wrap). */
 .reih-table-wrap {
   overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
 }
 
 .reih-table {
@@ -348,45 +501,73 @@ button.reih-primary,
 }
 
 .reih-table caption {
-  margin-block-end: 0.5rem;
+  padding: 14px 16px;
+  border-block-end: 1px solid var(--line);
+  font-size: 15px;
   font-weight: 600;
   text-align: start;
 }
 
 .reih-table th,
 .reih-table td {
-  padding: 0.5rem 0.625rem;
+  padding-block: 12px;
+  padding-inline: 16px;
   border-block-end: 1px solid var(--line);
   text-align: start;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .reih-table th {
+  padding-block: 10px;
+  background: var(--subtle);
+  color: var(--mute);
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
+.reih-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
 .reih-sort {
+  min-height: 0;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
+  font-size: inherit;
   font-weight: 600;
+  gap: 2px;
+}
+
+.reih-sort:hover {
+  background: none;
+  color: var(--ink);
 }
 
 .reih-pager {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-block-start: 0.75rem;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-block-start: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.reih-pager button {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
 }
 
 .reih-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 0.75rem;
-  margin-block-end: 1rem;
+  gap: 12px;
+  margin-block-end: 18px;
 }
 
 .reih-toolbar .reih-field {
@@ -396,33 +577,40 @@ button.reih-primary,
 .reih-row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
+}
+
+/* A select that saves at once in its row (a unit's status). */
+.reih-table select {
+  min-height: 34px;
+  padding-inline: 8px;
+  border: 1px solid var(--field);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
 }
 
 .reih-row-actions button {
-  padding-block: 0.25rem;
-  padding-inline: 0.625rem;
-  font-size: 0.875rem;
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
 }
 
-button.reih-danger {
-  border-color: var(--danger);
-  background: var(--danger);
-  color: #ffffff;
-  font-weight: 600;
-}
+/* ---------------------------------------------------------------- badges */
 
 .reih-badge {
-  display: inline-block;
-  padding: 0.125rem 0.5rem;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
   background: var(--chip);
-  font-size: 0.8125rem;
-}
-
-.reih-badge[data-tone='warning'] {
-  background: var(--danger-tint);
-  color: var(--danger);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .reih-badge[data-tone='success'] {
@@ -430,19 +618,27 @@ button.reih-danger {
   color: var(--teal-ink);
 }
 
-.reih-field textarea {
-  width: 100%;
-  padding: 0.5rem 0.625rem;
+.reih-badge[data-tone='warning'] {
+  background: var(--amber-tint);
+  color: var(--amber-ink);
+}
+
+.reih-badge[data-tone='danger'] {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+
+.reih-badge[data-tone='outline'] {
   border: 1px solid var(--field);
-  border-radius: 0.375rem;
-  font: inherit;
+  background: var(--surface);
+  color: var(--ink-2);
 }
 
 /* Arabic and English fields of one value side by side (FR-LOC-03); the grid follows dir. */
 .reih-field-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 14px 16px;
 }
 
 @media (max-width: 47.99rem) {
@@ -454,17 +650,18 @@ button.reih-danger {
 /* A group of checkboxes (a contact's projects). */
 .reih-choice-list {
   display: grid;
-  gap: 0.25rem;
+  gap: 8px;
   max-height: 14rem;
   overflow-y: auto;
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 0.375rem;
+  border-radius: var(--r-ctl);
 }
 
 .reih-choice-list legend {
-  padding-inline: 0.25rem;
+  padding-inline: 4px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -477,27 +674,30 @@ button.reih-danger {
 .reih-details {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.375rem 1.5rem;
+  gap: 8px 24px;
   margin: 0;
 }
 
 .reih-details dt {
-  font-weight: 600;
+  color: var(--mute);
+  font-size: 13px;
 }
 
 .reih-details dd {
   margin: 0;
+  font-weight: 600;
 }
 
-/* dialogs */
+/* ---------------------------------------------------------------- dialogs */
 
 .reih-dialog {
-  width: min(32rem, calc(100vw - 2rem));
+  width: min(32.5rem, calc(100vw - 2rem));
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border: 0;
+  border-radius: var(--r-panel);
   background: var(--surface);
   color: var(--ink);
+  box-shadow: 0 20px 50px rgb(15 23 42 / 30%);
 }
 
 .reih-dialog[data-wide='true'] {
@@ -505,57 +705,93 @@ button.reih-danger {
 }
 
 .reih-dialog::backdrop {
-  background: rgb(0 0 0 / 45%);
+  background: rgb(15 23 42 / 45%);
 }
 
 .reih-dialog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem 0;
+  gap: 12px;
+  padding: 16px 20px;
+  border-block-end: 1px solid var(--line);
 }
 
 .reih-dialog-header h2 {
   margin: 0;
 }
 
-.reih-dialog-body {
-  padding: 0.5rem 1.25rem 1.25rem;
+.reih-dialog-close {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
 }
 
-/* tabs */
+.reih-dialog-body {
+  padding: 18px 20px;
+}
+
+.reih-dialog-body > .reih-form:first-child,
+.reih-dialog-body > form:first-child {
+  margin-block-start: 0;
+}
+
+/* The buttons that end a dialog sit apart, at the end of the line (reference: .dialog-f). */
+.reih-dialog-body > .reih-actions:last-child,
+.reih-dialog-body > form > .reih-actions:last-child {
+  justify-content: flex-end;
+  margin-block-start: 4px;
+  margin-inline: -20px;
+  padding-block-start: 14px;
+  padding-inline: 20px;
+  border-block-start: 1px solid var(--line);
+}
+
+.reih-dialog-body > .reih-form:last-child {
+  margin-block-end: 0;
+}
+
+/* ---------------------------------------------------------------- tabs */
 
 .reih-tablist {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 22px;
+  overflow-x: auto;
   border-block-end: 1px solid var(--line);
 }
 
 .reih-tablist [role='tab'] {
-  border: 1px solid transparent;
-  border-radius: 0.375rem 0.375rem 0 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: 0;
   background: none;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.reih-tablist [role='tab']:hover {
+  background: none;
+  color: var(--ink);
 }
 
 .reih-tablist [role='tab'][aria-selected='true'] {
-  border-color: var(--line);
-  border-block-end-color: var(--surface);
-  background: var(--surface);
+  border-block-end-color: var(--teal);
+  color: var(--teal);
   font-weight: 600;
 }
 
 .reih-tabpanel {
-  padding-block: 1rem;
+  padding-block: 18px;
 }
 
-/* branding preview */
+/* ---------------------------------------------------------------- branding preview */
 
 .reih-brand-preview {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: var(--r-panel);
 }
 
 .reih-brand-preview header {
@@ -586,28 +822,33 @@ button.reih-danger {
 .reih-two-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: 1.25rem;
+  gap: 20px;
 }
 
 .reih-color-field {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .reih-color-field input[type='color'] {
   width: 3rem;
-  height: 2.25rem;
-  padding: 0.125rem;
+  height: 42px;
+  padding: 2px;
+  border: 1px solid var(--field);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
 }
 
 .reih-avatar {
   display: inline-grid;
+  flex: none;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--chip);
+  background: var(--line);
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -624,27 +865,28 @@ button.reih-danger {
 .reih-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 2rem;
+  gap: 8px 32px;
   margin: 0;
 }
 
 .reih-facts dt {
   color: var(--mute);
-  font-size: 0.875rem;
+  font-size: 12px;
 }
 
 .reih-facts dd {
-  margin: 0;
+  margin: 2px 0 0;
+  font-weight: 600;
 }
 
 .reih-checks {
   display: grid;
-  gap: 0.25rem;
+  gap: 8px;
 }
 
 .reih-location {
   display: grid;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .reih-map-canvas {
@@ -653,7 +895,7 @@ button.reih-danger {
   width: 100%;
   height: 22rem;
   border: 1px solid var(--line);
-  border-radius: 0.375rem;
+  border-radius: var(--r-ctl);
   overflow: hidden;
 }
 
@@ -679,17 +921,17 @@ button.reih-danger {
 
 .reih-upload-fields {
   display: grid;
-  gap: 1rem;
+  gap: 14px;
 }
 
 /* Dropping a file is a mouse shortcut; the file button inside is the keyboard way. */
 .reih-dropzone {
   display: grid;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 2px dashed var(--mute);
-  border-radius: 0.5rem;
-  background: var(--surface);
+  gap: 8px;
+  padding: 18px 20px;
+  border: 2px dashed var(--field);
+  border-radius: var(--r-panel);
+  background: var(--subtle);
 }
 
 .reih-dropzone[data-active='true'] {
@@ -705,12 +947,12 @@ button.reih-danger {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
 .reih-upload-progress progress {
   flex: 1 1 12rem;
-  height: 1rem;
+  height: 8px;
   accent-color: var(--teal);
 }
 
@@ -722,21 +964,21 @@ button.reih-danger {
 }
 
 .reih-milestone {
-  padding: 1rem;
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: var(--r-panel);
 }
 
 .reih-milestone legend {
-  padding-inline: 0.25rem;
+  padding-inline: 4px;
   font-weight: 600;
 }
 
 .reih-milestone-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 1rem;
-  margin-block: 0.75rem;
+  gap: 14px 16px;
+  margin-block: 12px;
 }
 
 .reih-plan-total {
@@ -748,7 +990,7 @@ button.reih-danger {
 .reih-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1rem;
+  gap: 14px 16px;
 }
 
 /* A price edited in its row: the field and its buttons side by side, wrapping when narrow. */
@@ -756,14 +998,15 @@ button.reih-danger {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .reih-inline-edit input {
   width: 10rem;
-  padding: 0.375rem 0.5rem;
+  min-height: 34px;
+  padding-inline: 10px;
   border: 1px solid var(--field);
-  border-radius: 0.375rem;
+  border-radius: var(--r-ctl);
   font: inherit;
 }
 
@@ -771,28 +1014,49 @@ button.reih-danger {
   border-color: var(--danger);
 }
 
+.reih-inline-edit button {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
 /* P4.4 part d: the announcement after a status change or a verification (role="status"). It takes
    the focus when the pressed button is replaced, so it keeps the visible focus ring. */
 .reih-status-notice {
-  margin: 0.5rem 0 0;
-  color: var(--mute);
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--r-ctl);
+  background: var(--teal-tint);
+  color: var(--teal-ink);
 }
 
 .reih-status-notice:empty {
   margin: 0;
+  padding: 0;
 }
 
 /* The publishing checklist: each missing item with where to fix it. */
 .reih-checklist {
   display: grid;
-  gap: 0.75rem;
+  gap: 10px;
   margin: 0 0 1rem;
-  padding-inline-start: 1.25rem;
+  padding: 0;
+  list-style: none;
 }
 
 .reih-checklist li {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.75rem;
+  gap: 4px 12px;
+  padding-block: 2px;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

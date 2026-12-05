@@ -167,10 +167,18 @@ export function LoadState({
   const t = useTranslations('state');
   const errorText = useErrorText();
   if (pending) {
+    // The status line is what assistive technology reads; the grey bars only show the shape.
     return (
-      <p role="status" className="reih-muted">
-        {t('loading')}
-      </p>
+      <div className="reih-loading">
+        <p role="status" className="reih-muted">
+          {t('loading')}
+        </p>
+        <div className="reih-skeleton" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
     );
   }
   if (error) {
