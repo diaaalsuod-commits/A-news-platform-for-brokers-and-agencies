@@ -35,7 +35,7 @@ import {
 import { serverIssueKey } from '../../form-issues';
 import { localName } from '../../names';
 import { Link, useRouter } from '../../navigation';
-import { AuthGate, LoadState } from '../../shell';
+import { AuthGate, LoadState, PageHeader } from '../../shell';
 import { TABLE_PAGE_SIZE } from '../../table-model';
 import { Tabs } from '../../tabs';
 import { Ltr, richTags } from '../../text';
@@ -73,7 +73,14 @@ export function ProjectsScreen() {
     <AuthGate roles={DATA_OPERATOR} wide>
       {() => (
         <>
-          <h1>{t('title')}</h1>
+          <PageHeader
+            title={t('title')}
+            actions={
+              <Link href="/projects/new" className="reih-button-link">
+                {t('new')}
+              </Link>
+            }
+          />
           <ProjectList />
         </>
       )}
@@ -209,12 +216,10 @@ function ProjectList() {
           ))}
         </SelectField>
         <button type="submit">{tCommon('apply')}</button>
-        <Link href="/projects/new" className="reih-button-link">
-          {t('new')}
-        </Link>
       </form>
       <DataTable
         caption={t('title')}
+        hideCaption
         columns={columns}
         rows={list.data?.items}
         rowKey={(row) => row.id}
@@ -238,11 +243,10 @@ export function NewProjectScreen() {
     <AuthGate roles={DATA_OPERATOR} wide>
       {() => (
         <>
-          <p>
+          <p className="reih-back">
             <Link href="/projects">{t('back')}</Link>
           </p>
-          <h1>{t('newTitle')}</h1>
-          <p className="reih-hint">{t('createHint')}</p>
+          <PageHeader title={t('newTitle')} meta={<p className="reih-hint">{t('createHint')}</p>} />
           <section className="reih-card" aria-labelledby="project-details-title">
             <h2 id="project-details-title">{t('tabs.details')}</h2>
             <ProjectDetailsForm onSaved={(project) => router.push(`/projects/${project.id}`)} />
@@ -270,7 +274,6 @@ export function ProjectEditorScreen({ projectId }: { projectId: string }) {
 
 function ProjectEditor({ projectId }: { projectId: string }) {
   const t = useTranslations('content.projects');
-  const locale = useLocale();
   const api = useApi();
   const router = useRouter();
   const params = useSearchParams();
@@ -286,7 +289,7 @@ function ProjectEditor({ projectId }: { projectId: string }) {
 
   return (
     <>
-      <p>
+      <p className="reih-back">
         <Link href="/projects">{t('back')}</Link>
       </p>
       <LoadState
@@ -296,7 +299,6 @@ function ProjectEditor({ projectId }: { projectId: string }) {
       >
         {project.data && (
           <>
-            <h1>{localName(project.data, locale)}</h1>
             <ProjectHeader project={project.data} />
             <Tabs
               label={t('tabsLabel')}
@@ -333,37 +335,43 @@ function ProjectEditor({ projectId }: { projectId: string }) {
 }
 
 /**
- * Status and last verification (FR-DAT-10: the day the API answered, at once after Verify), then the
- * status actions of P4.4 part d.
+ * The title row (reference 19, owner note 2): the name, with the status badge and the last
+ * verification (FR-DAT-10: the day the API answered, at once after Verify) on a line under it, and
+ * the status actions of P4.4 part d at the end of the row, with no card around them. The region
+ * keeps its "Status" name for screen readers.
  */
 function ProjectHeader({ project }: { project: Project }) {
   const t = useTranslations('content.projects');
   const tCommon = useTranslations('content.common');
+  const locale = useLocale();
   return (
-    <section className="reih-card" aria-labelledby="project-status-title">
+    <section className="reih-page-head reih-project-head" aria-labelledby="project-status-title">
       <h2 id="project-status-title" className="reih-visually-hidden">
         {tCommon('status')}
       </h2>
-      <dl className="reih-facts">
-        <div>
-          <dt>{tCommon('status')}</dt>
-          <dd>
-            <PublishStatusBadge status={project.status} />
-          </dd>
-        </div>
-        <div>
-          <dt>{t('columns.lastVerified')}</dt>
-          <dd>
-            {project.lastVerifiedAt ? <Ltr>{project.lastVerifiedAt}</Ltr> : t('neverVerified')}
-          </dd>
-        </div>
-      </dl>
+      <div className="reih-page-title">
+        <h1>{localName(project, locale)}</h1>
+        <dl className="reih-facts reih-facts-inline">
+          <div>
+            <dt className="reih-visually-hidden">{tCommon('status')}</dt>
+            <dd>
+              <PublishStatusBadge status={project.status} />
+            </dd>
+          </div>
+          <div>
+            <dt>{t('columns.lastVerified')}</dt>
+            <dd>
+              {project.lastVerifiedAt ? <Ltr>{project.lastVerifiedAt}</Ltr> : t('neverVerified')}
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <ProjectStatusActions project={project} />
       {project.status === 'archived' && (
         <p className="reih-alert" data-tone="info">
           {t('archivedNotice')}
         </p>
       )}
-      <ProjectStatusActions project={project} />
     </section>
   );
 }

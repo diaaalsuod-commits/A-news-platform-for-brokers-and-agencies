@@ -521,7 +521,7 @@ test.describe.serial('content: a project from draft to published', () => {
     const rows = table.locator('tbody tr');
     const pager = operator.getByRole('navigation', { name: en.table.pages });
     const next = pager.getByRole('button', { name: en.table.next });
-    const seen: { name: string; verified: string }[] = [];
+    const seen: { name: string; verified: string; source: string }[] = [];
     for (let page = 1; ; page += 1) {
       await expect(rows.first()).toBeVisible();
       seen.push(
@@ -529,8 +529,10 @@ test.describe.serial('content: a project from draft to published', () => {
           list.map((row) => {
             const cells = (row as HTMLTableRowElement).cells;
             return {
+              // A badge is a flex box, so innerText puts its date on a line of its own.
               name: (cells[0]?.innerText ?? '').trim(),
-              verified: (cells[4]?.innerText ?? '').trim(),
+              verified: (cells[4]?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+              source: (cells[5]?.innerText ?? '').trim(),
             };
           }),
         )),
@@ -554,15 +556,26 @@ test.describe.serial('content: a project from draft to published', () => {
     expect(never, `${names.never} is listed`).toBeGreaterThanOrEqual(0);
     expect(old400, `${names.old400} is listed`).toBeGreaterThan(never);
     expect(old380, `${names.old380} is listed after the older one`).toBeGreaterThan(old400);
+    // Every row is stale (design phase D3): an amber "Never verified" or "Stale · day" badge, and the
+    // source of the last verification beside it.
+    const stale = (day: string) => shown(needs.stale, { date: day });
     expect(seen[never]?.verified).toBe(copy.neverVerified);
-    expect(seen[old400]?.verified).toBe(uaeDay(400));
-    expect(seen[old380]?.verified).toBe(uaeDay(380));
+    expect(seen[never]?.source).toBe('—');
+    expect(seen[old400]?.verified).toBe(stale(uaeDay(400)));
+    expect(seen[old380]?.verified).toBe(stale(uaeDay(380)));
+    expect(seen[old400]?.source).toBe('E2E: an old verification');
+    const badges = table.locator('tbody .reih-badge[data-tone="warning"]');
+    await expect(badges).toHaveCount(await rows.count());
     // The project verified today is not stale, so it is not listed.
     expect(at(projectName)).toBe(-1);
     // Every row seen: never verified first, then the days going up.
     const firstDated = seen.findIndex((row) => row.verified !== copy.neverVerified);
-    const dated = seen.slice(firstDated).map((row) => row.verified);
-    expect(dated.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))).toBe(true);
+    const dated = seen
+      .slice(firstDated)
+      .map((row) => /\d{4}-\d{2}-\d{2}$/.exec(row.verified)?.[0] ?? '');
+    expect(dated.every((day, index) => stale(day) === seen[firstDated + index]?.verified)).toBe(
+      true,
+    );
     expect(dated).toEqual([...dated].sort());
   });
 });

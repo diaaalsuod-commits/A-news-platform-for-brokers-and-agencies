@@ -181,21 +181,21 @@ export function UnitsTab({ project }: { project: Project }) {
 
   return (
     <section className="reih-card" aria-labelledby="project-units-title">
-      <h2 id="project-units-title">{t('title')}</h2>
-      {readOnly ? (
-        <p className="reih-hint">{t('readOnly')}</p>
-      ) : (
-        <>
-          <p className="reih-hint">{t('hint')}</p>
-          <div className="reih-actions">
-            <button type="button" className="reih-primary" onClick={() => setCreating(true)}>
-              {t('new')}
-            </button>
-          </div>
-        </>
-      )}
+      {/* One header row (reference 19e, owner note 1): "N units" with New unit at its end. */}
+      <div className="reih-panel-head">
+        <h2 id="project-units-title">
+          {units.data ? t.rich('count', { count: units.data.length, ...richTags }) : t('title')}
+        </h2>
+        {!readOnly && (
+          <button type="button" className="reih-primary" onClick={() => setCreating(true)}>
+            {t('new')}
+          </button>
+        )}
+      </div>
+      <p className="reih-hint">{readOnly ? t('readOnly') : t('hint')}</p>
       <DataTable
         caption={t('title')}
+        hideCaption
         columns={columns}
         rows={units.data}
         rowKey={(unit) => unit.id}

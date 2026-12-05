@@ -972,6 +972,7 @@
         "save": "Save plan"
       },
       "units": {
+        "count": "{count, plural, one {<ltr>{count}</ltr> unit} other {<ltr>{count}</ltr> units}}",
         "title": "Units",
         "hint": "Change a price or a status in its row; every change is kept in the unit's history.",
         "readOnly": "This project is archived: its units and their history can be viewed but not changed.",
@@ -1053,6 +1054,7 @@
       }
     },
     "needsVerification": {
+      "stale": "Stale · <ltr>{date}</ltr>",
       "title": "Needs verification",
       "intro": "Draft and published projects whose last verification is older than the stale threshold: never verified first, then the oldest.",
       "statusFilter": "Status",

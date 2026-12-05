@@ -474,6 +474,68 @@ main:focus {
   flex-wrap: nowrap;
 }
 
+/* The project's title row (reference 19): the status actions at its end; the messages they show
+   (an error, the notice after a change, the archived note) take the full width below. */
+.reih-project-head > :not(.reih-page-title, .reih-actions) {
+  flex-basis: 100%;
+}
+
+.reih-project-head .reih-alert,
+.reih-project-head .reih-status-notice {
+  margin: 0;
+}
+
+/* Facts on one line under a title: the status badge, then "Last verified 2026-12-05". */
+.reih-facts-inline {
+  align-items: center;
+  gap: 6px 16px;
+  margin-block-start: 8px;
+}
+
+.reih-facts-inline > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.reih-facts-inline dt {
+  font-size: 13px;
+}
+
+.reih-facts-inline dd {
+  margin: 0;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* The grey Draft badge has no contrast on the page background: give it the outline look. */
+.reih-facts-inline .reih-badge:not([data-tone]) {
+  border: 1px solid var(--field);
+  background: var(--surface);
+}
+
+/* A panel's header row (reference: .panel-h): its title, and its main action at the end. */
+.reih-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-block-end: 8px;
+}
+
+.reih-panel-head h2 {
+  margin: 0;
+}
+
+.reih-panel-head button {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
 /* The link back to a list, above a page title (reference: .crumb). */
 .reih-back {
   margin: 0 0 10px;

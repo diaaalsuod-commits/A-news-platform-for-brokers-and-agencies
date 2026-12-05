@@ -8,9 +8,9 @@ import { type Column, DataTable } from '../../data-table';
 import { SelectField } from '../../forms';
 import { localName } from '../../names';
 import { Link } from '../../navigation';
-import { AuthGate } from '../../shell';
+import { AuthGate, PageHeader } from '../../shell';
 import { pageCount, TABLE_PAGE_SIZE } from '../../table-model';
-import { Ltr, richTags } from '../../text';
+import { richTags } from '../../text';
 import { DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { NEEDS_VERIFICATION_PATH } from './project-cache';
 import { VerifyDialog } from './verify-dialog';
@@ -28,8 +28,7 @@ export function NeedsVerificationScreen() {
     <AuthGate roles={DATA_OPERATOR} wide>
       {() => (
         <>
-          <h1>{t('title')}</h1>
-          <p className="reih-hint">{t('intro')}</p>
+          <PageHeader title={t('title')} meta={<p className="reih-hint">{t('intro')}</p>} />
           <NeedsVerificationList />
         </>
       )}
@@ -89,10 +88,21 @@ function NeedsVerificationList() {
       cell: (row) => <PublishStatusBadge status={row.status} />,
     },
     {
+      // Every row here is stale (owner note 3): never verified, or verified before the threshold.
       key: 'verified',
       header: tProjects('columns.lastVerified'),
-      cell: (row) =>
-        row.lastVerifiedAt ? <Ltr>{row.lastVerifiedAt}</Ltr> : tProjects('neverVerified'),
+      cell: (row) => (
+        <span className="reih-badge" data-tone="warning">
+          {row.lastVerifiedAt
+            ? t.rich('stale', { date: row.lastVerifiedAt, ...richTags })
+            : tProjects('neverVerified')}
+        </span>
+      ),
+    },
+    {
+      key: 'source',
+      header: tProjects('verify.source'),
+      cell: (row) => row.lastVerificationSource ?? <span aria-hidden="true">—</span>,
     },
     {
       key: 'actions',
@@ -136,6 +146,7 @@ function NeedsVerificationList() {
       </p>
       <DataTable
         caption={t('title')}
+        hideCaption
         columns={columns}
         rows={list.data?.items}
         rowKey={(row) => row.id}
