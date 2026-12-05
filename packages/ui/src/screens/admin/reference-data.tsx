@@ -22,6 +22,7 @@ import {
   useApiForm,
   useFieldErrorText,
 } from '../../forms';
+import { asOptionalNumber } from '../../digits';
 import { AuthGate } from '../../shell';
 import { Tabs } from '../../tabs';
 import { Ltr } from '../../text';
@@ -271,10 +272,6 @@ function ToggleError({ error }: { error: unknown }) {
   );
 }
 
-/** An empty number field is "not set"; anything else is a number for the schema to check. */
-const asOptionalNumber = (value: unknown) =>
-  value === '' || value === null || value === undefined ? undefined : Number(value);
-
 function ReferenceForm({
   kind,
   item,
@@ -380,9 +377,7 @@ function ReferenceForm({
       {fields.bedrooms && (
         <TextField
           label={t('columns.bedrooms')}
-          type="number"
-          min={0}
-          max={20}
+          inputMode="numeric"
           dir="ltr"
           error={fieldError(errors.bedrooms?.message)}
           {...register('bedrooms', { setValueAs: asOptionalNumber })}
@@ -406,8 +401,7 @@ function ReferenceForm({
       {fields.sortOrder && (
         <TextField
           label={t('columns.sortOrder')}
-          type="number"
-          min={0}
+          inputMode="numeric"
           dir="ltr"
           error={fieldError(errors.sortOrder?.message)}
           {...register('sortOrder', { setValueAs: asOptionalNumber })}

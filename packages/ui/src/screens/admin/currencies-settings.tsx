@@ -20,6 +20,7 @@ import { uaeToday } from '../../format';
 import { ApiForm, TextField, useApiForm, useFieldErrorText } from '../../forms';
 import { AuthGate, LoadState } from '../../shell';
 import { Ltr, richTags } from '../../text';
+import { fieldNumber } from '../../digits';
 import { DateTime } from '../parts';
 
 /** FR-ADM-05, FR-ADM-06, FR-LOC-01, UC-06.5, UC-06.6. */
@@ -273,7 +274,7 @@ function Settings() {
   );
 }
 
-const asNumber = (value: unknown) => (value === '' ? undefined : Number(value));
+const asNumber = (value: unknown) => (value === '' ? undefined : fieldNumber(value));
 
 function SettingsForm({ settings }: { settings: PlatformSettingsResponse }) {
   const t = useTranslations('admin.settings');
@@ -300,30 +301,24 @@ function SettingsForm({ settings }: { settings: PlatformSettingsResponse }) {
     <ApiForm api={form} submitLabel={t('save')} pendingLabel={tDialog('working')}>
       <TextField
         label={t('staleThresholdDays')}
-        type="number"
+        inputMode="numeric"
         dir="ltr"
-        min={SETTINGS_LIMITS.staleThresholdDays.min}
-        max={SETTINGS_LIMITS.staleThresholdDays.max}
         hint={range('staleThresholdDays')}
         error={fieldError(errors.staleThresholdDays?.message)}
         {...form.form.register('staleThresholdDays', { setValueAs: asNumber })}
       />
       <TextField
         label={t('invitationValidityDays')}
-        type="number"
+        inputMode="numeric"
         dir="ltr"
-        min={SETTINGS_LIMITS.invitationValidityDays.min}
-        max={SETTINGS_LIMITS.invitationValidityDays.max}
         hint={range('invitationValidityDays')}
         error={fieldError(errors.invitationValidityDays?.message)}
         {...form.form.register('invitationValidityDays', { setValueAs: asNumber })}
       />
       <TextField
         label={t('dailyRevealLimit')}
-        type="number"
+        inputMode="numeric"
         dir="ltr"
-        min={SETTINGS_LIMITS.dailyRevealLimit.min}
-        max={SETTINGS_LIMITS.dailyRevealLimit.max}
         hint={
           <>
             {range('dailyRevealLimit')} {t('revealLimitLater')}

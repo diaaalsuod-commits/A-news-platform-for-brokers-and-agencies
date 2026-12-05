@@ -41,7 +41,7 @@ import { Tabs } from '../../tabs';
 import { Ltr, richTags } from '../../text';
 import { DateTime } from '../parts';
 import { LocationFields } from './location-fields';
-import { DATA_OPERATOR, PublishStatusBadge } from './parts';
+import { asOptionalNumber, DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { MediaTab } from './project-media';
 import { PlansTab } from './project-plans';
 import { ProjectStatusActions } from './project-status';
@@ -589,11 +589,8 @@ function ProjectDetailsFields({
           </SelectField>
           <TextField
             label={t('year')}
-            type="number"
             inputMode="numeric"
             dir="ltr"
-            min={2000}
-            max={2100}
             error={fieldError(handoverErrors?.year?.message)}
             {...register('expectedHandover.year', { setValueAs: asOptionalInteger })}
           />
@@ -628,11 +625,8 @@ function ProjectDetailsFields({
         {ownership === 'leasehold' && (
           <TextField
             label={t('leaseTermYears')}
-            type="number"
             inputMode="numeric"
             dir="ltr"
-            min={1}
-            max={99}
             hint={t('leaseTermHint')}
             error={fieldError(errors.leaseTermYears?.message)}
             {...register('leaseTermYears', { setValueAs: asNullableNumber })}
@@ -654,8 +648,7 @@ function ProjectDetailsFields({
 }
 
 /** An empty select or number is "not set"; a whole number otherwise. */
-const asOptionalInteger = (value: unknown) =>
-  value === '' || value === null || value === undefined ? undefined : Number(value);
+const asOptionalInteger = asOptionalNumber;
 
 // ---------------------------------------------------------------- Amenities (FR-DAT-04)
 

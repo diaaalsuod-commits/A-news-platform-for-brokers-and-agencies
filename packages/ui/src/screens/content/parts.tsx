@@ -27,8 +27,7 @@ export function ActiveBadge({ active }: { active: boolean }) {
 }
 
 /** An empty number field is "not set"; anything else is a number for the schema to check. */
-export const asOptionalNumber = (value: unknown) =>
-  value === '' || value === null || value === undefined ? undefined : Number(value);
+export { asOptionalNumber } from '../../digits';
 
 /** A project's status: draft, published or archived (FR-DAT-04, UC-05.5). */
 export function PublishStatusBadge({ status }: { status: PublishStatus }) {

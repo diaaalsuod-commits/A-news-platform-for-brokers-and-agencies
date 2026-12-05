@@ -61,8 +61,6 @@ export function LocationFields<T extends FieldValues, U>({
       <FieldPair>
         <TextField
           label={lngLabel}
-          type="number"
-          step="any"
           inputMode="decimal"
           dir="ltr"
           error={fieldError(errors?.lng?.message)}
@@ -70,8 +68,6 @@ export function LocationFields<T extends FieldValues, U>({
         />
         <TextField
           label={latLabel}
-          type="number"
-          step="any"
           inputMode="decimal"
           dir="ltr"
           error={fieldError(errors?.lat?.message)}
