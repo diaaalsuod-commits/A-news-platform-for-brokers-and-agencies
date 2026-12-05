@@ -10,6 +10,8 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+# Design-review screenshots (pnpm --filter @reih/e2e screens), never committed.
+docs/design/screens/
 *.log
 .DS_Store
 *.tsbuildinfo

@@ -6,5 +6,5 @@
     "noEmit": true,
     "lib": ["ES2023", "DOM"]
   },
-  "include": ["*.ts", "tests"]
+  "include": ["*.ts", "tests", "screens"]
 }
