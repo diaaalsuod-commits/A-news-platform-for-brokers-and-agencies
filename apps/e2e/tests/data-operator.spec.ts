@@ -1,4 +1,11 @@
-import { expect, type Page, type Route, test } from '@playwright/test';
+import {
+  type ConsoleMessage,
+  expect,
+  type Page,
+  type Response,
+  type Route,
+  test,
+} from '@playwright/test';
 import { messages } from '@reih/i18n';
 import {
   apiCall,
@@ -269,6 +276,31 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     const row = operator.getByRole('row', { name: new RegExp(projectName) });
     await expect(row).toContainText(projectCopy.status.draft);
     await expect(row).toContainText(developerName);
+  });
+
+  test('FR-DAT-04 the map starts its worker from a file the app serves, with no console error', async () => {
+    // MapLibre's own worker address pointed at a file Next does not serve (docs/decisions.md,
+    // 2026-12-05): the worker answered 404 and the console said "Worker failed to load".
+    await useLocalMapStyle(operator);
+    const workerErrors: string[] = [];
+    const onConsole = (message: ConsoleMessage) => {
+      if (/worker/i.test(message.text())) workerErrors.push(message.text());
+    };
+    const workerScripts: number[] = [];
+    const onResponse = (response: Response) => {
+      if (/maplibre-gl-worker[^/]*\.mjs$/.test(new URL(response.url()).pathname)) {
+        workerScripts.push(response.status());
+      }
+    };
+    operator.on('console', onConsole);
+    operator.on('response', onResponse);
+    await operator.goto(`${OPS}/en${projectPath}?tab=details`);
+    await mapReady();
+    await expect(marker()).toHaveCount(1);
+    await expect.poll(() => workerScripts, { timeout: 10_000 }).toContain(200);
+    operator.off('console', onConsole);
+    operator.off('response', onResponse);
+    expect(workerErrors).toEqual([]);
   });
 
   test('NFR-12 FR-DAT-04 when the map cannot load, it says so with Retry and the fields still work', async () => {
