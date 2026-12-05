@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map explorer · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<header class="topbar"><a class="logo" href="05-map.html"><i>RE</i>REIH</a>
+<nav class="nav" aria-label="Main"><a href="05-map.html" aria-current="page">Map</a><a href="09-catalog-library.html">Catalogs <span class="mute">3</span></a><a href="13-favorites.html">Favorites</a></nav>
+<div class="row" style="flex:1 1 360px;max-width:640px;height:40px;padding:0 12px;border:1px solid var(--field);border-radius:var(--r-ctl);background:#fff">
+<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#5B6472" stroke-width="2"/><path d="M16 16l5 5" stroke="#5B6472" stroke-width="2"/></svg>
+<label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search a project, developer or community" style="flex:1;border:0;background:none;font:inherit;outline-offset:4px" ></div>
+<div class="row"><a class="btn sm" href="05-map-ar.html" lang="ar">عربي</a><button class="btn sm">AED</button><button class="btn sm">ft²</button></div>
+<div class="user" style="margin-inline-start:8px"><span class="avatar">OH</span><span><b>Omar Haddad</b><br><span class="mute small">Golden Key Realty · Broker</span></span></div></header>
+<div class="chips" style="padding:12px 24px 4px" role="group" aria-label="Filters">
+<button class="chip on" aria-expanded="false">Location · 3</button><button class="chip">Developer</button><button class="chip on">Price · 1</button><button class="chip">Handover</button><button class="chip">Stage</button><button class="chip">Unit type</button><button class="chip">More filters <span class="mute small">(Should)</span></button>
+<span style="width:1px;height:22px;background:var(--line);margin:0 4px"></span>
+<button class="tag" aria-label="Remove Dubai Marina">Dubai Marina ✕</button><button class="tag" aria-label="Remove Dubai Creek Harbour">Dubai Creek Harbour ✕</button><button class="tag" aria-label="Remove Business Bay">Business Bay ✕</button><button class="tag" aria-label="Remove price filter">AED 1M – 3M ✕</button>
+<button class="btn link">Clear all</button></div>
+<div style="text-align:end;padding:2px 24px 10px"><b>36</b> projects match</div>
+<div style="display:flex;flex-wrap:wrap;border-top:1px solid var(--line);position:relative">
+<aside aria-label="Projects in this area (Should, Phase 9)" style="flex:0 0 285px;border-inline-end:1px solid var(--line);background:#fff">
+<div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px"><b>In this area <span class="badge b-grey">Should</span></b><span class="mute">Sort: Price ↑</span></div>
+<a class="list-item sel" href="#"><span class="thumb"></span><span><b style="font-size:14px">Marina Vista Residences</b><br><span class="mute">Sahil Developments · Dubai Marina</span><br>From <b>AED 1.45M</b> · Q4 2027</span></a>
+<a class="list-item" href="#"><span class="thumb" style="background:#D9E1EA"></span><span><b style="font-size:14px">Creekline Gardens</b><br><span class="mute">Noor Crest Properties · Dubai Creek Harbour</span><br>From <b>AED 1.62M</b> · Q2 2028</span></a>
+<a class="list-item" href="#"><span class="thumb" style="background:#E8E0D6"></span><span><b style="font-size:14px">Bay Square Lofts</b><br><span class="mute">Azraq Living · Business Bay</span><br>From <b>AED 1.10M</b> · Ready</span></a>
+<a class="list-item" href="#"><span class="thumb" style="background:#DCE6D9"></span><span><b style="font-size:14px">Harbour Edge Tower</b><br><span class="badge b-warn" style="margin:2px 0">Preliminary</span><br><span class="mute">Noor Crest Properties · Dubai Creek Harbour</span><br>Launch expected Jan 2027</span></a>
+</aside>
+<main class="mapwrap" role="region" aria-label="Map of projects. 36 projects match the filters in this area." style="flex:999 1 480px;min-width:0"><svg width="100%" height="100%" viewBox="0 0 760 760" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true">
+<rect width="760" height="760" fill="#EEEFEA"/>
+<path d="M0 290C120 360 190 440 270 540C330 620 380 700 420 760H0Z" fill="#C3D9E2"/>
+<path d="M410 130C450 170 500 210 560 280C590 320 610 350 620 370" fill="none" stroke="#C3D9E2" stroke-width="22" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round"><path d="M370 50L470 600M80 150L520 250" stroke="#F3E7C4" stroke-width="13"/>
+<path d="M20 20L700 120M200 210L760 560M310 470L760 380M150 60L330 330" stroke="#FFFFFF" stroke-width="8"/></g>
+<path d="M140 340L240 380L270 400L230 450L180 470L160 420Z" fill="#0F6B6B" fill-opacity=".05" stroke="#0F6B6B" stroke-width="2.4" stroke-dasharray="7 6"/>
+</svg>
+<span class="mapbox small" style="inset-block-start:12px;inset-inline-start:12px;padding:5px 10px">Dubai Marina selected</span>
+<button class="cluster" aria-label="Cluster of 24 projects, zoom in" style="top:180px;left:62%;width:50px;height:50px">24</button>
+<button class="cluster" aria-label="Cluster of 9 projects, zoom in" style="top:400px;left:70%;width:42px;height:42px">9</button>
+<button class="pin" aria-label="Creekline Gardens, from AED 1.62M" style="top:260px;left:76%">AED 1.62M</button>
+<button class="pin" aria-label="Bay Square Lofts, from AED 1.10M" style="top:320px;left:48%">AED 1.10M</button>
+<button class="pin sel" aria-label="Marina Vista Residences, selected" aria-pressed="true" style="top:376px;left:27%">AED 1.45M</button>
+<button class="upc" aria-label="Upcoming project: Harbour Edge Tower" style="top:340px;left:84%"></button>
+<div class="mapbox zoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button></div>
+<div class="mapbox legend"><span><span style="width:10px;height:10px;border-radius:50%;border:2px solid #111827"></span>Project</span><span><span style="width:9px;height:9px;background:var(--amber);transform:rotate(45deg)"></span>Upcoming</span><span><span style="width:10px;height:10px;border-radius:50%;background:var(--navy)"></span>Cluster</span></div>
+<span class="attr">© OpenFreeMap © OpenStreetMap contributors</span></main>
+<aside aria-label="Marina Vista Residences" style="flex:0 0 385px;border-inline-start:1px solid var(--line);background:#fff;display:flex;flex-direction:column">
+<div class="ph" style="height:205px;border-radius:0;position:relative">Licensed project photo<button class="btn" aria-label="Close project" style="position:absolute;inset-block-start:12px;inset-inline-end:12px;width:36px;height:36px;padding:0;border-radius:50%;border:0">✕</button><span class="tiny" style="position:absolute;inset-block-end:10px;inset-inline-end:12px;padding:2px 8px;border-radius:10px;background:rgba(17,24,39,.75);color:#fff">1 / 8</span></div>
+<div style="padding:16px 20px 0">
+<div class="row between" style="align-items:flex-start"><div><h2 style="font-size:22px">Marina Vista Residences</h2><div class="mute small" style="margin-top:3px">Sahil Developments · Dubai Marina, Dubai</div></div><button class="btn" aria-label="Add to favorites (Should)" style="width:40px;padding:0">☆</button></div>
+<div class="stack" style="gap:6px;align-items:flex-start;margin-top:10px"><span class="badge b-grey">Under construction</span><span class="badge b-ok">✓ Verified 17 Oct 2026 · Developer price list</span></div>
+<p style="margin:12px 0 0;color:var(--ink-2)">A 38-storey tower on the marina promenade with studios to four-bedroom penthouses, a podium park and direct walk to the tram. <a href="#">Show more</a></p></div>
+<div class="tabs" role="tablist" style="padding:0 20px;margin-top:14px;gap:18px"><button role="tab" aria-selected="true">Information</button><button role="tab" aria-selected="false">Units 42</button><button role="tab" aria-selected="false">Amenities</button><button role="tab" aria-selected="false">Payment plans</button><button role="tab" aria-selected="false">Documents & videos</button><button role="tab" aria-selected="false">Seller</button></div>
+<div role="tabpanel" style="padding:16px 20px;flex:1"><dl class="dl">
+<div><dt>Developer</dt><dd>Sahil Developments</dd></div><div><dt>Expected handover</dt><dd>Q4 2027</dd></div>
+<div><dt>Ownership</dt><dd>Freehold</dd></div><div><dt>Property types</dt><dd>Apartments, penthouses</dd></div>
+<div><dt>Price range</dt><dd>AED 1.45M – 6.20M</dd></div><div><dt>Price per ft²</dt><dd>AED 2,150 – 2,900</dd></div>
+<div><dt>Available units</dt><dd>42 of 186</dd></div><div><dt>Service charge</dt><dd>AED 18 per ft² / year</dd></div></dl></div>
+<div class="row" style="padding:4px 20px 20px"><button class="btn primary lg grow">Add to catalog</button><a class="btn lg grow" href="07-units.html">Full units list</a></div>
+</aside>
+
+</div>
+<p class="ref">Reference: PDF page 1 · FR-MAP-01 to 04, FR-FLT-01 to 09, FR-PRJ-01 to 03, FR-PRJ-08 · Seller tab added (decision 1) · 'In this area' list is Should (FR-MAP-05)</p>
+</body>
+</html>

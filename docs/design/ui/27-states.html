@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared states · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<header class="topbar">
+<a class="logo" href="05-map.html"><i>RE</i>REIH</a>
+<nav class="nav" aria-label="Main"><a href="05-map.html">Map</a><a href="09-catalog-library.html">Catalogs <span class="mute">3</span></a><a href="13-favorites.html">Favorites</a></nav>
+
+<div class="user"><span class="avatar">OH</span><span><b>Omar Haddad</b><br><span class="mute small">Golden Key Realty · Broker</span></span></div>
+</header>
+<div class="page"><h1>Shared states and patterns</h1>
+<div class="grid3">
+<section class="panel"><div class="panel-h"><h3>Table loading</h3></div><div class="stack" style="padding:16px" role="status" aria-label="Loading"><div class="skel" style="width:70%"></div><div class="skel"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div></div></section>
+<section class="panel"><div class="panel-h"><h3>Empty</h3></div><div class="state"><b style="color:var(--ink)">No sales contacts yet</b><span>Add the first contact for this developer.</span><button class="btn primary sm">New contact</button></div></section>
+<section class="panel"><div class="panel-h"><h3>Error with retry</h3></div><div class="state" role="alert"><b style="color:var(--ink)">The list could not load</b><span>Check your connection, then try again.</span><button class="btn primary sm">Retry</button></div></section>
+<section class="panel"><div class="panel-h"><h3>Form error summary</h3></div><div style="padding:16px" class="stack"><div class="alert err" role="alert" tabindex="-1"><div><b>Fix 2 fields to save</b><ul style="margin:6px 0 0;padding-inline-start:18px"><li><a href="#">Add a licence note</a></li><li><a href="#">Choose the community</a></li></ul></div></div><span class="help">Focus moves here after a failed save; each field keeps its own message and entered values.</span></div></section>
+<section class="panel"><div class="panel-h"><h3>Confirm a risky action</h3></div><div style="padding:16px" class="stack"><b>Archive Marina Vista Residences?</b><span class="mute">Brokers will no longer see it, and catalog items that use it are left out of new PDFs.</span><div class="row" style="justify-content:flex-end"><button class="btn">Cancel</button><button class="btn danger">Archive project</button></div></div></section>
+<section class="panel"><div class="panel-h"><h3>Status line and toast</h3></div><div style="padding:16px" class="stack"><div class="alert ok" role="status">Published. Brokers can now see Harbour Edge Tower.</div><div style="background:var(--navy);color:#fff;padding:12px 16px;border-radius:8px" role="status">Upload cancelled.</div><div class="alert err" role="alert">Your session ended. Log in again to continue.</div></div></section>
+</div></div>
+<p class="ref">Reference: SRS 3.1 states, NFR-12, NFR-14, NFR-17</p>
+</body>
+</html>

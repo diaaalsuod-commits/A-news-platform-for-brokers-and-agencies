@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile and preferences · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<header class="topbar">
+<a class="logo" href="05-map.html"><i>RE</i>REIH</a>
+<nav class="nav" aria-label="Main"><a href="05-map.html">Map</a><a href="09-catalog-library.html">Catalogs <span class="mute">3</span></a><a href="13-favorites.html">Favorites</a></nav>
+
+<div class="user"><span class="avatar">OH</span><span><b>Omar Haddad</b><br><span class="mute small">Golden Key Realty · Broker</span></span></div>
+</header>
+<div class="page" style="max-width:1100px">
+<div><h1>Profile and preferences</h1><p class="mute" style="margin:6px 0 0">Your details appear on the catalogs you generate.</p></div>
+<div class="split">
+<section class="panel pad wide stack" aria-labelledby="p"><h2 id="p">Profile</h2>
+<div class="row" style="gap:14px"><span class="avatar" style="width:72px;height:72px;font-size:20px">OH</span><div class="stack" style="gap:4px"><button class="btn sm">Replace photo</button><span class="help">JPEG or PNG, up to 2 MB.</span></div></div>
+<div class="grid2">
+<div class="field"><label for="f1">Full name</label><input class="input" id="f1" value="Omar Haddad"></div>
+<div class="field"><label for="f2">Job title</label><input class="input" id="f2" value="Senior broker"></div>
+<div class="field"><label for="f3">Mobile</label><input class="input" id="f3" value="+971 55 000 0000"></div>
+<div class="field"><label for="f4">WhatsApp</label><input class="input" id="f4" value="+971 55 000 0000"></div>
+<div class="field"><label for="f5">BRN <span class="mute">(optional)</span></label><input class="input" id="f5" value="00000"></div>
+<div class="field"><label for="f6">Email</label><input class="input" id="f6" readonly value="omar@goldenkey.example"></div>
+</div>
+<div class="row"><button class="btn primary">Save profile</button><span class="help">The next catalog you generate uses these details.</span></div></section>
+<div class="narrow stack">
+<section class="panel pad stack" aria-labelledby="q"><h2 id="q">Preferences</h2>
+<div class="field"><span class="lbl">Language</span><div class="seg"><button aria-pressed="true">English</button><button aria-pressed="false" lang="ar">العربية</button></div></div>
+<div class="field"><label for="c">Display currency</label><select class="input" id="c"><option>AED</option><option>USD</option><option>EUR</option><option>GBP</option><option>SAR</option></select><span class="help">The AED price is always shown next to a converted price.</span></div>
+<div class="field"><span class="lbl">Area unit</span><div class="seg"><button aria-pressed="false">m²</button><button aria-pressed="true">ft²</button></div></div>
+<button class="btn primary">Save preferences</button></section>
+<section class="panel pad stack" aria-labelledby="r"><h2 id="r">Change password</h2>
+<div class="field"><label for="o">Current password</label><input class="input" id="o" type="password"></div>
+<div class="field"><label for="n">New password</label><input class="input" id="n" type="password"><span class="help">At least 10 characters.</span></div>
+<button class="btn">Change password</button></section>
+</div></div></div>
+<p class="ref">Reference: FR-ACC-03, FR-ACC-05, FR-ACC-06 · same screen in the operations dashboard with its sidebar</p>
+</body>
+</html>

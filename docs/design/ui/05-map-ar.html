@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخريطة · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<header class="topbar"><a class="logo" href="05-map-ar.html"><i>RE</i>REIH</a>
+<nav class="nav" aria-label="الرئيسية"><a href="05-map-ar.html" aria-current="page">الخريطة</a><a href="09-catalog-library.html">الكتالوجات</a><a href="13-favorites.html">المفضلة</a></nav>
+<div class="row" style="flex:1 1 360px;max-width:640px;height:40px;padding:0 12px;border:1px solid var(--field);border-radius:var(--r-ctl);background:#fff"><label class="sr" for="q">بحث</label><input id="q" type="search" placeholder="ابحث عن مشروع أو مطوّر أو مجتمع" style="flex:1;border:0;background:none;font:inherit"></div>
+<div class="row"><a class="btn sm" href="05-map.html" lang="en">English</a><button class="btn sm">درهم</button><button class="btn sm">م²</button></div>
+<div class="user"><span class="avatar">ع ح</span><span><b>عمر حداد</b><br><span class="mute small">غولدن كي العقارية · وسيط</span></span></div></header>
+<div class="chips" style="padding:12px 24px 4px"><button class="chip on">الموقع · <span class="ltr">3</span></button><button class="chip">المطوّر</button><button class="chip on">السعر · <span class="ltr">1</span></button><button class="chip">التسليم</button><button class="chip">المرحلة</button><button class="chip">نوع الوحدة</button>
+<span style="width:1px;height:22px;background:var(--line);margin:0 4px"></span><button class="tag">دبي مارينا ✕</button><button class="tag">خور دبي ✕</button><button class="tag">الخليج التجاري ✕</button><button class="tag"><span class="ltr">1M – 3M</span> درهم ✕</button><button class="btn link">مسح الكل</button></div>
+<div style="text-align:end;padding:2px 24px 10px"><b class="ltr">36</b> مشروعًا مطابقًا</div>
+<div style="display:flex;flex-wrap:wrap;border-top:1px solid var(--line)">
+<main class="mapwrap" role="region" aria-label="خريطة المشاريع. 36 مشروعًا مطابقًا." style="flex:999 1 480px;min-width:0"><svg width="100%" height="100%" viewBox="0 0 760 760" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true">
+<rect width="760" height="760" fill="#EEEFEA"/>
+<path d="M0 290C120 360 190 440 270 540C330 620 380 700 420 760H0Z" fill="#C3D9E2"/>
+<path d="M410 130C450 170 500 210 560 280C590 320 610 350 620 370" fill="none" stroke="#C3D9E2" stroke-width="22" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round"><path d="M370 50L470 600M80 150L520 250" stroke="#F3E7C4" stroke-width="13"/>
+<path d="M20 20L700 120M200 210L760 560M310 470L760 380M150 60L330 330" stroke="#FFFFFF" stroke-width="8"/></g>
+<path d="M140 340L240 380L270 400L230 450L180 470L160 420Z" fill="#0F6B6B" fill-opacity=".05" stroke="#0F6B6B" stroke-width="2.4" stroke-dasharray="7 6"/>
+</svg>
+<button class="cluster" aria-label="مجموعة من 24 مشروعًا" style="top:180px;left:40%;width:50px;height:50px">24</button>
+<button class="pin sel" aria-label="مارينا فيستا ريزيدنسز، محدد" style="top:376px;left:30%"><span class="ltr">1.45M</span> درهم</button>
+<button class="pin" style="top:260px;left:60%"><span class="ltr">1.62M</span> درهم</button>
+<button class="upc" aria-label="مشروع قادم: هاربور إيدج" style="top:340px;left:70%"></button>
+<div class="mapbox zoom"><button aria-label="تكبير">+</button><button aria-label="تصغير">−</button></div>
+<div class="mapbox legend"><span>● مشروع</span><span style="color:var(--amber)">◆</span><span>قادم</span></div>
+<span class="attr ltr">© OpenFreeMap © OpenStreetMap contributors</span></main>
+<aside aria-label="مارينا فيستا ريزيدنسز" style="flex:0 0 385px;border-inline-start:1px solid var(--line);background:#fff">
+<div class="ph" style="height:180px;border-radius:0">صورة المشروع (مرخّصة)</div>
+<div style="padding:16px 20px 0"><h2 style="font-size:22px">مارينا فيستا ريزيدنسز</h2><div class="mute small">ساحل للتطوير · دبي مارينا، دبي</div>
+<div class="stack" style="gap:6px;align-items:flex-start;margin-top:10px"><span class="badge b-grey">قيد الإنشاء</span><span class="badge b-ok">✓ تحقق في <span class="ltr">17</span> أكتوبر <span class="ltr">2026</span> · قائمة أسعار المطوّر</span></div></div>
+<div class="tabs" role="tablist" style="padding:0 20px;margin-top:14px;gap:16px"><button role="tab" aria-selected="false">معلومات</button><button role="tab" aria-selected="false">الوحدات <span class="ltr">42</span></button><button role="tab" aria-selected="false">المرافق</button><button role="tab" aria-selected="false">خطط الدفع</button><button role="tab" aria-selected="false">مستندات وفيديو</button><button role="tab" aria-selected="true">البائع</button></div>
+<div class="stack" style="padding:16px 20px">
+<div class="row"><span class="avatar" style="border-radius:8px">SD</span><div><b>ساحل للتطوير</b><div class="mute small">المطوّر · بائع هذا المشروع</div></div></div>
+<div class="panel pad stack" style="gap:8px"><div><b>رانيا صالح</b><div class="mute small">مديرة مبيعات أولى · العربية، الإنجليزية</div></div><div class="row wrap"><b class="ltr" style="font-size:16px">+971 50 000 0000</b><button class="btn sm">اتصال</button><button class="btn sm">واتساب</button><button class="btn sm">نسخ</button></div></div>
+<div class="panel pad row between"><div><b>يوسف كريم</b><div class="mute small">مدير مبيعات · الإنجليزية، الروسية</div><div class="mute small ltr" style="text-align:end">+971 •• ••• ••••</div></div><button class="btn dark">إظهار الرقم</button></div>
+<p class="help" style="margin:0">يُسجَّل كل إظهار للرقم.</p></div>
+<div class="row" style="padding:4px 20px 20px"><button class="btn primary lg grow">أضف إلى الكتالوج</button><a class="btn lg grow" href="07-units.html">كل الوحدات</a></div>
+</aside></div>
+<p class="ref">Reference: PDF page 1 mirrored for Arabic · FR-PRJ-07, FR-CNT-01, FR-CNT-03 · numbers wrapped LTR</p>
+</body>
+</html>

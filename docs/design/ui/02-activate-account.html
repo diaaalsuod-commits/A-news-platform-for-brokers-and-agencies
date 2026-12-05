@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفعيل الحساب · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+
+<div style="display:flex;flex-wrap:wrap;min-height:100vh">
+<main style="flex:1 1 520px;display:flex;align-items:center;justify-content:center;padding:48px 24px">
+<form class="stack" style="width:100%;max-width:440px;gap:14px" aria-labelledby="h">
+<div class="row between"><span class="logo"><i>RE</i>REIH</span><a class="btn sm" href="#" lang="en">English</a></div>
+<div><h1 id="h" style="font-size:28px">تفعيل الحساب</h1><p class="mute" style="margin:6px 0 0">دعتك ليلى ناصر للانضمام إلى «غولدن كي العقارية» بصفة وسيط. اختر كلمة مرور لتبدأ.</p></div>
+<div class="field"><label for="em">البريد الإلكتروني</label><input class="input ltr" id="em" readonly value="omar@goldenkey.example" style="text-align:end"></div>
+<div class="field"><label for="p1">كلمة المرور</label><input class="input" id="p1" type="password" value="••••••••••••" aria-describedby="rule"></div>
+<div class="field"><label for="p2">تأكيد كلمة المرور</label><input class="input" id="p2" type="password" value="••••••••••••"></div>
+<p class="help" id="rule" style="margin:0"><span class="ltr">10</span> أحرف على الأقل.</p>
+<label class="check"><input type="checkbox" checked> <span>أوافق على <a href="#">شروط الاستخدام</a> و<a href="#">سياسة الخصوصية</a> (الإصدار <span class="ltr">1.0</span>).</span></label>
+<button class="btn primary lg" type="submit">تفعيل الحساب</button>
+<p class="help" style="margin:0">رابط الدعوة صالح حتى <span class="ltr">26</span> أكتوبر <span class="ltr">2026</span>، ويُستخدم مرة واحدة.</p>
+<hr style="border:0;border-top:1px solid var(--line);width:100%">
+<p class="small mute" style="margin:0">حالة الرابط غير الصالح:</p>
+<div class="alert err" role="alert">انتهت صلاحية رابط الدعوة أو استُخدم من قبل. اطلب من مدير وكالتك إرسال دعوة جديدة.</div>
+</form></main>
+<aside style="flex:1 1 520px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:64px 72px">
+<div style="max-width:520px"><p style="margin:0;font-size:32px;line-height:1.35;font-weight:700">مشاريع الإمارات على خريطة واحدة، وكتالوج بهوية وكالتك في دقائق.</p>
+<ul class="stack" style="list-style:none;padding:0;margin:28px 0 0;color:#E5E7EB;font-size:16px">
+<li>✓ بحث وفلاتر حسب المنطقة والمطوّر والسعر وموعد التسليم.</li>
+<li>✓ وحدات وأسعار وخطط دفع مع تاريخ آخر تحقق ومصدره.</li>
+<li>✓ كتالوج PDF بالعربية أو الإنجليزية يحمل شعار الوكالة.</li></ul>
+<p style="margin:28px 0 0;color:var(--navy-mute);font-size:14px">منصة للوسطاء والوكالات العقارية فقط. لا بيع ولا حجز ولا دفع داخل المنصة.</p></div></aside></div>
+<p class="ref">Reference: PDF page 7 · FR-ACC-01 (password rule 10 characters per SRS; the PDF said 12)</p>
+</body>
+</html>

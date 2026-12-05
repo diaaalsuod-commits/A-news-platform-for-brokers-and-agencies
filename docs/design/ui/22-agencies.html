@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agencies · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<div class="ops"><nav class="side" aria-label="Operations">
+<div class="brand"><i>RE</i><span><b>REIH</b><br><span class="small" style="color:var(--navy-mute)">Operations</span></span></div>
+<a href="22-agencies.html" aria-current="page">Agencies</a><a href="23-staff.html">Staff</a><a href="24-reference-data.html">Reference data</a><a href="25-currencies-settings.html">Currencies and settings</a><div class="group">Should (Phase 9)</div><a href="26-overview.html">Overview</a><a href="26b-logs.html">Reveal log</a><a href="26b-logs.html">Audit log</a>
+<div class="who">Karim Odeh · Platform Admin</div>
+</nav><main class="main"><div class="row between wrap" style="align-items:flex-end"><div><h1>Agencies</h1><p class="mute" style="margin:6px 0 0">Agencies join after an agreement made outside the platform.</p></div><div class="row"><button class="btn primary">New agency</button></div></div>
+<div class="split"><section class="panel wide tbl-wrap"><table class="tbl"><thead><tr><th>Agency</th><th>Status</th><th class="num">Members</th></tr></thead><tbody>
+<tr class="sel"><td><b>Golden Key Realty</b><div class="mute small" dir="rtl" style="text-align:start">غولدن كي العقارية</div></td><td><span class="badge b-ok">Active</span></td><td class="num">4</td></tr><tr><td><b>Palm Line Properties</b><div class="mute small" dir="rtl" style="text-align:start">بالم لاين العقارية</div></td><td><span class="badge b-warn">Invitation pending</span></td><td class="num">0</td></tr><tr><td><b>Desert Rose Realty</b><div class="mute small" dir="rtl" style="text-align:start">ديزرت روز</div></td><td><span class="badge b-danger">Suspended</span></td><td class="num">7</td></tr>
+</tbody></table></section>
+<aside class="narrow stack"><section class="panel pad stack"><h2>Golden Key Realty</h2><div class="grid2">
+<div class="field"><label>Name in English</label><input class="input" value="Golden Key Realty"></div><div class="field"><label>Name in Arabic</label><input class="input" dir="rtl" value="غولدن كي العقارية"></div>
+<div class="field"><label>Trade licence number</label><input class="input" value="000000"></div><div class="field"><label>Contact phone</label><input class="input" value="+971 4 000 0000"></div>
+<div class="field" style="grid-column:span 2"><label>Contact email</label><input class="input" value="admin@goldenkey.example"></div>
+<div class="field"><label>Member limit <span class="badge b-grey">Should</span></label><input class="input" value="10"></div></div>
+<button class="btn primary">Save agency</button></section>
+<section class="panel pad stack"><h2>First Agency Admin</h2><div class="row between"><div><b>layla@goldenkey.example</b><div class="help">Accepted 15 Oct 2026</div></div><span class="badge b-ok">Active</span></div>
+<p class="help" style="margin:0">While an invitation is pending you can resend or cancel it here.</p></section>
+<section class="panel pad stack" style="border-color:#F3C4C4"><h2>Suspend agency</h2><div class="field"><label for="r">Reason <span class="mute">(required)</span></label><textarea class="input invalid" id="r" aria-describedby="re"></textarea><span class="err" id="re">Enter a reason to suspend the agency.</span></div><p class="help" style="margin:0">Members cannot log in and their sessions end. Their data is kept until reactivation.</p><button class="btn danger">Suspend agency</button></section></aside></div></main></div>
+<p class="ref">Reference: FR-ADM-01, FR-ADM-02, BR-13 (FR-ADM-09 Should)</p>
+</body>
+</html>

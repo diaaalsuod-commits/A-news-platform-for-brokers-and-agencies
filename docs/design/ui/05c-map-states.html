@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map states · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<header class="topbar">
+<a class="logo" href="05-map.html"><i>RE</i>REIH</a>
+<nav class="nav" aria-label="Main"><a href="05-map.html" aria-current="page">Map</a><a href="09-catalog-library.html">Catalogs <span class="mute">3</span></a><a href="13-favorites.html">Favorites</a></nav>
+
+<div class="user"><span class="avatar">OH</span><span><b>Omar Haddad</b><br><span class="mute small">Golden Key Realty · Broker</span></span></div>
+</header>
+<div class="page"><h1>Map states</h1>
+<div class="grid3">
+<section class="panel" aria-label="Loading"><div class="panel-h"><h3>Loading</h3></div><div class="mapwrap" style="min-height:300px;border-radius:0 0 12px 12px"><svg width="100%" height="100%" viewBox="0 0 760 760" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true">
+<rect width="760" height="760" fill="#EEEFEA"/>
+<path d="M0 290C120 360 190 440 270 540C330 620 380 700 420 760H0Z" fill="#C3D9E2"/>
+<path d="M410 130C450 170 500 210 560 280C590 320 610 350 620 370" fill="none" stroke="#C3D9E2" stroke-width="22" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round"><path d="M370 50L470 600M80 150L520 250" stroke="#F3E7C4" stroke-width="13"/>
+<path d="M20 20L700 120M200 210L760 560M310 470L760 380M150 60L330 330" stroke="#FFFFFF" stroke-width="8"/></g>
+<path d="M140 340L240 380L270 400L230 450L180 470L160 420Z" fill="#0F6B6B" fill-opacity=".05" stroke="#0F6B6B" stroke-width="2.4" stroke-dasharray="7 6"/>
+</svg><div class="mapbox row" style="inset-block-start:12px;inset-inline-start:50%;transform:translateX(-50%);padding:8px 12px" role="status"><span class="skel" style="width:14px;height:14px;border-radius:50%"></span>Loading projects in this area…</div></div></section>
+<section class="panel" aria-label="Empty"><div class="panel-h"><h3>No match</h3></div><div class="mapwrap" style="min-height:300px;border-radius:0 0 12px 12px"><svg width="100%" height="100%" viewBox="0 0 760 760" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true">
+<rect width="760" height="760" fill="#EEEFEA"/>
+<path d="M0 290C120 360 190 440 270 540C330 620 380 700 420 760H0Z" fill="#C3D9E2"/>
+<path d="M410 130C450 170 500 210 560 280C590 320 610 350 620 370" fill="none" stroke="#C3D9E2" stroke-width="22" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round"><path d="M370 50L470 600M80 150L520 250" stroke="#F3E7C4" stroke-width="13"/>
+<path d="M20 20L700 120M200 210L760 560M310 470L760 380M150 60L330 330" stroke="#FFFFFF" stroke-width="8"/></g>
+<path d="M140 340L240 380L270 400L230 450L180 470L160 420Z" fill="#0F6B6B" fill-opacity=".05" stroke="#0F6B6B" stroke-width="2.4" stroke-dasharray="7 6"/>
+</svg><div class="mapbox state" style="inset:60px 40px auto;padding:22px"><b style="color:var(--ink)">No projects match these filters here</b><span>Move the map or remove a filter.</span><button class="btn primary sm">Clear all filters</button></div></div></section>
+<section class="panel" aria-label="Error"><div class="panel-h"><h3>Error</h3></div><div class="mapwrap" style="min-height:300px;border-radius:0 0 12px 12px;background:#E5E7EB"><div class="mapbox state" style="inset:60px 40px auto;padding:22px" role="alert"><b style="color:var(--ink)">The map could not load</b><span>Check your connection, then try again.</span><button class="btn primary sm">Retry</button></div></div></section>
+</div></div>
+<p class="ref">Reference: SRS 3.1 states, NFR-12, NFR-17</p>
+</body>
+</html>

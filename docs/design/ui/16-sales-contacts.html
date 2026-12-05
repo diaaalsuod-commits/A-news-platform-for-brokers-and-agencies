@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales contacts · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<div class="ops"><nav class="side" aria-label="Operations">
+<div class="brand"><i>RE</i><span><b>REIH</b><br><span class="small" style="color:var(--navy-mute)">Operations</span></span></div>
+<a href="15-developers.html">Developers</a><a href="16-sales-contacts.html" aria-current="page">Sales contacts</a><a href="17-areas.html">Areas</a><a href="18-projects.html">Projects</a><a href="20-needs-verification.html">Needs verification<span class="count" aria-label="5 projects">5</span></a>
+<div class="who">Nadia Farouk · Data Operator</div>
+</nav><main class="main"><div class="row between wrap" style="align-items:flex-end"><div><h1>Sales contacts</h1><p class="mute" style="margin:6px 0 0">Numbers are visible here and to brokers only after a reveal.</p></div><div class="row"><button class="btn primary">New contact</button></div></div>
+<div class="row wrap"><input class="input" type="search" placeholder="Search name or title" aria-label="Search" style="max-width:300px"><select class="input" aria-label="Developer" style="width:220px"><option>All developers</option></select><select class="input" aria-label="Active" style="width:150px"><option>Active and inactive</option></select></div>
+<section class="panel tbl-wrap"><table class="tbl"><thead><tr><th>Contact</th><th>Developer</th><th>Phone</th><th>Projects</th><th>Verified</th><th>Status</th></tr></thead><tbody>
+<tr><td><b>Rania Saleh</b><div class="mute small">Senior sales manager</div></td><td>Sahil Developments</td><td>+971 50 000 0000</td><td>3</td><td>17 Oct 2026</td><td><span class="badge b-ok">Active</span></td></tr>
+<tr><td><b>Yousef Karim</b><div class="mute small">Sales manager</div></td><td>Sahil Developments</td><td>+971 50 000 0001</td><td>2</td><td>17 Oct 2026</td><td><span class="badge b-ok">Active</span></td></tr>
+<tr><td><b>Mina Farid</b><div class="mute small">Sales executive</div></td><td>Noor Crest Properties</td><td>+971 52 000 0002</td><td>1</td><td>2 Sep 2026</td><td><span class="badge b-out">Inactive</span></td></tr></tbody></table></section>
+<div class="dialog-backdrop" style="position:relative;background:none;padding:0;place-items:start"><div class="dialog" style="max-width:720px" role="dialog" aria-labelledby="dt"><div class="dialog-h"><h2 id="dt">Edit Rania Saleh</h2><button class="btn sm" aria-label="Close">✕</button></div>
+<div class="dialog-b"><div class="grid2">
+<div class="field"><label>Developer</label><select class="input"><option>Sahil Developments</option></select></div><div class="field"><label>Name</label><input class="input" value="Rania Saleh"></div>
+<div class="field"><label>Title</label><input class="input" value="Senior sales manager"></div><div class="field"><label>Languages</label><input class="input" value="Arabic, English"><span class="help">Separate with commas.</span></div>
+<div class="field"><label>Phone</label><input class="input" value="+971 50 000 0000"></div><div class="field"><label>WhatsApp</label><input class="input" value="+971 50 000 0000"></div>
+<div class="field"><label>Email</label><input class="input" value="rania@sahil.example"></div><div class="field"><label>Verified on</label><input class="input" value="2026-10-17"></div>
+<div class="field" style="grid-column:span 2"><label>Verification source</label><input class="input" value="Call with the developer's sales office"></div></div>
+<fieldset style="border:0;padding:0;margin:0"><legend class="lbl" style="margin-bottom:6px">Assigned projects of Sahil Developments</legend><div class="row wrap" style="gap:16px"><label class="check"><input type="checkbox" checked>Marina Vista Residences</label><label class="check"><input type="checkbox" checked>Palm Arc Villas</label><label class="check"><input type="checkbox">Sahil Bay</label></div></fieldset>
+<label class="check"><input type="checkbox" checked>Active (inactive contacts never appear in the Seller tab)</label></div>
+<div class="dialog-f"><button class="btn">Cancel</button><button class="btn primary">Save contact</button></div></div></div></main></div>
+<p class="ref">Reference: FR-DAT-02</p>
+</body>
+</html>

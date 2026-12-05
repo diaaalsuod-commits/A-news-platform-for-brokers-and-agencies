@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Currencies and settings · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<div class="ops"><nav class="side" aria-label="Operations">
+<div class="brand"><i>RE</i><span><b>REIH</b><br><span class="small" style="color:var(--navy-mute)">Operations</span></span></div>
+<a href="22-agencies.html">Agencies</a><a href="23-staff.html">Staff</a><a href="24-reference-data.html">Reference data</a><a href="25-currencies-settings.html" aria-current="page">Currencies and settings</a><div class="group">Should (Phase 9)</div><a href="26-overview.html">Overview</a><a href="26b-logs.html">Reveal log</a><a href="26b-logs.html">Audit log</a>
+<div class="who">Karim Odeh · Platform Admin</div>
+</nav><main class="main"><div class="row between wrap" style="align-items:flex-end"><div><h1>Currencies and settings</h1><p class="mute" style="margin:6px 0 0">Prices are stored in AED. Other currencies are for display, always next to the AED price.</p></div><div class="row"></div></div>
+<div class="split"><section class="panel wide" style="overflow:hidden"><div class="panel-h"><h2>Display currencies</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Currency</th><th>Shown to users</th><th class="num">Latest rate (AED per unit)</th><th>Rate date</th><th class="num">Actions</th></tr></thead><tbody>
+<tr><td><b>USD</b></td><td><label class="check"><input type="checkbox" checked><span class="sr">USD shown</span></label></td><td class="num">3.6725</td><td>21 Oct 2026</td><td class="num"><button class="btn sm">Add rate</button></td></tr>
+<tr><td><b>EUR</b></td><td><label class="check"><input type="checkbox" checked><span class="sr">EUR shown</span></label></td><td class="num">3.9810</td><td>21 Oct 2026</td><td class="num"><button class="btn sm">Add rate</button></td></tr>
+<tr><td><b>GBP</b></td><td><label class="check"><input type="checkbox"><span class="sr">GBP shown</span></label></td><td class="num">4.6550</td><td>2 Oct 2026</td><td class="num"><button class="btn sm">Add rate</button></td></tr>
+<tr><td><b>SAR</b></td><td><label class="check"><input type="checkbox" checked><span class="sr">SAR shown</span></label></td><td class="num">0.9793</td><td>21 Oct 2026</td><td class="num"><button class="btn sm">Add rate</button></td></tr></tbody></table></div>
+<div class="row" style="padding:14px 18px;border-top:1px solid var(--line);align-items:flex-end"><div class="field"><label>New rate for USD</label><input class="input" value="3.6725" style="width:140px"></div><div class="field"><label>Date</label><input class="input" value="2026-12-05" style="width:150px"></div><button class="btn primary">Save rate</button><span class="help">A new rate applies to conversions at once. Each catalog keeps the rate it used.</span></div></section>
+<aside class="panel pad narrow stack"><h2>Settings</h2>
+<div class="field"><label>Stale-data threshold (days)</label><input class="input" value="14"><span class="help">Projects verified longer ago show "Stale data".</span></div>
+<div class="field"><label>Invitation validity (days)</label><input class="input" value="7"></div>
+<div class="field"><label>Daily reveal limit per user <span class="badge b-grey">Should</span></label><input class="input" value="30"></div>
+<button class="btn primary">Save settings</button></aside></div></main></div>
+<p class="ref">Reference: FR-ADM-05, FR-ADM-06, FR-LOC-01</p>
+</body>
+</html>

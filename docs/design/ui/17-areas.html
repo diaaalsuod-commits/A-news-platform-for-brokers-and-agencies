@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Areas · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<div class="ops"><nav class="side" aria-label="Operations">
+<div class="brand"><i>RE</i><span><b>REIH</b><br><span class="small" style="color:var(--navy-mute)">Operations</span></span></div>
+<a href="15-developers.html">Developers</a><a href="16-sales-contacts.html">Sales contacts</a><a href="17-areas.html" aria-current="page">Areas</a><a href="18-projects.html">Projects</a><a href="20-needs-verification.html">Needs verification<span class="count" aria-label="5 projects">5</span></a>
+<div class="who">Nadia Farouk · Data Operator</div>
+</nav><main class="main"><div class="row between wrap" style="align-items:flex-end"><div><h1>Areas</h1><p class="mute" style="margin:6px 0 0">Country: United Arab Emirates</p></div><div class="row"><button class="btn primary">New community</button></div></div>
+<div class="tabs" role="tablist"><button role="tab">Emirates 7</button><button role="tab" aria-selected="true">Communities 64</button></div>
+<div class="split"><section class="panel wide tbl-wrap"><table class="tbl"><thead><tr><th>Community</th><th>Emirate</th><th class="num">Projects</th><th>Status</th></tr></thead><tbody>
+<tr class="sel"><td><b>Dubai Marina</b><div class="mute small" dir="rtl" style="text-align:start">دبي مارينا</div></td><td>Dubai</td><td class="num">14</td><td><span class="badge b-ok">Active</span></td></tr>
+<tr><td><b>Dubai Creek Harbour</b><div class="mute small">خور دبي</div></td><td>Dubai</td><td class="num">9</td><td><span class="badge b-ok">Active</span></td></tr>
+<tr><td><b>Saadiyat Island</b><div class="mute small">جزيرة السعديات</div></td><td>Abu Dhabi</td><td class="num">4</td><td><span class="badge b-ok">Active</span></td></tr></tbody></table></section>
+<aside class="panel pad narrow stack"><h2>Edit Dubai Marina</h2><div class="grid2"><div class="field"><label>Name in English</label><input class="input" value="Dubai Marina"></div><div class="field"><label>Name in Arabic</label><input class="input" dir="rtl" value="دبي مارينا"></div></div>
+<div class="field"><label>Emirate</label><select class="input"><option>Dubai</option></select></div>
+<div class="lbl">Centre point</div><div class="mapwrap" style="min-height:200px;border-radius:8px;border:1px solid var(--line)"><svg width="100%" height="100%" viewBox="0 0 760 760" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true">
+<rect width="760" height="760" fill="#EEEFEA"/>
+<path d="M0 290C120 360 190 440 270 540C330 620 380 700 420 760H0Z" fill="#C3D9E2"/>
+<path d="M410 130C450 170 500 210 560 280C590 320 610 350 620 370" fill="none" stroke="#C3D9E2" stroke-width="22" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round"><path d="M370 50L470 600M80 150L520 250" stroke="#F3E7C4" stroke-width="13"/>
+<path d="M20 20L700 120M200 210L760 560M310 470L760 380M150 60L330 330" stroke="#FFFFFF" stroke-width="8"/></g>
+<path d="M140 340L240 380L270 400L230 450L180 470L160 420Z" fill="#0F6B6B" fill-opacity=".05" stroke="#0F6B6B" stroke-width="2.4" stroke-dasharray="7 6"/>
+</svg><svg width="30" height="40" viewBox="0 0 24 32" aria-hidden="true" style="position:absolute;left:45%;top:35%"><path d="M12 0C5 0 0 5 0 12c0 9 12 20 12 20s12-11 12-20C24 5 19 0 12 0z" fill="#0F6B6B"/><circle cx="12" cy="12" r="4.5" fill="#fff"/></svg><span class="attr">© OpenFreeMap © OpenStreetMap</span></div>
+<div class="grid2"><div class="field"><label>Longitude</label><input class="input" value="55.1403"></div><div class="field"><label>Latitude</label><input class="input" value="25.0805"></div></div>
+<label class="check"><input type="checkbox" checked>Active</label>
+<div class="field"><span class="lbl">Boundary (GeoJSON) <span class="badge b-grey">Should</span></span><button class="btn sm" style="align-self:flex-start">Upload boundary</button></div>
+<div class="row"><button class="btn primary">Save</button><button class="btn danger">Delete</button></div></aside></div></main></div>
+<p class="ref">Reference: FR-DAT-03, FR-LOC-04 (FR-DAT-11 Should)</p>
+</body>
+</html>

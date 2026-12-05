@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalogs · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<header class="topbar">
+<a class="logo" href="05-map.html"><i>RE</i>REIH</a>
+<nav class="nav" aria-label="Main"><a href="05-map.html">Map</a><a href="09-catalog-library.html" aria-current="page">Catalogs <span class="mute">3</span></a><a href="13-favorites.html">Favorites</a></nav>
+
+<div class="user"><span class="avatar">OH</span><span><b>Omar Haddad</b><br><span class="mute small">Golden Key Realty · Broker</span></span></div>
+</header>
+<div class="page"><div class="row between wrap"><div><h1>Catalogs</h1><p class="mute" style="margin:6px 0 0">Only you can see your catalogs.</p></div><button class="btn primary">New catalog</button></div>
+<div class="row"><label class="sr" for="s">Search catalogs</label><input class="input" id="s" type="search" placeholder="Search by title or client" style="max-width:360px"></div>
+<section class="panel tbl-wrap"><table class="tbl"><thead><tr><th>Catalog</th><th>Items</th><th>Last generated</th><th>Status</th><th class="num">Actions</th></tr></thead><tbody><tr><td><a href="10-catalog-builder.html"><b>Marina and Creek options</b></a><div class="mute small">Khalid Mansour</div></td><td>2 projects, 3 units</td><td>21 Oct 2026, 14:10</td><td><span class="badge b-ok">Ready</span></td><td class="num"><div class="row" style="justify-content:flex-end"><button class="btn sm">Download</button><button class="btn sm">Generate again</button><button class="btn sm" aria-label="More actions: rename, duplicate, delete">⋯</button></div></td></tr><tr><td><a href="10-catalog-builder.html"><b>Ready units under 2M</b></a><div class="mute small">—</div></td><td>4 projects</td><td>18 Oct 2026, 09:02</td><td><span class="badge b-warn">Generating 40%</span></td><td class="num"><div class="row" style="justify-content:flex-end"><button class="btn sm">Download</button><button class="btn sm">Generate again</button><button class="btn sm" aria-label="More actions: rename, duplicate, delete">⋯</button></div></td></tr><tr><td><a href="10-catalog-builder.html"><b>Palm villas for the Rahmans</b></a><div class="mute small">Sami Rahman</div></td><td>3 projects, 5 units</td><td>Never generated</td><td><span class="badge b-grey">Draft</span></td><td class="num"><div class="row" style="justify-content:flex-end"><button class="btn sm">Download</button><button class="btn sm">Generate again</button><button class="btn sm" aria-label="More actions: rename, duplicate, delete">⋯</button></div></td></tr><tr><td><a href="10-catalog-builder.html"><b>Business Bay investors</b></a><div class="mute small">—</div></td><td>6 projects</td><td>2 Oct 2026, 16:45</td><td><span class="badge b-danger">Failed</span></td><td class="num"><div class="row" style="justify-content:flex-end"><button class="btn sm">Download</button><button class="btn sm">Generate again</button><button class="btn sm" aria-label="More actions: rename, duplicate, delete">⋯</button></div></td></tr></tbody></table></section>
+<div class="popover" style="position:relative;width:220px;padding:6px 0;align-self:flex-end" role="menu" aria-label="More actions"><button class="btn link" style="display:block;width:100%;text-align:start;padding:8px 14px;color:var(--ink);font-weight:400">Rename</button><button class="btn link" style="display:block;width:100%;text-align:start;padding:8px 14px;color:var(--ink);font-weight:400">Duplicate</button><button class="btn link" style="display:block;width:100%;text-align:start;padding:8px 14px;color:var(--danger);font-weight:400">Delete</button></div>
+<section class="panel state"><b style="color:var(--ink)">Empty state: no catalogs yet</b><span>Add a project or unit from the map to start your first catalog.</span><a class="btn primary sm" href="05-map.html">Go to the map</a></section>
+</div>
+<p class="ref">Reference: FR-CAT-07, BR-12</p>
+</body>
+</html>

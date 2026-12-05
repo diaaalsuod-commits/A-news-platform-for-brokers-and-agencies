@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+
+<div style="display:flex;flex-wrap:wrap;min-height:100vh">
+<main style="flex:1 1 520px;display:flex;align-items:center;justify-content:center;padding:48px 24px">
+<form class="stack" style="width:100%;max-width:440px;gap:16px" aria-labelledby="h">
+<div class="row between"><span class="logo"><i>RE</i>REIH</span><a class="btn sm" href="01-log-in-ar.html" lang="ar">العربية</a></div>
+<div><h1 id="h" style="font-size:30px;margin-top:8px">Log in</h1><p class="mute" style="margin:6px 0 0">Use the email your agency or the platform team invited.</p></div>
+<div class="alert warn" role="status">You were logged out after 8 hours without activity. Log in again to continue.</div>
+<div class="field"><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="username" value="omar@goldenkey.example"></div>
+<div class="field"><div class="row between"><label for="pw">Password</label><a class="small" href="03-reset-password.html">Forgot password?</a></div><input class="input" id="pw" type="password" autocomplete="current-password" value="••••••••••••"></div>
+<button class="btn primary lg" type="submit">Log in</button>
+<p class="mute small" style="margin:0">Accounts are created by invitation only. Ask your Agency Admin.</p>
+<hr style="border:0;border-top:1px solid var(--line);width:100%">
+<p class="small mute" style="margin:0">Other states of this form:</p>
+<div class="alert err" role="alert">The email or password is not correct.</div>
+<div class="alert err" role="alert">Too many failed attempts. Try again in 15 minutes or reset your password.</div>
+</form>
+</main>
+<aside style="flex:1 1 520px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:64px 72px">
+<div style="max-width:520px"><p style="margin:0;font-size:32px;line-height:1.25;font-weight:700">UAE off-plan projects on one map, and a catalog in your agency's brand in minutes.</p>
+<ul class="stack" style="list-style:none;padding:0;margin:28px 0 0;color:#E5E7EB;font-size:16px">
+<li>✓ Search and filter by area, developer, price and handover.</li>
+<li>✓ Units, prices and payment plans, with the date and source of the last check.</li>
+<li>✓ PDF catalogs in Arabic or English with your agency's logo.</li></ul>
+<p style="margin:32px 0 0;color:var(--navy-mute);font-size:14px">For brokers and agencies only. No sales, bookings or payments happen on the platform.</p></div>
+</aside></div>
+<p class="ref">Reference: FR-ACC-02 · split layout of PDF page 7</p>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agency · REIH UI reference</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<header class="topbar">
+<a class="logo" href="05-map.html"><i>RE</i>REIH</a>
+<nav class="nav" aria-label="Main"><a href="05-map.html">Map</a><a href="09-catalog-library.html">Catalogs <span class="mute">3</span></a><a href="13-favorites.html">Favorites</a><a href="14-agency.html" aria-current="page">Agency</a></nav>
+
+<div class="user"><span class="avatar">LN</span><span><b>Layla Nasser</b><br><span class="mute small">Golden Key Realty · Agency Admin</span></span></div>
+</header>
+<div class="page"><div><h1>Golden Key Realty</h1><p class="mute" style="margin:6px 0 0">Branding used on every new catalog, and the people who work in the agency.</p></div>
+<div class="split"><section class="panel pad stack narrow" style="flex:1 1 440px" aria-labelledby="b"><h2 id="b">Branding</h2>
+<div class="row" style="gap:14px"><span style="width:66px;height:66px;border-radius:8px;background:#1F2A44;color:#B8892E;display:grid;place-items:center;font-weight:700">GK</span><div class="stack" style="gap:4px"><button class="btn sm">Replace logo</button><span class="help">PNG or SVG, up to 2 MB.</span></div></div>
+<div class="grid2">
+<div class="field"><label for="m1">Marketing name (English)</label><input class="input" id="m1" value="Golden Key Realty"></div>
+<div class="field"><label for="m2">Marketing name (Arabic)</label><input class="input" id="m2" dir="rtl" value="غولدن كي العقارية"></div>
+<div class="field"><label for="c1">Primary color</label><div class="row" style="border:1px solid var(--field);border-radius:8px;padding:0 10px;height:42px"><span style="width:18px;height:18px;border-radius:4px;background:#1F2A44"></span><input id="c1" value="#1F2A44" style="border:0;font:inherit;flex:1"></div></div>
+<div class="field"><label for="c2">Secondary color</label><div class="row" style="border:1px solid var(--field);border-radius:8px;padding:0 10px;height:42px"><span style="width:18px;height:18px;border-radius:4px;background:#B8892E"></span><input id="c2" value="#B8892E" style="border:0;font:inherit;flex:1"></div></div>
+<div class="field"><label for="p">Phone</label><input class="input" id="p" value="+971 4 000 0000"></div>
+<div class="field"><label for="e">Email</label><input class="input" id="e" value="hello@goldenkey.example"></div>
+<div class="field"><label for="w">Website</label><input class="input" id="w" value="goldenkey.example"></div>
+<div class="field"><label for="o">Office registration number (ORN)</label><input class="input" id="o" value="00000"></div>
+<div class="field" style="grid-column:span 2"><label for="ad">Address</label><input class="input" id="ad" value="Office 1204, Business Tower, Business Bay, Dubai"></div></div>
+<div class="lbl">Catalog cover preview</div>
+<div style="border-radius:8px;overflow:hidden;border:1px solid var(--line);display:flex"><div style="flex:1;background:#1F2A44;color:#fff;padding:16px"><span style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:5px;background:#B8892E;color:#1F2A44;font-weight:700;font-size:12px">GK</span><div style="margin-top:10px;font-weight:700">Golden Key Realty</div><div class="small" style="color:#E3C27A">Project catalog</div></div><div style="width:120px" class="ph">Photo</div></div>
+<div class="row"><button class="btn primary">Save branding</button><span class="help">Catalogs already generated keep their old branding.</span></div></section>
+<section class="panel wide" style="overflow:hidden" aria-labelledby="t"><div class="panel-h wrap"><h2 id="t">Team · 4 members, 1 invitation</h2><div class="row"><label class="sr" for="ie">Email to invite</label><input class="input" id="ie" placeholder="name@agency.ae" style="width:220px"><label class="sr" for="ir">Role</label><select class="input" id="ir" style="width:150px"><option>Broker</option><option>Agency Admin</option></select><button class="btn dark">Send invitation</button></div></div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Last login</th><th class="num">Actions</th></tr></thead><tbody>
+<tr><td><b>Layla Nasser</b><div class="mute small">layla@goldenkey.example</div></td><td>Agency Admin</td><td><span class="t-ok">Active</span></td><td>Today</td><td class="num"><div class="row" style="justify-content:flex-end"><span class="mute">You</span></div></td></tr>
+<tr><td><b>Omar Haddad</b><div class="mute small">omar@goldenkey.example</div></td><td>Broker</td><td><span class="t-ok">Active</span></td><td>Today</td><td class="num"><div class="row" style="justify-content:flex-end"><button class="btn sm">Change role</button><button class="btn sm">Deactivate</button></div></td></tr>
+<tr><td><b>Sara Al-Amin</b><div class="mute small">sara@goldenkey.example</div></td><td>Broker</td><td><span class="t-ok">Active</span></td><td>19 Oct 2026</td><td class="num"><div class="row" style="justify-content:flex-end"><button class="btn sm">Change role</button><button class="btn sm">Deactivate</button></div></td></tr>
+<tr><td><b>Tariq Mahmoud</b><div class="mute small">tariq@goldenkey.example</div></td><td>Broker</td><td><span class="t-mute">Deactivated</span></td><td>2 Sep 2026</td><td class="num"><div class="row" style="justify-content:flex-end"><button class="btn sm">Reactivate</button></div></td></tr>
+<tr><td><b>hana@goldenkey.example</b><div class="mute small">Invitation expires 26 Oct 2026</div></td><td>Broker</td><td><span class="t-warn">Invited</span></td><td>—</td><td class="num"><div class="row" style="justify-content:flex-end"><button class="btn sm">Resend</button><button class="btn sm">Cancel</button></div></td></tr>
+</tbody></table></div>
+<div class="stack" style="padding:14px 18px;border-top:1px solid var(--line)"><div class="alert err small" role="alert">This email already belongs to an active member of another agency.</div><div class="alert warn small">The agency must keep at least one active Agency Admin.</div></div></section>
+</div></div>
+<p class="ref">Reference: PDF page 5 · FR-AGY-01 to 04 · preview added (SRS 3.1: branding with a preview)</p>
+</body>
+</html>
