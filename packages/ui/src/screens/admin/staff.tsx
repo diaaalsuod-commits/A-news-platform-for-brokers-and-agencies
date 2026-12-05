@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { useApi } from '../../api/hooks';
 import { useRefreshLists } from '../../api/lists';
 import { ApiForm, SelectField, TextField, useApiForm, useFieldErrorText } from '../../forms';
-import { AuthGate } from '../../shell';
+import { AuthGate, PageHeader } from '../../shell';
 import { richTags } from '../../text';
 import { AccountsTable, InvitationsTable } from '../parts';
 
@@ -23,13 +23,14 @@ export function StaffScreen() {
     <AuthGate roles={['platform_admin']} wide>
       {(me) => (
         <>
-          <h1>{t('title')}</h1>
+          <PageHeader title={t('title')} />
           <div className="reih-stack">
             <InviteStaff />
             <section className="reih-card" aria-labelledby="staff-pending-title">
               <h2 id="staff-pending-title">{t('pending')}</h2>
               <InvitationsTable<StaffMember>
                 caption={t('pending')}
+                hideCaption
                 listPath="/admin/staff"
                 params={{ status: 'invited' }}
                 pick={(member) => member.pendingInvitation}
@@ -42,6 +43,7 @@ export function StaffScreen() {
               <p className="reih-hint">{t('lastAdminHint')}</p>
               <AccountsTable<StaffMember>
                 caption={t('members')}
+                hideCaption
                 listPath="/admin/staff"
                 meId={me.user.id}
                 roles={staffRoleValues}
@@ -88,37 +90,39 @@ function InviteStaff() {
     <section className="reih-card" aria-labelledby="staff-invite-title">
       <h2 id="staff-invite-title">{t('title')}</h2>
       <ApiForm api={form} submitLabel={t('submit')} pendingLabel={tDialog('working')}>
-        <TextField
-          label={tInv('columns.email')}
-          type="email"
-          dir="ltr"
-          autoComplete="off"
-          error={fieldError(errors.email?.message)}
-          {...form.form.register('email')}
-        />
-        <SelectField
-          label={tInv('columns.role')}
-          error={fieldError(errors.role?.message)}
-          {...form.form.register('role')}
-        >
-          {staffRoleValues.map((role) => (
-            <option key={role} value={role}>
-              {tRoles(role)}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label={tInv('language')}
-          hint={tInv('languageHint')}
-          {...form.form.register('language', { setValueAs: (value) => value || undefined })}
-        >
-          <option value="">{tInv('languageDefault')}</option>
-          {langCodeValues.map((code) => (
-            <option key={code} value={code}>
-              {tCommon(`languageName.${code}`)}
-            </option>
-          ))}
-        </SelectField>
+        <div className="reih-form-grid">
+          <TextField
+            label={tInv('columns.email')}
+            type="email"
+            dir="ltr"
+            autoComplete="off"
+            error={fieldError(errors.email?.message)}
+            {...form.form.register('email')}
+          />
+          <SelectField
+            label={tInv('columns.role')}
+            error={fieldError(errors.role?.message)}
+            {...form.form.register('role')}
+          >
+            {staffRoleValues.map((role) => (
+              <option key={role} value={role}>
+                {tRoles(role)}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label={tInv('language')}
+            hint={tInv('languageHint')}
+            {...form.form.register('language', { setValueAs: (value) => value || undefined })}
+          >
+            <option value="">{tInv('languageDefault')}</option>
+            {langCodeValues.map((code) => (
+              <option key={code} value={code}>
+                {tCommon(`languageName.${code}`)}
+              </option>
+            ))}
+          </SelectField>
+        </div>
       </ApiForm>
     </section>
   );

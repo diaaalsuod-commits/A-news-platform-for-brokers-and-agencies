@@ -18,7 +18,7 @@ import { useFullList, useRefreshLists } from '../../api/lists';
 import { type Column, DataTable } from '../../data-table';
 import { uaeToday } from '../../format';
 import { ApiForm, TextField, useApiForm, useFieldErrorText } from '../../forms';
-import { AuthGate, LoadState } from '../../shell';
+import { AuthGate, LoadState, PageHeader } from '../../shell';
 import { Ltr, richTags } from '../../text';
 import { fieldNumber } from '../../digits';
 import { DateTime } from '../parts';
@@ -30,10 +30,14 @@ export function CurrenciesSettingsScreen() {
     <AuthGate roles={['platform_admin']} wide>
       {() => (
         <>
-          <h1>{t('title')}</h1>
-          <div className="reih-stack">
-            <Currencies />
-            <Settings />
+          <PageHeader title={t('title')} meta={<p className="reih-hint">{t('intro')}</p>} />
+          <div className="reih-split">
+            <div className="reih-split-wide">
+              <Currencies />
+            </div>
+            <div className="reih-split-narrow">
+              <Settings />
+            </div>
           </div>
         </>
       )}
@@ -145,7 +149,6 @@ function Currencies() {
   return (
     <section className="reih-card" aria-labelledby="currencies-title">
       <h2 id="currencies-title">{t('currenciesTitle')}</h2>
-      <p className="reih-hint">{t('intro')}</p>
       {actionError !== null && (
         <div role="alert" className="reih-alert" data-tone="error">
           {errorText(actionError)}
@@ -153,6 +156,7 @@ function Currencies() {
       )}
       <DataTable
         caption={t('currenciesTitle')}
+        hideCaption
         columns={columns}
         rows={list.data}
         rowKey={(row) => row.code}
@@ -216,24 +220,26 @@ function RatePanel({ currency }: { currency: AdminCurrency }) {
     <section className="reih-card" aria-labelledby="rates-title">
       <h3 id="rates-title">{t.rich('ratesTitle', { code: currency.code, ...richTags })}</h3>
       <ApiForm api={form} submitLabel={t('addRate')} pendingLabel={tDialog('working')}>
-        <TextField
-          label={t.rich('aedPerUnitLabel', { code: currency.code, ...richTags })}
-          inputMode="decimal"
-          dir="ltr"
-          autoComplete="off"
-          hint={t('aedPerUnitHint')}
-          error={fieldError(errors.aedPerUnit?.message)}
-          {...form.form.register('aedPerUnit')}
-        />
-        <TextField
-          label={t('columns.effectiveDate')}
-          type="date"
-          dir="ltr"
-          max={today}
-          hint={t('effectiveDateHint')}
-          error={fieldError(errors.effectiveDate?.message)}
-          {...form.form.register('effectiveDate')}
-        />
+        <div className="reih-form-grid">
+          <TextField
+            label={t.rich('aedPerUnitLabel', { code: currency.code, ...richTags })}
+            inputMode="decimal"
+            dir="ltr"
+            autoComplete="off"
+            hint={t('aedPerUnitHint')}
+            error={fieldError(errors.aedPerUnit?.message)}
+            {...form.form.register('aedPerUnit')}
+          />
+          <TextField
+            label={t('columns.effectiveDate')}
+            type="date"
+            dir="ltr"
+            max={today}
+            hint={t('effectiveDateHint')}
+            error={fieldError(errors.effectiveDate?.message)}
+            {...form.form.register('effectiveDate')}
+          />
+        </div>
       </ApiForm>
       <DataTable
         caption={t.rich('historyCaption', { code: currency.code, ...richTags })}

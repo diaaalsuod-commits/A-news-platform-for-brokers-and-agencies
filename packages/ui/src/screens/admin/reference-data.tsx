@@ -23,7 +23,7 @@ import {
   useFieldErrorText,
 } from '../../forms';
 import { asOptionalNumber } from '../../digits';
-import { AuthGate } from '../../shell';
+import { AuthGate, PageHeader } from '../../shell';
 import { Tabs } from '../../tabs';
 import { Ltr } from '../../text';
 
@@ -52,8 +52,7 @@ export function ReferenceDataScreen() {
     <AuthGate roles={['platform_admin']} wide>
       {() => (
         <>
-          <h1>{t('title')}</h1>
-          <p className="reih-hint">{t('intro')}</p>
+          <PageHeader title={t('title')} meta={<p className="reih-hint">{t('intro')}</p>} />
           <Tabs
             label={t('title')}
             selected={kind}
@@ -199,7 +198,7 @@ function ReferenceTab({ kind }: { kind: ReferenceKind }) {
       <div className="reih-toolbar">
         <button
           type="button"
-          className="reih-primary"
+          className="reih-primary reih-toolbar-end"
           onClick={() => setPending({ kind: 'create' })}
         >
           {t('new')}
@@ -208,6 +207,7 @@ function ReferenceTab({ kind }: { kind: ReferenceKind }) {
       {toggleError !== null && <ToggleError error={toggleError} />}
       <DataTable
         caption={t(`kinds.${kind}`)}
+        hideCaption
         columns={columns}
         rows={list.data}
         rowKey={(row) => row.id}

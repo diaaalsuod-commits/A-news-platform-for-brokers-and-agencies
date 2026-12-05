@@ -61,8 +61,11 @@ export function AccountsTable<T extends Account>({
   roles,
   actions,
   empty,
+  hideCaption,
 }: {
   caption: ReactNode;
+  /** The caption for screen readers only, when a visible heading above already says it. */
+  hideCaption?: boolean;
   listPath: string;
   params?: Record<string, string | undefined>;
   meId: string;
@@ -153,6 +156,7 @@ export function AccountsTable<T extends Account>({
     <>
       <DataTable
         caption={caption}
+        hideCaption={hideCaption}
         columns={columns}
         rows={list.data}
         rowKey={(row) => row.id}
@@ -272,8 +276,11 @@ export function InvitationsTable<Item = InvitationSummary>({
   actionBase,
   empty,
   alsoRefresh = [],
+  hideCaption,
 }: {
   caption: ReactNode;
+  /** The caption for screen readers only, when a visible heading above already says it. */
+  hideCaption?: boolean;
   listPath: string;
   params?: Record<string, string | undefined>;
   /** When the list holds accounts, the open invitation of each (the staff list does). */
@@ -351,6 +358,7 @@ export function InvitationsTable<Item = InvitationSummary>({
     <>
       <DataTable
         caption={caption}
+        hideCaption={hideCaption}
         columns={columns}
         rows={rows}
         rowKey={(row) => row.id}

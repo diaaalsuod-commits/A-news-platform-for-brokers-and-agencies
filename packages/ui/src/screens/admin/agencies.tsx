@@ -17,7 +17,7 @@ import { type Column, DataTable } from '../../data-table';
 import { Dialog, ReasonDialog } from '../../dialog';
 import { ApiForm, SelectField, TextField, useApiForm, useFieldErrorText } from '../../forms';
 import { Link, useRouter } from '../../navigation';
-import { AuthGate, LoadState } from '../../shell';
+import { AuthGate, LoadState, PageHeader } from '../../shell';
 import { Ltr, richTags } from '../../text';
 import { DateTime, InvitationsTable } from '../parts';
 
@@ -41,7 +41,7 @@ export function AgenciesScreen() {
     <AuthGate roles={PLATFORM_ADMIN} wide>
       {() => (
         <>
-          <h1>{t('title')}</h1>
+          <PageHeader title={t('title')} />
           <AgencyList />
         </>
       )}
@@ -124,12 +124,17 @@ function AgencyList() {
           <option value="suspended">{t('status.suspended')}</option>
         </SelectField>
         <button type="submit">{t('apply')}</button>
-        <button type="button" className="reih-primary" onClick={() => setCreating(true)}>
+        <button
+          type="button"
+          className="reih-primary reih-toolbar-end"
+          onClick={() => setCreating(true)}
+        >
           {t('new')}
         </button>
       </form>
       <DataTable
         caption={t('caption')}
+        hideCaption
         columns={columns}
         rows={list.data}
         rowKey={(row) => row.id}
@@ -209,42 +214,55 @@ function AgencyForm({
         )
       }
     >
-      <TextField
-        label={t('nameAr')}
-        lang="ar"
-        dir="rtl"
-        error={fieldError(errors.nameAr?.message)}
-        {...form.form.register('nameAr')}
-      />
-      <TextField
-        label={t('nameEn')}
-        lang="en"
-        dir="ltr"
-        error={fieldError(errors.nameEn?.message)}
-        {...form.form.register('nameEn')}
-      />
-      <TextField
-        label={t('tradeLicenseNo')}
-        dir="ltr"
-        error={fieldError(errors.tradeLicenseNo?.message)}
-        {...form.form.register('tradeLicenseNo')}
-      />
-      <TextField
-        label={t('contactEmail')}
-        type="email"
-        dir="ltr"
-        error={fieldError(errors.contactEmail?.message)}
-        {...form.form.register('contactEmail')}
-      />
-      <TextField
-        label={t('contactPhone')}
-        type="tel"
-        dir="ltr"
-        hint={phoneHint}
-        error={fieldError(errors.contactPhone?.message)}
-        {...form.form.register('contactPhone')}
-      />
+      <FieldGrid columns={mode === 'edit'}>
+        <TextField
+          label={t('nameAr')}
+          lang="ar"
+          dir="rtl"
+          error={fieldError(errors.nameAr?.message)}
+          {...form.form.register('nameAr')}
+        />
+        <TextField
+          label={t('nameEn')}
+          lang="en"
+          dir="ltr"
+          error={fieldError(errors.nameEn?.message)}
+          {...form.form.register('nameEn')}
+        />
+        <TextField
+          label={t('tradeLicenseNo')}
+          dir="ltr"
+          error={fieldError(errors.tradeLicenseNo?.message)}
+          {...form.form.register('tradeLicenseNo')}
+        />
+        <TextField
+          label={t('contactEmail')}
+          type="email"
+          dir="ltr"
+          error={fieldError(errors.contactEmail?.message)}
+          {...form.form.register('contactEmail')}
+        />
+        <TextField
+          label={t('contactPhone')}
+          type="tel"
+          dir="ltr"
+          hint={phoneHint}
+          error={fieldError(errors.contactPhone?.message)}
+          {...form.form.register('contactPhone')}
+        />
+      </FieldGrid>
     </ApiForm>
+  );
+}
+
+/** The agency page lays the form out in two columns; the narrow New agency dialog keeps one. */
+function FieldGrid({ columns, children }: { columns: boolean; children: ReactNode }) {
+  return columns ? (
+    <div className="reih-form-grid" data-columns="2">
+      {children}
+    </div>
+  ) : (
+    <>{children}</>
   );
 }
 
@@ -269,7 +287,7 @@ function AgencyDetail({ agencyId }: { agencyId: string }) {
   });
   return (
     <>
-      <p>
+      <p className="reih-back">
         <Link href="/agencies">{t('back')}</Link>
       </p>
       <LoadState
@@ -279,16 +297,30 @@ function AgencyDetail({ agencyId }: { agencyId: string }) {
       >
         {agency.data && (
           <>
-            <h1>
-              <span lang="en">{agency.data.nameEn}</span> ·{' '}
-              <span lang="ar">{agency.data.nameAr}</span>
-            </h1>
+            <PageHeader
+              title={
+                <>
+                  <span lang="en">{agency.data.nameEn}</span> ·{' '}
+                  <span lang="ar">{agency.data.nameAr}</span>
+                </>
+              }
+              meta={
+                <p>
+                  <span className="reih-visually-hidden">{t('columns.status')}: </span>
+                  <AgencyStatusBadge status={agency.data.status} />
+                </p>
+              }
+            />
             <div className="reih-stack">
-              <StatusSection agency={agency.data} />
-              <section className="reih-card" aria-labelledby="agency-edit-title">
-                <h2 id="agency-edit-title">{t('details')}</h2>
-                <AgencyForm mode="edit" agency={agency.data} onDone={() => undefined} />
-              </section>
+              <div className="reih-split">
+                <section className="reih-card reih-split-wide" aria-labelledby="agency-edit-title">
+                  <h2 id="agency-edit-title">{t('details')}</h2>
+                  <AgencyForm mode="edit" agency={agency.data} onDone={() => undefined} />
+                </section>
+                <div className="reih-split-narrow">
+                  <StatusSection agency={agency.data} />
+                </div>
+              </div>
               <AdminInvitations agency={agency.data} />
             </div>
           </>
@@ -307,22 +339,16 @@ function StatusSection({ agency }: { agency: Agency }) {
   return (
     <section className="reih-card" aria-labelledby="agency-status-title">
       <h2 id="agency-status-title">{t('statusTitle')}</h2>
-      <dl className="reih-details">
-        <dt>{t('columns.status')}</dt>
-        <dd>
-          <AgencyStatusBadge status={agency.status} />
-        </dd>
-        {agency.statusReason && (
-          <>
-            <dt>{t('reason')}</dt>
-            <dd>{agency.statusReason}</dd>
-            <dt>{t('changedAt')}</dt>
-            <dd>
-              <DateTime iso={agency.statusChangedAt} />
-            </dd>
-          </>
-        )}
-      </dl>
+      {agency.statusReason && (
+        <dl className="reih-details">
+          <dt>{t('reason')}</dt>
+          <dd>{agency.statusReason}</dd>
+          <dt>{t('changedAt')}</dt>
+          <dd>
+            <DateTime iso={agency.statusChangedAt} />
+          </dd>
+        </dl>
+      )}
       {agency.status === 'active' && <p className="reih-hint">{t('suspendHint')}</p>}
       <div className="reih-actions">
         <button
@@ -372,26 +398,28 @@ function AdminInvitations({ agency }: { agency: Agency }) {
       <h2 id="agency-invite-title">{t('title')}</h2>
       {agency.status === 'suspended' && <p className="reih-hint">{t('suspendedHint')}</p>}
       <ApiForm api={form} submitLabel={t('submit')} pendingLabel={tDialog('working')}>
-        <TextField
-          label={tInv('columns.email')}
-          type="email"
-          dir="ltr"
-          autoComplete="off"
-          error={fieldError(errors.email?.message)}
-          {...form.form.register('email')}
-        />
-        <SelectField
-          label={tInv('language')}
-          hint={tInv('languageHint')}
-          {...form.form.register('language', { setValueAs: (value) => value || undefined })}
-        >
-          <option value="">{tInv('languageDefault')}</option>
-          {langCodeValues.map((code) => (
-            <option key={code} value={code}>
-              {tCommon(`languageName.${code}`)}
-            </option>
-          ))}
-        </SelectField>
+        <div className="reih-form-grid">
+          <TextField
+            label={tInv('columns.email')}
+            type="email"
+            dir="ltr"
+            autoComplete="off"
+            error={fieldError(errors.email?.message)}
+            {...form.form.register('email')}
+          />
+          <SelectField
+            label={tInv('language')}
+            hint={tInv('languageHint')}
+            {...form.form.register('language', { setValueAs: (value) => value || undefined })}
+          >
+            <option value="">{tInv('languageDefault')}</option>
+            {langCodeValues.map((code) => (
+              <option key={code} value={code}>
+                {tCommon(`languageName.${code}`)}
+              </option>
+            ))}
+          </SelectField>
+        </div>
       </ApiForm>
       <InvitationsTable
         caption={t('pending')}
