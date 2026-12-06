@@ -99,6 +99,15 @@ input[type='date']:focus-within {
   outline-offset: 2px;
 }
 
+/* An arrow between two values ("old → new") points the way the text is read: left in Arabic. */
+.reih-flow-arrow {
+  display: inline-block;
+}
+
+[dir='rtl'] .reih-flow-arrow {
+  transform: scaleX(-1);
+}
+
 /* ---------------------------------------------------------------- buttons (D1b) */
 
 /* The secondary button is the default; .reih-primary and .reih-danger mark the others. */

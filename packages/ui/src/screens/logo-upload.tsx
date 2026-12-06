@@ -58,7 +58,7 @@ export function LogoUpload({
       return;
     }
     if (file.size > maxBytes) {
-      setMessage({ tone: 'error', text: t('tooLarge') });
+      setMessage({ tone: 'error', text: t.rich('tooLarge', richTags) });
       return;
     }
     setPending(true);

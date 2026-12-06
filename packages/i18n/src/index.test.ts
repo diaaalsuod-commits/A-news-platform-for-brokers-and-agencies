@@ -9,6 +9,15 @@ function keys(value: object, prefix = ''): string[] {
   );
 }
 
+/** Every message with its key. */
+function keyed(value: object, prefix = ''): [string, string][] {
+  return Object.entries(value).flatMap(([key, child]) =>
+    typeof child === 'object' && child !== null
+      ? keyed(child as object, `${prefix}${key}.`)
+      : [[`${prefix}${key}`, String(child)] as [string, string]],
+  );
+}
+
 describe('i18n', () => {
   it('Arabic and English define the same keys', () => {
     expect(keys(messages.ar).sort()).toEqual(keys(messages.en).sort());
@@ -21,6 +30,20 @@ describe('i18n', () => {
 
   it('falls back to English', () => {
     expect(defaultLocale).toBe('en');
+  });
+
+  it('NFR-06 FR-LOC-03 an Arabic message keeps a mixed Latin token inside <ltr>', () => {
+    // Unwrapped, the bidi algorithm reorders it on an Arabic page: "2 MB" shows as "MB 2" and
+    // "https://" as "//:https". A lone Latin word (PNG, REIH) or a plain number keeps its order.
+    const mixed = /\d[\d.,]*\s+[A-Za-z]|[A-Za-z]+\s+\d|#[0-9A-Fa-f]{3,}|:\/\//;
+    const found = keyed(messages.ar).filter(([, text]) => {
+      const outside = text
+        .replace(/<ltr>[\s\S]*?<\/ltr>/g, '')
+        .replace(/\{[a-zA-Z]+, (?:plural|select|selectordinal),/g, '{')
+        .replace(/\{[a-zA-Z0-9_]+\}/g, '');
+      return mixed.test(outside);
+    });
+    expect(found).toEqual([]);
   });
 
   it('recognises only supported locales', () => {

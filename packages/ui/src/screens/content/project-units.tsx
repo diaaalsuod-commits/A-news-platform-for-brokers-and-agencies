@@ -462,7 +462,10 @@ function UnitHistory({ path }: { path: string }) {
       cell: (entry) => (
         <>
           {/* Each value in its own span: two prices are both keyed "ltr0" by t.rich. */}
-          <span>{value(entry, entry.oldValue)}</span> <span aria-hidden="true">→</span>
+          <span>{value(entry, entry.oldValue)}</span>{' '}
+          <span className="reih-flow-arrow" aria-hidden="true">
+            →
+          </span>
           <span className="reih-visually-hidden">{t('history.to')}</span>{' '}
           <span>{value(entry, entry.newValue)}</span>
         </>

@@ -116,7 +116,7 @@ function BrandingEditor({ branding }: { branding: Branding }) {
       <TextField
         label={label}
         dir="ltr"
-        hint={t('colorHint')}
+        hint={t.rich('colorHint', richTags)}
         error={fieldError(errors[name]?.message)}
         {...form.form.register(name)}
       />
@@ -158,7 +158,7 @@ function BrandingEditor({ branding }: { branding: Branding }) {
               label={t('website')}
               type="url"
               dir="ltr"
-              hint={t('websiteHint')}
+              hint={t.rich('websiteHint', richTags)}
               error={fieldError(errors.website?.message)}
               {...form.form.register('website')}
             />
