@@ -347,6 +347,25 @@ test.describe.serial('map explorer', () => {
     // The amount sits between Unicode isolates, the text form of <bdi dir="ltr">.
     await expect(pin(names.a)).toHaveText(/^AED \u2066?1\.20M\u2069?$/);
     await expect(pin(names.b)).toHaveText(/^AED \u2066?900K\u2069?$/);
+    // Each pin sits on its own spot: B in the middle of the map, A and C the same distance either
+    // side on the same line, the upcoming one straight above B.
+    const middle = async (name: string) => {
+      const box = (await pin(name).boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const canvas = (await region().locator('.reih-explore-canvas').boundingBox())!;
+    const [a, b, c, up] = await Promise.all([
+      middle(names.a),
+      middle(names.b),
+      middle(names.c),
+      middle(names.upcoming),
+    ]);
+    expect(Math.abs(b.x - (canvas.x + canvas.width / 2))).toBeLessThan(3);
+    expect(Math.abs(b.y - (canvas.y + canvas.height / 2))).toBeLessThan(3);
+    expect(Math.abs(b.x - a.x - (c.x - b.x))).toBeLessThan(3);
+    expect(Math.abs(a.y - b.y) + Math.abs(c.y - b.y)).toBeLessThan(3);
+    expect(Math.abs(up.x - b.x)).toBeLessThan(3);
+    expect(up.y).toBeLessThan(b.y - 100);
     const upcoming = pin(names.upcoming);
     await expect(upcoming).toHaveAttribute('data-look', 'upcoming');
     await expect(upcoming).toHaveAttribute(

@@ -177,9 +177,13 @@ export function ExploreMap({
 
         const paint = (entry: ShownMarker) => {
           const { item, element: button } = entry;
+          // classList, never className: MapLibre's own classes (maplibregl-marker, which places the
+          // element absolutely) are on the same element, and losing them stacks the markers.
+          button.classList.add('reih-marker');
+          button.classList.toggle('reih-cluster', item.kind === 'cluster');
+          button.classList.toggle('reih-pin', item.kind !== 'cluster');
           if (item.kind === 'cluster') {
             const { text: label, label: name } = latest.current.text.cluster(item.count);
-            button.className = 'reih-marker reih-cluster';
             button.dataset.size = clusterSize(item.count);
             button.textContent = label;
             button.setAttribute('aria-label', name);
@@ -188,7 +192,6 @@ export function ExploreMap({
           }
           const look = projectLook(item);
           const { text: label, label: name } = latest.current.text.project(item);
-          button.className = `reih-marker reih-pin`;
           button.dataset.look = look;
           button.dataset.projectId = item.id;
           button.textContent = look === 'price' ? label : '';
