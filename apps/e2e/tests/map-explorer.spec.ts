@@ -1,0 +1,433 @@
+import { expect, type Page, test } from '@playwright/test';
+import { messages } from '@reih/i18n';
+import {
+  activateAndLogIn,
+  apiCall,
+  createDataOperator,
+  failMapStyle,
+  inviteAgencyAdmin,
+  MAP_STYLE_URL,
+  OPS,
+  PNG,
+  shown,
+  useLocalMapStyle,
+  useRealMapStyle,
+} from './support';
+
+const en = messages.en;
+const copy = en.explore;
+const STORAGE_KEY = 'reih.explore.v1';
+
+/** A UAE calendar day (UTC+4) as YYYY-MM-DD (NFR-06). */
+function uaeToday(): string {
+  return new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** What the map keeps for the tab (answer 9): the view is read back to compare views. */
+interface Saved {
+  view: { lng: number; lat: number; zoom: number } | null;
+}
+
+/**
+ * P5.2, the Broker's map explorer (FR-MAP-01 to FR-MAP-04, FR-FLT-01 to FR-FLT-09, NFR-07, NFR-12),
+ * on its own published projects, made through the API by a Data Operator of the real invitation
+ * flow. They sit in an empty part of the desert, at a spot that changes with each run, so earlier
+ * runs and the demo data stay out of the boxes the tests look at. The tests run in order.
+ */
+test.describe.serial('map explorer', () => {
+  let operator: Page;
+  let admin: Page;
+  let broker: Page;
+  const stamp = `${Date.now()}`;
+  const number = Number(stamp.slice(-6));
+  /** The Empty Quarter, inside the UAE: no demo project, no community. */
+  const spot = {
+    lng: Number((53.3 + (number % 1000) * 0.0014).toFixed(4)),
+    lat: Number((22.95 + Math.floor(number / 1000) * 0.0009).toFixed(4)),
+  };
+  const names = {
+    community: `E2E Map Community ${stamp}`,
+    developer: `E2E Map Developer ${stamp}`,
+    a: `E2E Map Alpha ${stamp}`,
+    b: `E2E Map Bravo ${stamp}`,
+    c: `E2E Map Charlie ${stamp}`,
+    upcoming: `E2E Map Upcoming ${stamp}`,
+    twin1: `E2E Map Twin One ${stamp}`,
+    twin2: `E2E Map Twin Two ${stamp}`,
+  };
+  const ids: Record<string, string> = {};
+  let communityId = '';
+  let twoBedrooms = { id: '', nameEn: '' };
+
+  async function json<T>(page: Page, path: string): Promise<T> {
+    const origin = new URL(page.url()).origin;
+    const response = await page.request.get(`${origin}/api/v1${path}`);
+    expect(response.status(), path).toBe(200);
+    return (await response.json()) as T;
+  }
+
+  /** A published project with a licensed image, verified today, and its units. */
+  async function publishedProject(
+    key: string,
+    at: { lng: number; lat: number },
+    stage: 'upcoming' | 'under_construction' | 'ready',
+    units: { layoutId: string; propertyTypeId: string; priceAed: string; areaSqm: string }[],
+    developerId: string,
+  ) {
+    const created = await apiCall(operator, 'post', '/content/projects', {
+      nameAr: `مشروع ${names[key as keyof typeof names]}`,
+      nameEn: names[key as keyof typeof names],
+      developerId,
+      communityId,
+      location: at,
+      stage,
+      expectedHandover: { quarter: 4, year: 2028 },
+      ownershipType: 'freehold',
+    });
+    expect(created.status, `create ${key}`).toBe(201);
+    const id = created.body.id as string;
+    ids[key] = id;
+    const csrf = (await (await operator.request.get(`${OPS}/api/v1/auth/csrf`)).json()) as {
+      token: string;
+    };
+    const upload = await operator.request.post(`${OPS}/api/v1/content/projects/${id}/media`, {
+      headers: { 'x-csrf-token': csrf.token },
+      multipart: {
+        type: 'image',
+        title: `E2E map image ${stamp}`,
+        sourceNote: 'E2E: made by the test',
+        licenseNote: 'E2E: our own image (D-02)',
+        file: { name: 'map.png', mimeType: 'image/png', buffer: PNG },
+      },
+    });
+    expect(upload.status(), `image of ${key}`).toBe(201);
+    for (const [index, unit] of units.entries()) {
+      const made = await apiCall(operator, 'post', `/content/projects/${id}/units`, {
+        unitNumber: `U-${index + 1}`,
+        propertyTypeId: unit.propertyTypeId,
+        layoutId: unit.layoutId,
+        internalAreaSqm: unit.areaSqm,
+        priceAed: unit.priceAed,
+      });
+      expect(made.status, `unit ${index + 1} of ${key}`).toBe(201);
+    }
+    const verified = await apiCall(operator, 'post', `/content/projects/${id}/verify`, {
+      date: uaeToday(),
+      source: 'E2E: the test set it up',
+    });
+    expect(verified.status, `verify ${key}`).toBe(200);
+    const published = await apiCall(operator, 'post', `/content/projects/${id}/publish`);
+    expect(published.status, `publish ${key}: ${JSON.stringify(published.body)}`).toBe(200);
+  }
+
+  test.beforeAll(async ({ browser }) => {
+    test.setTimeout(240_000);
+    ({ operator, admin } = await createDataOperator(browser));
+    broker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
+    await useLocalMapStyle(broker);
+
+    // Reference data: a two-bedroom layout and a property type the broker can already choose.
+    type Options = {
+      layouts: { id: string; nameEn: string; bedrooms: number }[];
+      propertyTypes: { id: string; nameEn: string }[];
+      emirates: { id: string; nameEn: string }[];
+    };
+    const options = await json<Options>(broker, '/map/filter-options');
+    await admin.goto(`${OPS}/en`);
+    let layout = options.layouts.find((item) => item.bedrooms === 2);
+    if (!layout) {
+      const made = await apiCall(admin, 'post', '/admin/reference/layouts', {
+        code: `e2e_map_2br_${stamp}`,
+        nameAr: `غرفتان ${stamp}`,
+        nameEn: `E2E 2 bedrooms ${stamp}`,
+        bedrooms: 2,
+      });
+      expect(made.status).toBe(201);
+      layout = made.body as unknown as Options['layouts'][number];
+    }
+    twoBedrooms = { id: layout.id, nameEn: layout.nameEn };
+    let oneBedroom = options.layouts.find((item) => item.bedrooms === 1);
+    if (!oneBedroom) {
+      const made = await apiCall(admin, 'post', '/admin/reference/layouts', {
+        code: `e2e_map_1br_${stamp}`,
+        nameAr: `غرفة ${stamp}`,
+        nameEn: `E2E 1 bedroom ${stamp}`,
+        bedrooms: 1,
+      });
+      expect(made.status).toBe(201);
+      oneBedroom = made.body as unknown as Options['layouts'][number];
+    }
+    let type = options.propertyTypes[0];
+    if (!type) {
+      const made = await apiCall(admin, 'post', '/admin/reference/property-types', {
+        code: `e2e_map_type_${stamp}`,
+        nameAr: `نوع ${stamp}`,
+        nameEn: `E2E Map Type ${stamp}`,
+      });
+      expect(made.status).toBe(201);
+      type = made.body as unknown as Options['propertyTypes'][number];
+    }
+
+    // Content: a community under an existing emirate, a developer, six published projects.
+    await operator.goto(`${OPS}/en`);
+    const emirates = await json<{ items: { id: string; nameEn: string }[] }>(
+      operator,
+      '/content/areas?level=emirate&active=true&pageSize=100',
+    );
+    const emirate = emirates.items.find((item) => item.nameEn === 'Abu Dhabi') ?? emirates.items[0];
+    expect(emirate, 'an active emirate').toBeTruthy();
+    const community = await apiCall(operator, 'post', '/content/areas', {
+      level: 'community',
+      parentId: emirate!.id,
+      nameAr: `مجتمع ${stamp}`,
+      nameEn: names.community,
+      center: spot,
+    });
+    expect(community.status).toBe(201);
+    communityId = community.body.id as string;
+    const developer = await apiCall(operator, 'post', '/content/developers', {
+      nameAr: `مطوّر ${stamp}`,
+      nameEn: names.developer,
+    });
+    expect(developer.status).toBe(201);
+    const developerId = developer.body.id as string;
+
+    const two = (priceAed: string) => ({
+      layoutId: twoBedrooms.id,
+      propertyTypeId: type!.id,
+      priceAed,
+      areaSqm: '110',
+    });
+    const one = (priceAed: string) => ({
+      layoutId: oneBedroom!.id,
+      propertyTypeId: type!.id,
+      priceAed,
+      areaSqm: '70',
+    });
+    // About 2 km apart: separate pins at zoom 13, one cluster at zoom 10.
+    await publishedProject(
+      'a',
+      { lng: spot.lng - 0.02, lat: spot.lat },
+      'under_construction',
+      [two('1200000')],
+      developerId,
+    );
+    await publishedProject(
+      'b',
+      { lng: spot.lng, lat: spot.lat },
+      'ready',
+      [one('900000')],
+      developerId,
+    );
+    await publishedProject(
+      'c',
+      { lng: spot.lng + 0.02, lat: spot.lat },
+      'under_construction',
+      [two('3500000')],
+      developerId,
+    );
+    await publishedProject(
+      'upcoming',
+      { lng: spot.lng, lat: spot.lat + 0.015 },
+      'upcoming',
+      [],
+      developerId,
+    );
+    // Change G: two projects on the very same spot.
+    const twin = { lng: spot.lng, lat: spot.lat - 0.015 };
+    await publishedProject('twin1', twin, 'ready', [one('800000')], developerId);
+    await publishedProject('twin2', twin, 'ready', [one('850000')], developerId);
+  });
+
+  test.afterAll(async () => {
+    await Promise.all([
+      operator?.context().close(),
+      admin?.context().close(),
+      broker?.context().close(),
+    ]);
+  });
+
+  const region = (page: Page = broker) => page.getByRole('region', { name: copy.region });
+  const markers = (page: Page = broker) => region(page).locator('.reih-marker');
+  const clusters = (page: Page = broker) => region(page).locator('.reih-cluster');
+  const pins = (page: Page = broker) => region(page).locator('.reih-pin');
+  /** A project's marker: its accessible name starts with the project's name. */
+  const pin = (name: string, page: Page = broker) =>
+    region(page).locator(`.reih-pin[aria-label*="${name}"]`);
+
+  async function saved(page: Page = broker): Promise<Saved> {
+    return page.evaluate(
+      (key) => JSON.parse(sessionStorage.getItem(key) ?? '{"view":null}') as Saved,
+      STORAGE_KEY,
+    );
+  }
+
+  /** Opens the map on a view, with no filter (answer 9: the tab's sessionStorage is read). */
+  async function openAt(
+    view: { lng: number; lat: number; zoom: number },
+    page: Page = broker,
+    lang = 'en',
+  ) {
+    const origin = new URL(page.url()).origin;
+    // Set on another page of the app, so the map on screen cannot write over it first.
+    await page.goto(`${origin}/${lang}/profile`);
+    await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [
+      STORAGE_KEY,
+      JSON.stringify({ filters: emptyFilters(), currency: 'AED', areaUnit: 'sqm', view }),
+    ] as const);
+    await page.goto(`${origin}/${lang}/map`);
+    await expect(region(page)).toHaveAttribute('aria-busy', 'false');
+  }
+
+  /** The "N projects match" line as a number. */
+  async function matchCount(page: Page = broker): Promise<number> {
+    const line = page.locator('.reih-explore-count');
+    await expect(line).not.toBeEmpty();
+    return Number(((await line.innerText()).match(/\d[\d,]*/)?.[0] ?? 'NaN').replace(/,/g, ''));
+  }
+
+  async function markerTotal(page: Page = broker): Promise<number> {
+    const counts = await clusters(page).allInnerTexts();
+    return counts.reduce((sum, text) => sum + Number(text), 0) + (await pins(page).count());
+  }
+
+  test("FR-MAP-01 the broker's home is the map, on Dubai, with its credits and its worker served", async () => {
+    await useRealMapStyle(broker);
+    let reachable: string | null = null;
+    try {
+      const response = await broker.request.get(MAP_STYLE_URL, { timeout: 15_000 });
+      if (!response.ok()) reachable = `it answered HTTP ${response.status()}`;
+    } catch (error) {
+      reachable = `the request failed: ${(error as Error).message.split('\n')[0]}`;
+    }
+    if (reachable !== null) {
+      throw new Error(
+        `NETWORK: ${MAP_STYLE_URL} could not be reached from this machine (${reachable}). ` +
+          'This one check needs the real style; the other map tests use a local style.',
+      );
+    }
+    const workerScripts: number[] = [];
+    const workerErrors: string[] = [];
+    broker.on('response', (response) => {
+      if (/maplibre-gl-worker[^/]*\.mjs$/.test(new URL(response.url()).pathname)) {
+        workerScripts.push(response.status());
+      }
+    });
+    broker.on('console', (message) => {
+      if (/worker/i.test(message.text())) workerErrors.push(message.text());
+    });
+    const origin = new URL(broker.url()).origin;
+    await broker.goto(`${origin}/en/profile`);
+    await broker.evaluate((key) => sessionStorage.removeItem(key), STORAGE_KEY);
+    await broker.goto(`${origin}/en`);
+    await expect(broker).toHaveURL(`${origin}/en/map`);
+    await expect(broker.getByRole('link', { name: en.nav.map })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(region()).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
+    const view = (await saved()).view;
+    expect(view, 'the map keeps its view').not.toBeNull();
+    // FR-MAP-01: Dubai.
+    expect(Math.abs(view!.lng - 55.2708)).toBeLessThan(0.01);
+    expect(Math.abs(view!.lat - 25.2048)).toBeLessThan(0.01);
+    const attribution = broker.locator('.maplibregl-ctrl-attrib-inner');
+    await expect(attribution).toContainText('OpenStreetMap', { timeout: 30_000 });
+    await expect(broker.locator('.maplibregl-compact')).toHaveCount(0);
+    await expect.poll(() => workerScripts, { timeout: 15_000 }).toContain(200);
+    expect(workerErrors).toEqual([]);
+    await useLocalMapStyle(broker);
+  });
+
+  test('FR-MAP-02 FR-MAP-04 BR-06 the projects in the box are pins; an upcoming one is the Preliminary diamond', async () => {
+    await openAt({ ...spot, zoom: 13 });
+    await expect(pin(names.a)).toBeVisible();
+    // The amount sits between Unicode isolates, the text form of <bdi dir="ltr">.
+    await expect(pin(names.a)).toHaveText(/^AED \u2066?1\.20M\u2069?$/);
+    await expect(pin(names.b)).toHaveText(/^AED \u2066?900K\u2069?$/);
+    const upcoming = pin(names.upcoming);
+    await expect(upcoming).toHaveAttribute('data-look', 'upcoming');
+    await expect(upcoming).toHaveAttribute(
+      'aria-label',
+      shown(copy.marker.upcoming, { name: names.upcoming }),
+    );
+    // FR-MAP-04: a project outside the box is not drawn.
+    await openAt({ lng: spot.lng + 0.5, lat: spot.lat, zoom: 13 });
+    await expect(pin(names.a)).toHaveCount(0);
+  });
+
+  test('FR-MAP-03 change G clusters and pins add up to the total; a cluster click zooms; the same spot stays a cluster at the deepest zoom', async () => {
+    await openAt({ ...spot, zoom: 13 });
+    // The twins share one spot: one cluster of 2 even here.
+    await expect(clusters()).toHaveCount(1);
+    await expect(clusters().first()).toHaveText('2');
+    expect(await markerTotal()).toBe(await matchCount());
+
+    await openAt({ ...spot, zoom: 10 });
+    await expect(clusters().first()).toBeVisible();
+    expect(await markerTotal()).toBe(await matchCount());
+    const before = (await saved()).view!.zoom;
+    await clusters().first().click();
+    await expect.poll(async () => (await saved()).view!.zoom).toBeGreaterThan(before);
+
+    // Change G: the twins' cluster, clicked at the deepest zoom, keeps its count.
+    await openAt({ lng: spot.lng, lat: spot.lat - 0.015, zoom: 17 });
+    const twins = clusters().filter({ hasText: /^2$/ });
+    await expect(twins).toHaveCount(1);
+    await twins.click();
+    await expect.poll(async () => (await saved()).view!.zoom).toBe(18);
+    await expect(clusters().filter({ hasText: /^2$/ })).toHaveCount(1);
+  });
+
+  test('NFR-12 a failed request says so with Retry; Retry brings the projects back', async () => {
+    let fail = true;
+    await broker.route('**/api/v1/map/projects?*', (route) =>
+      fail
+        ? route.fulfill({
+            status: 503,
+            contentType: 'application/json',
+            body: '{"error":{"code":"SERVICE_UNAVAILABLE","message":"down","details":{}}}',
+          })
+        : route.continue(),
+    );
+    await openAt({ ...spot, zoom: 14 });
+    const alert = region().getByRole('alert');
+    await expect(alert).toContainText(copy.state.dataError);
+    fail = false;
+    await alert.getByRole('button', { name: copy.state.retry }).click();
+    await expect(pin(names.a)).toBeVisible();
+    await broker.unroute('**/api/v1/map/projects?*');
+
+    // A style that cannot load: the map says so, and Retry builds it again.
+    await failMapStyle(broker);
+    await openAt({ ...spot, zoom: 14 }).catch(() => undefined);
+    const mapAlert = region().getByRole('alert');
+    await expect(mapAlert).toContainText(copy.state.mapError);
+    await useLocalMapStyle(broker);
+    await mapAlert.getByRole('button', { name: copy.state.retry }).click();
+    await expect(pin(names.a)).toBeVisible();
+  });
+
+  test('NFR-12 no project in the box: the empty state says so', async () => {
+    await openAt({ lng: spot.lng + 0.5, lat: spot.lat + 0.3, zoom: 15 });
+    await expect(region()).toContainText(copy.state.noProjects);
+    await expect(markers()).toHaveCount(0);
+  });
+});
+
+function emptyFilters() {
+  return {
+    location: [],
+    developerIds: [],
+    priceMin: '',
+    priceMax: '',
+    handoverFrom: '',
+    handoverTo: '',
+    ready: false,
+    stages: [],
+    propertyTypeIds: [],
+    layoutIds: [],
+    sizeMin: '',
+    sizeMax: '',
+  };
+}

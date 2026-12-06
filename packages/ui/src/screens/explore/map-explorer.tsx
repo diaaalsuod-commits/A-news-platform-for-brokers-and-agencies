@@ -1,23 +1,236 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { type MeResponse, mapProjectsResponseSchema } from '@reih/contracts';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useApi } from '../../api/hooks';
 import { AuthGate } from '../../shell';
+import { ltrMarkup } from '../../text';
+import {
+  ExploreMap,
+  type ExploreMapHandle,
+  type MapLoadState,
+  type MarkerText,
+} from './explore-map';
+import {
+  activeCount,
+  compactAed,
+  type DisplayPrefs,
+  DUBAI_VIEW,
+  EMPTY_FILTERS,
+  EXPLORE_STORAGE_KEY,
+  type ExploreFilters,
+  filterSearch,
+  type MapView,
+  parseState,
+  serializeState,
+} from './explore-model';
 
 /** FR-MAP-01 to FR-MAP-04, FR-FLT-01 to FR-FLT-09: the Broker's map explorer (reference 05). */
 export function MapExplorerScreen() {
   return (
     <AuthGate roles={['broker', 'agency_admin']} fullBleed>
-      {() => <MapExplorer />}
+      {(me) => <MapExplorer me={me} />}
     </AuthGate>
   );
 }
 
-function MapExplorer() {
+/** sessionStorage can be missing or refuse (private mode, a full quota): the page works without it. */
+function readStored(): string | null {
+  try {
+    return window.sessionStorage.getItem(EXPLORE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(value: string): void {
+  try {
+    window.sessionStorage.setItem(EXPLORE_STORAGE_KEY, value);
+  } catch {
+    // Not kept for this tab; nothing else depends on it.
+  }
+}
+
+function MapExplorer({ me }: { me: MeResponse }) {
   const t = useTranslations('explore');
+  const locale = useLocale();
+  const api = useApi();
+  const prefs: DisplayPrefs = useMemo(
+    () => ({ currency: me.preferences.currency, areaUnit: me.preferences.areaUnit }),
+    [me.preferences.currency, me.preferences.areaUnit],
+  );
+  const [initial] = useState(() => parseState(readStored(), prefs));
+  const [filters, setFilters] = useState<ExploreFilters>(initial.filters);
+  const [area, setArea] = useState<{ view: MapView; bbox: string } | null>(null);
+  const [mapState, setMapState] = useState<MapLoadState>('loading');
+  const [attempt, setAttempt] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const mapRef = useRef<ExploreMapHandle>(null);
+
+  // Answer 9: the filters and the view are kept for this tab only, never in the address.
+  useEffect(() => {
+    writeStored(serializeState({ filters, view: area?.view ?? initial.view }, prefs));
+  }, [filters, area, prefs, initial.view]);
+
+  const search = filterSearch(filters, prefs);
+  const projects = useQuery({
+    // Change E: the language is in the key, so a language switch reloads the names.
+    queryKey: ['explore', 'projects', locale, area?.bbox, search],
+    queryFn: ({ signal }) =>
+      api.get(`/map/projects?bbox=${encodeURIComponent(area!.bbox)}${search ? `&${search}` : ''}`, {
+        schema: mapProjectsResponseSchema,
+        signal,
+      }),
+    enabled: area !== null,
+    // The markers on screen stay while the next view loads.
+    placeholderData: keepPreviousData,
+  });
+
+  const text: MarkerText = useMemo(
+    () => ({
+      cluster: (count) => ({
+        text: String(count),
+        label: t('marker.cluster', { count }),
+      }),
+      project: (item) => {
+        const amount = item.minPriceAed ? compactAed(item.minPriceAed) : null;
+        const price = amount ? t.markup('marker.price', { amount, ...ltrMarkup }) : '';
+        if (item.stage === 'upcoming') {
+          return { text: '', label: t('marker.upcoming', { name: item.name }) };
+        }
+        if (!amount) return { text: '', label: t('marker.noPrice', { name: item.name }) };
+        return {
+          text: price,
+          label: t.markup('marker.project', { name: item.name, price, ...ltrMarkup }),
+        };
+      },
+    }),
+    [t],
+  );
+
+  const total = projects.data?.total;
+  const failed = projects.isError && !projects.isPlaceholderData;
+  const loading = mapState === 'loading' || (area !== null && projects.isFetching);
+  const filtered = activeCount(filters) > 0;
+
   return (
     <>
       <h1 className="reih-visually-hidden">{t('title')}</h1>
-      <section className="reih-explore" aria-label={t('region')} />
+      <div className="reih-explore">
+        <p className="reih-explore-count">
+          {total === undefined
+            ? null
+            : t.rich('count', {
+                count: total,
+                ltr: (chunks) => (
+                  <b>
+                    <bdi dir="ltr">{chunks}</bdi>
+                  </b>
+                ),
+              })}
+        </p>
+        <section className="reih-explore-map" aria-label={t('region')} aria-busy={loading}>
+          <p className="reih-visually-hidden" aria-live="polite">
+            {total === undefined ? '' : t('liveCount', { count: total })}
+          </p>
+          <ExploreMap
+            ref={mapRef}
+            initialView={initial.view ?? DUBAI_VIEW}
+            features={projects.data?.features}
+            selectedId={selectedId}
+            text={text}
+            onSelect={setSelectedId}
+            onView={(view, bbox) => setArea({ view, bbox })}
+            onState={setMapState}
+            attempt={attempt}
+          />
+          <div className="reih-map-zoom">
+            <button
+              type="button"
+              aria-label={t('zoomIn')}
+              onClick={() => mapRef.current?.zoomBy(1)}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              aria-label={t('zoomOut')}
+              onClick={() => mapRef.current?.zoomBy(-1)}
+            >
+              −
+            </button>
+          </div>
+          <Legend />
+          {mapState === 'error' ? (
+            <div className="reih-map-state" role="alert">
+              <b>{t('state.mapError')}</b>
+              <span>{t('state.errorHint')}</span>
+              <button
+                type="button"
+                className="reih-primary"
+                onClick={() => setAttempt((count) => count + 1)}
+              >
+                {t('state.retry')}
+              </button>
+            </div>
+          ) : failed ? (
+            <div className="reih-map-state" role="alert">
+              <b>{t('state.dataError')}</b>
+              <span>{t('state.errorHint')}</span>
+              <button
+                type="button"
+                className="reih-primary"
+                onClick={() => void projects.refetch()}
+              >
+                {t('state.retry')}
+              </button>
+            </div>
+          ) : total === 0 && !loading ? (
+            <div className="reih-map-state">
+              <b>{filtered ? t('state.noMatch') : t('state.noProjects')}</b>
+              <span>{filtered ? t('state.noMatchHint') : t('state.noProjectsHint')}</span>
+              {filtered && (
+                <button
+                  type="button"
+                  className="reih-primary"
+                  onClick={() => setFilters(EMPTY_FILTERS)}
+                >
+                  {t('state.clearAll')}
+                </button>
+              )}
+            </div>
+          ) : null}
+          {loading && mapState !== 'error' && !failed && (
+            <p className="reih-map-loading" role="status">
+              <span className="reih-spinner" aria-hidden="true" />
+              {t('state.loading')}
+            </p>
+          )}
+        </section>
+      </div>
     </>
+  );
+}
+
+/** What the markers mean (reference 05). */
+function Legend() {
+  const t = useTranslations('explore.legend');
+  return (
+    <ul className="reih-map-legend" aria-label={t('title')}>
+      <li>
+        <span className="reih-legend-pin" aria-hidden="true" />
+        {t('project')}
+      </li>
+      <li>
+        <span className="reih-legend-upcoming" aria-hidden="true" />
+        {t('upcoming')}
+      </li>
+      <li>
+        <span className="reih-legend-cluster" aria-hidden="true" />
+        {t('cluster')}
+      </li>
+    </ul>
   );
 }

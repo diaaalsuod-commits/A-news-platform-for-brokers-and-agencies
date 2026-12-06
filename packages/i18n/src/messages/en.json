@@ -1075,6 +1075,36 @@
   },
   "explore": {
     "title": "Map explorer",
-    "region": "Map of projects"
+    "region": "Map of projects",
+    "count": "{count, plural, one {<ltr>{count}</ltr> project matches} other {<ltr>{count}</ltr> projects match}}",
+    "liveCount": "{count, plural, one {{count} project matches the filters in this area.} other {{count} projects match the filters in this area.}}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "preliminary": "Preliminary",
+    "marker": {
+      "cluster": "{count, plural, one {Cluster of {count} project, zoom in} other {Cluster of {count} projects, zoom in}}",
+      "price": "AED <ltr>{amount}</ltr>",
+      "project": "{name}, from {price}",
+      "noPrice": "{name}, no available unit price",
+      "upcoming": "Upcoming project: {name}, Preliminary"
+    },
+    "legend": {
+      "title": "Legend",
+      "project": "Project",
+      "upcoming": "Upcoming",
+      "cluster": "Cluster"
+    },
+    "state": {
+      "loading": "Loading projects in this area…",
+      "mapError": "The map could not load",
+      "dataError": "The projects could not load",
+      "errorHint": "Check your connection, then try again.",
+      "retry": "Retry",
+      "noMatch": "No projects match these filters here",
+      "noMatchHint": "Move the map or remove a filter.",
+      "noProjects": "No projects in this area",
+      "noProjectsHint": "Move the map or zoom out.",
+      "clearAll": "Clear all filters"
+    }
   }
 }

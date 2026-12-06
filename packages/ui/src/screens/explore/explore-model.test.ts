@@ -1,0 +1,265 @@
+import { describe, expect, it } from 'vitest';
+import {
+  activeCount,
+  bboxParam,
+  clearGroup,
+  compactAed,
+  EMPTY_FILTERS,
+  type ExploreFilters,
+  filterIssues,
+  filterQuery,
+  filterSearch,
+  filterTags,
+  groupAmount,
+  groupCount,
+  moveActive,
+  parseState,
+  removeTag,
+  serializeState,
+  toggleCommunity,
+  toggleEmirate,
+} from './explore-model';
+
+const DUBAI = '00000000-0000-4000-8000-000000000001';
+const SHARJAH = '00000000-0000-4000-8000-000000000002';
+const MARINA = '00000000-0000-4000-8000-000000000011';
+const CREEK = '00000000-0000-4000-8000-000000000012';
+const DEV = '00000000-0000-4000-8000-000000000021';
+const STUDIO = '00000000-0000-4000-8000-000000000031';
+const APARTMENT = '00000000-0000-4000-8000-000000000041';
+const AED = { currency: 'AED', areaUnit: 'sqm' as const };
+const USD_FT = { currency: 'USD', areaUnit: 'sqft' as const };
+
+const filters = (patch: Partial<ExploreFilters>): ExploreFilters => ({
+  ...EMPTY_FILTERS,
+  ...patch,
+});
+
+describe('explore filters → API query (FR-FLT-02 to FR-FLT-07)', () => {
+  it('FR-FLT-09 no filter sends nothing but the box', () => {
+    expect(filterQuery(EMPTY_FILTERS, AED)).toEqual({});
+    expect(filterSearch(EMPTY_FILTERS, AED)).toBe('');
+  });
+
+  it('FR-FLT-02 an emirate goes alone only when none of its communities is ticked', () => {
+    const query = filterQuery(
+      filters({
+        location: [
+          { emirateId: DUBAI, communityIds: [MARINA, CREEK] },
+          { emirateId: SHARJAH, communityIds: [] },
+        ],
+      }),
+      AED,
+    );
+    expect(query).toEqual({ emirateIds: SHARJAH, communityIds: `${MARINA},${CREEK}` });
+  });
+
+  it('FR-FLT-04 BR-03 a price goes with the display currency; FR-FLT-07 BR-04 a size with the area unit', () => {
+    expect(filterQuery(filters({ priceMax: '800000' }), USD_FT)).toEqual({
+      priceMax: '800000',
+      currency: 'USD',
+    });
+    expect(filterQuery(filters({ sizeMin: '900' }), USD_FT)).toEqual({
+      sizeMin: '900',
+      areaUnit: 'sqft',
+    });
+  });
+
+  it('FR-FLT-05 FR-FLT-06 handover, Ready and stages', () => {
+    expect(
+      filterQuery(
+        filters({
+          handoverFrom: '2027Q1',
+          handoverTo: '2028Q4',
+          ready: true,
+          stages: ['upcoming'],
+        }),
+        AED,
+      ),
+    ).toEqual({ handoverFrom: '2027Q1', handoverTo: '2028Q4', ready: 'true', stages: 'upcoming' });
+  });
+
+  it('equal filters give the same search text, keys in a fixed order (one cache entry)', () => {
+    const one = filters({ developerIds: [DEV], stages: ['ready'], layoutIds: [STUDIO] });
+    expect(filterSearch(one, AED)).toBe(`developerIds=${DEV}&layoutIds=${STUDIO}&stages=ready`);
+  });
+});
+
+describe('explore filters checked with the contracts (FR-FLT-04, FR-FLT-05, FR-FLT-07)', () => {
+  it('FR-FLT-04 a minimum above the maximum and a malformed amount are refused, as the API would', () => {
+    expect(filterIssues(filters({ priceMin: '3000000', priceMax: '1000000' }), AED)).toEqual({
+      priceMax: 'less_than_min',
+    });
+    expect(filterIssues(filters({ priceMin: '1,000' }), AED)).toEqual({ priceMin: 'invalid' });
+    expect(filterIssues(filters({ priceMin: '1000.555' }), AED)).toEqual({ priceMin: 'invalid' });
+  });
+
+  it('FR-FLT-05 a handover range that ends before it starts is refused', () => {
+    expect(filterIssues(filters({ handoverFrom: '2028Q1', handoverTo: '2027Q4' }), AED)).toEqual({
+      handoverTo: 'before_from',
+    });
+  });
+
+  it('FR-FLT-07 sizes follow the same rules', () => {
+    expect(filterIssues(filters({ sizeMin: '200', sizeMax: '100' }), AED)).toEqual({
+      sizeMax: 'less_than_min',
+    });
+    expect(filterIssues(filters({ sizeMin: '80.5', sizeMax: '120' }), AED)).toEqual({});
+  });
+});
+
+describe('chips and tags (FR-FLT-09)', () => {
+  const full = filters({
+    location: [
+      { emirateId: DUBAI, communityIds: [MARINA, CREEK] },
+      { emirateId: SHARJAH, communityIds: [] },
+    ],
+    developerIds: [DEV],
+    priceMin: '1000000',
+    handoverTo: '2028Q4',
+    ready: true,
+    stages: ['upcoming', 'ready'],
+    propertyTypeIds: [APARTMENT],
+    layoutIds: [STUDIO],
+    sizeMax: '120',
+  });
+
+  it('FR-FLT-09 every chip counts its choices, and the tags match the counts', () => {
+    expect(groupCount(full, 'location')).toBe(3);
+    expect(groupCount(full, 'developer')).toBe(1);
+    expect(groupCount(full, 'price')).toBe(1);
+    expect(groupCount(full, 'handover')).toBe(2);
+    expect(groupCount(full, 'stage')).toBe(2);
+    expect(groupCount(full, 'unit')).toBe(3);
+    expect(activeCount(full)).toBe(12);
+    expect(filterTags(full)).toHaveLength(12);
+    expect(activeCount(EMPTY_FILTERS)).toBe(0);
+  });
+
+  it('FR-FLT-09 removing a tag removes that choice only', () => {
+    const tags = filterTags(full);
+    const marina = tags.find((tag) => tag.kind === 'community' && tag.communityId === MARINA)!;
+    expect(removeTag(full, marina).location).toEqual([
+      { emirateId: DUBAI, communityIds: [CREEK] },
+      { emirateId: SHARJAH, communityIds: [] },
+    ]);
+    const ready = tags.find((tag) => tag.kind === 'ready')!;
+    expect(removeTag(full, ready)).toEqual({ ...full, ready: false });
+    for (const tag of tags) {
+      expect(activeCount(removeTag(full, tag))).toBe(activeCount(full) - 1);
+    }
+  });
+
+  it('FR-FLT-09 Clear in a popover clears its group only', () => {
+    const cleared = clearGroup(full, 'unit');
+    expect(groupCount(cleared, 'unit')).toBe(0);
+    expect(activeCount(cleared)).toBe(9);
+    expect(clearGroup(full, 'handover')).toMatchObject({
+      handoverFrom: '',
+      handoverTo: '',
+      ready: false,
+    });
+  });
+
+  it('FR-FLT-02 unticking an emirate drops its communities; ticking a community ticks its emirate', () => {
+    const one = toggleCommunity([], DUBAI, MARINA, true);
+    expect(one).toEqual([{ emirateId: DUBAI, communityIds: [MARINA] }]);
+    expect(toggleEmirate(one, DUBAI, false)).toEqual([]);
+    expect(toggleCommunity(one, DUBAI, MARINA, false)).toEqual([
+      { emirateId: DUBAI, communityIds: [] },
+    ]);
+  });
+});
+
+describe('the box of the map (FR-MAP-04)', () => {
+  it('FR-MAP-04 rounds outwards to six decimals so a project on the edge stays inside', () => {
+    expect(
+      bboxParam({ west: 55.1234567, south: 25.0000001, east: 55.3000001, north: 25.2999999 }),
+    ).toBe('55.123456,25,55.300001,25.3');
+  });
+
+  it('FR-MAP-04 keeps the box inside WGS 84', () => {
+    expect(bboxParam({ west: -200, south: -95, east: 200, north: 95 })).toBe('-180,-90,180,90');
+  });
+});
+
+describe('kept for the tab (answer 9)', () => {
+  const state = {
+    filters: filters({ priceMax: '800000', sizeMin: '900', stages: ['ready' as const] }),
+    view: { lng: 55.27, lat: 25.2, zoom: 12 },
+  };
+
+  it('answer 9 the filters and the view come back as they were saved', () => {
+    expect(parseState(serializeState(state, USD_FT), USD_FT)).toEqual(state);
+  });
+
+  it('answer 9 nothing saved, broken JSON or invalid data starts with no filter and no view', () => {
+    const start = { filters: EMPTY_FILTERS, view: null };
+    expect(parseState(null, AED)).toEqual(start);
+    expect(parseState('{not json', AED)).toEqual(start);
+    expect(parseState(JSON.stringify({ filters: { location: 'Dubai' } }), AED)).toEqual(start);
+    const badView = JSON.parse(serializeState(state, USD_FT)) as Record<string, unknown>;
+    badView.view = { lng: 55, lat: 25, zoom: 99 };
+    expect(parseState(JSON.stringify(badView), USD_FT)).toEqual(start);
+  });
+
+  it('answer 9 filters the contracts refuse are dropped, the view is kept', () => {
+    const reversed = serializeState(
+      { filters: filters({ priceMin: '9', priceMax: '1' }), view: state.view },
+      AED,
+    );
+    expect(parseState(reversed, AED)).toEqual({ filters: EMPTY_FILTERS, view: state.view });
+  });
+
+  it('answer 8 a price saved in another currency and a size in the other unit are dropped', () => {
+    const restored = parseState(serializeState(state, USD_FT), AED);
+    expect(restored.filters).toEqual({ ...state.filters, priceMax: '', sizeMin: '' });
+  });
+});
+
+describe('prices on the pins (answer 2, BR-03)', () => {
+  it('answer 2 millions keep two decimals, thousands none, as in reference 05', () => {
+    expect(compactAed('1450000.00')).toBe('1.45M');
+    expect(compactAed('1100000')).toBe('1.10M');
+    expect(compactAed('850000')).toBe('850K');
+    expect(compactAed('2500000000')).toBe('2.50B');
+    expect(compactAed('950')).toBe('950');
+  });
+
+  it('BR-03 rounds half up on whole fils, with no float error', () => {
+    expect(compactAed('1454999.99')).toBe('1.45M');
+    expect(compactAed('1455000.00')).toBe('1.46M');
+    expect(compactAed('999999999999.99')).toBe('1000.00B');
+    expect(compactAed('0.10')).toBe('0');
+  });
+
+  it('answer 2 a value that rounds to 1,000 of a unit is shown in the next one', () => {
+    expect(compactAed('999500')).toBe('1.00M');
+    expect(compactAed('994999')).toBe('995K');
+  });
+
+  it('a text that is not a price gives null', () => {
+    expect(compactAed('abc')).toBeNull();
+    expect(compactAed('1.234')).toBeNull();
+  });
+});
+
+describe('search keyboard (FR-FLT-01, NFR-14)', () => {
+  it('NFR-14 Down goes to the first suggestion, Up to the last, both wrap', () => {
+    expect(moveActive(-1, 3, 1)).toBe(0);
+    expect(moveActive(-1, 3, -1)).toBe(2);
+    expect(moveActive(2, 3, 1)).toBe(0);
+    expect(moveActive(0, 3, -1)).toBe(2);
+    expect(moveActive(1, 3, 1)).toBe(2);
+    expect(moveActive(0, 0, 1)).toBe(-1);
+  });
+});
+
+describe('amounts in the tags (BR-03, BR-04)', () => {
+  it('BR-03 groups the whole part and keeps the typed decimals, as text', () => {
+    expect(groupAmount('1000000')).toBe('1,000,000');
+    expect(groupAmount('2938000.5')).toBe('2,938,000.5');
+    expect(groupAmount('85.5')).toBe('85.5');
+    expect(groupAmount(' 900 ')).toBe('900');
+  });
+});
