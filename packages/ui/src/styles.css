@@ -1822,9 +1822,11 @@ input[type='radio'] {
 .reih-search {
   position: relative;
   display: flex;
-  flex: 1 1 360px;
+  /* Shrinks before the user block and Log out wrap to a second row. */
+  flex: 1 1 200px;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   max-width: 640px;
   height: 40px;
   padding-inline: 12px;
@@ -1933,4 +1935,240 @@ input[type='radio'] {
   color: var(--mute);
   font-size: 13px;
   font-weight: 400;
+}
+
+/* Filter chips, popovers and tags (reference 05, 05b). */
+.reih-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 24px 4px;
+}
+
+.reih-filterbar > .reih-explore-count {
+  flex: 1 0 100%;
+  padding: 0 0 6px;
+}
+
+.reih-chips,
+.reih-tags,
+.reih-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.reih-tag-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reih-tags-rule {
+  width: 1px;
+  height: 22px;
+  margin-inline: 4px;
+  background: var(--line);
+}
+
+.reih-chip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.reih-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--ctl);
+  border-radius: 17px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.reih-chip[data-on='true'] {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+
+.reih-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  height: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--chip);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: start;
+}
+
+.reih-tag-note {
+  color: var(--mute);
+}
+
+.reih-filters-button {
+  display: none;
+}
+
+.reih-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 8px;
+}
+
+.reih-popover-head h2,
+.reih-popover-title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.reih-popover-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 14px;
+}
+
+.reih-popover-narrow {
+  width: min(260px, calc(100vw - 32px));
+}
+
+.reih-filter-fields {
+  display: grid;
+  gap: 10px;
+}
+
+.reih-filter-fields .reih-hint {
+  margin: 0;
+}
+
+/* A field with its error message does not stretch its neighbour. */
+.reih-filter-fields .reih-field-pair {
+  align-items: start;
+}
+
+/* A text button inside a panel: Clear, Clear all (reference .btn.link). */
+button.reih-link-button {
+  min-height: 34px;
+  padding-inline: 4px;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font-weight: 600;
+}
+
+button.reih-link-button:hover {
+  background: none;
+  color: var(--teal-ink);
+  text-decoration: underline;
+}
+
+.reih-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.reih-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+
+.reih-check > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.reih-check-group {
+  display: grid;
+  gap: 8px;
+}
+
+.reih-check-nested {
+  display: grid;
+  gap: 8px;
+  margin-inline-start: 8px;
+  padding: 8px 0;
+  padding-inline-start: 20px;
+  border-inline-start: 2px solid var(--line);
+}
+
+.reih-check-scroll {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.reih-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.reih-filter-find {
+  height: 36px;
+  padding-inline: 10px;
+  border: 1px solid var(--field);
+  border-radius: var(--r-ctl);
+  font: inherit;
+}
+
+.reih-filter-fields select,
+.reih-filter-fields .reih-field input {
+  width: 100%;
+  min-height: 38px;
+  padding-inline: 10px;
+  border: 1px solid var(--field);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  font: inherit;
+}
+
+.reih-filter-fields .reih-field[data-invalid='true'] input,
+.reih-filter-fields .reih-field[data-invalid='true'] select {
+  border-color: var(--danger);
+}
+
+.reih-filter-fields legend {
+  margin-block-end: 8px;
+  font-weight: 600;
+}
+
+/* The phone sheet: every group, one under the other. */
+.reih-sheet-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.reih-sheet-group h3 {
+  margin: 0 0 8px;
+}
+
+.reih-sheet-foot {
+  position: sticky;
+  inset-block-end: 0;
+  margin-block-start: 16px;
+  padding-block: 12px;
+  background: var(--surface);
 }

@@ -58,6 +58,7 @@ test.describe.serial('map explorer', () => {
   };
   const ids: Record<string, string> = {};
   let communityId = '';
+  let emirateName = '';
   let developerId = '';
   let twoBedrooms = { id: '', nameEn: '' };
 
@@ -178,6 +179,7 @@ test.describe.serial('map explorer', () => {
     );
     const emirate = emirates.items.find((item) => item.nameEn === 'Abu Dhabi') ?? emirates.items[0];
     expect(emirate, 'an active emirate').toBeTruthy();
+    emirateName = emirate!.nameEn;
     const community = await apiCall(operator, 'post', '/content/areas', {
       level: 'community',
       parentId: emirate!.id,
@@ -448,6 +450,91 @@ test.describe.serial('map explorer', () => {
     await expect(box).toHaveValue(names.developer);
     await box.press('Escape');
     await expect(box).toHaveValue('');
+  });
+
+  test('FR-FLT-02 FR-FLT-03 FR-FLT-04 FR-FLT-05 FR-FLT-06 FR-FLT-07 FR-FLT-09 chips, tags, Show N projects, the count and Clear all', async () => {
+    const f = copy.filters;
+    await openAt({ ...spot, zoom: 13 });
+    expect(await matchCount()).toBe(6);
+    const chips = broker.getByRole('group', { name: f.label });
+    const chip = (group: keyof typeof f.group) =>
+      chips.getByRole('button', { name: new RegExp(`^${f.group[group]}`) });
+    const popover = (group: keyof typeof f.dialog) =>
+      broker.getByRole('dialog', { name: f.dialog[group] });
+    const show = (group: keyof typeof f.dialog) =>
+      popover(group).getByRole('button', { name: /^Show/ });
+    const tags = broker.getByRole('list', { name: f.applied });
+
+    // FR-FLT-06, FR-FLT-09: the popover counts before it applies.
+    await chip('stage').click();
+    await popover('stage')
+      .getByRole('checkbox', { name: /Upcoming/ })
+      .check();
+    // The English "one" form of f.showCount.
+    await expect(show('stage')).toHaveText('Show 1 project');
+    await show('stage').click();
+    await expect(popover('stage')).toBeHidden();
+    expect(await matchCount()).toBe(1);
+    await expect(chip('stage')).toHaveText(
+      shown(f.chipWithCount, { name: f.group.stage, count: 1 }),
+    );
+    await expect(pin(names.upcoming)).toBeVisible();
+    await tags.getByRole('button', { name: shown(f.remove, { name: 'Upcoming' }) }).click();
+    await expect(tags).toBeHidden();
+    expect(await matchCount()).toBe(6);
+
+    // FR-FLT-07 and FR-FLT-04: one unit matches the layout and the price (BR-09).
+    await chip('unit').click();
+    await popover('unit').getByRole('checkbox', { name: twoBedrooms.nameEn }).check();
+    await expect(show('unit')).toContainText('2');
+    await show('unit').click();
+    expect(await matchCount()).toBe(2);
+    await chip('price').click();
+    await popover('price')
+      .getByLabel(shown(f.priceMax, { currency: 'AED' }))
+      .fill('2000000');
+    await show('price').click();
+    expect(await matchCount()).toBe(1);
+    await expect(pin(names.a)).toBeVisible();
+    await expect(tags.getByRole('button', { name: /Price up to AED 2,000,000/ })).toBeVisible();
+
+    // FR-FLT-05: a refused range says why and cannot be applied.
+    await chip('handover').click();
+    await popover('handover').getByLabel(f.handoverFrom).selectOption({ label: 'Q1 2029' });
+    await popover('handover').getByLabel(f.handoverTo).selectOption({ label: 'Q4 2028' });
+    await expect(popover('handover')).toContainText(f.issue.before_from);
+    await expect(show('handover')).toBeDisabled();
+    await broker.keyboard.press('Escape');
+    await expect(popover('handover')).toBeHidden();
+    await expect(chip('handover')).toBeFocused();
+
+    // Clear all.
+    await broker.getByRole('button', { name: f.clearAll, exact: true }).click();
+    await expect(tags).toBeHidden();
+    expect(await matchCount()).toBe(6);
+
+    // FR-FLT-02 and FR-FLT-03: an emirate, its community and the developer.
+    await chip('location').click();
+    await popover('location').getByRole('checkbox', { name: emirateName, exact: true }).check();
+    await popover('location').getByRole('checkbox', { name: names.community }).check();
+    await show('location').click();
+    await chip('developer').click();
+    await popover('developer').getByLabel(f.findDeveloper).fill(names.developer);
+    await popover('developer').getByRole('checkbox', { name: names.developer }).check();
+    await show('developer').click();
+    expect(await matchCount()).toBe(6);
+    await expect(tags.getByRole('listitem')).toHaveCount(2);
+    await expect(tags).toContainText(names.community);
+    await expect(tags).toContainText(names.developer);
+
+    // NFR-12: no match under the filters; "Clear all filters" brings the projects back.
+    await chip('handover').click();
+    await popover('handover').getByLabel(f.handoverFrom).selectOption({ label: 'Q1 2029' });
+    await show('handover').click();
+    await expect(region()).toContainText(copy.state.noMatch);
+    await region().getByRole('button', { name: copy.state.clearAll }).click();
+    await expect(tags).toBeHidden();
+    expect(await matchCount()).toBe(6);
   });
 
   test('NFR-12 a failed request says so with Retry; Retry brings the projects back', async () => {

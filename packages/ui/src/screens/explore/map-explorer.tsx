@@ -1,6 +1,10 @@
 'use client';
 
-import { type MeResponse, mapProjectsResponseSchema } from '@reih/contracts';
+import {
+  type MeResponse,
+  mapFilterOptionsResponseSchema,
+  mapProjectsResponseSchema,
+} from '@reih/contracts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -27,6 +31,7 @@ import {
   serializeState,
   toggled,
 } from './explore-model';
+import { FilterBar } from './filter-bar';
 import { SearchBox } from './search-box';
 
 /** FR-MAP-01 to FR-MAP-04, FR-FLT-01 to FR-FLT-09: the Broker's map explorer (reference 05). */
@@ -95,6 +100,13 @@ function MapExplorer({ me }: { me: MeResponse }) {
     placeholderData: keepPreviousData,
   });
 
+  // FR-FLT-02, FR-FLT-03, FR-FLT-07: the choices of the filters, loaded once for the page.
+  const options = useQuery({
+    queryKey: ['explore', 'filter-options'],
+    queryFn: ({ signal }) =>
+      api.get('/map/filter-options', { schema: mapFilterOptionsResponseSchema, signal }),
+  });
+
   const text: MarkerText = useMemo(
     () => ({
       cluster: (count) => ({
@@ -147,18 +159,17 @@ function MapExplorer({ me }: { me: MeResponse }) {
       </TopbarControls>
       <h1 className="reih-visually-hidden">{t('title')}</h1>
       <div className="reih-explore">
-        <p className="reih-explore-count">
-          {total === undefined
-            ? null
-            : t.rich('count', {
-                count: total,
-                ltr: (chunks) => (
-                  <b>
-                    <bdi dir="ltr">{chunks}</bdi>
-                  </b>
-                ),
-              })}
-        </p>
+        <FilterBar
+          filters={filters}
+          onChange={setFilters}
+          options={options.data}
+          optionsError={options.error}
+          onRetryOptions={() => void options.refetch()}
+          prefs={prefs}
+          bbox={area?.bbox ?? null}
+          total={total}
+          priceFilter={projects.data?.priceFilter}
+        />
         <section className="reih-explore-map" aria-label={t('region')} aria-busy={loading}>
           <p className="reih-visually-hidden" aria-live="polite">
             {total === undefined ? '' : t('liveCount', { count: total })}

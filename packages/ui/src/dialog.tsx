@@ -29,6 +29,7 @@ export function Dialog({
   title,
   children,
   wide = false,
+  sheet = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -36,6 +37,8 @@ export function Dialog({
   children: ReactNode;
   /** Forms with Arabic and English fields side by side need the room. */
   wide?: boolean;
+  /** On a phone, the whole screen (the map's filter sheet, reference 06b). */
+  sheet?: boolean;
 }) {
   const t = useTranslations('dialog');
   const ref = useRef<HTMLDialogElement>(null);
@@ -71,6 +74,7 @@ export function Dialog({
       ref={ref}
       className="reih-dialog"
       data-wide={wide ? 'true' : undefined}
+      data-sheet={sheet ? 'true' : undefined}
       aria-labelledby={titleId}
       onCancel={(event) => {
         // Esc: React state decides, so the dialog and the state never disagree.
