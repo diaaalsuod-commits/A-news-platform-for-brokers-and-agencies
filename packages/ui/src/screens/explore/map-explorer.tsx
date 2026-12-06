@@ -9,6 +9,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '../../api/hooks';
+import { localName } from '../../names';
 import { AuthGate, TopbarControls } from '../../shell';
 import { ltrMarkup } from '../../text';
 import {
@@ -35,6 +36,7 @@ import {
 } from './explore-model';
 import { FilterBar } from './filter-bar';
 import { PreferenceButtons } from './preference-buttons';
+import { type PanelProject, ProjectPanel } from './project-panel';
 import { SearchBox } from './search-box';
 
 /** FR-MAP-01 to FR-MAP-04, FR-FLT-01 to FR-FLT-09: the Broker's map explorer (reference 05). */
@@ -82,6 +84,8 @@ function MapExplorer({ me }: { me: MeResponse }) {
   const [mapState, setMapState] = useState<MapLoadState>('loading');
   const [attempt, setAttempt] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** A project picked in search: what the panel shows until the map has the project too. */
+  const [picked, setPicked] = useState<PanelProject | null>(null);
   const mapRef = useRef<ExploreMapHandle>(null);
 
   // Answer 9: the filters and the view are kept for this tab only, never in the address.
@@ -132,6 +136,23 @@ function MapExplorer({ me }: { me: MeResponse }) {
     [t],
   );
 
+  // FR-MAP-02: the panel shows the selected project from the map's own data when it has it.
+  const panel: PanelProject | null = useMemo(() => {
+    if (selectedId === null) return null;
+    const feature = projects.data?.features.find((item) => item.properties.id === selectedId);
+    if (feature) return feature.properties;
+    return picked?.id === selectedId ? picked : null;
+  }, [selectedId, projects.data, picked]);
+
+  const closePanel = () => {
+    const id = selectedId;
+    setSelectedId(null);
+    // Change H: the focus goes back to the project's pin; the view does not move.
+    if (id !== null && !mapRef.current?.focusProject(id)) {
+      document.querySelector<HTMLElement>('.reih-explore-canvas')?.focus();
+    }
+  };
+
   const total = projects.data?.total;
   const failed = projects.isError && !projects.isPlaceholderData;
   const loading = mapState === 'loading' || (area !== null && projects.isFetching);
@@ -145,6 +166,12 @@ function MapExplorer({ me }: { me: MeResponse }) {
             // FR-FLT-01: the map centres on the project and selects it.
             const zoom = Math.max(area?.view.zoom ?? 0, PROJECT_ZOOM);
             mapRef.current?.centerOn(project.location.lng, project.location.lat, zoom);
+            setPicked({
+              id: project.id,
+              name: localName(project, locale),
+              stage: project.stage,
+              minPriceAed: null,
+            });
             setSelectedId(project.id);
           }}
           onCommunity={(community) => {
@@ -211,6 +238,7 @@ function MapExplorer({ me }: { me: MeResponse }) {
             </button>
           </div>
           <Legend />
+          {panel && <ProjectPanel project={panel} onClose={closePanel} />}
           {mapState === 'error' ? (
             <div className="reih-map-state" role="alert">
               <b>{t('state.mapError')}</b>

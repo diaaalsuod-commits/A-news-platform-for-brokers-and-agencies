@@ -2211,3 +2211,129 @@ button.reih-link-button:hover {
   color: var(--teal-ink);
   font-weight: 600;
 }
+
+/* The project panel placeholder: floats over the map, so opening it never moves the view. */
+.reih-project-panel {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 12px;
+  /* Left of the zoom buttons, which stay usable. */
+  inset-inline-end: 64px;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100% - 88px));
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.reih-project-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reih-project-panel-head h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.reih-panel-close {
+  flex: none;
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.reih-project-panel-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.reih-project-panel-price {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* NFR-07, reference 06b: the phone. */
+@media (max-width: 47.99rem) {
+  .reih-broker[data-full='true'] .reih-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .reih-filterbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 10px 14px 4px;
+    overflow: hidden;
+  }
+
+  .reih-filterbar > .reih-explore-count {
+    display: none;
+  }
+
+  .reih-filters-button {
+    display: inline-flex;
+    flex: none;
+    min-height: 34px;
+    padding-inline: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .reih-chips {
+    display: none;
+  }
+
+  /* The tags scroll sideways on one line. */
+  .reih-tags {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .reih-tags-rule {
+    display: none;
+  }
+
+  .reih-tag-list {
+    flex-wrap: nowrap;
+  }
+
+  .reih-tag,
+  .reih-tags button.reih-link-button {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .reih-dialog[data-sheet='true'] {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  /* The selected project is the card at the bottom. */
+  .reih-project-panel {
+    inset-block: auto 12px;
+    inset-inline: 10px;
+    width: auto;
+    border-radius: 12px;
+  }
+
+  .reih-explore-map:has(.reih-project-panel) .reih-map-legend {
+    display: none;
+  }
+}

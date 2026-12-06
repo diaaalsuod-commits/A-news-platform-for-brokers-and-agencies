@@ -446,6 +446,33 @@ test.describe.serial('map explorer', () => {
     await expect(clusters().filter({ hasText: /^2$/ })).toHaveCount(1);
   });
 
+  test('FR-MAP-02 BR-06 change H a pin opens the panel with its name; Close gives the focus back to the pin, same view', async () => {
+    await openAt({ ...spot, zoom: 13 });
+    const before = (await saved()).view;
+    await pin(names.a).click();
+    const panel = broker.getByRole('complementary', { name: names.a });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('heading', { name: names.a })).toBeFocused();
+    await expect(panel).toContainText('Under construction');
+    await expect(panel).toContainText(shown(copy.panel.from, { price: '1.20M' }));
+    await expect(pin(names.a)).toHaveAttribute('aria-pressed', 'true');
+    await panel.getByRole('button', { name: copy.panel.close }).click();
+    await expect(panel).toBeHidden();
+    await expect(pin(names.a)).toBeFocused();
+    await expect(pin(names.a)).toHaveAttribute('aria-pressed', 'false');
+    expect((await saved()).view).toEqual(before);
+
+    // BR-06: the upcoming project's panel says Preliminary; Esc closes it the same way.
+    await pin(names.upcoming).click();
+    const upcoming = broker.getByRole('complementary', { name: names.upcoming });
+    await expect(upcoming).toContainText(copy.preliminary);
+    await expect(upcoming).toContainText(copy.panel.noPrice);
+    await broker.keyboard.press('Escape');
+    await expect(upcoming).toBeHidden();
+    await expect(pin(names.upcoming)).toBeFocused();
+    expect((await saved()).view).toEqual(before);
+  });
+
   test('FR-FLT-01 BR-06 search suggests projects, communities and developers; a pick moves the map or adds the filter', async () => {
     await openAt({ ...spot, zoom: 11 });
     const box = broker.getByRole('combobox', { name: copy.search.label });
@@ -468,6 +495,11 @@ test.describe.serial('map explorer', () => {
       .toBeLessThan(0.001);
     expect((await saved()).view!.zoom).toBeGreaterThanOrEqual(15);
     await expect(pin(names.upcoming)).toHaveAttribute('aria-pressed', 'true');
+    // The plan: a picked project opens the panel.
+    await expect(broker.getByRole('complementary', { name: names.upcoming })).toContainText(
+      copy.preliminary,
+    );
+    await broker.keyboard.press('Escape');
 
     // A community: the map moves to it.
     await openAt({ lng: spot.lng + 1, lat: spot.lat + 1, zoom: 9 });
@@ -683,6 +715,57 @@ test.describe.serial('map explorer', () => {
       if (enabledHere) {
         await apiCall(admin, 'patch', `/admin/currencies/${other!.code}`, { isEnabled: false });
       }
+    }
+  });
+
+  test('NFR-07 on a phone: Filters · N opens the full-screen sheet, the tags scroll sideways, a pin opens the bottom card', async () => {
+    const f = copy.filters;
+    await broker.setViewportSize({ width: 375, height: 812 });
+    try {
+      await openAt({ ...spot, zoom: 12 });
+      await expect(broker.getByRole('group', { name: f.label })).toBeHidden();
+      const filters = broker.getByRole('button', { name: f.all, exact: true });
+      await filters.click();
+      const sheet = broker.getByRole('dialog', { name: f.sheetTitle });
+      await expect(sheet).toBeVisible();
+      const box = (await sheet.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(374);
+      expect(box.height).toBeGreaterThanOrEqual(811);
+      await sheet.getByRole('checkbox', { name: /Upcoming/ }).check();
+      await sheet.getByRole('checkbox', { name: /Under construction/ }).check();
+      await sheet.getByRole('button', { name: /^Show/ }).click();
+      await expect(sheet).toBeHidden();
+      await expect(
+        broker.getByRole('button', { name: shown(f.allWithCount, { count: 2 }) }),
+      ).toBeVisible();
+
+      // The tags stay on one line and scroll sideways; the page itself never scrolls sideways.
+      const tags = broker.locator('.reih-tags');
+      expect(await tags.evaluate((element) => getComputedStyle(element).overflowX)).toBe('auto');
+      const lines = await broker
+        .getByRole('list', { name: f.applied })
+        .getByRole('listitem')
+        .evaluateAll(
+          (items) =>
+            new Set(items.map((item) => Math.round(item.getBoundingClientRect().top))).size,
+        );
+      expect(lines).toBe(1);
+      expect(await broker.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        375,
+      );
+
+      // A pin opens the card at the bottom of the map.
+      await pin(names.a).click();
+      const card = broker.getByRole('complementary', { name: names.a });
+      await expect(card).toBeVisible();
+      const map = (await region().boundingBox())!;
+      const placed = (await card.boundingBox())!;
+      expect(Math.abs(map.y + map.height - (placed.y + placed.height) - 12)).toBeLessThan(3);
+      expect(placed.width).toBeGreaterThan(340);
+      await card.getByRole('button', { name: copy.panel.close }).click();
+      await broker.getByRole('button', { name: f.clearAll, exact: true }).click();
+    } finally {
+      await broker.setViewportSize({ width: 1280, height: 720 });
     }
   });
 

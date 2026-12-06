@@ -1200,6 +1200,11 @@
       "areaButton": "Area unit: {unit}. Switch to {other}",
       "loading": "Loading currencies…",
       "retry": "Try again"
+    },
+    "panel": {
+      "close": "Close project",
+      "from": "From AED <ltr>{price}</ltr>",
+      "noPrice": "No available unit price"
     }
   }
 }
