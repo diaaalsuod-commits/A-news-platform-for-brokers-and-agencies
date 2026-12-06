@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   convertFromAed,
+  convertToAed,
   formatArea,
   formatCurrency,
   formatDate,
@@ -9,6 +10,7 @@ import {
   localeFromAcceptLanguage,
   pickDescription,
   pickName,
+  sqftToSqm,
   sqmToSqft,
 } from './index.js';
 
@@ -48,6 +50,27 @@ describe('convertFromAed', () => {
   it('refuses a rate of zero or below', () => {
     expect(() => convertFromAed('100', '0')).toThrow(RangeError);
     expect(() => convertFromAed('100', '-1')).toThrow(RangeError);
+  });
+});
+
+describe('convertToAed', () => {
+  it('BR-03 FR-FLT-04 multiplies by the rate exactly, with no rounding', () => {
+    expect(convertToAed('1000000', '3.6725')).toBe('3672500');
+    expect(convertToAed('100.01', '3.67250000')).toBe('367.286725');
+    expect(convertToAed('999999999999.99', '9999999999.99999999')).toBe(
+      '9999999999999899990000.0000000001',
+    );
+  });
+
+  it('refuses a rate of zero or below', () => {
+    expect(() => convertToAed('100', '0')).toThrow(RangeError);
+  });
+});
+
+describe('sqftToSqm', () => {
+  it('BR-04 FR-FLT-07 converts back with 1 m² = 10.7639 ft²', () => {
+    expect(sqftToSqm('1076.39')).toBe('100.0000000000');
+    expect(sqftToSqm('1000')).toBe('92.9031299064');
   });
 });
 
