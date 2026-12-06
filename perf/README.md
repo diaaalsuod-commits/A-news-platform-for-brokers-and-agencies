@@ -40,8 +40,22 @@ pnpm db:migrate
 pnpm db:seed:load
 ```
 
-The demo seed adds the demo agencies' users. Set `DEMO_USER_PASSWORD` in the same terminal first
-(at least 10 characters). Do not write it into a file.
+The demo seed adds the demo agencies' users, and k6 logs in as one of them. Both read the broker
+password only from the environment variable `DEMO_USER_PASSWORD` (at least 10 characters). Set it
+in the terminal you run them from; this asks for it without showing it:
+
+```powershell
+$env:DEMO_USER_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Broker password' -AsSecureString)).Password
+```
+
+Never write it into a file, a script or a command line, and never print it. It lasts until the
+terminal closes; remove it sooner with:
+
+```powershell
+Remove-Item Env:DEMO_USER_PASSWORD
+```
+
+The seed uses ON CONFLICT DO NOTHING, so the password of users who already exist does not change.
 
 ```powershell
 pnpm db:seed:demo
