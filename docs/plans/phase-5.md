@@ -124,7 +124,9 @@ old points until the owner resets or reseeds it (ask first).
 - MapLibre through the existing dynamic load-maplibre.ts (worker fix kept), OpenFreeMap Liberty with
   the attribution expanded, opens on Dubai, zoom buttons, mouse and touch. Rotation and pitch off
   (drag rotate, touch rotate, pitch), so getBounds() is the visible rectangle (change F).
-- GeoJSON source with `cluster: true`; clusters, price pills (AED only, answer 2) and the amber
+- GeoJSON source with `cluster: true`; clusters, price pills (AED only, answer 2: pills and the
+  panel placeholder show AED only; FR-LOC-01 is shown in this phase by the price filter's chip and tag, with
+  the AED range and the rate date from priceFilter) and the amber
   upcoming diamond are HTML buttons placed from the clustered source, bounded in number and updated
   by id, not recreated on every render; report the largest marker count on the load data. A click on
   a cluster zooms with getClusterExpansionZoom; a cluster that cannot expand (same spot or max zoom)
@@ -150,9 +152,10 @@ old points until the owner resets or reseeds it (ask first).
 - States from file 05c: loading, no match with Clear all, error with Retry.
 - Phone (06b): "Filters · N" opens a full-screen sheet, tags scroll sideways, a selected pin opens the
   bottom card.
-- Project panel placeholder: name, stage, Preliminary for upcoming (BR-06), the AED price and, when
-  the display currency is not AED, the converted price beside it with the rate date (FR-LOC-01);
-  Close returns the focus to the pin with the same view. No "In this area" list (FR-MAP-05, Phase 9).
+- Project panel placeholder: name, stage, Preliminary for upcoming (BR-06), the AED price only
+  (answer 2, corrected 2026-12-06: no converted price in this phase; it comes with the Phase 6
+  project card, FR-PRJ-02, FR-UNT-02, where the P6 plan decides its source); Close returns the focus
+  to the pin with the same view. No "In this area" list (FR-MAP-05, Phase 9).
 - e2e (apps/e2e/tests/map-explorer.spec.ts, own published projects through the API): FR-MAP-01 (Dubai,
   attribution, worker served); FR-FLT-09 (Dubai + 2 bedrooms + max price → count changes → Clear all
   brings back the starting count); FR-FLT-01; FR-MAP-02 (a pin opens the panel with that project's
@@ -163,6 +166,18 @@ old points until the owner resets or reseeds it (ask first).
 - P5.2e: one `next build` + `next start` check of broker-web's map with APP_URL and OPS_URL set at
   build time (decision 2026-11-08); record the result; if it fails, tell the owner before changing
   code (answer 13).
+
+## Answers and changes not named above (added 2026-12-06, owner)
+
+They were part of the approved plan but missing from this file by label.
+
+- Answer 12: the P0.4 map spike summary in docs/decisions.md (done in P5.0, be959b2).
+- Change B (BR-06): upcoming projects carry the Preliminary label wherever they appear in this
+  phase: the panel placeholder, project suggestions in search (so /search returns stage for
+  projects), and the upcoming marker's aria-label. Tested with the ID.
+- Change H: e2e: clicking a pin opens the placeholder panel with that project's name (FR-MAP-02),
+  and Close returns focus to the pin with the same view. In P5.2f, run the keyboard review script in
+  apps/e2e/screens on the map page, en and ar.
 
 ## Commits
 
