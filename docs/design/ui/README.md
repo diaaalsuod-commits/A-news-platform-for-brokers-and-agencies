@@ -70,3 +70,28 @@ Type: IBM Plex Sans (Latin) and IBM Plex Sans Arabic (Arabic), tabular figures. 
 ## Quality checks applied
 
 UI/UX Pro Max guidance used for these screens: the map is a labelled region with a text summary and the results list as its text alternative; filter chips wrap instead of clipping; failed forms keep the entered values, show inline errors and a focusable error summary; wide tables sit in a horizontal-scroll box; the active nav item is marked; icons are SVG, never emoji; reduced motion is respected. Frontend-design guidance: the prototype's look is kept; trust signals (price, Verified, Stale, Preliminary) are the strongest visual elements and everything else stays quiet.
+
+## Not yet built
+
+Reference elements of the screens restyled in design phase D (files 01–04, 14–20, 22–25) that were left out on purpose. "No phase yet" means no step of the build plan covers it; it waits for an owner decision.
+
+| Element | File | Why it is not there | Phase |
+|---|---|---|---|
+| Map, Catalogs (with its count) and Favorites in the broker top bar | 04, 14 | The screens do not exist yet | P5.2 map, P7 catalogs, Phase 9 favorites (Should) |
+| The Needs verification count in the ops sidebar | 15–20 | One more request on every page | No phase yet |
+| Log in subtitle ("Use the email … invited") and the "logged out after 8 hours" line | 01 | New texts, not approved (D2a) | No phase yet |
+| Counts: Projects on Developers and Areas, the emirate and community counts on the Areas tabs, Units on Projects, the Media / Payment plans / Units counters on the editor tabs, Members on Agencies, "N members, 1 invitation" and "N staff, 1 invitation" headings | 14, 15, 17, 18, 19, 22, 23 | The list responses carry no such counts; phase D changes no API or contract | No phase yet (needs API fields) |
+| Developer logos (initials) in the developers list | 15 | Not taken into D3a | No phase yet |
+| "Developer · community" line under a project's name (list and editor header) | 18, 19 | The list has its own Developer and Community columns; the editor header follows the owner's D3 note 2 (name, status, last verified, actions) | No phase yet |
+| The publish checklist as a panel always beside the editor | 19b–19e | The checklist opens from Publish, as approved and tested in P4.4 | No phase yet |
+| Areas: the edit panel with its centre map beside the list | 17 | Areas are edited in a dialog, as built in P4.4 | No phase yet |
+| Area boundary (GeoJSON) upload | 17 | Should item | Phase 9 (FR-DAT-11) |
+| The stale threshold in days in the Needs verification intro ("after 14 days") | 20 | The Data Operator does not read the Platform Admin's settings; it needs an API field | No phase yet |
+| Agencies: list and details on one page, the "First Agency Admin" card, the suspension reason typed in the page | 22 | The agency keeps its own page and the reason dialog of P3.3 (behaviour and e2e tests unchanged) | No phase yet |
+| Member limit per agency | 22 | Should item | Phase 9 (FR-ADM-09) |
+| Staff: invitations and accounts in one table | 23 | Two tables, as built in P3.3 | No phase yet |
+| Reference data: drawn amenity icons | 24 | The icon key is shown as text; no SVG icon set is chosen yet | No phase yet (with the icon set) |
+| Catalog themes tab in Reference data | 24 | Should item | Phase 9 (FR-CAT-09) |
+| Currencies: the "Shown to users" checkbox and the rate form under the table | 25 | Enable / Disable buttons and the Rates panel of P3.3 stay (behaviour unchanged) | No phase yet |
+
+Native controls seen in the D4 review, not reference elements: a date field shows Eastern Arabic digits on an Arabic page (Chromium takes them from the page language, and a `lang` on the field does not change it), and the file picker's "Choose File / No file chosen" follows the browser's language. Both stay until those fields get their own controls; no phase yet.

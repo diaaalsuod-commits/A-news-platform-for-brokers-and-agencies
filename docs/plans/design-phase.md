@@ -1,5 +1,7 @@
 # Design phase D — apply the adopted UI before Phase 5 screens
 
+**Status: done (2026-12-06). Next: Phase 5** (P5.1 explore backend, then P5.2 map explorer from files 05, 05-map-ar, 05b, 05c and 06b).
+
 Inserted by the project owner on 2026-12-03, before P5.2 (broker map screens). Phase 4 finished on 2026-12-03, about two weeks ahead of plan, so the phase fits before P5 starts (planned 17 Dec).
 
 ## Order of work (owner decision, 2026-12-05)
@@ -19,11 +21,11 @@ Every screen built from now on (P5 to P9) matches its file in `docs/design/ui/`.
 
 | Step | Content | Commits |
 |---|---|---|
-| D0 | Add the prototype PDF and `docs/design/ui/` to the repo; record the adoption in `docs/decisions.md` | docs only |
-| D1 | Tokens (`README.md` values), self-hosted IBM Plex Sans + IBM Plex Sans Arabic (SIL OFL, licence file in repo), restyle of the shared components in `packages/ui`: buttons, fields, chips, badges, tabs, tables/DataTable, panels, dialogs, status lines, loading/empty/error states | D1a tokens + fonts, D1b components |
-| D2 | App shells: ops-web navy sidebar (Data Operator and Platform Admin navigation), broker-web top bar; log in, activate, reset, profile; agency screen | D2a shells + account screens, D2b agency |
-| D3 | Existing ops screens restyled to match files 15–25 (developers, contacts, areas, projects, editor tabs, needs verification, agencies, staff, reference data, currencies and settings) | one commit per screen group |
-| D4 | Review: screenshots of each existing screen in English and Arabic next to its reference file; contrast check; Playwright suite green | — |
+| D0 | Add the prototype PDF and `docs/design/ui/` to the repo; record the adoption in `docs/decisions.md` | afb5f70; capture for the review bec0e22 |
+| D1 | Tokens (`README.md` values), self-hosted IBM Plex Sans + IBM Plex Sans Arabic (SIL OFL, licence file in repo), restyle of the shared components in `packages/ui`: buttons, fields, chips, badges, tabs, tables/DataTable, panels, dialogs, status lines, loading/empty/error states | D1a 01a68ca, D1b 9af0da5 |
+| D2 | App shells: ops-web navy sidebar (Data Operator and Platform Admin navigation), broker-web top bar; log in, activate, reset, profile; agency screen | 53ebfb3 (dev indicator), D2a 31ae6f1, D2b 02aba74 |
+| D3 | Existing ops screens restyled to match files 15–25 (developers, contacts, areas, projects, editor tabs, needs verification, agencies, staff, reference data, currencies and settings) | fixes found on the way 24c7140, 7da0080, 9b5483e; D3a 4c84b28, D3b 3ff1b11, D3c f0938c8 |
+| D4 | Review: screenshots of each existing screen in English and Arabic next to its reference file; keyboard walkthrough (`apps/e2e/screens/keyboard.spec.ts`) and right-to-left check; "Not yet built" list in `docs/design/ui/README.md`; Playwright suite green | fixes 09b5f18 (keyboard), edce17a (right to left); the D4 commit (review, list, this file) |
 
 Rules: no change to API, contracts or behaviour; Playwright and unit tests rely on labels and roles, so texts and roles stay; every pnpm/turbo command one at a time, never while a Playwright run is active; nothing ticked; Claude Code does not push.
 
@@ -37,3 +39,4 @@ Rules: no change to API, contracts or behaviour; Playwright and unit tests rely 
 ## Open points for the owner
 
 - Password minimum: the SRS (FR-ACC-01) says 10 characters; the prototype said 12. The reference uses 10; confirm what the code enforces.
+- The reference elements left out, each with its reason and phase: `docs/design/ui/README.md`, "Not yet built".
