@@ -41,7 +41,10 @@ test.describe.serial('map explorer', () => {
   let broker: Page;
   const stamp = `${Date.now()}`;
   const number = Number(stamp.slice(-6));
-  /** The Empty Quarter, inside the UAE: no demo project, no community. */
+  /**
+   * The Empty Quarter, inside the UAE: no demo project, no community. Moved in beforeAll to a
+   * place with no published project nearby, since every run leaves its projects behind.
+   */
   const spot = {
     lng: Number((53.3 + (number % 1000) * 0.0014).toFixed(4)),
     lat: Number((22.95 + Math.floor(number / 1000) * 0.0009).toFixed(4)),
@@ -128,6 +131,27 @@ test.describe.serial('map explorer', () => {
     ({ operator, admin } = await createDataOperator(browser));
     broker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
     await useLocalMapStyle(broker);
+
+    // Every run leaves its projects behind. Move to a spot with no published project within 0.1°
+    // (more than any box the tests count in) and none where the empty-state test looks, so every
+    // box holds this run's projects only. The broker is on the map page, which json() uses.
+    const empty = async (lng: number, lat: number, half: number) => {
+      const box = [lng - half, lat - half, lng + half, lat + half]
+        .map((v) => v.toFixed(4))
+        .join(',');
+      return (await json<{ total: number }>(broker, `/map/projects/count?bbox=${box}`)).total === 0;
+    };
+    for (let attempt = 0; ; attempt += 1) {
+      if (
+        (await empty(spot.lng, spot.lat, 0.1)) &&
+        (await empty(spot.lng + 0.5, spot.lat + 0.3, 0.05))
+      ) {
+        break;
+      }
+      expect(attempt, 'a free spot in the Empty Quarter').toBeLessThan(40);
+      spot.lng = Number((53.3 + Math.random() * 1.4).toFixed(4));
+      spot.lat = Number((22.95 + Math.random() * 0.9).toFixed(4));
+    }
 
     // Reference data: a two-bedroom layout and a property type the broker can already choose.
     type Options = {
@@ -389,8 +413,28 @@ test.describe.serial('map explorer', () => {
     await openAt({ ...spot, zoom: 10 });
     await expect(clusters().first()).toBeVisible();
     expect(await markerTotal()).toBe(await matchCount());
+    // At zoom 9 the six projects are at most 29 px apart, well inside the 50 px cluster radius:
+    // one cluster in the middle of the map (projects of earlier runs nearby may join it), with no
+    // pin over it.
+    await openAt({ ...spot, zoom: 9 });
+    const canvas = (await region().locator('.reih-explore-canvas').boundingBox())!;
+    const middle = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height / 2 };
+    const boxes = await clusters().evaluateAll((items) =>
+      items.map((item) => {
+        const box = item.getBoundingClientRect();
+        return {
+          x: box.x + box.width / 2,
+          y: box.y + box.height / 2,
+          count: Number(item.textContent),
+        };
+      }),
+    );
+    const distance = (box: { x: number; y: number }) =>
+      Math.hypot(box.x - middle.x, box.y - middle.y);
+    const ours = boxes.reduce((best, box) => (distance(box) < distance(best) ? box : best));
+    expect(ours.count).toBeGreaterThanOrEqual(6);
     const before = (await saved()).view!.zoom;
-    await clusters().first().click();
+    await broker.mouse.click(ours.x, ours.y);
     await expect.poll(async () => (await saved()).view!.zoom).toBeGreaterThan(before);
 
     // Change G: the twins' cluster, clicked at the deepest zoom, keeps its count.
