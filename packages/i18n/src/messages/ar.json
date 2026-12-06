@@ -1192,6 +1192,14 @@
       "sizeTagMinPlain": "المساحة الداخلية من {min} {unit}",
       "sizeTagMax": "المساحة الداخلية حتى <ltr>{max}</ltr> {unit}",
       "sizeTagMaxPlain": "المساحة الداخلية حتى {max} {unit}"
+    },
+    "prefs": {
+      "label": "وحدات العرض",
+      "currencyButton": "عملة العرض: {currency}. تغيير",
+      "currencyTitle": "عملة العرض",
+      "areaButton": "وحدة المساحة: {unit}. التبديل إلى {other}",
+      "loading": "جارٍ تحميل العملات…",
+      "retry": "حاول مرة أخرى"
     }
   }
 }

@@ -2172,3 +2172,42 @@ button.reih-link-button:hover {
   padding-block: 12px;
   background: var(--surface);
 }
+
+/* Display currency and area unit in the top bar (reference 05: two small buttons). */
+.reih-prefs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.reih-pref-button {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reih-pref-list {
+  display: grid;
+  gap: 4px;
+  max-height: 300px;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.reih-pref-list button {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 36px;
+  border-color: transparent;
+}
+
+.reih-pref-list button[aria-pressed='true'] {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+  font-weight: 600;
+}

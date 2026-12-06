@@ -1192,6 +1192,14 @@
       "sizeTagMinPlain": "Internal area from {min} {unit}",
       "sizeTagMax": "Internal area up to <ltr>{max}</ltr> {unit}",
       "sizeTagMaxPlain": "Internal area up to {max} {unit}"
+    },
+    "prefs": {
+      "label": "Display units",
+      "currencyButton": "Display currency: {currency}. Change",
+      "currencyTitle": "Display currency",
+      "areaButton": "Area unit: {unit}. Switch to {other}",
+      "loading": "Loading currencies…",
+      "retry": "Try again"
     }
   }
 }

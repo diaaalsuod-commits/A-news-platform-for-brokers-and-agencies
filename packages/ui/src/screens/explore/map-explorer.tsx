@@ -28,10 +28,13 @@ import {
   filterSearch,
   type MapView,
   parseState,
+  clearPrice,
+  clearSize,
   serializeState,
   toggled,
 } from './explore-model';
 import { FilterBar } from './filter-bar';
+import { PreferenceButtons } from './preference-buttons';
 import { SearchBox } from './search-box';
 
 /** FR-MAP-01 to FR-MAP-04, FR-FLT-01 to FR-FLT-09: the Broker's map explorer (reference 05). */
@@ -155,6 +158,12 @@ function MapExplorer({ me }: { me: MeResponse }) {
               developerIds: toggled(current.developerIds, developer.id, true),
             }));
           }}
+        />
+        <PreferenceButtons
+          me={me}
+          // Answer 8: a price or a size typed in the old unit no longer means the same.
+          onCurrencyChanged={() => setFilters(clearPrice)}
+          onAreaUnitChanged={() => setFilters(clearSize)}
         />
       </TopbarControls>
       <h1 className="reih-visually-hidden">{t('title')}</h1>

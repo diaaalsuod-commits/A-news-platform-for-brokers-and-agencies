@@ -537,6 +537,111 @@ test.describe.serial('map explorer', () => {
     expect(await matchCount()).toBe(6);
   });
 
+  test('FR-ACC-06 FR-LOC-01 FR-LOC-02 the display currency and the area unit; a change clears the price or size filter', async () => {
+    const f = copy.filters;
+    const p = copy.prefs;
+    // A currency other than AED with a stored rate; enabled for this test if it was not.
+    await admin.goto(`${OPS}/en`);
+    type Currency = {
+      code: string;
+      isEnabled: boolean;
+      latestRate: { aedPerUnit: string; effectiveDate: string } | null;
+    };
+    const list = await json<{ items: Currency[] }>(admin, '/admin/currencies?pageSize=100');
+    const rated = list.items.filter((item) => item.code !== 'AED' && item.latestRate);
+    const other = rated.find((item) => item.isEnabled) ?? rated[0];
+    expect(other, 'a currency other than AED with an exchange rate').toBeTruthy();
+    const enabledHere = !other!.isEnabled;
+    if (enabledHere) {
+      const enabled = await apiCall(admin, 'patch', `/admin/currencies/${other!.code}`, {
+        isEnabled: true,
+      });
+      expect(enabled.status).toBe(200);
+    }
+    try {
+      await openAt({ ...spot, zoom: 13 });
+      const chips = broker.getByRole('group', { name: f.label });
+      const chip = (group: keyof typeof f.group) =>
+        chips.getByRole('button', { name: new RegExp(`^${f.group[group]}`) });
+      const popover = (group: keyof typeof f.dialog) =>
+        broker.getByRole('dialog', { name: f.dialog[group] });
+      const show = (group: keyof typeof f.dialog) =>
+        popover(group).getByRole('button', { name: /^Show/ });
+      const tags = broker.getByRole('list', { name: f.applied });
+      const prefs = broker.getByRole('group', { name: p.label });
+
+      await chip('price').click();
+      await popover('price')
+        .getByLabel(shown(f.priceMax, { currency: 'AED' }))
+        .fill('2000000');
+      await show('price').click();
+      expect(await matchCount()).toBe(4);
+
+      // FR-ACC-06: the currency is saved; the price typed in AED is cleared (answer 8).
+      await prefs
+        .getByRole('button', { name: shown(p.currencyButton, { currency: 'AED' }) })
+        .click();
+      await broker
+        .getByRole('dialog', { name: p.currencyTitle })
+        .getByRole('button', { name: new RegExp(`^${other!.code}`) })
+        .click();
+      await expect(
+        prefs.getByRole('button', { name: shown(p.currencyButton, { currency: other!.code }) }),
+      ).toBeVisible();
+      await expect(tags).toBeHidden();
+      expect(await matchCount()).toBe(6);
+      const me = await json<{ preferences: { currency: string } }>(broker, '/me');
+      expect(me.preferences.currency).toBe(other!.code);
+
+      // FR-LOC-01: a price typed in that currency shows the AED range and the rate's date.
+      await chip('price').click();
+      await popover('price')
+        .getByLabel(shown(f.priceMax, { currency: other!.code }))
+        .fill('500000');
+      await show('price').click();
+      const priceTag = tags.getByRole('button', { name: new RegExp(`Price up to ${other!.code}`) });
+      await expect(priceTag).toContainText(`rate of ${other!.latestRate!.effectiveDate}`);
+      await expect(priceTag).toContainText('AED');
+
+      // FR-LOC-02: internal area in ft² (110 m² is 1,184 ft², 70 m² is 753 ft²).
+      await tags.getByRole('button', { name: new RegExp(`Price up to ${other!.code}`) }).click();
+      await prefs
+        .getByRole('button', { name: shown(p.areaButton, { unit: 'm²', other: 'ft²' }) })
+        .click();
+      const toSqm = prefs.getByRole('button', {
+        name: shown(p.areaButton, { unit: 'ft²', other: 'm²' }),
+      });
+      await expect(toSqm).toHaveText('ft²');
+      await chip('unit').click();
+      await popover('unit')
+        .getByLabel(shown(f.sizeMin, { unit: 'ft²' }))
+        .fill('1000');
+      await show('unit').click();
+      expect(await matchCount()).toBe(2);
+      await expect(tags).toContainText('Internal area from 1,000 ft²');
+      // Back to m²: the size typed in ft² is cleared.
+      await toSqm.click();
+      await expect(tags).toBeHidden();
+      expect(await matchCount()).toBe(6);
+
+      // Back to AED for the tests that follow.
+      await prefs
+        .getByRole('button', { name: shown(p.currencyButton, { currency: other!.code }) })
+        .click();
+      await broker
+        .getByRole('dialog', { name: p.currencyTitle })
+        .getByRole('button', { name: /^AED/ })
+        .click();
+      await expect(
+        prefs.getByRole('button', { name: shown(p.currencyButton, { currency: 'AED' }) }),
+      ).toBeVisible();
+    } finally {
+      if (enabledHere) {
+        await apiCall(admin, 'patch', `/admin/currencies/${other!.code}`, { isEnabled: false });
+      }
+    }
+  });
+
   test('NFR-12 a failed request says so with Retry; Retry brings the projects back', async () => {
     let fail = true;
     await broker.route('**/api/v1/map/projects?*', (route) =>
