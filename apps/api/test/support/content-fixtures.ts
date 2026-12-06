@@ -45,21 +45,65 @@ export function contentFixtures(h: App) {
     communityId: string;
     createdBy: string;
     status?: 'draft' | 'published' | 'archived';
+    stage?: 'upcoming' | 'under_construction' | 'ready';
+    location?: { lng: number; lat: number };
+    nameEn?: string;
+    nameAr?: string;
+    handover?: { quarter: number; year: number } | null;
+    actualHandoverDate?: string | null;
   }): Promise<string> {
     const id = randomUUID();
+    const { lng, lat } = input.location ?? { lng: 55.14, lat: 25.08 };
     await h.db.query(
       `INSERT INTO projects (id, developer_id, community_id, name_ar, name_en, location, stage,
-         ownership_type, status, created_by, updated_by)
-       VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint(55.14, 25.08), 4326)::geography,
-         'under_construction', 'freehold', $6, $7, $7)`,
+         ownership_type, status, created_by, updated_by, handover_quarter, handover_year,
+         actual_handover_date)
+       VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($8, $9), 4326)::geography, $10,
+         'freehold', $6, $7, $7, $11, $12, $13)`,
       [
         id,
         input.developerId,
         input.communityId,
-        `مشروع ${tag()}`,
-        `Fixture Project ${tag()}`,
+        input.nameAr ?? `مشروع ${tag()}`,
+        input.nameEn ?? `Fixture Project ${tag()}`,
         input.status ?? 'published',
         input.createdBy,
+        lng,
+        lat,
+        input.stage ?? 'under_construction',
+        input.handover?.quarter ?? null,
+        input.handover?.year ?? null,
+        input.actualHandoverDate ?? null,
+      ],
+    );
+    return id;
+  }
+
+  /** A unit written straight to the table (no history row: only an update writes one). */
+  async function unit(
+    projectId: string,
+    input: {
+      propertyTypeId: string;
+      layoutId: string;
+      status?: 'available' | 'reserved' | 'sold' | 'on_request';
+      priceAed?: string | null;
+      internalAreaSqm?: string;
+    },
+  ): Promise<string> {
+    const id = randomUUID();
+    await h.db.query(
+      `INSERT INTO units (id, project_id, unit_number, property_type_id, layout_id,
+         internal_area_sqm, price_aed, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        id,
+        projectId,
+        `U-${tag()}`,
+        input.propertyTypeId,
+        input.layoutId,
+        input.internalAreaSqm ?? '80.00',
+        input.priceAed === undefined ? '1000000.00' : input.priceAed,
+        input.status ?? 'available',
       ],
     );
     return id;
@@ -142,5 +186,5 @@ export function contentFixtures(h: App) {
     return id;
   }
 
-  return { developer, emirate, community, project, amenity, media, reference };
+  return { developer, emirate, community, project, unit, amenity, media, reference };
 }

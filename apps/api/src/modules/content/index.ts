@@ -2,8 +2,12 @@ export { ContentModule } from './content.module.js';
 export { OperatorNamesPort } from './application/ports.js';
 export { isStale } from './domain/project.js';
 export {
+  type FilterEmirate,
   type PublishedMedia,
   type PublishedProject,
+  type PublishedProjectFilter,
+  type PublishedProjectMarker,
+  type PublishedSuggestions,
   ProjectReadModel,
 } from './application/project-read-model.js';
 export {

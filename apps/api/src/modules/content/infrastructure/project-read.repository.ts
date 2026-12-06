@@ -1,10 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ExpectedHandover, MediaType, OwnershipType, ProjectStage } from '@reih/contracts';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, eq, ilike, inArray, isNotNull, or, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE } from '../../../shared/database/index.js';
-import { areas, developers, mediaFiles, projectAmenities, projects } from './content.schema.js';
+import { containsPattern, DATABASE } from '../../../shared/database/index.js';
+import {
+  areas,
+  developers,
+  mediaFiles,
+  projectAmenities,
+  projects,
+  units,
+} from './content.schema.js';
 import { licensedMedia } from './project.repository.js';
 
 /** A published project as the broker-facing modules read it. It carries no contact details. */
@@ -42,8 +49,166 @@ export interface PublishedMedia {
   fileKey: string;
 }
 
+/**
+ * What the map and its filters ask for (FR-MAP-04, FR-FLT-02 to FR-FLT-07). Groups combine with
+ * AND; an empty list or a null group does not filter. Amounts are already in AED and m² (BR-03,
+ * BR-04), as exact decimal strings.
+ */
+export interface PublishedProjectFilter {
+  /** WGS 84, west-south-east-north; compared as the flat lng/lat rectangle the map shows. */
+  bbox: { minLng: number; minLat: number; maxLng: number; maxLat: number };
+  /** FR-FLT-02: a project matches its community, or any community of a listed emirate. */
+  emirateIds: readonly string[];
+  communityIds: readonly string[];
+  developerIds: readonly string[];
+  stages: readonly ProjectStage[];
+  /**
+   * FR-FLT-05: the expected handover as year × 4 + quarter − 1, bounds included, OR-ed with
+   * "ready" (stage = ready). actual_handover_date is never read (BR-05).
+   */
+  handover: { from: number | null; to: number | null; ready: boolean } | null;
+  /** BR-09: one available unit must match every field given here; null = no unit filter. */
+  unit: {
+    priceMinAed: string | null;
+    priceMaxAed: string | null;
+    propertyTypeIds: readonly string[];
+    layoutIds: readonly string[];
+    sizeMinSqm: string | null;
+    sizeMaxSqm: string | null;
+  } | null;
+}
+
+/** A published project as a map marker (FR-MAP-02). */
+export interface PublishedProjectMarker {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  stage: ProjectStage;
+  lng: number;
+  lat: number;
+  /** The lowest AED price of an available unit matching the unit filters, or null (BR-09). */
+  minPriceAed: string | null;
+}
+
+interface Bilingual {
+  nameAr: string;
+  nameEn: string;
+}
+
+interface Point {
+  lng: number;
+  lat: number;
+}
+
+/** FR-FLT-01: suggestions, at most `limit` of each kind. */
+export interface PublishedSuggestions {
+  projects: (Bilingual & {
+    id: string;
+    stage: ProjectStage;
+    developer: Bilingual;
+    community: Bilingual;
+    location: Point;
+  })[];
+  communities: (Bilingual & { id: string; emirate: Bilingual; center: Point })[];
+  developers: (Bilingual & { id: string })[];
+}
+
+/** FR-FLT-02: an emirate with its communities, as the location filter offers them. */
+export interface FilterEmirate extends Bilingual {
+  id: string;
+  center: Point;
+  communities: (Bilingual & { id: string; center: Point })[];
+}
+
 const community = alias(areas, 'community');
+const emirate = alias(areas, 'emirate');
 const published = eq(projects.status, 'published');
+const lng = (column: SQL | typeof projects.location) =>
+  sql<number>`ST_X(${column}::geometry)`.mapWith(Number);
+const lat = (column: SQL | typeof projects.location) =>
+  sql<number>`ST_Y(${column}::geometry)`.mapWith(Number);
+
+/**
+ * Answer 1 of the Phase 5 plan: an area is offered in the filters and in search while it is active
+ * or still has a published project; an emirate counts the projects of all its communities.
+ */
+const offeredCommunity = sql`(${community.isActive} OR EXISTS (
+  SELECT 1 FROM projects pp WHERE pp.community_id = ${community.id} AND pp.status = 'published'))`;
+const offeredEmirate = sql`(${emirate.isActive} OR EXISTS (
+  SELECT 1 FROM projects pp JOIN areas cc ON cc.id = pp.community_id
+  WHERE cc.parent_id = ${emirate.id} AND pp.status = 'published'))`;
+const developerHasPublished = sql`EXISTS (
+  SELECT 1 FROM projects pp WHERE pp.developer_id = ${developers.id} AND pp.status = 'published')`;
+
+/**
+ * BR-09: the conditions one unit of the outer project must meet. Only available units count, so an
+ * on_request unit never gives a price, even with one stored. Amounts are compared as numeric, exactly.
+ */
+function unitConditions(unit: PublishedProjectFilter['unit']): SQL[] {
+  const conditions: SQL[] = [
+    sql`${units.projectId} = ${projects.id}`,
+    sql`${units.status} = 'available'`,
+  ];
+  if (!unit) return conditions;
+  if (unit.priceMinAed !== null)
+    conditions.push(sql`${units.priceAed} >= ${unit.priceMinAed}::numeric`);
+  if (unit.priceMaxAed !== null)
+    conditions.push(sql`${units.priceAed} <= ${unit.priceMaxAed}::numeric`);
+  if (unit.propertyTypeIds.length) {
+    conditions.push(inArray(units.propertyTypeId, [...unit.propertyTypeIds]));
+  }
+  if (unit.layoutIds.length) conditions.push(inArray(units.layoutId, [...unit.layoutIds]));
+  if (unit.sizeMinSqm !== null) {
+    conditions.push(sql`${units.internalAreaSqm} >= ${unit.sizeMinSqm}::numeric`);
+  }
+  if (unit.sizeMaxSqm !== null) {
+    conditions.push(sql`${units.internalAreaSqm} <= ${unit.sizeMaxSqm}::numeric`);
+  }
+  return conditions;
+}
+
+/** Everything a project must meet to be on the map (FR-MAP-04, BR-08); needs the community join. */
+function markerConditions(filter: PublishedProjectFilter): SQL[] {
+  const { bbox } = filter;
+  const conditions: SQL[] = [
+    published,
+    sql`ST_Intersects(${projects.location}::geometry, ST_MakeEnvelope(${bbox.minLng}::float8,
+      ${bbox.minLat}::float8, ${bbox.maxLng}::float8, ${bbox.maxLat}::float8, 4326))`,
+  ];
+
+  const location: SQL[] = [];
+  if (filter.communityIds.length) {
+    location.push(inArray(projects.communityId, [...filter.communityIds]));
+  }
+  if (filter.emirateIds.length) location.push(inArray(community.parentId, [...filter.emirateIds]));
+  if (location.length) conditions.push(or(...location) as SQL);
+
+  if (filter.developerIds.length) {
+    conditions.push(inArray(projects.developerId, [...filter.developerIds]));
+  }
+  if (filter.stages.length) conditions.push(inArray(projects.stage, [...filter.stages]));
+
+  const { handover } = filter;
+  if (handover) {
+    const either: SQL[] = [];
+    if (handover.from !== null || handover.to !== null) {
+      const ordinal = sql`(${projects.handoverYear} * 4 + ${projects.handoverQuarter} - 1)`;
+      const range: SQL[] = [isNotNull(projects.handoverYear), isNotNull(projects.handoverQuarter)];
+      if (handover.from !== null) range.push(sql`${ordinal} >= ${handover.from}::int`);
+      if (handover.to !== null) range.push(sql`${ordinal} <= ${handover.to}::int`);
+      either.push(and(...range) as SQL);
+    }
+    if (handover.ready) either.push(eq(projects.stage, 'ready'));
+    if (either.length) conditions.push(or(...either) as SQL);
+  }
+
+  if (filter.unit) {
+    conditions.push(
+      sql`EXISTS (SELECT 1 FROM ${units} WHERE ${and(...unitConditions(filter.unit))})`,
+    );
+  }
+  return conditions;
+}
 
 /**
  * The SQL behind ProjectReadModel. Every query filters on status = 'published' (BR-08) and media
@@ -135,5 +300,198 @@ export class ProjectReadRepository {
       .innerJoin(projects, eq(projects.id, mediaFiles.projectId))
       .where(and(eq(mediaFiles.projectId, projectId), published, licensedMedia))
       .orderBy(asc(mediaFiles.displayOrder), asc(mediaFiles.createdAt), asc(mediaFiles.id));
+  }
+
+  /** FR-MAP-04: the matching published projects inside the box (BR-08, BR-09). */
+  async findInBounds(filter: PublishedProjectFilter): Promise<PublishedProjectMarker[]> {
+    return this.db
+      .select({
+        id: projects.id,
+        nameAr: projects.nameAr,
+        nameEn: projects.nameEn,
+        stage: projects.stage,
+        lng: lng(projects.location),
+        lat: lat(projects.location),
+        minPriceAed: sql<string | null>`(SELECT min(${units.priceAed}) FROM ${units}
+          WHERE ${and(...unitConditions(filter.unit))})`,
+      })
+      .from(projects)
+      .innerJoin(community, eq(community.id, projects.communityId))
+      .where(and(...markerConditions(filter)))
+      .orderBy(asc(projects.id));
+  }
+
+  /** FR-FLT-09: how many projects findInBounds would return. */
+  async countInBounds(filter: PublishedProjectFilter): Promise<number> {
+    const [row] = await this.db
+      .select({ total: count() })
+      .from(projects)
+      .innerJoin(community, eq(community.id, projects.communityId))
+      .where(and(...markerConditions(filter)));
+    return row?.total ?? 0;
+  }
+
+  /**
+   * FR-FLT-01: partial, case-insensitive matches in Arabic and English (LIKE wildcards in q are
+   * taken literally), names that start with q first, then by trigram similarity. Published projects
+   * only (BR-08), developers with a published project, offered communities (answer 1).
+   */
+  async suggest(q: string, limit: number): Promise<PublishedSuggestions> {
+    const contains = containsPattern(q);
+    const prefix = contains.slice(1);
+    const rank = (nameEn: SQL | typeof projects.nameEn, nameAr: SQL | typeof projects.nameAr) => [
+      sql`CASE WHEN ${nameEn} ILIKE ${prefix} OR ${nameAr} ILIKE ${prefix} THEN 0 ELSE 1 END`,
+      sql`greatest(similarity(${nameEn}, ${q}), similarity(${nameAr}, ${q})) DESC`,
+      sql`${nameEn}`,
+    ];
+
+    const [projectRows, communityRows, developerRows] = await Promise.all([
+      this.db
+        .select({
+          id: projects.id,
+          nameAr: projects.nameAr,
+          nameEn: projects.nameEn,
+          stage: projects.stage,
+          developerNameAr: developers.nameAr,
+          developerNameEn: developers.nameEn,
+          communityNameAr: community.nameAr,
+          communityNameEn: community.nameEn,
+          lng: lng(projects.location),
+          lat: lat(projects.location),
+        })
+        .from(projects)
+        .innerJoin(developers, eq(developers.id, projects.developerId))
+        .innerJoin(community, eq(community.id, projects.communityId))
+        .where(
+          and(published, or(ilike(projects.nameEn, contains), ilike(projects.nameAr, contains))),
+        )
+        .orderBy(...rank(projects.nameEn, projects.nameAr), asc(projects.id))
+        .limit(limit),
+      this.db
+        .select({
+          id: community.id,
+          nameAr: community.nameAr,
+          nameEn: community.nameEn,
+          emirateNameAr: emirate.nameAr,
+          emirateNameEn: emirate.nameEn,
+          lng: lng(sql`${community.center}`),
+          lat: lat(sql`${community.center}`),
+        })
+        .from(community)
+        .innerJoin(emirate, eq(emirate.id, community.parentId))
+        .where(
+          and(
+            eq(community.level, 'community'),
+            offeredCommunity,
+            or(ilike(community.nameEn, contains), ilike(community.nameAr, contains)),
+          ),
+        )
+        .orderBy(...rank(sql`${community.nameEn}`, sql`${community.nameAr}`), asc(community.id))
+        .limit(limit),
+      this.db
+        .select({ id: developers.id, nameAr: developers.nameAr, nameEn: developers.nameEn })
+        .from(developers)
+        .where(
+          and(
+            developerHasPublished,
+            or(ilike(developers.nameEn, contains), ilike(developers.nameAr, contains)),
+          ),
+        )
+        .orderBy(...rank(sql`${developers.nameEn}`, sql`${developers.nameAr}`), asc(developers.id))
+        .limit(limit),
+    ]);
+
+    return {
+      projects: projectRows.map((row) => ({
+        id: row.id,
+        nameAr: row.nameAr,
+        nameEn: row.nameEn,
+        stage: row.stage,
+        developer: { nameAr: row.developerNameAr, nameEn: row.developerNameEn },
+        community: { nameAr: row.communityNameAr, nameEn: row.communityNameEn },
+        location: { lng: row.lng, lat: row.lat },
+      })),
+      communities: communityRows.map((row) => ({
+        id: row.id,
+        nameAr: row.nameAr,
+        nameEn: row.nameEn,
+        emirate: { nameAr: row.emirateNameAr, nameEn: row.emirateNameEn },
+        center: { lng: row.lng, lat: row.lat },
+      })),
+      developers: developerRows,
+    };
+  }
+
+  /**
+   * FR-FLT-02: the offered emirates (answer 1), each with its offered communities, by English name.
+   * A community is listed under its emirate only, so one under an emirate that is not offered is
+   * not listed (it then has no published project either).
+   */
+  async listFilterAreas(): Promise<FilterEmirate[]> {
+    const [emirateRows, communityRows] = await Promise.all([
+      this.db
+        .select({
+          id: emirate.id,
+          nameAr: emirate.nameAr,
+          nameEn: emirate.nameEn,
+          lng: lng(sql`${emirate.center}`),
+          lat: lat(sql`${emirate.center}`),
+        })
+        .from(emirate)
+        .where(and(eq(emirate.level, 'emirate'), offeredEmirate))
+        .orderBy(asc(emirate.nameEn), asc(emirate.id)),
+      this.db
+        .select({
+          id: community.id,
+          parentId: community.parentId,
+          nameAr: community.nameAr,
+          nameEn: community.nameEn,
+          lng: lng(sql`${community.center}`),
+          lat: lat(sql`${community.center}`),
+        })
+        .from(community)
+        .where(and(eq(community.level, 'community'), offeredCommunity))
+        .orderBy(asc(community.nameEn), asc(community.id)),
+    ]);
+
+    return emirateRows.map((row) => ({
+      id: row.id,
+      nameAr: row.nameAr,
+      nameEn: row.nameEn,
+      center: { lng: row.lng, lat: row.lat },
+      communities: communityRows
+        .filter((item) => item.parentId === row.id)
+        .map((item) => ({
+          id: item.id,
+          nameAr: item.nameAr,
+          nameEn: item.nameEn,
+          center: { lng: item.lng, lat: item.lat },
+        })),
+    }));
+  }
+
+  /** FR-FLT-03: the developers that have a published project, by English name. */
+  async listFilterDevelopers(): Promise<(Bilingual & { id: string })[]> {
+    return this.db
+      .select({ id: developers.id, nameAr: developers.nameAr, nameEn: developers.nameEn })
+      .from(developers)
+      .where(developerHasPublished)
+      .orderBy(asc(developers.nameEn), asc(developers.id));
+  }
+
+  /**
+   * FR-FLT-07, answer 1: the property types and layouts of the available units of published
+   * projects, so an item deactivated later is still offered while units use it.
+   */
+  async usedUnitReferenceIds(): Promise<{ propertyTypeIds: string[]; layoutIds: string[] }> {
+    const rows = await this.db
+      .selectDistinct({ propertyTypeId: units.propertyTypeId, layoutId: units.layoutId })
+      .from(units)
+      .innerJoin(projects, eq(projects.id, units.projectId))
+      .where(and(published, eq(units.status, 'available')));
+    return {
+      propertyTypeIds: [...new Set(rows.map((row) => row.propertyTypeId))],
+      layoutIds: [...new Set(rows.map((row) => row.layoutId))],
+    };
   }
 }
