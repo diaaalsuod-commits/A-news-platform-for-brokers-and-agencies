@@ -92,6 +92,13 @@ a {
   outline-offset: 2px;
 }
 
+/* A date field's calendar button sits inside the field: while it has the focus the field itself is
+   neither :focus nor :focus-visible, so the ring is drawn from :focus-within (NFR-14). */
+input[type='date']:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 /* ---------------------------------------------------------------- buttons (D1b) */
 
 /* The secondary button is the default; .reih-primary and .reih-danger mark the others. */
@@ -151,7 +158,9 @@ button.reih-danger:hover {
 }
 
 button:disabled,
+button[aria-disabled='true'],
 button.reih-primary:disabled,
+button.reih-primary[aria-disabled='true'],
 button.reih-danger:disabled {
   border-color: var(--line);
   background: var(--line);

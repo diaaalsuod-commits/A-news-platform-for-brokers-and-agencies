@@ -154,6 +154,14 @@ test.describe.serial('content: a project from draft to published', () => {
     await expect(items.nth(1).getByRole('button', { name: copy.publish.verifyNow })).toBeVisible();
     await expect(header().getByText(copy.status.draft, { exact: true })).toBeVisible();
 
+    // NFR-14: Esc closes the checklist and gives the focus back to Publish; then it opens again.
+    const publishButton = header().getByRole('button', { name: copy.actions.publish, exact: true });
+    await operator.keyboard.press('Escape');
+    await expect(checklist()).toBeHidden();
+    await expect(publishButton).toBeFocused();
+    await operator.keyboard.press('Enter');
+    await expect(items).toHaveCount(2);
+
     await items
       .nth(0)
       .getByRole('link', { name: shown(copy.publish.fixIn, { tab: copy.tabs.media }) })

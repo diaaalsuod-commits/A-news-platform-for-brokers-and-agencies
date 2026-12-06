@@ -58,6 +58,7 @@ export function ProjectStatusActions({ project }: { project: Project }) {
   };
 
   const publish = () => {
+    if (publishing) return;
     setPublishing(true);
     setFailure(null);
     setNotice(null);
@@ -91,7 +92,9 @@ export function ProjectStatusActions({ project }: { project: Project }) {
             type="button"
             className="reih-primary"
             onClick={publish}
-            disabled={publishing}
+            // aria-disabled, not disabled: a disabled button loses the focus, and the checklist
+            // that the refusal opens would then have no control to give it back to on close.
+            aria-disabled={publishing || undefined}
             aria-busy={publishing}
           >
             {t('actions.publish')}
