@@ -304,6 +304,24 @@ describe('seeds', () => {
       ).toBe(0);
     });
 
+    it('D-02 every project sits near its own community, and Lagoon Heights is moved out of the sea', async () => {
+      expect(
+        await count(
+          pool,
+          `projects p JOIN areas c ON c.id = p.community_id
+           WHERE ST_Distance(p.location, c.center) > 1500`,
+        ),
+      ).toBe(0);
+      // The scattered point (55.943696, 25.79751) is in the sea on the OpenFreeMap map.
+      const { rows } = await pool.query<{ lng: number; lat: number; community: string }>(
+        `SELECT ST_X(p.location::geometry) AS lng, ST_Y(p.location::geometry) AS lat,
+                c.name_en AS community
+           FROM projects p JOIN areas c ON c.id = p.community_id
+          WHERE p.name_en = 'Lagoon Heights'`,
+      );
+      expect(rows).toEqual([{ lng: 55.9575, lat: 25.8, community: 'Julphar' }]);
+    });
+
     it('FR-PRJ-09 upcoming projects have an expected launch date', async () => {
       expect(await count(pool, `projects WHERE stage = 'upcoming'`)).toBeGreaterThan(0);
       expect(

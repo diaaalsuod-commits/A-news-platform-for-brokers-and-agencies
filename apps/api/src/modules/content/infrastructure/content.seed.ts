@@ -463,6 +463,15 @@ async function insertProjectGraph(
 
 export const DEMO_PROJECT_COUNT = 30;
 
+/**
+ * Demo projects whose scattered point fell in the sea on the OpenFreeMap map, moved to land in the
+ * same community (checked against OpenFreeMap's water polygons on 2026-12-06). Keyed by demo index.
+ */
+const DEMO_LOCATION_FIXES: ReadonlyMap<number, { lng: number; lat: number }> = new Map([
+  // Lagoon Heights, Julphar: the scattered point (55.943696, 25.79751) is in the sea.
+  [19, { lng: 55.9575, lat: 25.8 }],
+]);
+
 // Invented names. The first names and the second names make 30 different pairs.
 const DEMO_DEVELOPERS = [
   ['lumera', 'Lumera Estates', 'لوميرا العقارية'],
@@ -552,6 +561,10 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
     // Every sixth project is past the stale threshold, so the badge can be shown (FR-PRJ-03).
     const verifiedAt = daysFromNow(index % 6 === 5 ? -STALE_DAYS : -random.int(0, 10));
 
+    // Drawn even when a fix replaces it, so the project's later random values stay the same.
+    const scattered = scatter(random, community, 0.008);
+    const fixed = DEMO_LOCATION_FIXES.get(index);
+
     graph.projects.push({
       id,
       developerId: seedId('developer', 'demo', developer[0]),
@@ -560,7 +573,7 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
       nameAr: `${secondAr} ${firstAr}`,
       descriptionEn: `${firstEn} ${secondEn} is a fictional project created for the REIH demonstration.`,
       descriptionAr: `${secondAr} ${firstAr} مشروع خيالي أُنشئ لعرض منصة REIH.`,
-      location: scatter(random, community, 0.008),
+      location: fixed ? point(fixed.lng, fixed.lat) : scattered,
       ...buildLifecycle(random, index),
       ...buildOwnership(random),
       serviceChargeAedSqm: `${random.int(10, 30)}.00`,
