@@ -5,7 +5,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '../../api/hooks';
-import { AuthGate } from '../../shell';
+import { AuthGate, TopbarControls } from '../../shell';
 import { ltrMarkup } from '../../text';
 import {
   ExploreMap,
@@ -25,7 +25,9 @@ import {
   type MapView,
   parseState,
   serializeState,
+  toggled,
 } from './explore-model';
+import { SearchBox } from './search-box';
 
 /** FR-MAP-01 to FR-MAP-04, FR-FLT-01 to FR-FLT-09: the Broker's map explorer (reference 05). */
 export function MapExplorerScreen() {
@@ -35,6 +37,11 @@ export function MapExplorerScreen() {
     </AuthGate>
   );
 }
+
+/** FR-FLT-01: a picked project is shown close enough to tell it from its neighbours. */
+const PROJECT_ZOOM = 15;
+/** A picked community: the whole community on screen, roughly. */
+const COMMUNITY_ZOOM = 13;
 
 /** sessionStorage can be missing or refuse (private mode, a full quota): the page works without it. */
 function readStored(): string | null {
@@ -117,6 +124,27 @@ function MapExplorer({ me }: { me: MeResponse }) {
 
   return (
     <>
+      <TopbarControls>
+        <SearchBox
+          onProject={(project) => {
+            // FR-FLT-01: the map centres on the project and selects it.
+            const zoom = Math.max(area?.view.zoom ?? 0, PROJECT_ZOOM);
+            mapRef.current?.centerOn(project.location.lng, project.location.lat, zoom);
+            setSelectedId(project.id);
+          }}
+          onCommunity={(community) => {
+            // FR-FLT-01: the map moves to the community.
+            mapRef.current?.centerOn(community.center.lng, community.center.lat, COMMUNITY_ZOOM);
+          }}
+          onDeveloper={(developer) => {
+            // Answer 3: the developer joins the developer filter; the view does not move.
+            setFilters((current) => ({
+              ...current,
+              developerIds: toggled(current.developerIds, developer.id, true),
+            }));
+          }}
+        />
+      </TopbarControls>
       <h1 className="reih-visually-hidden">{t('title')}</h1>
       <div className="reih-explore">
         <p className="reih-explore-count">

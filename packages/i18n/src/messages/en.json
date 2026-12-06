@@ -1105,6 +1105,17 @@
       "noProjects": "No projects in this area",
       "noProjectsHint": "Move the map or zoom out.",
       "clearAll": "Clear all filters"
+    },
+    "search": {
+      "label": "Search",
+      "placeholder": "Search a project, developer or community",
+      "suggestions": "Suggestions",
+      "projects": "Projects",
+      "communities": "Communities",
+      "developers": "Developers",
+      "searching": "Searching…",
+      "noMatch": "No project, community or developer matches.",
+      "retry": "Try again"
     }
   }
 }

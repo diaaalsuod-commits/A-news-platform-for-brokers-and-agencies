@@ -1817,3 +1817,120 @@ input[type='radio'] {
 .reih-explore-map .maplibregl-ctrl-attrib {
   font-size: 11px;
 }
+
+/* The map search in the top bar (reference 05, 05b). */
+.reih-search {
+  position: relative;
+  display: flex;
+  flex: 1 1 360px;
+  align-items: center;
+  gap: 8px;
+  max-width: 640px;
+  height: 40px;
+  padding-inline: 12px;
+  border: 1px solid var(--field);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+}
+
+.reih-search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.reih-search-icon {
+  flex: none;
+  color: var(--mute);
+}
+
+.reih-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+.reih-search input:focus-visible {
+  outline: none;
+}
+
+.reih-suggestions {
+  position: absolute;
+  z-index: 30;
+  inset-block-start: calc(100% + 6px);
+  inset-inline: 0;
+  max-height: min(70vh, 480px);
+  overflow: auto;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(17 24 39 / 18%);
+}
+
+.reih-suggestions[hidden] {
+  display: none;
+}
+
+.reih-suggestions-note p {
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--mute);
+}
+
+.reih-suggestions-note [role='alert'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-inline-end: 16px;
+}
+
+.reih-suggestion-head {
+  padding: 6px 16px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+[role='group'] + [role='group'] > .reih-suggestion-head {
+  border-block-start: 1px solid var(--line);
+}
+
+.reih-suggestion {
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.reih-suggestion > span {
+  display: grid;
+  gap: 2px;
+}
+
+.reih-suggestion:hover,
+.reih-suggestion[aria-selected='true'] {
+  background: var(--teal-row);
+}
+
+.reih-suggestion[aria-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--teal);
+}
+
+[dir='rtl'] .reih-suggestion[aria-selected='true'] {
+  box-shadow: inset -3px 0 0 var(--teal);
+}
+
+.reih-suggestion-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.reih-suggestion-meta {
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 400;
+}

@@ -26,6 +26,7 @@ function uaeToday(): string {
 /** What the map keeps for the tab (answer 9): the view is read back to compare views. */
 interface Saved {
   view: { lng: number; lat: number; zoom: number } | null;
+  filters?: { developerIds: string[] };
 }
 
 /**
@@ -57,6 +58,7 @@ test.describe.serial('map explorer', () => {
   };
   const ids: Record<string, string> = {};
   let communityId = '';
+  let developerId = '';
   let twoBedrooms = { id: '', nameEn: '' };
 
   async function json<T>(page: Page, path: string): Promise<T> {
@@ -190,7 +192,7 @@ test.describe.serial('map explorer', () => {
       nameEn: names.developer,
     });
     expect(developer.status).toBe(201);
-    const developerId = developer.body.id as string;
+    developerId = developer.body.id as string;
 
     const two = (priceAed: string) => ({
       layoutId: twoBedrooms.id,
@@ -377,6 +379,56 @@ test.describe.serial('map explorer', () => {
     await twins.click();
     await expect.poll(async () => (await saved()).view!.zoom).toBe(18);
     await expect(clusters().filter({ hasText: /^2$/ })).toHaveCount(1);
+  });
+
+  test('FR-FLT-01 BR-06 search suggests projects, communities and developers; a pick moves the map or adds the filter', async () => {
+    await openAt({ ...spot, zoom: 11 });
+    const box = broker.getByRole('combobox', { name: copy.search.label });
+    const list = broker.getByRole('listbox', { name: copy.search.suggestions });
+
+    // A project, picked with the keyboard: the map centres on it and selects it.
+    await box.fill(`Upcoming ${stamp}`);
+    const project = list.getByRole('option', { name: new RegExp(names.upcoming) });
+    await expect(project).toBeVisible();
+    await expect(list.getByRole('group', { name: copy.search.projects })).toBeVisible();
+    // BR-06, change B: an upcoming project is Preliminary in the suggestions too.
+    await expect(project).toContainText(copy.preliminary);
+    await box.press('ArrowDown');
+    await expect(box).toHaveAttribute('aria-activedescendant', /option/);
+    await box.press('Enter');
+    await expect(list).toBeHidden();
+    await expect(box).toHaveValue('');
+    await expect
+      .poll(async () => Math.abs((await saved()).view!.lat - (spot.lat + 0.015)))
+      .toBeLessThan(0.001);
+    expect((await saved()).view!.zoom).toBeGreaterThanOrEqual(15);
+    await expect(pin(names.upcoming)).toHaveAttribute('aria-pressed', 'true');
+
+    // A community: the map moves to it.
+    await openAt({ lng: spot.lng + 1, lat: spot.lat + 1, zoom: 9 });
+    await box.fill(names.community);
+    await list.getByRole('option', { name: new RegExp(names.community) }).click();
+    await expect
+      .poll(async () => Math.abs((await saved()).view!.lng - spot.lng))
+      .toBeLessThan(0.001);
+    expect(Math.abs((await saved()).view!.lat - spot.lat)).toBeLessThan(0.001);
+
+    // A developer joins the developer filter (answer 3); the view stays where it is.
+    const before = (await saved()).view!;
+    await box.fill(names.developer);
+    await expect(list.getByRole('group', { name: copy.search.developers })).toBeVisible();
+    await list.getByRole('option', { name: names.developer }).click();
+    await expect.poll(async () => (await saved()).filters?.developerIds).toEqual([developerId]);
+    expect((await saved()).view).toEqual(before);
+
+    // Esc closes the suggestions, a second Esc clears the box.
+    await box.fill(names.developer);
+    await expect(list).toBeVisible();
+    await box.press('Escape');
+    await expect(list).toBeHidden();
+    await expect(box).toHaveValue(names.developer);
+    await box.press('Escape');
+    await expect(box).toHaveValue('');
   });
 
   test('NFR-12 a failed request says so with Retry; Retry brings the projects back', async () => {
