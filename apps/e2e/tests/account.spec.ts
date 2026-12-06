@@ -51,10 +51,14 @@ test.describe.serial('accounts: activation, login, language', () => {
     // A used link's token does not stay behind in the tab.
     expect(await storedToken(page)).toBeNull();
 
-    // Log in: an Agency Admin's home is the Broker Web App.
+    // Log in: an Agency Admin's home is the Broker Web App's map explorer (FR-MAP-01).
     await logIn(page, email, en);
-    await expect(page).toHaveURL(`${BROKER}/en`);
-    await expect(page.getByRole('heading', { name: en.home.welcomeNoName })).toBeVisible();
+    await expect(page).toHaveURL(`${BROKER}/en/map`);
+    await expect(page.getByRole('heading', { name: en.explore.title })).toBeAttached();
+    await expect(page.getByRole('link', { name: en.nav.map })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expectLanguage(page, 'en');
 
     // Switch to Arabic on the profile screen: same screen, right to left, saved.
@@ -73,9 +77,9 @@ test.describe.serial('accounts: activation, login, language', () => {
 
     // Log in again: still Arabic, and the choice is saved on the account.
     await logIn(page, email, ar);
-    await expect(page).toHaveURL(`${BROKER}/ar`);
+    await expect(page).toHaveURL(`${BROKER}/ar/map`);
     await expectLanguage(page, 'ar');
-    await expect(page.getByRole('heading', { name: ar.home.welcomeNoName })).toBeVisible();
+    await expect(page.getByRole('heading', { name: ar.explore.title })).toBeAttached();
     const me = (await (await page.request.get(`${BROKER}/api/v1/me`)).json()) as {
       preferences: { language: string };
     };
@@ -99,7 +103,7 @@ test.describe.serial('accounts: activation, login, language', () => {
     await page.goto(`${BROKER}/en/login`);
     await expectLanguage(page, 'en');
     await logIn(page, email, en);
-    await expect(page).toHaveURL(`${BROKER}/ar`);
+    await expect(page).toHaveURL(`${BROKER}/ar/map`);
     await expectLanguage(page, 'ar');
     await context.close();
   });

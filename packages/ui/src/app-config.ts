@@ -27,7 +27,8 @@ export interface NavItem {
 
 const NAV_ITEMS: Record<AppKind, readonly NavItem[]> = {
   broker: [
-    { href: '/', label: 'home', roles: ['broker', 'agency_admin'] },
+    // FR-MAP-01: the map explorer is the Broker's and the Agency Admin's home (P5.2).
+    { href: '/map', label: 'map', roles: ['broker', 'agency_admin'] },
     // FR-AGY-01 to FR-AGY-04: the Agency Admin's own agency.
     { href: '/agency-settings', label: 'agencySettings', roles: ['agency_admin'] },
     { href: '/profile', label: 'profile', roles: ['broker', 'agency_admin'] },
@@ -49,6 +50,15 @@ const NAV_ITEMS: Record<AppKind, readonly NavItem[]> = {
     { href: '/profile', label: 'profile', roles: ['data_operator', 'platform_admin'] },
   ],
 };
+
+/**
+ * Where a login leads when no safe ?next= is given: the map explorer in the Broker Web App
+ * (FR-MAP-01, P5.2), the home page in the Operations Dashboard. "/" of the Broker Web App also
+ * redirects to the map.
+ */
+export function homePath(app: AppKind): string {
+  return app === 'broker' ? '/map' : '/';
+}
 
 /** The header links a role sees in an app. */
 export function navItemsFor(app: AppKind, role: UserRole): NavItem[] {

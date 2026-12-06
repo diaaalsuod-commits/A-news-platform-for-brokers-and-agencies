@@ -611,6 +611,10 @@ main:focus {
   font-weight: 600;
 }
 
+.reih-topbar-slot {
+  display: contents;
+}
+
 .reih-user {
   display: flex;
   align-items: center;
@@ -631,6 +635,50 @@ main:focus {
 .reih-user-role {
   color: var(--mute);
   font-size: 13px;
+}
+
+/* The map explorer (P5.2, reference 05): the top bar, then the explorer filling the window. */
+.reih-broker[data-full='true'] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.reih-broker[data-full='true'] > .reih-topbar {
+  flex: none;
+}
+
+.reih-full {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reih-explore {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* A panel under the control that opened it (reference 05b); shadows only on what floats. */
+.reih-popover {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(17 24 39 / 18%);
 }
 
 .reih-page {

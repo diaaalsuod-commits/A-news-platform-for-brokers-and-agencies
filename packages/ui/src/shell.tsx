@@ -5,7 +5,8 @@ import { isLocale, type Locale, locales } from '@reih/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ME_QUERY_KEY,
   rememberLocale,
@@ -134,6 +135,19 @@ function LogoutButton() {
   );
 }
 
+/** The place in the Broker Web App's top bar where a screen adds its own controls. */
+const TopbarSlotContext = createContext<HTMLElement | null>(null);
+
+/**
+ * Puts a screen's controls into the top bar, after the links (the map explorer's search and its
+ * currency and area-unit buttons, reference 05), while their state stays in the screen. Nothing is
+ * shown outside the Broker Web App's top bar.
+ */
+export function TopbarControls({ children }: { children: ReactNode }) {
+  const slot = useContext(TopbarSlotContext);
+  return slot ? createPortal(children, slot) : null;
+}
+
 /** The user's name, or the email while no name is saved. */
 const displayName = (me: MeResponse) => me.user.fullName?.trim() || me.user.email;
 
@@ -157,8 +171,19 @@ export function Avatar({ name, email }: { name: string | null; email: string }) 
  * The pages behind a login. The Operations Dashboard has a navy sidebar with the links, the user
  * and the language switch (reference file 15); the Broker Web App has a top bar (reference 04).
  */
-function AppFrame({ me, wide, children }: { me: MeResponse; wide: boolean; children: ReactNode }) {
+function AppFrame({
+  me,
+  wide,
+  fullBleed,
+  children,
+}: {
+  me: MeResponse;
+  wide: boolean;
+  fullBleed: boolean;
+  children: ReactNode;
+}) {
   const app = useApp();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const locale = useLocale();
   const tRoles = useTranslations('roles');
   const name = displayName(me);
@@ -196,11 +221,12 @@ function AppFrame({ me, wide, children }: { me: MeResponse; wide: boolean; child
 
   const agency = me.agency ? localName(me.agency, locale) : '';
   return (
-    <>
+    <div className="reih-broker" data-full={fullBleed ? 'true' : undefined}>
       <SkipLink />
       <header className="reih-topbar">
         <AppTitle />
         <MainNav role={me.role} />
+        <div ref={setSlot} className="reih-topbar-slot" />
         <p className="reih-user">
           <Avatar name={me.user.fullName} email={me.user.email} />
           <span>
@@ -221,12 +247,21 @@ function AppFrame({ me, wide, children }: { me: MeResponse; wide: boolean; child
           <LogoutButton />
         </div>
       </header>
-      <div className="reih-page" data-wide={wide ? 'true' : undefined}>
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-      </div>
-    </>
+      <TopbarSlotContext value={slot}>
+        {fullBleed ? (
+          // The map explorer (P5.2, reference 05): the page fills the window under the top bar.
+          <main id="main" tabIndex={-1} className="reih-full">
+            {children}
+          </main>
+        ) : (
+          <div className="reih-page" data-wide={wide ? 'true' : undefined}>
+            <main id="main" tabIndex={-1}>
+              {children}
+            </main>
+          </div>
+        )}
+      </TopbarSlotContext>
+    </div>
   );
 }
 
@@ -337,11 +372,14 @@ export function AuthGate({
   children,
   roles,
   wide = false,
+  fullBleed = false,
 }: {
   children: (me: MeResponse) => ReactNode;
   /** The roles this screen is for; another role sees the FORBIDDEN message. The API decides. */
   roles?: readonly UserRole[];
   wide?: boolean;
+  /** The page fills the window under the top bar, with no page margins (the map explorer). */
+  fullBleed?: boolean;
 }) {
   const t = useTranslations('state');
   const app = useApp();
@@ -392,7 +430,7 @@ export function AuthGate({
   }
   const allowed = roles === undefined || roles.includes(me.data.role);
   return (
-    <AppFrame me={me.data} wide={wide}>
+    <AppFrame me={me.data} wide={wide} fullBleed={fullBleed}>
       {allowed ? (
         children(me.data)
       ) : (

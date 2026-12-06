@@ -18,6 +18,11 @@ export interface RequestOptions<T> {
    * sent to the login page.
    */
   redirectOnUnauthorized?: boolean;
+  /**
+   * Cancels the request (TanStack Query passes one, so a newer map view cancels an older request).
+   * A cancelled request rejects with the signal's own AbortError, never an ApiError.
+   */
+  signal?: AbortSignal;
 }
 
 export interface UploadOptions<T> {
@@ -160,8 +165,10 @@ export class ApiClient {
         body,
         credentials: 'same-origin',
         cache: 'no-store',
+        signal: options.signal,
       });
-    } catch {
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
       throw new ApiError('NETWORK_ERROR', 0);
     }
 

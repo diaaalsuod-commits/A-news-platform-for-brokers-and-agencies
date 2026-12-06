@@ -16,7 +16,7 @@ import {
   useOptionalMe,
 } from '../api/hooks';
 import { safeNextPath, withLocale } from '../api/safe-next';
-import { servesRole } from '../app-config';
+import { homePath, servesRole } from '../app-config';
 import {
   applyServerFieldErrors,
   ErrorSummary,
@@ -56,7 +56,7 @@ export function LoginScreen({ next, done }: LoginScreenProps) {
   const enter = (me: MeResponse) => {
     const language = isLocale(me.preferences.language) ? me.preferences.language : locale;
     if (isLocale(language)) rememberLocale(language);
-    const target = safeNextPath(next) ?? '/';
+    const target = safeNextPath(next) ?? homePath(app);
     router.replace(isLocale(language) ? withLocale(target, language) : target);
   };
 

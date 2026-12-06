@@ -1,10 +1,9 @@
-import { HomeScreen } from '@reih/ui/screens';
-import { setRequestLocale } from 'next-intl/server';
+import { redirect } from 'next/navigation';
 
 type Props = { params: Promise<{ locale: string }> };
 
+/** FR-MAP-01: the map explorer is the home of the Broker Web App (P5.2). */
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
-  return <HomeScreen />;
+  redirect(`/${locale}/map`);
 }

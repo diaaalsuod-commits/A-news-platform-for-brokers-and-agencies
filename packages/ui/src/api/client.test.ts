@@ -51,6 +51,24 @@ describe('ApiClient', () => {
     }
   });
 
+  it('NFR-01 passes the signal to fetch; a cancelled request rejects with the AbortError, not an ApiError', async () => {
+    const { api, calls } = client(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(new DOMException('The operation was aborted.', 'AbortError')),
+          );
+        }),
+    );
+    const controller = new AbortController();
+    const pending = api.get('/map/projects?bbox=1,2,3,4', { signal: controller.signal });
+    controller.abort();
+    const error: unknown = await pending.catch((caught: unknown) => caught);
+    expect(calls[0]!.init.signal).toBe(controller.signal);
+    expect(error).not.toBeInstanceOf(ApiError);
+    expect((error as Error).name).toBe('AbortError');
+  });
+
   it('SRS 3.3 a GET carries no CSRF token', async () => {
     const { api, calls } = client(() => json(200, { ok: true }));
     await api.get('/me');

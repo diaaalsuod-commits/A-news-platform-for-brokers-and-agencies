@@ -162,7 +162,8 @@
     "salesContacts": "Sales contacts",
     "areas": "Areas",
     "projects": "Projects",
-    "needsVerification": "Needs verification"
+    "needsVerification": "Needs verification",
+    "map": "Map"
   },
   "roles": {
     "broker": "Broker",
@@ -1071,5 +1072,9 @@
     "retry": "Try the map again",
     "clickHint": "Click the map to set the point; the fields above follow.",
     "readOnly": "Read-only: this point cannot be changed here."
+  },
+  "explore": {
+    "title": "Map explorer",
+    "region": "Map of projects"
   }
 }

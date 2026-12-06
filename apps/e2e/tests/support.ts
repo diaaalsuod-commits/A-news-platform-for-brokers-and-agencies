@@ -29,7 +29,8 @@ export async function logIn(page: Page, app: string, email: string, password = P
   await page.getByLabel(en.auth.login.email).fill(email);
   await page.getByLabel(en.auth.login.password, { exact: true }).fill(password);
   await page.getByRole('button', { name: en.auth.login.submit }).click();
-  await expect(page).toHaveURL(`${app}/en`);
+  // The Broker Web App's home is the map explorer (FR-MAP-01); the Operations Dashboard keeps /.
+  await expect(page).toHaveURL(app === OPS ? `${app}/en` : `${app}/en/map`);
 }
 
 /** Opens the emailed link in a fresh browser, sets the password and logs in. */
