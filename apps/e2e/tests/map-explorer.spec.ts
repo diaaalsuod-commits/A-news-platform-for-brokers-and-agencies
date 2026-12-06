@@ -12,6 +12,7 @@ import {
   shown,
   useLocalMapStyle,
   useRealMapStyle,
+  watchMissingMessages,
 } from './support';
 
 const en = messages.en;
@@ -275,7 +276,11 @@ test.describe.serial('map explorer', () => {
     ]);
   });
 
-  const region = (page: Page = broker) => page.getByRole('region', { name: copy.region });
+  /** The map, by its name in either language. */
+  const region = (page: Page = broker) =>
+    page.getByRole('region', {
+      name: new RegExp(`^(${messages.en.explore.region}|${messages.ar.explore.region})$`),
+    });
   const markers = (page: Page = broker) => region(page).locator('.reih-marker');
   const clusters = (page: Page = broker) => region(page).locator('.reih-cluster');
   const pins = (page: Page = broker) => region(page).locator('.reih-pin');
@@ -531,7 +536,7 @@ test.describe.serial('map explorer', () => {
   test('FR-FLT-02 FR-FLT-03 FR-FLT-04 FR-FLT-05 FR-FLT-06 FR-FLT-07 FR-FLT-09 chips, tags, Show N projects, the count and Clear all', async () => {
     const f = copy.filters;
     await openAt({ ...spot, zoom: 13 });
-    expect(await matchCount()).toBe(6);
+    await expect.poll(() => matchCount()).toBe(6);
     const chips = broker.getByRole('group', { name: f.label });
     const chip = (group: keyof typeof f.group) =>
       chips.getByRole('button', { name: new RegExp(`^${f.group[group]}`) });
@@ -550,27 +555,27 @@ test.describe.serial('map explorer', () => {
     await expect(show('stage')).toHaveText('Show 1 project');
     await show('stage').click();
     await expect(popover('stage')).toBeHidden();
-    expect(await matchCount()).toBe(1);
+    await expect.poll(() => matchCount()).toBe(1);
     await expect(chip('stage')).toHaveText(
       shown(f.chipWithCount, { name: f.group.stage, count: 1 }),
     );
     await expect(pin(names.upcoming)).toBeVisible();
     await tags.getByRole('button', { name: shown(f.remove, { name: 'Upcoming' }) }).click();
     await expect(tags).toBeHidden();
-    expect(await matchCount()).toBe(6);
+    await expect.poll(() => matchCount()).toBe(6);
 
     // FR-FLT-07 and FR-FLT-04: one unit matches the layout and the price (BR-09).
     await chip('unit').click();
     await popover('unit').getByRole('checkbox', { name: twoBedrooms.nameEn }).check();
     await expect(show('unit')).toContainText('2');
     await show('unit').click();
-    expect(await matchCount()).toBe(2);
+    await expect.poll(() => matchCount()).toBe(2);
     await chip('price').click();
     await popover('price')
       .getByLabel(shown(f.priceMax, { currency: 'AED' }))
       .fill('2000000');
     await show('price').click();
-    expect(await matchCount()).toBe(1);
+    await expect.poll(() => matchCount()).toBe(1);
     await expect(pin(names.a)).toBeVisible();
     await expect(tags.getByRole('button', { name: /Price up to AED 2,000,000/ })).toBeVisible();
 
@@ -587,7 +592,7 @@ test.describe.serial('map explorer', () => {
     // Clear all.
     await broker.getByRole('button', { name: f.clearAll, exact: true }).click();
     await expect(tags).toBeHidden();
-    expect(await matchCount()).toBe(6);
+    await expect.poll(() => matchCount()).toBe(6);
 
     // FR-FLT-02 and FR-FLT-03: an emirate, its community and the developer.
     await chip('location').click();
@@ -598,7 +603,7 @@ test.describe.serial('map explorer', () => {
     await popover('developer').getByLabel(f.findDeveloper).fill(names.developer);
     await popover('developer').getByRole('checkbox', { name: names.developer }).check();
     await show('developer').click();
-    expect(await matchCount()).toBe(6);
+    await expect.poll(() => matchCount()).toBe(6);
     await expect(tags.getByRole('listitem')).toHaveCount(2);
     await expect(tags).toContainText(names.community);
     await expect(tags).toContainText(names.developer);
@@ -610,7 +615,7 @@ test.describe.serial('map explorer', () => {
     await expect(region()).toContainText(copy.state.noMatch);
     await region().getByRole('button', { name: copy.state.clearAll }).click();
     await expect(tags).toBeHidden();
-    expect(await matchCount()).toBe(6);
+    await expect.poll(() => matchCount()).toBe(6);
   });
 
   test('FR-ACC-06 FR-LOC-01 FR-LOC-02 the display currency and the area unit; a change clears the price or size filter', async () => {
@@ -651,7 +656,7 @@ test.describe.serial('map explorer', () => {
         .getByLabel(shown(f.priceMax, { currency: 'AED' }))
         .fill('2000000');
       await show('price').click();
-      expect(await matchCount()).toBe(4);
+      await expect.poll(() => matchCount()).toBe(4);
 
       // FR-ACC-06: the currency is saved; the price typed in AED is cleared (answer 8).
       await prefs
@@ -665,7 +670,7 @@ test.describe.serial('map explorer', () => {
         prefs.getByRole('button', { name: shown(p.currencyButton, { currency: other!.code }) }),
       ).toBeVisible();
       await expect(tags).toBeHidden();
-      expect(await matchCount()).toBe(6);
+      await expect.poll(() => matchCount()).toBe(6);
       const me = await json<{ preferences: { currency: string } }>(broker, '/me');
       expect(me.preferences.currency).toBe(other!.code);
 
@@ -693,12 +698,12 @@ test.describe.serial('map explorer', () => {
         .getByLabel(shown(f.sizeMin, { unit: 'ft²' }))
         .fill('1000');
       await show('unit').click();
-      expect(await matchCount()).toBe(2);
+      await expect.poll(() => matchCount()).toBe(2);
       await expect(tags).toContainText('Internal area from 1,000 ft²');
       // Back to m²: the size typed in ft² is cleared.
       await toSqm.click();
       await expect(tags).toBeHidden();
-      expect(await matchCount()).toBe(6);
+      await expect.poll(() => matchCount()).toBe(6);
 
       // Back to AED for the tests that follow.
       await prefs
@@ -767,6 +772,80 @@ test.describe.serial('map explorer', () => {
     } finally {
       await broker.setViewportSize({ width: 1280, height: 720 });
     }
+  });
+
+  test('NFR-06 FR-LOC-03 the map in English and Arabic: every popover, the search, the panel and the states, with no missing message', async () => {
+    const missing = watchMissingMessages(broker);
+    for (const lang of ['en', 'ar'] as const) {
+      const text = messages[lang].explore;
+      // The saved language decides the page's language (FR-ACC-06).
+      const saved = await apiCall(broker, 'patch', '/me/preferences', { language: lang });
+      expect(saved.status).toBe(200);
+      await openAt({ ...spot, zoom: 13 }, broker, lang);
+      await expect(broker.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      // Answer 2: the pins show AED in both languages (درهم in Arabic, after the amount).
+      await expect(pin(names.a)).toHaveText(
+        lang === 'ar' ? /^\u2066?1\.20M\u2069? درهم$/ : /^AED \u2066?1\.20M\u2069?$/,
+      );
+      const chips = broker.getByRole('group', { name: text.filters.label });
+      for (const group of [
+        'location',
+        'developer',
+        'price',
+        'handover',
+        'stage',
+        'unit',
+      ] as const) {
+        await chips
+          .getByRole('button', { name: new RegExp(`^${text.filters.group[group]}`) })
+          .click();
+        const popover = broker.getByRole('dialog', { name: text.filters.dialog[group] });
+        await expect(popover).toBeVisible();
+        await expect(popover.getByRole('button', { name: text.filters.clear })).toBeVisible();
+        await broker.keyboard.press('Escape');
+        await expect(popover).toBeHidden();
+      }
+      const prefs = broker.getByRole('group', { name: text.prefs.label });
+      await prefs.getByRole('button').first().click();
+      await expect(broker.getByRole('dialog', { name: text.prefs.currencyTitle })).toBeVisible();
+      await broker.keyboard.press('Escape');
+
+      const box = broker.getByRole('combobox', { name: text.search.label });
+      await box.fill(stamp);
+      await expect(broker.getByRole('group', { name: text.search.projects })).toBeVisible();
+      await box.fill(`zz-${stamp}`);
+      await expect(
+        broker.getByRole('status').filter({ hasText: text.search.noMatch }),
+      ).toBeVisible();
+      await box.press('Escape');
+      await box.press('Escape');
+
+      await pin(names.upcoming).click();
+      await expect(broker.getByRole('complementary')).toContainText(text.preliminary);
+      await broker.keyboard.press('Escape');
+      await pin(names.b).click();
+      await expect(broker.getByRole('complementary')).toContainText('900K');
+      // FR-LOC-03: the Arabic interface shows the Arabic name.
+      await expect(broker.getByRole('complementary').getByRole('heading')).toHaveText(
+        lang === 'ar' ? `مشروع ${names.b}` : names.b,
+      );
+      await broker.keyboard.press('Escape');
+
+      // A filter with no match: the no-match state and its Clear all filters.
+      await chips
+        .getByRole('button', { name: new RegExp(`^${text.filters.group.handover}`) })
+        .click();
+      const handover = broker.getByRole('dialog', { name: text.filters.dialog.handover });
+      await handover.getByLabel(text.filters.handoverFrom).selectOption({ index: 40 });
+      await handover.getByRole('button').last().click();
+      await expect(region()).toContainText(text.state.noMatch);
+      await region().getByRole('button', { name: text.state.clearAll }).click();
+      await expect(region()).not.toContainText(text.state.noMatch);
+    }
+    expect((await apiCall(broker, 'patch', '/me/preferences', { language: 'en' })).status).toBe(
+      200,
+    );
+    expect(missing).toEqual([]);
   });
 
   test('NFR-12 a failed request says so with Retry; Retry brings the projects back', async () => {

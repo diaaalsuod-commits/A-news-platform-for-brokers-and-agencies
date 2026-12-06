@@ -141,18 +141,21 @@ async function walk(page: Page, where: string) {
   walked[where] = reached.size;
 }
 
-/** Opens a dialog from the keyboard: focus inside, Tab and Shift+Tab kept inside, Esc returns. */
-async function dialog(page: Page, opener: Locator, where: string) {
+/**
+ * Opens a dialog from the keyboard: focus inside, Tab and Shift+Tab kept inside, Esc returns.
+ * `within` names the dialog: a modal <dialog>, or a popover with role="dialog" (the map filters).
+ */
+async function dialog(page: Page, opener: Locator, where: string, within = 'dialog[open]') {
   await opener.focus();
   await page.keyboard.press('Enter');
-  const open = page.locator('dialog[open]');
+  const open = page.locator(within);
   await expect(open).toBeVisible();
   const inside = () =>
-    page.evaluate(() => {
+    page.evaluate((selector) => {
       const element = document.activeElement;
       if (!element || element === document.body) return 'body';
-      return element.closest('dialog[open]') ? 'inside' : 'outside';
-    });
+      return element.closest(selector) ? 'inside' : 'outside';
+    }, within);
   if ((await inside()) !== 'inside') note(where, 'the focus did not move into the dialog');
   for (const key of ['Tab', 'Shift+Tab']) {
     for (let step = 0; step < 25; step++) {
@@ -343,6 +346,68 @@ test.describe.serial('keyboard review', () => {
         await settle(broker, lang);
         await walk(broker, `agency ${name} ${lang}`);
       }
+    }
+  });
+
+  test('broker: map explorer', async () => {
+    await useLocalMapStyle(broker);
+    // A published project to open, from the map's own answer for the whole UAE.
+    const origin = new URL(broker.url()).origin;
+    const answer = (await (
+      await broker.request.get(`${origin}/api/v1/map/projects?bbox=51,22.5,56.5,26.5`)
+    ).json()) as {
+      features: { geometry: { coordinates: [number, number] }; properties: { name: string } }[];
+    };
+    // A demo project, not one the e2e tests left in the desert.
+    const project = answer.features.find((item) => !item.properties.name.startsWith('E2E'));
+    expect(project, 'a published project').toBeTruthy();
+    for (const lang of LANGS) {
+      const explore = messages[lang].explore;
+      await setLanguage(broker, lang);
+      await broker.goto(`${BROKER}/${lang}/map`);
+      await settle(broker, lang);
+      const region = broker.getByRole('region', { name: explore.region });
+      await expect(region).toHaveAttribute('aria-busy', 'false');
+      await walk(broker, `map ${lang}`);
+      const chips = broker.getByRole('group', { name: explore.filters.label });
+      for (const group of ['location', 'price', 'unit'] as const) {
+        await dialog(
+          broker,
+          chips.getByRole('button', { name: new RegExp(`^${explore.filters.group[group]}`) }),
+          `map ${lang}, ${group} filter popover`,
+          '.reih-popover[role="dialog"]',
+        );
+      }
+      // Search with the keyboard: the project opens in the panel, Esc gives the focus to its pin.
+      const box = broker.getByRole('combobox', { name: explore.search.label });
+      await box.focus();
+      await broker.keyboard.type(project!.properties.name.slice(0, 12));
+      await expect(broker.getByRole('listbox')).toBeVisible();
+      await broker.keyboard.press('ArrowDown');
+      await broker.keyboard.press('Enter');
+      const panel = broker.getByRole('complementary');
+      await expect(panel).toBeVisible();
+      const inPanel = await panel.evaluate((element) => element.contains(document.activeElement));
+      if (!inPanel)
+        note(`map ${lang}`, 'a project picked in search did not move the focus to its panel');
+      // The map eases to the project and loads its box: walk once it has stopped.
+      await expect
+        .poll(() =>
+          broker.evaluate(
+            () =>
+              (JSON.parse(sessionStorage.getItem('reih.explore.v1') ?? '{}').view?.zoom ?? 0) >= 15,
+          ),
+        )
+        .toBe(true);
+      await expect(region).toHaveAttribute('aria-busy', 'false');
+      await walk(broker, `map ${lang} with the panel`);
+      await panel.getByRole('heading').focus();
+      await broker.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+      const onPin = await broker.evaluate(() =>
+        Boolean(document.activeElement?.classList.contains('reih-pin')),
+      );
+      if (!onPin) note(`map ${lang}`, 'after Esc in the panel the focus did not go to the pin');
     }
   });
 
