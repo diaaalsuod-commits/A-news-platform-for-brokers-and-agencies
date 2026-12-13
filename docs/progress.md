@@ -2,7 +2,7 @@
 
 One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update its module counter and the total.
 
-**Total: 31 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
+**Total: 32 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
 
 ## ACC: Accounts and access
 
@@ -26,12 +26,12 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## MAP: Map
 
-**2 / 6 done** (4 Must, 2 Should)
+**3 / 6 done** (4 Must, 2 Should)
 
 - [x] FR-MAP-01 (Must) Interactive UAE map with zoom and pan
 - [ ] FR-MAP-02 (Must) Project markers, distinct marker for upcoming projects
 - [x] FR-MAP-03 (Must) Marker clusters with counts
-- [ ] FR-MAP-04 (Must) Load only visible projects that match the filters
+- [x] FR-MAP-04 (Must) Load only visible projects that match the filters
 - [ ] FR-MAP-05 (Should) Results list beside the map
 - [ ] FR-MAP-06 (Should) Keep map state in the page address
 
