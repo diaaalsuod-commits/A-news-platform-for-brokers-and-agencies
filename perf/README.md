@@ -1,12 +1,15 @@
 # Performance checks (k6)
 
 k6 scripts for NFR-01 (the map query for the visible area under 1 s at p95 with 5,000 published
-projects) and NFR-02 (search suggestions under 500 ms at p95). P8.2 reuses them.
+projects), NFR-02 (search suggestions under 500 ms at p95) and NFR-03 (opening a project with 500
+units under 1.5 s). P8.2 reuses them.
 
 - `map.js`: the whole UAE, Dubai, Dubai with every filter, 1280 × 800 px views at zoom 10 to 14
   around community centres, and the two count queries. Fails if any case has p95 ≥ 1000 ms.
 - `search.js`: 2- and 3-character queries in English and Arabic, digits and longer queries.
   Fails if any case has p95 ≥ 500 ms.
+- `project-card.js`: the project card (the opening, NFR-03), the units pages by each sort and the unit
+  card, over the projects with exactly 500 units. Fails if any case has p95 ≥ 1500 ms.
 - `lib.js`: the login, the request headers (session, language, the `Accept-Encoding` Chrome sends)
   and a seeded random generator, so two runs ask for the same views.
 
@@ -16,7 +19,8 @@ k6 is not a repository dependency. It runs from the official image, pinned by ta
 grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
 ```
 
-The results and the measuring method are in docs/decisions.md (2026-12-06, P5.1c).
+The results and the measuring method are in docs/decisions.md (2026-12-06, P5.1c; 2026-12-13,
+P6.1d).
 
 ## 1. The load database
 
@@ -84,7 +88,17 @@ docker run --rm --add-host app.localhost:host-gateway -e DEMO_USER_PASSWORD -v "
 docker run --rm --add-host app.localhost:host-gateway -e DEMO_USER_PASSWORD -v "${PWD}\perf:/perf:ro" grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 run /perf/search.js
 ```
 
-Options, each passed with `-e NAME=value`: `ITERATIONS` (map 300, search 400), `VUS` (1),
+`project-card.js` needs the ids of the 50 projects with 500 units:
+
+```powershell
+$env:PROJECT_IDS = 'SELECT string_agg(id::text, chr(44)) FROM (SELECT p.id FROM projects p JOIN units u ON u.project_id = p.id WHERE p.published_at IS NOT NULL GROUP BY p.id HAVING count(*) = 500) t' | docker compose exec -T postgres sh -c 'psql -U $POSTGRES_USER -d reih_load -At'
+```
+
+```powershell
+docker run --rm --add-host app.localhost:host-gateway -e DEMO_USER_PASSWORD -e PROJECT_IDS -v "${PWD}\perf:/perf:ro" grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 run /perf/project-card.js
+```
+
+Options, each passed with `-e NAME=value`: `ITERATIONS` (map 300, search 400, card 400), `VUS` (1),
 `LANG_CODE` (en), `PERF_EMAIL` (broker1@sandline.reih-demo.test), `BASE_URL`
 (https://app.localhost). The requests go through Caddy, like the browser's; Caddy's local
 certificate is not checked.
