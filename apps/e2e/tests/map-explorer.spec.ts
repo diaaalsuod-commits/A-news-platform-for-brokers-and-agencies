@@ -59,6 +59,8 @@ test.describe.serial('map explorer', () => {
     upcoming: `E2E Map Upcoming ${stamp}`,
     twin1: `E2E Map Twin One ${stamp}`,
     twin2: `E2E Map Twin Two ${stamp}`,
+    dragNorth: `E2E Map Drag North ${stamp}`,
+    dragSouth: `E2E Map Drag South ${stamp}`,
   };
   const ids: Record<string, string> = {};
   let communityId = '';
@@ -370,6 +372,107 @@ test.describe.serial('map explorer', () => {
     await expect.poll(() => workerScripts, { timeout: 15_000 }).toContain(200);
     expect(workerErrors).toEqual([]);
     await useLocalMapStyle(broker);
+  });
+
+  test('FR-MAP-04 dragging the live map loads the projects of the new view, with no reload', async () => {
+    const origin = new URL(broker.url()).origin;
+    // The map opens on Dubai by itself: the tab keeps no view, and this test never writes one.
+    await broker.goto(`${origin}/en/profile`);
+    await broker.evaluate((key) => sessionStorage.removeItem(key), STORAGE_KEY);
+    const first = broker.waitForResponse((response) => isMapBox(response.url()) && response.ok(), {
+      timeout: 20_000,
+    });
+    await broker.goto(`${origin}/en/map`);
+    const opening = boxOf((await first).url());
+    await expect(region()).toHaveAttribute('aria-busy', 'false');
+
+    // Two projects just past the east edge of the opening view, 0.06° apart (two pins at this
+    // zoom), in a box with no other published project, so no cluster can take them in.
+    const width = opening.maxLng - opening.minLng;
+    const height = opening.maxLat - opening.minLat;
+    const middleLat = (opening.minLat + opening.maxLat) / 2;
+    let place = { lng: 0, lat: 0 };
+    for (let attempt = 0; ; attempt += 1) {
+      expect(attempt, 'an empty box just east of the opening view').toBeLessThan(40);
+      place = {
+        lng: Number((opening.maxLng + (0.08 + Math.random() * 0.12) * width).toFixed(4)),
+        lat: Number((middleLat + (Math.random() - 0.5) * 0.3 * height).toFixed(4)),
+      };
+      const box = [place.lng - 0.05, place.lat - 0.09, place.lng + 0.05, place.lat + 0.09]
+        .map((v) => v.toFixed(4))
+        .join(',');
+      if ((await json<{ total: number }>(broker, `/map/projects/count?bbox=${box}`)).total === 0) {
+        break;
+      }
+    }
+
+    try {
+      await publishedProject(
+        'dragNorth',
+        { lng: place.lng, lat: place.lat + 0.03 },
+        'ready',
+        [],
+        developerId,
+      );
+      await publishedProject(
+        'dragSouth',
+        { lng: place.lng, lat: place.lat - 0.03 },
+        'ready',
+        [],
+        developerId,
+      );
+      // Published while the map was open: outside the view, so not drawn yet.
+      await expect(pin(names.dragNorth)).toHaveCount(0);
+      await expect(pin(names.dragSouth)).toHaveCount(0);
+      await broker.evaluate(() => {
+        (window as unknown as { reihFrMap04?: boolean }).reihFrMap04 = true;
+      });
+
+      // Drag the map to the west by 45% of its width, from a point of the canvas with no marker.
+      const canvas = (await region().locator('.reih-explore-canvas').boundingBox())!;
+      const start = await broker.evaluate(({ x, y, width, height }) => {
+        for (let dy = 0; dy < height / 2; dy += 12) {
+          for (const sign of [1, -1]) {
+            const point = { x: x + width * 0.75, y: y + height / 2 + sign * dy };
+            if (document.elementFromPoint(point.x, point.y)?.tagName === 'CANVAS') return point;
+          }
+        }
+        return null;
+      }, canvas);
+      expect(start, 'a point of the map with no marker on it').not.toBeNull();
+      const reloaded = broker.waitForResponse(
+        (response) => {
+          if (!isMapBox(response.url()) || !response.ok()) return false;
+          const box = boxOf(response.url());
+          return box.minLng < place.lng && place.lng < box.maxLng;
+        },
+        { timeout: 20_000 },
+      );
+      await broker.mouse.move(start!.x, start!.y);
+      await broker.mouse.down();
+      await broker.mouse.move(start!.x - canvas.width * 0.45, start!.y, { steps: 25 });
+      // Held still before the release, so the map does not fling on past the projects.
+      await broker.waitForTimeout(300);
+      await broker.mouse.up();
+
+      // The view's own request brings the two projects in; the page was not reloaded.
+      const moved = boxOf((await reloaded).url());
+      expect(moved.minLng).toBeGreaterThan(opening.minLng + 0.3 * width);
+      await expect(pin(names.dragNorth)).toBeVisible();
+      await expect(pin(names.dragSouth)).toBeVisible();
+      expect(
+        await broker.evaluate(() => (window as unknown as { reihFrMap04?: boolean }).reihFrMap04),
+      ).toBe(true);
+      // A drag is not a click: no project was selected on the way.
+      await expect(region().locator('.reih-pin[aria-pressed="true"]')).toHaveCount(0);
+    } finally {
+      // Off the map again, so the opening view of Dubai never shows this test's projects later.
+      for (const key of ['dragNorth', 'dragSouth']) {
+        if (!ids[key]) continue;
+        const done = await apiCall(operator, 'post', `/content/projects/${ids[key]}/unpublish`);
+        expect.soft(done.status, `unpublish ${key}`).toBe(200);
+      }
+    }
   });
 
   test('FR-MAP-02 FR-MAP-04 BR-06 the projects in the box are pins; an upcoming one is the Preliminary diamond', async () => {
@@ -883,6 +986,19 @@ test.describe.serial('map explorer', () => {
     await expect(markers()).toHaveCount(0);
   });
 });
+
+/** A map request of the explorer (not its count). */
+function isMapBox(url: string): boolean {
+  return new URL(url).pathname === '/api/v1/map/projects';
+}
+
+/** The box a map request asked for (west, south, east, north). */
+function boxOf(url: string) {
+  const [minLng, minLat, maxLng, maxLat] = (new URL(url).searchParams.get('bbox') ?? '')
+    .split(',')
+    .map(Number);
+  return { minLng: minLng!, minLat: minLat!, maxLng: maxLng!, maxLat: maxLat! };
+}
 
 function emptyFilters() {
   return {
