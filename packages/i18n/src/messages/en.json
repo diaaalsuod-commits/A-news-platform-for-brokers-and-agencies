@@ -33,7 +33,7 @@
     "TRADE_LICENSE_TAKEN": "Another agency already has this trade license number.",
     "AGENCY_ALREADY_SUSPENDED": "This agency is already suspended.",
     "AGENCY_ALREADY_ACTIVE": "This agency is already active.",
-    "AGENCY_SUSPENDED": "This agency is suspended. Reactivate it before inviting anyone to it.",
+    "AGENCY_SUSPENDED": "This agency is suspended. This action is not available until it is active again.",
     "CANNOT_DEACTIVATE_SELF": "You cannot deactivate your own account.",
     "CANNOT_CHANGE_OWN_ROLE": "You cannot change your own role.",
     "LAST_PLATFORM_ADMIN": "At least one active Platform Admin must remain. This change would leave none.",
@@ -57,7 +57,8 @@
     "PROJECT_NOT_ARCHIVED": "Only an archived project can be restored.",
     "DEFAULT_PLAN_REQUIRED": "This plan is the project's default. Make another plan the default before deleting it.",
     "UNIT_NUMBER_TAKEN": "Another unit of this project already has this unit number.",
-    "UNIT_IN_USE": "This unit cannot be deleted: its project has been published or its price and status history exists. Change its status instead."
+    "UNIT_IN_USE": "This unit cannot be deleted: its project has been published or its price and status history exists. Change its status instead.",
+    "CONTACT_NOT_AVAILABLE": "This sales contact is not available for this project."
   },
   "email": {
     "invitation": {

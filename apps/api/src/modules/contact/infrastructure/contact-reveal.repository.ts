@@ -1,0 +1,26 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { DATABASE } from '../../../shared/database/index.js';
+import { contactReveals } from './contact.schema.js';
+
+export interface NewReveal {
+  userId: string;
+  agencyId: string;
+  salesContactId: string;
+  projectId: string;
+}
+
+/** FR-CNT-01: the log of reveals, kept 12 months (NFR-11). */
+@Injectable()
+export class ContactRevealRepository {
+  constructor(@Inject(DATABASE) private readonly db: NodePgDatabase) {}
+
+  /** Records one reveal and returns its time. */
+  async add(reveal: NewReveal): Promise<Date> {
+    const [row] = await this.db
+      .insert(contactReveals)
+      .values(reveal)
+      .returning({ revealedAt: contactReveals.revealedAt });
+    return (row as { revealedAt: Date }).revealedAt;
+  }
+}
