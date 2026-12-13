@@ -5,6 +5,7 @@ import {
   projectStageValues,
 } from '@reih/contracts';
 import { z } from 'zod';
+import { type OpenProject, openProjectSchema } from '../project/project-model';
 
 /*
  * The map explorer's state as pure functions (P5.2): the filters a broker sets, what the API gets
@@ -384,20 +385,26 @@ const savedSchema = z.object({
       zoom: z.number().min(MIN_ZOOM).max(MAX_ZOOM),
     })
     .nullable(),
+  // Missing in a state saved before P6.3, and dropped alone when it is not valid: the filters and
+  // the view are still good.
+  project: openProjectSchema.nullable().catch(null),
 });
 
 export interface ExploreState {
   filters: ExploreFilters;
   view: MapView | null;
+  /** The open project card (SRS 3.1: switching language keeps the current screen). */
+  project: OpenProject | null;
 }
 
-/** What is kept for the tab: the filters, the units they were typed in, and the view. */
+/** What is kept for the tab: the filters, the units they were typed in, the view and the open card. */
 export function serializeState(state: ExploreState, prefs: DisplayPrefs): string {
   return JSON.stringify({
     filters: state.filters,
     currency: prefs.currency,
     areaUnit: prefs.areaUnit,
     view: state.view,
+    project: state.project,
   });
 }
 
@@ -407,7 +414,7 @@ export function serializeState(state: ExploreState, prefs: DisplayPrefs): string
  * size typed in the other area unit, as changing the preference clears them (answer 8).
  */
 export function parseState(text: string | null, prefs: DisplayPrefs): ExploreState {
-  const start: ExploreState = { filters: EMPTY_FILTERS, view: null };
+  const start: ExploreState = { filters: EMPTY_FILTERS, view: null, project: null };
   if (!text) return start;
   let json: unknown;
   try {
@@ -417,13 +424,14 @@ export function parseState(text: string | null, prefs: DisplayPrefs): ExploreSta
   }
   const parsed = savedSchema.safeParse(json);
   if (!parsed.success) return start;
+  const { view, project } = parsed.data;
   let filters: ExploreFilters = parsed.data.filters;
   if (parsed.data.currency !== prefs.currency) filters = clearPrice(filters);
   if (parsed.data.areaUnit !== prefs.areaUnit) filters = clearSize(filters);
   if (Object.keys(filterIssues(filters, prefs)).length > 0) {
-    return { filters: EMPTY_FILTERS, view: parsed.data.view };
+    return { filters: EMPTY_FILTERS, view, project };
   }
-  return { filters, view: parsed.data.view };
+  return { filters, view, project };
 }
 
 export const clearPrice = (filters: ExploreFilters): ExploreFilters => ({

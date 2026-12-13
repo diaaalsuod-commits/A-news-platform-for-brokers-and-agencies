@@ -187,14 +187,23 @@ describe('kept for the tab (answer 9)', () => {
   const state = {
     filters: filters({ priceMax: '800000', sizeMin: '900', stages: ['ready' as const] }),
     view: { lng: 55.27, lat: 25.2, zoom: 12 },
+    project: { id: MARINA, tab: 'units' as const, full: true },
   };
+
+  it('SRS 3.1 the open card comes back too; a state saved before it existed still works', () => {
+    const before = JSON.parse(serializeState(state, USD_FT)) as Record<string, unknown>;
+    delete before.project;
+    expect(parseState(JSON.stringify(before), USD_FT)).toEqual({ ...state, project: null });
+    const badTab = { ...before, project: { ...state.project, tab: 'history' } };
+    expect(parseState(JSON.stringify(badTab), USD_FT)).toEqual({ ...state, project: null });
+  });
 
   it('answer 9 the filters and the view come back as they were saved', () => {
     expect(parseState(serializeState(state, USD_FT), USD_FT)).toEqual(state);
   });
 
   it('answer 9 nothing saved, broken JSON or invalid data starts with no filter and no view', () => {
-    const start = { filters: EMPTY_FILTERS, view: null };
+    const start = { filters: EMPTY_FILTERS, view: null, project: null };
     expect(parseState(null, AED)).toEqual(start);
     expect(parseState('{not json', AED)).toEqual(start);
     expect(parseState(JSON.stringify({ filters: { location: 'Dubai' } }), AED)).toEqual(start);
@@ -205,10 +214,10 @@ describe('kept for the tab (answer 9)', () => {
 
   it('answer 9 filters the contracts refuse are dropped, the view is kept', () => {
     const reversed = serializeState(
-      { filters: filters({ priceMin: '9', priceMax: '1' }), view: state.view },
+      { ...state, filters: filters({ priceMin: '9', priceMax: '1' }) },
       AED,
     );
-    expect(parseState(reversed, AED)).toEqual({ filters: EMPTY_FILTERS, view: state.view });
+    expect(parseState(reversed, AED)).toEqual({ ...state, filters: EMPTY_FILTERS });
   });
 
   it('answer 8 a price saved in another currency and a size in the other unit are dropped', () => {

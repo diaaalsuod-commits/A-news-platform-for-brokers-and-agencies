@@ -90,7 +90,9 @@ function MapExplorer({ me }: { me: MeResponse }) {
 
   // Answer 9: the filters and the view are kept for this tab only, never in the address.
   useEffect(() => {
-    writeStored(serializeState({ filters, view: area?.view ?? initial.view }, prefs));
+    writeStored(
+      serializeState({ filters, view: area?.view ?? initial.view, project: null }, prefs),
+    );
   }, [filters, area, prefs, initial.view]);
 
   const search = filterSearch(filters, prefs);
