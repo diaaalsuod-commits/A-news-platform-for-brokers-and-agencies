@@ -29,7 +29,7 @@ The load seed refuses any database whose name does not end in `_load`. The comma
 the database name `reih_load`.
 
 ```powershell
-docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE DATABASE reih_load"'
+'CREATE DATABASE reih_load' | docker compose exec -T postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'
 ```
 
 ```powershell
