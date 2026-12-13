@@ -4,7 +4,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ENV, type Env } from '../config/index.js';
 import { fileKinds } from './file-types.js';
 
-const DEFAULT_TTL_SECONDS = 10 * 60;
+/**
+ * Links end on a fixed five-minute boundary, five to ten minutes ahead (SRS 3.2: short-lived), so
+ * opening the same card again gives the same links and the browser's cache works.
+ */
+const EXPIRY_STEP_SECONDS = 5 * 60;
+const MIN_TTL_SECONDS = 5 * 60;
 const DOWNLOAD_PATH = '/api/v1/files';
 
 /** Keeps a downloaded SVG from running anything, even when opened directly (NFR-08). */
@@ -19,11 +24,16 @@ export class SignedUrls {
     this.secret = env.URL_SIGNING_SECRET;
   }
 
-  /** A path on the API that works from either web app, valid for ten minutes by default. */
-  sign(key: string, ttlSeconds = DEFAULT_TTL_SECONDS): string {
-    const expires = String(Math.floor(Date.now() / 1000) + ttlSeconds);
+  /**
+   * A path on the API that works from either web app for five to ten minutes. With download, the
+   * browser saves the file instead of showing it; that choice is not part of the signature.
+   */
+  sign(key: string, { download = false } = {}): string {
+    const earliest = Date.now() / 1000 + MIN_TTL_SECONDS;
+    const expires = String(Math.ceil(earliest / EXPIRY_STEP_SECONDS) * EXPIRY_STEP_SECONDS);
     const path = key.split('/').map(encodeURIComponent).join('/');
-    return `${DOWNLOAD_PATH}/${path}?expires=${expires}&signature=${this.signatureOf(key, expires)}`;
+    const link = `${DOWNLOAD_PATH}/${path}?expires=${expires}&signature=${this.signatureOf(key, expires)}`;
+    return download ? `${link}&download=1` : link;
   }
 
   verify(key: string, expires: string | undefined, signature: string | undefined): boolean {

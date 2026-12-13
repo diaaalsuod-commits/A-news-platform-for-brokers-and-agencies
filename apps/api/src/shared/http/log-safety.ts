@@ -31,9 +31,12 @@ const isSensitiveKey = (key: string) => SENSITIVE.has(key.toLowerCase());
  */
 export const FREE_TEXT_QUERY_KEY = 'q';
 
+/** The signature of a download link: with it, anyone who reads the log could open the file. */
+export const SIGNATURE_QUERY_KEY = 'signature';
+
 /**
  * A query key whose value is not logged: q (also as q[] or q[0], which a query parser may read as
- * q), and any key that is never logged elsewhere. The key is compared as the server decodes it.
+ * q), a download link's signature, and any key that is never logged elsewhere. The key is compared as the server decodes it.
  */
 export function isRedactedQueryKey(rawKey: string): boolean {
   let key = rawKey;
@@ -42,9 +45,8 @@ export function isRedactedQueryKey(rawKey: string): boolean {
   } catch {
     // A malformed escape: compare the key as it was sent.
   }
-  return (
-    key === FREE_TEXT_QUERY_KEY || key.startsWith(`${FREE_TEXT_QUERY_KEY}[`) || isSensitiveKey(key)
-  );
+  const name = key.split('[', 1)[0] as string;
+  return name === FREE_TEXT_QUERY_KEY || name === SIGNATURE_QUERY_KEY || isSensitiveKey(key);
 }
 
 const MAX_DEPTH = 8;

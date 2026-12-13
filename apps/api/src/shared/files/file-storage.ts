@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream, type ReadStream } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { type Readable, Transform, type TransformCallback } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { ENV, type Env } from '../config/index.js';
 import { AppError } from '../http/app-error.js';
+import type { ByteRange } from './byte-range.js';
 import { detectBinaryKind, type FileKind, fileKinds, HEAD_BYTES } from './file-types.js';
 import { downloadHeaders } from './signed-urls.js';
 import { isSvgDocument, sanitizeSvg } from './svg.js';
@@ -36,6 +37,21 @@ export interface StoredFile {
 
 const DIRECTORY = /^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/;
 const TEMP_DIRECTORY = '.tmp';
+const STORED_KEY = new RegExp(
+  `^[a-z0-9_-]+(/[a-z0-9_-]+)*/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(${Object.values(
+    fileKinds,
+  )
+    .map((kind) => kind.extension)
+    .join('|')})$`,
+);
+
+/**
+ * True for a key in the form save() gives: folder/uuid.ext. Nothing else names a stored file, so a
+ * key from outside is checked with this before the disk is touched.
+ */
+export function isStoredKey(key: string): boolean {
+  return STORED_KEY.test(key);
+}
 
 const typeNotAllowed = () =>
   new AppError('FILE_TYPE_NOT_ALLOWED', HttpStatus.UNSUPPORTED_MEDIA_TYPE);
@@ -124,17 +140,24 @@ export class FileStorage {
     }
   }
 
-  openRead(key: string): ReadStream {
-    return createReadStream(this.pathOf(key));
+  openRead(key: string, range?: ByteRange): ReadStream {
+    return createReadStream(this.pathOf(key), range);
+  }
+
+  /** The size of a stored file in bytes; 404 NOT_FOUND when it is missing on disk. */
+  async sizeOf(key: string): Promise<number> {
+    const found = await stat(this.pathOf(key)).catch(() => null);
+    if (!found?.isFile()) throw new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
+    return found.size;
   }
 
   /**
-   * Opens a stored file for a download behind the session (logos, profile photos, media), with
-   * downloadHeaders(): its stored type, nosniff, and a CSP for SVG. A file that is missing on disk
+   * Opens a stored file, or a part of it, for a download (behind the session, or by a signed link),
+   * with downloadHeaders(): its stored type, nosniff, and a CSP for SVG. A file that is missing on disk
    * answers 404 NOT_FOUND, once the stream has tried to open it.
    */
-  async openDownload(key: string): Promise<FileDownload> {
-    const stream = this.openRead(key);
+  async openDownload(key: string, range?: ByteRange): Promise<FileDownload> {
+    const stream = this.openRead(key, range);
     await new Promise<void>((resolve, reject) => {
       stream.once('open', () => resolve());
       stream.once('error', () => reject(new AppError('NOT_FOUND', HttpStatus.NOT_FOUND)));

@@ -4,8 +4,6 @@ import { downloadHeaders, SignedUrls } from './signed-urls.js';
 
 const KEY = 'media/images/plan one.png';
 const SECRET = 'a-test-secret-of-at-least-32-characters';
-const NINE_MINUTES = 9 * 60 * 1000;
-const ONE_MINUTE = 60 * 1000;
 
 const service = (secret = SECRET) => new SignedUrls({ URL_SIGNING_SECRET: secret } as Env);
 
@@ -33,15 +31,34 @@ describe('SignedUrls', () => {
     expect(urls.verify(KEY, expires, signature)).toBe(true);
   });
 
-  it('SRS 3.2 a signed URL fails after it expires, ten minutes by default', () => {
+  it('SRS 3.2 a signed URL fails after it expires, at most ten minutes later', () => {
+    vi.setSystemTime(new Date('2026-11-07T10:00:01Z'));
     const urls = service();
     const { expires, signature } = parts(urls.sign(KEY));
+    expect(Number(expires)).toBe(Date.parse('2026-11-07T10:10:00Z') / 1000);
 
-    vi.advanceTimersByTime(NINE_MINUTES);
+    vi.setSystemTime(new Date('2026-11-07T10:09:59Z'));
     expect(urls.verify(KEY, expires, signature)).toBe(true);
 
-    vi.advanceTimersByTime(ONE_MINUTE);
+    vi.setSystemTime(new Date('2026-11-07T10:10:00Z'));
     expect(urls.verify(KEY, expires, signature)).toBe(false);
+  });
+
+  it('SRS 3.2 links signed in the same five minutes are the same, and last at least five minutes', () => {
+    const urls = service();
+    vi.setSystemTime(new Date('2026-11-07T10:00:01Z'));
+    const first = urls.sign(KEY);
+    vi.setSystemTime(new Date('2026-11-07T10:05:00Z'));
+    expect(urls.sign(KEY)).toBe(first);
+    vi.setSystemTime(new Date('2026-11-07T10:05:01Z'));
+    const next = urls.sign(KEY);
+    expect(next).not.toBe(first);
+    expect(Number(parts(next).expires)).toBe(Date.parse('2026-11-07T10:15:00Z') / 1000);
+  });
+
+  it('a download link is the same link with download=1', () => {
+    const urls = service();
+    expect(urls.sign(KEY, { download: true })).toBe(`${urls.sign(KEY)}&download=1`);
   });
 
   it('refuses a link for another file', () => {

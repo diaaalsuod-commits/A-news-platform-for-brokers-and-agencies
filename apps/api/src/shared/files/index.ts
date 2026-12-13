@@ -1,6 +1,7 @@
 export {
   type FileDownload,
   FileStorage,
+  isStoredKey,
   type SaveFileOptions,
   type StoredFile,
 } from './file-storage.js';

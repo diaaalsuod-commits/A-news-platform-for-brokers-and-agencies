@@ -58,6 +58,12 @@ describe('log redaction', () => {
     expect(redactUrl('/x?quarter=2')).toBe('/x?quarter=2');
   });
 
+  it('NFR-08 the signature of a download link is replaced; its file and expiry stay', () => {
+    expect(redactUrl('/api/v1/files/logos/a.png?expires=1800000000&signature=abc&download=1')).toBe(
+      '/api/v1/files/logos/a.png?expires=1800000000&signature=[Redacted]&download=1',
+    );
+  });
+
   it('NFR-08 a link token in the path and q in the query are both replaced', () => {
     expect(redactUrl('/api/v1/auth/invitations/secret-token?q=name@example.com&lang=ar')).toBe(
       '/api/v1/auth/invitations/[Redacted]?q=[Redacted]&lang=ar',
