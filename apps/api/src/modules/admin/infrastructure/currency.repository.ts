@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE } from '../../../shared/database/index.js';
+import { DATABASE, type DatabaseReader } from '../../../shared/database/index.js';
 import { currencies, exchangeRates } from './admin.schema.js';
 
 export interface CurrencyRow {
@@ -164,8 +164,8 @@ export class CurrencyRepository {
    * FR-LOC-01: the latest rate of an enabled currency, read fresh on each call so a new rate
    * applies at once. Null for a disabled currency or one without a rate.
    */
-  async latestEnabledRate(code: string): Promise<RateRow | null> {
-    const [row] = await this.db
+  async latestEnabledRate(code: string, reader: DatabaseReader = this.db): Promise<RateRow | null> {
+    const [row] = await reader
       .select(rateColumns)
       .from(exchangeRates)
       .innerJoin(currencies, eq(currencies.id, exchangeRates.currencyId))

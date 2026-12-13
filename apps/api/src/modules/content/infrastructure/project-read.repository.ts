@@ -1,16 +1,38 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { ExpectedHandover, MediaType, OwnershipType, ProjectStage } from '@reih/contracts';
-import { and, asc, count, eq, ilike, inArray, isNotNull, or, type SQL, sql } from 'drizzle-orm';
+import type {
+  ExpectedHandover,
+  MediaType,
+  MilestoneTiming,
+  OwnershipType,
+  ProjectStage,
+  UnitStatus,
+} from '@reih/contracts';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNotNull,
+  or,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { containsPattern, DATABASE } from '../../../shared/database/index.js';
+import { containsPattern, DATABASE, type DatabaseReader } from '../../../shared/database/index.js';
 import {
   areas,
   developers,
   mediaFiles,
+  paymentPlanMilestones,
+  paymentPlans,
   projectAmenities,
   projects,
   units,
+  unitTagLinks,
 } from './content.schema.js';
 import { licensedMedia } from './project.repository.js';
 
@@ -21,7 +43,8 @@ export interface PublishedProject {
   nameEn: string;
   descriptionAr: string | null;
   descriptionEn: string | null;
-  developer: { id: string; nameAr: string; nameEn: string };
+  /** logoKey is for a signed link (FR-PRJ-07). */
+  developer: { id: string; nameAr: string; nameEn: string; logoKey: string | null };
   community: { id: string; nameAr: string; nameEn: string };
   location: { lng: number; lat: number };
   stage: ProjectStage;
@@ -47,6 +70,81 @@ export interface PublishedMedia {
   mimeType: string;
   sizeBytes: number;
   fileKey: string;
+  /** The unit a floor plan is linked to (FR-DAT-08). */
+  unitId: string | null;
+}
+
+/** A unit's price and internal area, as stored: what a price per area is computed from. */
+export interface PriceAndArea {
+  priceAed: string;
+  internalAreaSqm: string;
+}
+
+/** FR-PRJ-02, FR-UNT-01: a published project's units in numbers. */
+export interface PublishedUnitSummary {
+  total: number;
+  available: number;
+  /** Of all its units. */
+  propertyTypeIds: string[];
+  /** Of its available units; null when there is none. */
+  price: { min: string; max: string } | null;
+  /** The available units with the lowest and the highest price per m²; null when there is none. */
+  perSqm: { min: PriceAndArea; max: PriceAndArea } | null;
+  /** Every layout that has a unit, in no given order. */
+  layouts: {
+    layoutId: string;
+    total: number;
+    available: number;
+    lowestPriceAed: string | null;
+  }[];
+}
+
+/** A unit of a published project. */
+export interface PublishedUnit {
+  id: string;
+  unitNumber: string;
+  propertyTypeId: string;
+  layoutId: string;
+  unitLevelId: string | null;
+  furnishingTypeId: string | null;
+  bathrooms: number | null;
+  internalAreaSqm: string;
+  totalAreaSqm: string | null;
+  floorLabel: string | null;
+  view: string | null;
+  /** Null for a unit on request, even when the Data Operator recorded a price. */
+  priceAed: string | null;
+  status: UnitStatus;
+  tagIds: string[];
+}
+
+export interface PublishedUnitsQuery {
+  projectId: string;
+  status?: UnitStatus | undefined;
+  layoutId?: string | undefined;
+  sort: 'floor' | 'price' | 'size' | 'layout';
+  order: 'asc' | 'desc';
+  /** The layout ids in the order sort=layout follows: their names and order are admin's. */
+  layoutOrder: readonly string[];
+  page: number;
+  pageSize: number;
+}
+
+/** FR-PRJ-05: a payment plan with its milestones in order. */
+export interface PublishedPaymentPlan {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  milestones: {
+    seq: number;
+    labelAr: string | null;
+    labelEn: string;
+    percentage: string;
+    timing: MilestoneTiming;
+    dueDate: string | null;
+    constructionPct: number | null;
+    monthsAfterHandover: number | null;
+  }[];
 }
 
 /**
@@ -167,6 +265,46 @@ function unitConditions(unit: PublishedProjectFilter['unit']): SQL[] {
   return conditions;
 }
 
+/**
+ * An on_request unit has no price for a broker, whatever is recorded for it (decision of
+ * 2026-11-14): not in an answer, and not as its place in the price sort.
+ */
+const shownPrice = sql<string | null>`CASE WHEN ${units.status} = 'on_request' THEN NULL
+  ELSE ${units.priceAed} END`;
+
+const unitColumns = {
+  id: units.id,
+  unitNumber: units.unitNumber,
+  propertyTypeId: units.propertyTypeId,
+  layoutId: units.layoutId,
+  unitLevelId: units.unitLevelId,
+  furnishingTypeId: units.furnishingTypeId,
+  bathrooms: units.bathrooms,
+  internalAreaSqm: units.internalAreaSqm,
+  totalAreaSqm: units.totalAreaSqm,
+  floorLabel: units.floorLabel,
+  view: units.view,
+  priceAed: shownPrice,
+  status: units.status,
+  tagIds: sql<string[]>`coalesce((
+    SELECT array_agg(l.unit_tag_id::text ORDER BY l.unit_tag_id)
+    FROM ${unitTagLinks} l WHERE l.unit_id = ${units.id}), '{}'::text[])`,
+};
+
+/** FR-UNT-03: what a units list is sorted by. */
+function sortValue({ sort, layoutOrder }: PublishedUnitsQuery): SQL {
+  switch (sort) {
+    case 'floor':
+      return sql`${units.floorSortKey}`;
+    case 'price':
+      return shownPrice;
+    case 'size':
+      return sql`${units.internalAreaSqm}`;
+    case 'layout':
+      return sql`array_position(${sql.param([...layoutOrder])}::uuid[], ${units.layoutId})`;
+  }
+}
+
 /** Everything a project must meet to be on the map (FR-MAP-04, BR-08); needs the community join. */
 function markerConditions(filter: PublishedProjectFilter): SQL[] {
   const { bbox } = filter;
@@ -218,8 +356,11 @@ function markerConditions(filter: PublishedProjectFilter): SQL[] {
 export class ProjectReadRepository {
   constructor(@Inject(DATABASE) private readonly db: NodePgDatabase) {}
 
-  async findPublished(projectId: string): Promise<PublishedProject | null> {
-    const [row] = await this.db
+  async findPublished(
+    projectId: string,
+    reader: DatabaseReader = this.db,
+  ): Promise<PublishedProject | null> {
+    const [row] = await reader
       .select({
         id: projects.id,
         nameAr: projects.nameAr,
@@ -229,6 +370,7 @@ export class ProjectReadRepository {
         developerId: developers.id,
         developerNameAr: developers.nameAr,
         developerNameEn: developers.nameEn,
+        developerLogoKey: developers.logoPath,
         communityId: community.id,
         communityNameAr: community.nameAr,
         communityNameEn: community.nameEn,
@@ -252,7 +394,7 @@ export class ProjectReadRepository {
       .where(and(eq(projects.id, projectId), published));
     if (!row) return null;
 
-    const amenityRows = await this.db
+    const amenityRows = await reader
       .select({ amenityId: projectAmenities.amenityId })
       .from(projectAmenities)
       .where(eq(projectAmenities.projectId, projectId))
@@ -264,7 +406,12 @@ export class ProjectReadRepository {
       nameEn: row.nameEn,
       descriptionAr: row.descriptionAr,
       descriptionEn: row.descriptionEn,
-      developer: { id: row.developerId, nameAr: row.developerNameAr, nameEn: row.developerNameEn },
+      developer: {
+        id: row.developerId,
+        nameAr: row.developerNameAr,
+        nameEn: row.developerNameEn,
+        logoKey: row.developerLogoKey,
+      },
       community: { id: row.communityId, nameAr: row.communityNameAr, nameEn: row.communityNameEn },
       location: { lng: row.lng, lat: row.lat },
       stage: row.stage,
@@ -285,8 +432,11 @@ export class ProjectReadRepository {
     };
   }
 
-  async listPublishedMedia(projectId: string): Promise<PublishedMedia[]> {
-    return this.db
+  async listPublishedMedia(
+    projectId: string,
+    reader: DatabaseReader = this.db,
+  ): Promise<PublishedMedia[]> {
+    return reader
       .select({
         id: mediaFiles.id,
         type: mediaFiles.type,
@@ -295,11 +445,143 @@ export class ProjectReadRepository {
         mimeType: mediaFiles.mimeType,
         sizeBytes: mediaFiles.sizeBytes,
         fileKey: mediaFiles.filePath,
+        unitId: mediaFiles.unitId,
       })
       .from(mediaFiles)
       .innerJoin(projects, eq(projects.id, mediaFiles.projectId))
       .where(and(eq(mediaFiles.projectId, projectId), published, licensedMedia))
       .orderBy(asc(mediaFiles.displayOrder), asc(mediaFiles.createdAt), asc(mediaFiles.id));
+  }
+
+  /**
+   * FR-PRJ-02, FR-UNT-01: the counts and price ranges of a published project's units, in one
+   * statement whatever their number. Prices are of available units only. Each end of the price per
+   * area range is one unit's price and area, so it can be computed exactly and equals what that
+   * unit's card shows.
+   */
+  async unitSummary(
+    projectId: string,
+    reader: DatabaseReader = this.db,
+  ): Promise<PublishedUnitSummary> {
+    const available = sql`FILTER (WHERE ${units.status} = 'available')`;
+    const perSqmEnd = (direction: SQL) => sql<PriceAndArea | null>`(array_agg(
+      json_build_object('priceAed', ${units.priceAed}::text,
+        'internalAreaSqm', ${units.internalAreaSqm}::text)
+      ORDER BY ${units.priceAed} / ${units.internalAreaSqm} ${direction}, ${units.id})
+      ${available})[1]`;
+    const rows = await reader
+      .select({
+        layoutId: sql<string | null>`${units.layoutId}`,
+        total: count(),
+        available: sql<number>`count(*) ${available}`.mapWith(Number),
+        minPrice: sql<string | null>`min(${units.priceAed}) ${available}`,
+        maxPrice: sql<string | null>`max(${units.priceAed}) ${available}`,
+        minPerSqm: perSqmEnd(sql`ASC`),
+        maxPerSqm: perSqmEnd(sql`DESC`),
+        propertyTypeIds: sql<string[] | null>`array_agg(DISTINCT ${units.propertyTypeId}::text)`,
+      })
+      .from(units)
+      .innerJoin(projects, eq(projects.id, units.projectId))
+      .where(and(eq(units.projectId, projectId), published))
+      .groupBy(sql`GROUPING SETS ((), (${units.layoutId}))`);
+
+    // layout_id is NOT NULL, so the row without one is the whole project.
+    const all = rows.find((row) => row.layoutId === null);
+    return {
+      total: all?.total ?? 0,
+      available: all?.available ?? 0,
+      propertyTypeIds: all?.propertyTypeIds ?? [],
+      price: all?.minPrice && all.maxPrice ? { min: all.minPrice, max: all.maxPrice } : null,
+      perSqm: all?.minPerSqm && all.maxPerSqm ? { min: all.minPerSqm, max: all.maxPerSqm } : null,
+      layouts: rows.flatMap(({ layoutId, total, available: free, minPrice }) =>
+        layoutId === null ? [] : [{ layoutId, total, available: free, lowestPriceAed: minPrice }],
+      ),
+    };
+  }
+
+  /** FR-UNT-03: one page of a published project's units and their number. Two statements. */
+  async listPublishedUnits(
+    query: PublishedUnitsQuery,
+    reader: DatabaseReader = this.db,
+  ): Promise<{ items: PublishedUnit[]; total: number }> {
+    const where = and(
+      eq(units.projectId, query.projectId),
+      published,
+      query.status ? eq(units.status, query.status) : undefined,
+      query.layoutId ? eq(units.layoutId, query.layoutId) : undefined,
+    );
+    const direction = query.order === 'desc' ? sql`DESC` : sql`ASC`;
+    const items = await reader
+      .select(unitColumns)
+      .from(units)
+      .innerJoin(projects, eq(projects.id, units.projectId))
+      .where(where)
+      .orderBy(
+        sql`${sortValue(query)} ${direction} NULLS LAST`,
+        asc(units.unitNumber),
+        asc(units.id),
+      )
+      .limit(query.pageSize)
+      .offset((query.page - 1) * query.pageSize);
+    const [totals] = await reader
+      .select({ total: count() })
+      .from(units)
+      .innerJoin(projects, eq(projects.id, units.projectId))
+      .where(where);
+    return { items, total: totals?.total ?? 0 };
+  }
+
+  /** FR-UNT-02: one unit of this published project, or null; another project's is not found. */
+  async findPublishedUnit(
+    projectId: string,
+    unitId: string,
+    reader: DatabaseReader = this.db,
+  ): Promise<PublishedUnit | null> {
+    const [row] = await reader
+      .select(unitColumns)
+      .from(units)
+      .innerJoin(projects, eq(projects.id, units.projectId))
+      .where(and(eq(units.id, unitId), eq(units.projectId, projectId), published));
+    return row ?? null;
+  }
+
+  /** FR-PRJ-05: the plans of a published project, the default first, then by creation. */
+  async listPublishedPlans(
+    projectId: string,
+    reader: DatabaseReader = this.db,
+  ): Promise<PublishedPaymentPlan[]> {
+    const rows = await reader
+      .select({
+        id: paymentPlans.id,
+        name: paymentPlans.name,
+        isDefault: paymentPlans.isDefault,
+        seq: paymentPlanMilestones.seq,
+        labelAr: paymentPlanMilestones.labelAr,
+        labelEn: paymentPlanMilestones.labelEn,
+        percentage: paymentPlanMilestones.percentage,
+        timing: paymentPlanMilestones.timing,
+        dueDate: paymentPlanMilestones.dueDate,
+        constructionPct: paymentPlanMilestones.constructionPct,
+        monthsAfterHandover: paymentPlanMilestones.monthsAfterHandover,
+      })
+      .from(paymentPlans)
+      .innerJoin(projects, eq(projects.id, paymentPlans.projectId))
+      .innerJoin(paymentPlanMilestones, eq(paymentPlanMilestones.planId, paymentPlans.id))
+      .where(and(eq(paymentPlans.projectId, projectId), published))
+      .orderBy(
+        desc(paymentPlans.isDefault),
+        asc(paymentPlans.createdAt),
+        asc(paymentPlans.id),
+        asc(paymentPlanMilestones.seq),
+      );
+
+    const plans = new Map<string, PublishedPaymentPlan>();
+    for (const { id, name, isDefault, ...milestone } of rows) {
+      const plan = plans.get(id) ?? { id, name, isDefault, milestones: [] };
+      plan.milestones.push(milestone);
+      plans.set(id, plan);
+    }
+    return [...plans.values()];
   }
 
   /** FR-MAP-04: the matching published projects inside the box (BR-08, BR-09). */

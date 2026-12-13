@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { DatabaseReader } from '../../../shared/database/index.js';
 import { AdminReadRepository, type SettingsRow } from '../infrastructure/admin-read.repository.js';
 
 export type PlatformSettings = SettingsRow;
@@ -8,7 +9,7 @@ export type PlatformSettings = SettingsRow;
 export class SettingsReader {
   constructor(private readonly repository: AdminReadRepository) {}
 
-  get(): Promise<PlatformSettings> {
-    return this.repository.settings();
+  get(reader?: DatabaseReader): Promise<PlatformSettings> {
+    return this.repository.settings(reader);
   }
 }

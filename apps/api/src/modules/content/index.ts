@@ -3,11 +3,16 @@ export { OperatorNamesPort } from './application/ports.js';
 export { isStale } from './domain/project.js';
 export {
   type FilterEmirate,
+  type PriceAndArea,
   type PublishedMedia,
+  type PublishedPaymentPlan,
   type PublishedProject,
   type PublishedProjectFilter,
   type PublishedProjectMarker,
   type PublishedSuggestions,
+  type PublishedUnit,
+  type PublishedUnitsQuery,
+  type PublishedUnitSummary,
   ProjectReadModel,
 } from './application/project-read-model.js';
 export {

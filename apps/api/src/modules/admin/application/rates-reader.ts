@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { BASE_CURRENCY, type CurrencyListResponse, type PageQuery } from '@reih/contracts';
+import type { DatabaseReader } from '../../../shared/database/index.js';
 import { uaeDate } from '../../../shared/localization/index.js';
 import { canonicalRate } from '../domain/rates.js';
 import { AdminReadRepository } from '../infrastructure/admin-read.repository.js';
@@ -41,10 +42,10 @@ export class RatesReader {
    * at once. Null for AED (prices are stored in it), for a disabled currency and for one without a
    * rate: the caller then shows the AED price only.
    */
-  async latest(code: string): Promise<LatestRate | null> {
+  async latest(code: string, reader?: DatabaseReader): Promise<LatestRate | null> {
     const normalised = code.trim().toUpperCase();
     if (normalised === BASE_CURRENCY) return null;
-    const rate = await this.currencies.latestEnabledRate(normalised);
+    const rate = await this.currencies.latestEnabledRate(normalised, reader);
     if (!rate) return null;
     return {
       rateId: rate.id,

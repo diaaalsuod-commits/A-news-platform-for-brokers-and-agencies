@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { ReferenceItem, ReferenceKind } from '@reih/contracts';
+import type { DatabaseReader } from '../../../shared/database/index.js';
 import { ReferenceDataRepository } from '../infrastructure/reference-data.repository.js';
 import { toReferenceItem } from './reference-data.service.js';
 
@@ -30,8 +31,12 @@ export class ReferenceDataReader {
    * FR-DAT-08). isActive here means "new selections may offer it": false for a deactivated item
    * and for an amenity of a deactivated category. Unknown ids are left out.
    */
-  async findByIds(kind: ReferenceKind, ids: readonly string[]): Promise<ReferenceItem[]> {
-    const rows = await this.repository.byIds(kind, [...new Set(ids)]);
+  async findByIds(
+    kind: ReferenceKind,
+    ids: readonly string[],
+    reader?: DatabaseReader,
+  ): Promise<ReferenceItem[]> {
+    const rows = await this.repository.byIds(kind, [...new Set(ids)], reader);
     return rows.map(({ row, selectable }) => ({
       ...toReferenceItem(kind, row),
       isActive: selectable,

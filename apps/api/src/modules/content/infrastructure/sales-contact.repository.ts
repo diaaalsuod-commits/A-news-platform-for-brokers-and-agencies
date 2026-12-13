@@ -17,6 +17,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   containsPattern,
   DATABASE,
+  type DatabaseReader,
   type DatabaseTransaction,
 } from '../../../shared/database/index.js';
 import { developers, projects, projectSalesContacts, salesContacts } from './content.schema.js';
@@ -303,8 +304,11 @@ export class SalesContactRepository {
   // ---------------------------------------------------------------- reads for other modules
 
   /** FR-PRJ-07, FR-DAT-02: the active contacts of a published project, without their numbers. */
-  async listVisible(projectId: string): Promise<PublicContactRow[]> {
-    return this.db
+  async listVisible(
+    projectId: string,
+    reader: DatabaseReader = this.db,
+  ): Promise<PublicContactRow[]> {
+    return reader
       .select(publicColumns)
       .from(projectSalesContacts)
       .innerJoin(salesContacts, eq(salesContacts.id, projectSalesContacts.salesContactId))

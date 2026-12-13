@@ -5,6 +5,8 @@ import pg from 'pg';
 import { DATABASE, DB_POOL } from './database.tokens.js';
 
 export type DatabaseTransaction = Parameters<Parameters<NodePgDatabase['transaction']>[0]>[0];
+/** What a read runs on: the pool, or the transaction of withSnapshot(). */
+export type DatabaseReader = NodePgDatabase | DatabaseTransaction;
 
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {
@@ -26,6 +28,15 @@ export class DatabaseService implements OnModuleDestroy {
       await tx.execute(sql`SELECT set_config('reih.user_id', ${userId}, true)`);
       return fn(tx);
     });
+  }
+
+  /**
+   * Runs the reads of one answer on one snapshot of the database: a read-only REPEATABLE READ
+   * transaction, so a change committed half-way is seen by all of them or by none. fn runs its
+   * statements one after the other, because they share one connection.
+   */
+  async withSnapshot<T>(fn: (tx: DatabaseTransaction) => Promise<T>): Promise<T> {
+    return this.db.transaction(fn, { isolationLevel: 'repeatable read', accessMode: 'read only' });
   }
 
   async onModuleDestroy(): Promise<void> {

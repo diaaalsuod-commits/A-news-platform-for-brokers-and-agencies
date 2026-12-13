@@ -51,15 +51,23 @@ export function contentFixtures(h: App) {
     nameAr?: string;
     handover?: { quarter: number; year: number } | null;
     actualHandoverDate?: string | null;
+    expectedLaunchDate?: string | null;
+    /** The last verification (FR-PRJ-03), which a published project has in real data. */
+    verifiedAt?: Date | null;
+    verificationSource?: string;
+    description?: { ar: string | null; en: string | null };
+    serviceChargeAedSqm?: string | null;
+    amenityIds?: string[];
   }): Promise<string> {
     const id = randomUUID();
     const { lng, lat } = input.location ?? { lng: 55.14, lat: 25.08 };
     await h.db.query(
       `INSERT INTO projects (id, developer_id, community_id, name_ar, name_en, location, stage,
          ownership_type, status, created_by, updated_by, handover_quarter, handover_year,
-         actual_handover_date)
+         actual_handover_date, expected_launch_date, last_verified_at, last_verification_source,
+         description_ar, description_en, service_charge_aed_sqm)
        VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($8, $9), 4326)::geography, $10,
-         'freehold', $6, $7, $7, $11, $12, $13)`,
+         'freehold', $6, $7, $7, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
       [
         id,
         input.developerId,
@@ -74,8 +82,20 @@ export function contentFixtures(h: App) {
         input.handover?.quarter ?? null,
         input.handover?.year ?? null,
         input.actualHandoverDate ?? null,
+        input.expectedLaunchDate ?? null,
+        input.verifiedAt ?? null,
+        input.verifiedAt ? (input.verificationSource ?? 'Fixture price list') : null,
+        input.description?.ar ?? null,
+        input.description?.en ?? null,
+        input.serviceChargeAedSqm ?? null,
       ],
     );
+    for (const amenityId of input.amenityIds ?? []) {
+      await h.db.query('INSERT INTO project_amenities (project_id, amenity_id) VALUES ($1, $2)', [
+        id,
+        amenityId,
+      ]);
+    }
     return id;
   }
 
@@ -88,24 +108,46 @@ export function contentFixtures(h: App) {
       status?: 'available' | 'reserved' | 'sold' | 'on_request';
       priceAed?: string | null;
       internalAreaSqm?: string;
+      unitNumber?: string;
+      totalAreaSqm?: string | null;
+      floor?: { label: string; sortKey: number } | null;
+      view?: string | null;
+      bathrooms?: number | null;
+      unitLevelId?: string | null;
+      furnishingTypeId?: string | null;
+      tagIds?: string[];
     },
   ): Promise<string> {
     const id = randomUUID();
     await h.db.query(
       `INSERT INTO units (id, project_id, unit_number, property_type_id, layout_id,
-         internal_area_sqm, price_aed, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+         internal_area_sqm, price_aed, status, total_area_sqm, floor_label, floor_sort_key, view,
+         bathrooms, unit_level_id, furnishing_type_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
       [
         id,
         projectId,
-        `U-${tag()}`,
+        input.unitNumber ?? `U-${tag()}`,
         input.propertyTypeId,
         input.layoutId,
         input.internalAreaSqm ?? '80.00',
         input.priceAed === undefined ? '1000000.00' : input.priceAed,
         input.status ?? 'available',
+        input.totalAreaSqm ?? null,
+        input.floor?.label ?? null,
+        input.floor?.sortKey ?? null,
+        input.view ?? null,
+        input.bathrooms ?? null,
+        input.unitLevelId ?? null,
+        input.furnishingTypeId ?? null,
       ],
     );
+    for (const tagId of input.tagIds ?? []) {
+      await h.db.query('INSERT INTO unit_tag_links (unit_id, unit_tag_id) VALUES ($1, $2)', [
+        id,
+        tagId,
+      ]);
+    }
     return id;
   }
 
@@ -137,27 +179,95 @@ export function contentFixtures(h: App) {
       sourceNote?: string;
       licenseNote?: string;
       displayOrder?: number;
+      title?: string;
+      unitId?: string | null;
+      /** The stored key, for a file the test put on disk. */
+      key?: string;
     } = {},
   ): Promise<string> {
     const id = randomUUID();
     const type = options.type ?? 'image';
     await h.db.query(
       `INSERT INTO media_files (id, project_id, type, title, file_path, mime_type, size_bytes,
-         display_order, source_note, license_note, uploaded_by)
-       VALUES ($1, $2, $3, $4, $5, $6, 100, $7, $8, $9, $10)`,
+         display_order, source_note, license_note, uploaded_by, unit_id)
+       VALUES ($1, $2, $3, $4, $5, $6, 100, $7, $8, $9, $10, $11)`,
       [
         id,
         projectId,
         type,
-        `Fixture ${type} ${tag()}`,
-        `project-media/${id}.${type === 'image' ? 'png' : type === 'video' ? 'mp4' : 'pdf'}`,
+        options.title ?? `Fixture ${type} ${tag()}`,
+        options.key ??
+          `project-media/${id}.${type === 'image' ? 'png' : type === 'video' ? 'mp4' : 'pdf'}`,
         type === 'image' ? 'image/png' : type === 'video' ? 'video/mp4' : 'application/pdf',
         options.displayOrder ?? 0,
         options.sourceNote ?? 'Own photography',
         options.licenseNote ?? 'Owned by the REIH team',
         uploadedBy,
+        options.unitId ?? null,
       ],
     );
+    return id;
+  }
+
+  /** A payment plan whose milestones total 100% (BR-02), in one statement as the trigger wants. */
+  async function paymentPlan(
+    projectId: string,
+    input: { name: string; isDefault?: boolean; createdAt?: Date; percentages?: string[] },
+  ): Promise<string> {
+    const id = randomUUID();
+    await h.db.query(
+      `WITH plan AS (INSERT INTO payment_plans (id, project_id, name, is_default, created_at)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id)
+       INSERT INTO payment_plan_milestones (plan_id, seq, label_en, label_ar, percentage, timing)
+       SELECT plan.id, m.seq, 'Milestone ' || m.seq, 'دفعة ' || m.seq, m.percentage, 'on_booking'
+       FROM plan, unnest($6::numeric[]) WITH ORDINALITY AS m (percentage, seq)`,
+      [
+        id,
+        projectId,
+        input.name,
+        input.isDefault ?? false,
+        input.createdAt ?? new Date(),
+        input.percentages ?? ['20', '80'],
+      ],
+    );
+    return id;
+  }
+
+  /** A sales contact of the developer, assigned to these projects. */
+  async function salesContact(
+    developerId: string,
+    input: {
+      fullName: string;
+      phone: string;
+      whatsapp?: string | null;
+      email?: string | null;
+      isActive?: boolean;
+      languages?: string[];
+      projectIds?: string[];
+    },
+  ): Promise<string> {
+    const id = randomUUID();
+    await h.db.query(
+      `INSERT INTO sales_contacts (id, developer_id, full_name, title, phone, whatsapp, email,
+         languages, is_active)
+       VALUES ($1, $2, $3, 'Sales Manager', $4, $5, $6, $7, $8)`,
+      [
+        id,
+        developerId,
+        input.fullName,
+        input.phone,
+        input.whatsapp ?? null,
+        input.email ?? null,
+        input.languages ?? ['Arabic', 'English'],
+        input.isActive ?? true,
+      ],
+    );
+    for (const projectId of input.projectIds ?? []) {
+      await h.db.query(
+        'INSERT INTO project_sales_contacts (project_id, sales_contact_id) VALUES ($1, $2)',
+        [projectId, id],
+      );
+    }
     return id;
   }
 
@@ -186,5 +296,16 @@ export function contentFixtures(h: App) {
     return id;
   }
 
-  return { developer, emirate, community, project, unit, amenity, media, reference };
+  return {
+    developer,
+    emirate,
+    community,
+    project,
+    unit,
+    amenity,
+    media,
+    reference,
+    paymentPlan,
+    salesContact,
+  };
 }

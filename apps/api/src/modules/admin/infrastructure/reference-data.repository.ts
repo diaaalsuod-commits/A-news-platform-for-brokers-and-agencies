@@ -3,7 +3,7 @@ import type { ReferenceKind } from '@reih/contracts';
 import { and, asc, count, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
-import { containsPattern, DATABASE } from '../../../shared/database/index.js';
+import { containsPattern, DATABASE, type DatabaseReader } from '../../../shared/database/index.js';
 import { isSelectable, REFERENCE_KINDS } from '../domain/reference-kinds.js';
 import {
   amenities,
@@ -216,11 +216,12 @@ export class ReferenceDataRepository {
   async byIds(
     kind: ReferenceKind,
     ids: readonly string[],
+    reader: DatabaseReader = this.db,
   ): Promise<{ row: ReferenceRow; selectable: boolean }[]> {
     if (ids.length === 0) return [];
     const { table, selection, column } = columnsOf(kind);
     if (kind === 'amenities') {
-      const rows = await this.db
+      const rows = await reader
         .select({ ...selection, categoryActive: amenityCategories.isActive })
         .from(amenities)
         .innerJoin(amenityCategories, eq(amenityCategories.id, amenities.categoryId))
@@ -231,7 +232,7 @@ export class ReferenceDataRepository {
         return { row: item, selectable: isSelectable(item, { isActive: row.categoryActive }) };
       });
     }
-    const rows = await this.db
+    const rows = await reader
       .select(selection)
       .from(table)
       .where(inArray(column('id'), [...ids]))

@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Currency } from '@reih/contracts';
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE } from '../../../shared/database/index.js';
+import { DATABASE, type DatabaseReader } from '../../../shared/database/index.js';
 import { currencies, settings } from './admin.schema.js';
 
 export interface SettingsRow {
@@ -18,8 +18,8 @@ export class AdminReadRepository {
   constructor(@Inject(DATABASE) private readonly db: NodePgDatabase) {}
 
   /** The single settings row, which migration 0002 creates. */
-  async settings(): Promise<SettingsRow> {
-    const [row] = await this.db
+  async settings(reader: DatabaseReader = this.db): Promise<SettingsRow> {
+    const [row] = await reader
       .select({
         staleThresholdDays: settings.staleThresholdDays,
         invitationValidityDays: settings.invitationValidityDays,
