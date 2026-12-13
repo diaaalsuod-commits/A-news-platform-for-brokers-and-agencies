@@ -1207,5 +1207,58 @@
       "from": "From AED <ltr>{price}</ltr>",
       "noPrice": "No available unit price"
     }
+  },
+  "project": {
+    "label": "Project",
+    "open": "Open",
+    "gone": "This project is no longer available.",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "verified": "Verified <ltr>{date}</ltr> · <name>{source}</name>",
+    "stale": "Stale data · last verified <ltr>{date}</ltr> · <name>{source}</name>",
+    "launch": "Launch expected <ltr>{date}</ltr>",
+    "addToCatalog": "Add to catalog",
+    "catalogsSoon": "Catalogs are coming soon.",
+    "tabPending": "This tab is not ready yet.",
+    "gallery": {
+      "label": "Project images",
+      "previous": "Previous image",
+      "next": "Next image",
+      "position": "Image {index} of {count}",
+      "none": "No image to show.",
+      "failed": "This image could not load.",
+      "retry": "Try again"
+    },
+    "tabs": {
+      "label": "Project details",
+      "information": "Information",
+      "units": "Units <ltr>{count}</ltr>",
+      "amenities": "Amenities",
+      "plans": "Payment plans",
+      "documents": "Documents & videos",
+      "seller": "Seller"
+    },
+    "price": {
+      "one": "{currency} <ltr>{amount}</ltr>",
+      "range": "{currency} <ltr>{min}</ltr> – <ltr>{max}</ltr>",
+      "rate": "rate <ltr>{rate}</ltr> on <ltr>{date}</ltr>"
+    },
+    "info": {
+      "developer": "Developer",
+      "community": "Community",
+      "stage": "Stage",
+      "expectedHandover": "Expected handover",
+      "actualHandover": "Actual handover",
+      "ownership": "Ownership",
+      "leaseTerm": "{years, plural, one {<ltr>{years}</ltr> year} other {<ltr>{years}</ltr> years}}",
+      "propertyTypes": "Property types",
+      "separator": ", ",
+      "priceRange": "Price range",
+      "pricePerArea": "Price per {unit}",
+      "availableUnits": "Available units",
+      "availableOf": "<ltr>{available}</ltr> of <ltr>{total}</ltr>",
+      "serviceCharge": "Service charge per {unit}",
+      "notGiven": "Not given"
+    }
   }
 }

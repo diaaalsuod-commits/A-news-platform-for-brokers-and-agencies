@@ -36,7 +36,8 @@ import {
 } from './explore-model';
 import { FilterBar } from './filter-bar';
 import { PreferenceButtons } from './preference-buttons';
-import { type PanelProject, ProjectPanel } from './project-panel';
+import type { OpenProject } from '../project/project-model';
+import { type PanelProject, ProjectPanel } from '../project/project-panel';
 import { SearchBox } from './search-box';
 
 /** FR-MAP-01 to FR-MAP-04, FR-FLT-01 to FR-FLT-09: the Broker's map explorer (reference 05). */
@@ -83,17 +84,29 @@ function MapExplorer({ me }: { me: MeResponse }) {
   const [area, setArea] = useState<{ view: MapView; bbox: string } | null>(null);
   const [mapState, setMapState] = useState<MapLoadState>('loading');
   const [attempt, setAttempt] = useState(0);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** The open project card, its tab and, on a phone, whether it is full screen. */
+  const [open, setOpen] = useState<OpenProject | null>(initial.project);
+  /** A card the user opened takes the focus; one that comes back with the page does not. */
+  const [opened, setOpened] = useState(false);
+  const selectedId = open?.id ?? null;
+  /** The pin that gets the focus once the card has closed (change H). */
+  const closedId = useRef<string | null>(null);
   /** A project picked in search: what the panel shows until the map has the project too. */
   const [picked, setPicked] = useState<PanelProject | null>(null);
   const mapRef = useRef<ExploreMapHandle>(null);
 
-  // Answer 9: the filters and the view are kept for this tab only, never in the address.
+  // Answer 9: the filters, the view and the open card are kept for this tab only, never in the
+  // address; a language switch reads them back (SRS 3.1).
   useEffect(() => {
     writeStored(
-      serializeState({ filters, view: area?.view ?? initial.view, project: null }, prefs),
+      serializeState({ filters, view: area?.view ?? initial.view, project: open }, prefs),
     );
-  }, [filters, area, prefs, initial.view]);
+  }, [filters, area, open, prefs, initial.view]);
+
+  const selectProject = (id: string) => {
+    setOpened(true);
+    setOpen((current) => (current?.id === id ? current : { id, tab: 'information', full: false }));
+  };
 
   const search = filterSearch(filters, prefs);
   const projects = useQuery({
@@ -138,8 +151,8 @@ function MapExplorer({ me }: { me: MeResponse }) {
     [t],
   );
 
-  // FR-MAP-02: the panel shows the selected project from the map's own data when it has it.
-  const panel: PanelProject | null = useMemo(() => {
+  // FR-MAP-02: what the map or the search knows of the project, shown until its card has loaded.
+  const known: PanelProject | null = useMemo(() => {
     if (selectedId === null) return null;
     const feature = projects.data?.features.find((item) => item.properties.id === selectedId);
     if (feature) return feature.properties;
@@ -147,13 +160,20 @@ function MapExplorer({ me }: { me: MeResponse }) {
   }, [selectedId, projects.data, picked]);
 
   const closePanel = () => {
-    const id = selectedId;
-    setSelectedId(null);
-    // Change H: the focus goes back to the project's pin; the view does not move.
-    if (id !== null && !mapRef.current?.focusProject(id)) {
+    closedId.current = selectedId;
+    setOpen(null);
+  };
+
+  // Change H: the focus goes back to the project's pin; the view does not move. After the card has
+  // left the page, since a full-screen card keeps the focus inside while it is there.
+  useEffect(() => {
+    const id = closedId.current;
+    if (selectedId !== null || id === null) return;
+    closedId.current = null;
+    if (!mapRef.current?.focusProject(id)) {
       document.querySelector<HTMLElement>('.reih-explore-canvas')?.focus();
     }
-  };
+  }, [selectedId]);
 
   const total = projects.data?.total;
   const failed = projects.isError && !projects.isPlaceholderData;
@@ -174,7 +194,7 @@ function MapExplorer({ me }: { me: MeResponse }) {
               stage: project.stage,
               minPriceAed: null,
             });
-            setSelectedId(project.id);
+            selectProject(project.id);
           }}
           onCommunity={(community) => {
             // FR-FLT-01: the map moves to the community.
@@ -218,7 +238,7 @@ function MapExplorer({ me }: { me: MeResponse }) {
             features={projects.data?.features}
             selectedId={selectedId}
             text={text}
-            onSelect={setSelectedId}
+            onSelect={selectProject}
             onView={(view, bbox) => setArea({ view, bbox })}
             onState={setMapState}
             attempt={attempt}
@@ -240,7 +260,16 @@ function MapExplorer({ me }: { me: MeResponse }) {
             </button>
           </div>
           <Legend />
-          {panel && <ProjectPanel project={panel} onClose={closePanel} />}
+          {open && (
+            <ProjectPanel
+              open={open}
+              known={known}
+              prefs={prefs}
+              takeFocus={opened}
+              onChange={setOpen}
+              onClose={closePanel}
+            />
+          )}
           {mapState === 'error' ? (
             <div className="reih-map-state" role="alert">
               <b>{t('state.mapError')}</b>

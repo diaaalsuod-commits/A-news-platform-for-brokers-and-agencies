@@ -1207,5 +1207,58 @@
       "from": "ابتداءً من <ltr>{price}</ltr> درهم",
       "noPrice": "لا يوجد سعر لوحدة متاحة"
     }
+  },
+  "project": {
+    "label": "المشروع",
+    "open": "فتح",
+    "gone": "لم يعد هذا المشروع متاحًا.",
+    "showMore": "عرض المزيد",
+    "showLess": "عرض أقل",
+    "verified": "تحقق في <ltr>{date}</ltr> · <name>{source}</name>",
+    "stale": "بيانات قديمة · آخر تحقق في <ltr>{date}</ltr> · <name>{source}</name>",
+    "launch": "الإطلاق المتوقّع في <ltr>{date}</ltr>",
+    "addToCatalog": "أضف إلى الكتالوج",
+    "catalogsSoon": "الكتالوجات قادمة قريبًا.",
+    "tabPending": "هذا التبويب غير جاهز بعد.",
+    "gallery": {
+      "label": "صور المشروع",
+      "previous": "الصورة السابقة",
+      "next": "الصورة التالية",
+      "position": "الصورة {index} من {count}",
+      "none": "لا توجد صورة لعرضها.",
+      "failed": "تعذّر تحميل هذه الصورة.",
+      "retry": "حاول مرة أخرى"
+    },
+    "tabs": {
+      "label": "تفاصيل المشروع",
+      "information": "معلومات",
+      "units": "الوحدات <ltr>{count}</ltr>",
+      "amenities": "المرافق",
+      "plans": "خطط الدفع",
+      "documents": "مستندات وفيديو",
+      "seller": "البائع"
+    },
+    "price": {
+      "one": "<ltr>{amount}</ltr> {currency}",
+      "range": "<ltr>{min}</ltr> – <ltr>{max}</ltr> {currency}",
+      "rate": "سعر الصرف <ltr>{rate}</ltr> بتاريخ <ltr>{date}</ltr>"
+    },
+    "info": {
+      "developer": "المطوّر",
+      "community": "المجتمع",
+      "stage": "المرحلة",
+      "expectedHandover": "التسليم المتوقّع",
+      "actualHandover": "التسليم الفعلي",
+      "ownership": "نوع التملّك",
+      "leaseTerm": "{years, plural, zero {<ltr>{years}</ltr> سنة} one {سنة واحدة} two {سنتان} few {<ltr>{years}</ltr> سنوات} many {<ltr>{years}</ltr> سنة} other {<ltr>{years}</ltr> سنة}}",
+      "propertyTypes": "أنواع العقارات",
+      "separator": "، ",
+      "priceRange": "نطاق السعر",
+      "pricePerArea": "السعر لكل {unit}",
+      "availableUnits": "الوحدات المتاحة",
+      "availableOf": "<ltr>{available}</ltr> من <ltr>{total}</ltr>",
+      "serviceCharge": "رسوم الخدمة لكل {unit}",
+      "notGiven": "غير محدّد"
+    }
   }
 }

@@ -568,7 +568,8 @@ test.describe.serial('map explorer', () => {
     await expect(panel).toBeVisible();
     await expect(panel.getByRole('heading', { name: names.a })).toBeFocused();
     await expect(panel).toContainText('Under construction');
-    await expect(panel).toContainText(shown(copy.panel.from, { price: '1.20M' }));
+    // FR-PRJ-02: the whole card, with the price range of its available units.
+    await expect(panel).toContainText('AED 1,200,000');
     await expect(pin(names.a)).toHaveAttribute('aria-pressed', 'true');
     await panel.getByRole('button', { name: copy.panel.close }).click();
     await expect(panel).toBeHidden();
@@ -874,7 +875,10 @@ test.describe.serial('map explorer', () => {
       await expect(card).toBeVisible();
       const map = (await region().boundingBox())!;
       const placed = (await card.boundingBox())!;
-      expect(Math.abs(map.y + map.height - (placed.y + placed.height) - 12)).toBeLessThan(3);
+      expect(Math.abs(map.y + map.height - (placed.y + placed.height) - 26)).toBeLessThan(3);
+      // NFR-15: the map credits stay readable under it.
+      const credits = (await broker.locator('.maplibregl-ctrl-attrib').boundingBox())!;
+      expect(credits.y).toBeGreaterThanOrEqual(placed.y + placed.height);
       expect(placed.width).toBeGreaterThan(340);
       await card.getByRole('button', { name: copy.panel.close }).click();
       await broker.getByRole('button', { name: f.clearAll, exact: true }).click();
@@ -942,7 +946,7 @@ test.describe.serial('map explorer', () => {
       await expect(broker.getByRole('complementary')).toContainText(text.preliminary);
       await broker.keyboard.press('Escape');
       await pin(names.b).click();
-      await expect(broker.getByRole('complementary')).toContainText('900K');
+      await expect(broker.getByRole('complementary')).toContainText('900,000');
       // FR-LOC-03: the Arabic interface shows the Arabic name.
       await expect(broker.getByRole('complementary').getByRole('heading')).toHaveText(
         lang === 'ar' ? `مشروع ${names.b}` : names.b,

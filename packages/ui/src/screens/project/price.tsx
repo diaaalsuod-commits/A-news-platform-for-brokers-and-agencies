@@ -1,0 +1,72 @@
+'use client';
+
+import type { DisplayRate, Money, MoneyRange } from '@reih/contracts';
+import { useLocale, useTranslations } from 'next-intl';
+import { richTags } from '../../text';
+import { useCurrencyLabel } from '../explore/filter-bar';
+import { formatAmount, formatRate, rangeEnds } from './project-model';
+
+/** An amount, or the two ends of a range, in one currency. */
+function Amount({ currency, min, max }: { currency: string; min: string; max?: string }) {
+  const t = useTranslations('project.price');
+  const locale = useLocale();
+  const label = useCurrencyLabel(currency);
+  return max === undefined ? (
+    <span className="reih-amount">
+      {t.rich('one', { currency: label, amount: formatAmount(min, locale), ...richTags })}
+    </span>
+  ) : (
+    <span className="reih-amount">
+      {t.rich('range', {
+        currency: label,
+        min: formatAmount(min, locale),
+        max: formatAmount(max, locale),
+        ...richTags,
+      })}
+    </span>
+  );
+}
+
+/** FR-LOC-01: the rate behind the converted amounts, with its UAE date. */
+export function RateNote({ rate }: { rate: DisplayRate }) {
+  const t = useTranslations('project.price');
+  return (
+    <span className="reih-rate">
+      {t.rich('rate', {
+        rate: formatRate(rate.aedPerUnit),
+        date: rate.effectiveDate,
+        ...richTags,
+      })}
+    </span>
+  );
+}
+
+/**
+ * BR-03: a price or a range in the display currency, with the AED amount always beside it; in AED
+ * alone when that is the display currency or it has no rate. rate adds the rate and its date after
+ * the AED amount (FR-LOC-01); a list that shows them once above its rows leaves it out.
+ */
+export function Price({ value, rate }: { value: Money | MoneyRange; rate?: DisplayRate | null }) {
+  const shown = 'min' in value ? rangeEnds(value) : value;
+  const [min, max] = 'min' in shown ? [shown.min, shown.max] : [shown, undefined];
+  const aed = <Amount currency="AED" min={min.aed} max={max?.aed} />;
+  if (!min.converted || (max && !max.converted)) return aed;
+  return (
+    <>
+      <Amount
+        currency={min.converted.currency}
+        min={min.converted.amount}
+        max={max?.converted?.amount}
+      />
+      <span className="reih-price-aed">
+        {aed}
+        {rate && (
+          <>
+            {' · '}
+            <RateNote rate={rate} />
+          </>
+        )}
+      </span>
+    </>
+  );
+}
