@@ -1,10 +1,10 @@
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer, type Server, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 /**
  * docs/plans/p4.4.md rule 11: e2e:read-project refuses production and non-local targets before it
@@ -23,6 +23,9 @@ let listener: Server;
 let port = 0;
 let connections = 0;
 const sockets = new Set<Socket>();
+/** What the current test started and created; afterEach takes both away, also after a failure. */
+const runs = new Set<Run>();
+const folders = new Set<string>();
 
 beforeAll(async () => {
   listener = createServer((socket) => {
@@ -45,8 +48,19 @@ beforeEach(() => {
   connections = 0;
 });
 
+afterEach(async () => {
+  // The command first: Windows does not remove a folder that a live process still uses.
+  for (const run of runs) if (run.child.exitCode === null) run.child.kill();
+  await Promise.all([...runs].map((run) => run.done));
+  runs.clear();
+  for (const folder of folders) rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
+  folders.clear();
+});
+
 /** A complete, valid environment that the guard allows, with every service on the listener. */
 function allowedEnv(): Record<string, string> {
+  const filesDir = mkdtempSync(join(tmpdir(), 'reih-cli-'));
+  folders.add(filesDir);
   return {
     NODE_ENV: 'development',
     API_PORT: '3999',
@@ -56,7 +70,7 @@ function allowedEnv(): Record<string, string> {
     SMTP_HOST: '127.0.0.1',
     SMTP_PORT: String(port),
     SMTP_FROM: 'REIH <no-reply@reih.localhost>',
-    FILES_DIR: mkdtempSync(join(tmpdir(), 'reih-cli-')),
+    FILES_DIR: filesDir,
     URL_SIGNING_SECRET: 'x'.repeat(48),
     APP_URL: 'https://app.localhost',
     OPS_URL: 'https://ops.localhost',
@@ -86,7 +100,9 @@ function start(env: Record<string, string>, args: string[]): Run {
   const done = new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve) =>
     child.on('close', (code) => resolve({ code, stdout, stderr })),
   );
-  return { child, done };
+  const run = { child, done };
+  runs.add(run);
+  return run;
 }
 
 describe('e2e:read-project refuses before connecting (P4.4 rule 11)', () => {
