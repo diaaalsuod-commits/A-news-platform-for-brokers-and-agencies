@@ -1,4 +1,15 @@
 import { Module } from '@nestjs/common';
+import { DatabaseModule } from '../../shared/database/index.js';
+import { FilesModule } from '../../shared/files/index.js';
+import { AdminModule } from '../admin/index.js';
+import { ContentModule } from '../content/index.js';
+import { ProjectQueryController } from './api/project-query.controller.js';
+import { ProjectQueryService } from './application/project-query.service.js';
 
-@Module({})
+/** PRJ, UNT (UC-02.4 to UC-02.7): owns no table; reads through content and admin. */
+@Module({
+  imports: [AdminModule, ContentModule, DatabaseModule, FilesModule],
+  controllers: [ProjectQueryController],
+  providers: [ProjectQueryService],
+})
 export class ProjectQueryModule {}
