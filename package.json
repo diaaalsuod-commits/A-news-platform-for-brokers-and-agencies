@@ -18,6 +18,7 @@
     "db:seed:admin": "pnpm --filter @reih/api... build && pnpm --filter @reih/api db:seed:admin",
     "db:seed:demo": "pnpm --filter @reih/api... build && pnpm --filter @reih/api db:seed:demo",
     "db:seed:load": "pnpm --filter @reih/api... build && pnpm --filter @reih/api db:seed:load",
+    "db:seed:load-password": "pnpm --filter @reih/api... build && pnpm --filter @reih/api db:seed:load-password",
     "e2e": "pnpm --filter @reih/e2e e2e"
   },
   "prettier": "@reih/config/prettier",

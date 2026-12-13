@@ -14,4 +14,5 @@ export {
   createFirstPlatformAdmin,
   ensureSeedOperator,
   seedDemoAgencyUsers,
+  setSeededUserPassword,
 } from './infrastructure/identity.seed.js';

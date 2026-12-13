@@ -65,6 +65,15 @@ The seed uses ON CONFLICT DO NOTHING, so the password of users who already exist
 pnpm db:seed:demo
 ```
 
+To give the broker of the k6 scripts (broker1@sandline.reih-demo.test) another password later, set
+`DEMO_USER_PASSWORD` as above and run this in the same terminal, with `DATABASE_URL` on the load
+database. The password is read from the environment only and is not printed; the command refuses a
+database whose name does not end with `_load`:
+
+```powershell
+pnpm db:seed:load-password
+```
+
 ## 2. The API against the load database
 
 From `apps/api`, in the same terminal (a `DATABASE_URL` in the environment wins over `.env`). The

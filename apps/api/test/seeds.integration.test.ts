@@ -8,7 +8,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startPostgis } from './support/postgres.js';
-import { runSeedCommand } from '../src/cli/seed-commands.js';
+import { LOAD_USER_EMAIL, runSeedCommand } from '../src/cli/seed-commands.js';
 import { readSeedReferences } from '../src/modules/admin/index.js';
 import {
   FULL_LOAD_SIZE,
@@ -508,6 +508,63 @@ describe('seeds', () => {
           DEMO_USER_PASSWORD: 'short',
         }),
       ).toThrow(/DEMO_USER_PASSWORD/);
+    });
+  });
+
+  describe('the password of the load database user', () => {
+    const OLD_PASSWORD = 'demo-password-for-tests';
+    const NEW_PASSWORD = 'another-password-for-tests';
+    const hashes = async (pool: pg.Pool) => {
+      const { rows } = await pool.query<{ email: string; password_hash: string | null }>(
+        'SELECT email, password_hash FROM users',
+      );
+      return new Map(rows.map((row) => [row.email, row.password_hash]));
+    };
+
+    it('NFR-08 sets a new Argon2id hash for that user only, and never prints the password', async () => {
+      const { pool, env } = await newDatabase('seed_password_load', {
+        DEMO_USER_PASSWORD: OLD_PASSWORD,
+      });
+      await runSeedCommand('demo', env);
+      const before = await hashes(pool);
+
+      const messages: string[] = [];
+      await runSeedCommand(
+        'load-password',
+        { ...env, DEMO_USER_PASSWORD: NEW_PASSWORD },
+        { log: (message) => messages.push(message) },
+      );
+
+      const after = await hashes(pool);
+      const hash = after.get(LOAD_USER_EMAIL) as string;
+      expect(hash).toMatch(/^\$argon2id\$/);
+      expect(await verify(hash, NEW_PASSWORD)).toBe(true);
+      expect(await verify(hash, OLD_PASSWORD)).toBe(false);
+      expect(after).toEqual(new Map(before).set(LOAD_USER_EMAIL, hash));
+      expect(messages).toHaveLength(1);
+      expect(messages.join()).not.toContain(NEW_PASSWORD);
+    });
+
+    it('refuses without the password, without the user, in production and on another database', async () => {
+      const { pool, env } = await newDatabase('seed_password_empty_load', {
+        DEMO_USER_PASSWORD: NEW_PASSWORD,
+      });
+      const other = await newDatabase('seed_password_plain', { DEMO_USER_PASSWORD: NEW_PASSWORD });
+      const before = await snapshot(pool);
+      const otherBefore = await snapshot(other.pool);
+      for (const [refused, reason] of [
+        [{ ...env, DEMO_USER_PASSWORD: undefined }, /needs DEMO_USER_PASSWORD/],
+        [env, /There is no user/],
+        [{ ...env, NODE_ENV: 'production' }, /db:seed:load-password never runs/],
+        [other.env, /db:seed:load-password runs only on a database/],
+      ] as [Env, RegExp][]) {
+        await expect(runSeedCommand('load-password', refused)).rejects.toMatchObject({
+          name: 'SeedRefused',
+          message: expect.stringMatching(reason) as string,
+        });
+      }
+      expect(await snapshot(pool)).toEqual(before);
+      expect(await snapshot(other.pool)).toEqual(otherBefore);
     });
   });
 

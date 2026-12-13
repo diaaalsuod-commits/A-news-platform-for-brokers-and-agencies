@@ -116,6 +116,30 @@ export async function seedDemoAgencyUsers(
 }
 
 /**
+ * db:seed:load-password: gives one seeded user a new password. The caller checks that the database
+ * is a load database. Nothing else about the user changes.
+ */
+export async function setSeededUserPassword(
+  db: SeedDb,
+  email: string,
+  password: string,
+): Promise<void> {
+  if (!isAcceptablePassword(password)) {
+    throw new SeedRefused(
+      `The password must have ${MIN_PASSWORD_LENGTH} to ${MAX_PASSWORD_LENGTH} characters.`,
+    );
+  }
+  const changed = await db
+    .update(users)
+    .set({ passwordHash: await hashPassword(password) })
+    .where(eq(users.email, email))
+    .returning({ id: users.id });
+  if (changed.length === 0) {
+    throw new SeedRefused(`There is no user ${email} in this database. Run db:seed:demo first.`);
+  }
+}
+
+/**
  * The end-to-end tests' Platform Admin (src/cli/e2e-platform-admin.ts only; local stacks only): an
  * active account that logs in with the given password. Returns its id.
  */

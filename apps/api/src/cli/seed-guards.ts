@@ -8,15 +8,15 @@ interface GuardEnv {
 
 const LOAD_DATABASE_SUFFIX = '_load';
 
-/** The load seed has no undo, so it runs only on a database made for it. */
-export function assertLoadSeedAllowed(env: GuardEnv): void {
+/** The load commands have no undo, so they run only on a database made for them. */
+export function assertLoadSeedAllowed(env: GuardEnv, command = 'db:seed:load'): void {
   if (env.NODE_ENV === 'production') {
-    throw new SeedRefused('db:seed:load never runs when NODE_ENV is production.');
+    throw new SeedRefused(`${command} never runs when NODE_ENV is production.`);
   }
   const databaseName = decodeURIComponent(new URL(env.DATABASE_URL).pathname.slice(1));
   if (!databaseName.endsWith(LOAD_DATABASE_SUFFIX)) {
     throw new SeedRefused(
-      `db:seed:load runs only on a database whose name ends with "${LOAD_DATABASE_SUFFIX}". ` +
+      `${command} runs only on a database whose name ends with "${LOAD_DATABASE_SUFFIX}". ` +
         `This one is "${databaseName}".`,
     );
   }

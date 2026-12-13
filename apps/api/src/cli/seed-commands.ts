@@ -18,14 +18,19 @@ import {
   createFirstPlatformAdmin,
   ensureSeedOperator,
   seedDemoAgencyUsers,
+  setSeededUserPassword,
 } from '../modules/identity/index.js';
 import type { Env } from '../shared/config/index.js';
 import type { SeedDb } from '../shared/database/seed-helpers.js';
 import { FileStorage } from '../shared/files/index.js';
+import { SeedRefused } from '../shared/database/seed-helpers.js';
 import { assertDemoSeedAllowed, assertLoadSeedAllowed } from './seed-guards.js';
 
-export const seedCommands = ['reference', 'admin', 'demo', 'load'] as const;
+export const seedCommands = ['reference', 'admin', 'demo', 'load', 'load-password'] as const;
 export type SeedCommand = (typeof seedCommands)[number];
+
+/** The broker the k6 scripts log in as (perf/lib.js). */
+export const LOAD_USER_EMAIL = 'broker1@sandline.reih-demo.test';
 
 export interface SeedOptions {
   log?: (message: string) => void;
@@ -76,6 +81,7 @@ export async function runSeedCommand(
   // Refuse before connecting to anything.
   if (command === 'demo') assertDemoSeedAllowed(env);
   if (command === 'load') assertLoadSeedAllowed(env);
+  if (command === 'load-password') assertLoadSeedAllowed(env, 'db:seed:load-password');
 
   const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
   const db: SeedDb = drizzle({ client: pool });
@@ -87,6 +93,15 @@ export async function runSeedCommand(
         password: env.FIRST_ADMIN_PASSWORD,
       });
       log('The first Platform Admin was created.');
+      return;
+    }
+
+    if (command === 'load-password') {
+      if (!env.DEMO_USER_PASSWORD) {
+        throw new SeedRefused('db:seed:load-password needs DEMO_USER_PASSWORD in the environment.');
+      }
+      await setSeededUserPassword(db, LOAD_USER_EMAIL, env.DEMO_USER_PASSWORD);
+      log(`${LOAD_USER_EMAIL} now logs in with DEMO_USER_PASSWORD.`);
       return;
     }
 
