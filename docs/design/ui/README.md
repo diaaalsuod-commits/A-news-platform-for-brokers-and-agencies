@@ -71,6 +71,15 @@ Type: IBM Plex Sans (Latin) and IBM Plex Sans Arabic (Arabic), tabular figures. 
 
 UI/UX Pro Max guidance used for these screens: the map is a labelled region with a text summary and the results list as its text alternative; filter chips wrap instead of clipping; failed forms keep the entered values, show inline errors and a focusable error summary; wide tables sit in a horizontal-scroll box; the active nav item is marked; icons are SVG, never emoji; reduced motion is respected. Frontend-design guidance: the prototype's look is kept; trust signals (price, Verified, Stale, Preliminary) are the strongest visual elements and everything else stays quiet.
 
+## Built differently
+
+Places where the built screen differs from these files on purpose.
+
+| Element | File | What was built | Status |
+|---|---|---|---|
+| Project panel | 05, 05-ar | The panel floats over the map at the inline end instead of taking its own column, so the map never moves or resizes when a project opens (FR-PRJ-01) | Approved (P5.2) |
+| Phone top bar and the "Filters · N" button | 06b | The top bar is taller than in 06b, and "Filters · N" sits in the filter row instead of the top bar | Accepted for now; revisit in P8 |
+
 ## Not yet built
 
 Reference elements of the screens restyled in design phase D (files 01–04, 14–20, 22–25) that were left out on purpose. "No phase yet" means no step of the build plan covers it; it waits for an owner decision.

@@ -2,7 +2,7 @@
 
 One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update its module counter and the total.
 
-**Total: 22 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
+**Total: 31 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
 
 ## ACC: Accounts and access
 
@@ -26,28 +26,28 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## MAP: Map
 
-**0 / 6 done** (4 Must, 2 Should)
+**2 / 6 done** (4 Must, 2 Should)
 
-- [ ] FR-MAP-01 (Must) Interactive UAE map with zoom and pan
+- [x] FR-MAP-01 (Must) Interactive UAE map with zoom and pan
 - [ ] FR-MAP-02 (Must) Project markers, distinct marker for upcoming projects
-- [ ] FR-MAP-03 (Must) Marker clusters with counts
+- [x] FR-MAP-03 (Must) Marker clusters with counts
 - [ ] FR-MAP-04 (Must) Load only visible projects that match the filters
 - [ ] FR-MAP-05 (Should) Results list beside the map
 - [ ] FR-MAP-06 (Should) Keep map state in the page address
 
 ## FLT: Search and filters
 
-**0 / 9 done** (8 Must, 1 Should)
+**7 / 9 done** (8 Must, 1 Should)
 
 - [ ] FR-FLT-01 (Must) Search names with suggestions
-- [ ] FR-FLT-02 (Must) Location filter
-- [ ] FR-FLT-03 (Must) Developer filter
-- [ ] FR-FLT-04 (Must) Price filter
-- [ ] FR-FLT-05 (Must) Handover filter
-- [ ] FR-FLT-06 (Must) Stage filter
-- [ ] FR-FLT-07 (Must) Unit filters: property type, layout, size
+- [x] FR-FLT-02 (Must) Location filter
+- [x] FR-FLT-03 (Must) Developer filter
+- [x] FR-FLT-04 (Must) Price filter
+- [x] FR-FLT-05 (Must) Handover filter
+- [x] FR-FLT-06 (Must) Stage filter
+- [x] FR-FLT-07 (Must) Unit filters: property type, layout, size
 - [ ] FR-FLT-08 (Should) More filters: ownership, furnishing, levels, price per area, down payment
-- [ ] FR-FLT-09 (Must) Active filter counts, remove one or clear all
+- [x] FR-FLT-09 (Must) Active filter counts, remove one or clear all
 
 ## PRJ: Project card
 
