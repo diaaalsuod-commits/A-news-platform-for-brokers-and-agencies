@@ -1651,6 +1651,11 @@ input[type='radio'] {
   font-size: 12px;
 }
 
+/* The credits are at the right of the map in both languages, where the legend is in Arabic. */
+[dir='rtl'] .reih-map-legend {
+  inset-block-end: 28px;
+}
+
 .reih-map-legend li {
   display: flex;
   align-items: center;

@@ -896,6 +896,15 @@ test.describe.serial('map explorer', () => {
       await expect(pin(names.a)).toHaveText(
         lang === 'ar' ? /^\u2066?1\.20M\u2069? درهم$/ : /^AED \u2066?1\.20M\u2069?$/,
       );
+      // NFR-15: the legend never covers the map credits (both are at the right in Arabic).
+      const legend = (await region().getByRole('list', { name: text.legend.title }).boundingBox())!;
+      const credits = (await broker.locator('.maplibregl-ctrl-attrib').boundingBox())!;
+      expect(
+        legend.y + legend.height <= credits.y ||
+          legend.x + legend.width <= credits.x ||
+          credits.x + credits.width <= legend.x,
+        `legend and credits apart (${lang})`,
+      ).toBe(true);
       const chips = broker.getByRole('group', { name: text.filters.label });
       for (const group of [
         'location',

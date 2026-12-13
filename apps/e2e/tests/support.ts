@@ -225,9 +225,17 @@ export async function useLocalMapStyle(page: Page) {
       body: JSON.stringify({
         version: 8,
         name: 'e2e-local',
-        sources: {},
+        // No data: only so that the map shows a line of credits, as with the real style (NFR-15).
+        sources: {
+          credits: {
+            type: 'geojson',
+            attribution: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+            data: { type: 'FeatureCollection', features: [] },
+          },
+        },
         layers: [
           { id: 'background', type: 'background', paint: { 'background-color': '#e6eef0' } },
+          { id: 'credits', type: 'circle', source: 'credits' },
         ],
       }),
     }),
