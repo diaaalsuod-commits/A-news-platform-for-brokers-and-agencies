@@ -1791,11 +1791,22 @@ input[type='radio'] {
 .reih-pin[data-look='upcoming'] {
   width: 18px;
   height: 18px;
-  border: 2px solid #fff;
+  border: 0;
   border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* The diamond is drawn inside the marker: MapLibre places the marker itself with an inline
+   transform, which replaces a rotation set here. */
+.reih-pin[data-look='upcoming']::before {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
   background: var(--amber);
-  transform: rotate(45deg);
   box-shadow: var(--shadow-float);
+  transform: rotate(45deg);
+  content: '';
 }
 
 .reih-pin[aria-pressed='true'][data-look='price'] {
@@ -1809,7 +1820,7 @@ input[type='radio'] {
   background: var(--teal);
 }
 
-.reih-pin[aria-pressed='true'][data-look='upcoming'] {
+.reih-pin[aria-pressed='true'][data-look='upcoming']::before {
   outline: 3px solid var(--teal);
 }
 

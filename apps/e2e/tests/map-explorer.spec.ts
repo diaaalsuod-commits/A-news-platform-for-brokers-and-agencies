@@ -502,6 +502,12 @@ test.describe.serial('map explorer', () => {
     expect(up.y).toBeLessThan(b.y - 100);
     const upcoming = pin(names.upcoming);
     await expect(upcoming).toHaveAttribute('data-look', 'upcoming');
+    // Drawn as a diamond: the 45° turn is on what the marker draws, as MapLibre owns its transform.
+    const turn = await upcoming.evaluate((element) => {
+      const { a, b } = new DOMMatrix(getComputedStyle(element, '::before').transform);
+      return Math.round((Math.atan2(b, a) * 180) / Math.PI);
+    });
+    expect(turn).toBe(45);
     await expect(upcoming).toHaveAttribute(
       'aria-label',
       shown(copy.marker.upcoming, { name: names.upcoming }),
