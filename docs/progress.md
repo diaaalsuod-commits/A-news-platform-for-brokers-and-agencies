@@ -2,7 +2,7 @@
 
 One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update its module counter and the total.
 
-**Total: 32 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
+**Total: 51 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
 
 ## ACC: Accounts and access
 
@@ -26,10 +26,10 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## MAP: Map
 
-**3 / 6 done** (4 Must, 2 Should)
+**4 / 6 done** (4 Must, 2 Should)
 
 - [x] FR-MAP-01 (Must) Interactive UAE map with zoom and pan
-- [ ] FR-MAP-02 (Must) Project markers, distinct marker for upcoming projects
+- [x] FR-MAP-02 (Must) Project markers, distinct marker for upcoming projects
 - [x] FR-MAP-03 (Must) Marker clusters with counts
 - [x] FR-MAP-04 (Must) Load only visible projects that match the filters
 - [ ] FR-MAP-05 (Should) Results list beside the map
@@ -37,9 +37,9 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## FLT: Search and filters
 
-**7 / 9 done** (8 Must, 1 Should)
+**8 / 9 done** (8 Must, 1 Should)
 
-- [ ] FR-FLT-01 (Must) Search names with suggestions
+- [x] FR-FLT-01 (Must) Search names with suggestions
 - [x] FR-FLT-02 (Must) Location filter
 - [x] FR-FLT-03 (Must) Developer filter
 - [x] FR-FLT-04 (Must) Price filter
@@ -51,35 +51,35 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## PRJ: Project card
 
-**0 / 9 done** (9 Must, 0 Should)
+**7 / 9 done** (9 Must, 0 Should)
 
-- [ ] FR-PRJ-01 (Must) Project card: gallery, header, description, close
-- [ ] FR-PRJ-02 (Must) Information tab
-- [ ] FR-PRJ-03 (Must) Last verification and "Stale data" badge
-- [ ] FR-PRJ-04 (Must) Amenities tab
-- [ ] FR-PRJ-05 (Must) Payment Plans tab
-- [ ] FR-PRJ-06 (Must) Documents & Videos tab
-- [ ] FR-PRJ-07 (Must) Seller tab with numbers hidden
-- [ ] FR-PRJ-08 (Must) "Add to catalog" and "Full units list" actions
-- [ ] FR-PRJ-09 (Must) Expected launch date and "Preliminary" label
+- [x] FR-PRJ-01 (Must) Project card: gallery, header, description, close
+- [x] FR-PRJ-02 (Must) Information tab
+- [x] FR-PRJ-03 (Must) Last verification and "Stale data" badge
+- [x] FR-PRJ-04 (Must) Amenities tab
+- [x] FR-PRJ-05 (Must) Payment Plans tab
+- [x] FR-PRJ-06 (Must) Documents & Videos tab
+- [x] FR-PRJ-07 (Must) Seller tab with numbers hidden
+- [ ] FR-PRJ-08 (Must) "Add to catalog" and "Full units list" actions — card done; catalog part in Phase 7
+- [ ] FR-PRJ-09 (Must) Expected launch date and "Preliminary" label — card done; catalog part in Phase 7
 
 ## UNT: Units
 
-**0 / 5 done** (4 Must, 1 Should)
+**3 / 5 done** (4 Must, 1 Should)
 
-- [ ] FR-UNT-01 (Must) Units tab grouped by layout
-- [ ] FR-UNT-02 (Must) Unit card
-- [ ] FR-UNT-03 (Must) Full units list: sort, filter, floor order
-- [ ] FR-UNT-04 (Must) Unit card actions: "Add to catalog" and "Contact"
+- [x] FR-UNT-01 (Must) Units tab grouped by layout
+- [x] FR-UNT-02 (Must) Unit card
+- [x] FR-UNT-03 (Must) Full units list: sort, filter, floor order
+- [ ] FR-UNT-04 (Must) Unit card actions: "Add to catalog" and "Contact" — card done; catalog part in Phase 7
 - [ ] FR-UNT-05 (Should) Unit price history
 
 ## CNT: Sales contacts
 
-**0 / 3 done** (2 Must, 1 Should)
+**2 / 3 done** (2 Must, 1 Should)
 
-- [ ] FR-CNT-01 (Must) Reveal sales contact, with logging
+- [x] FR-CNT-01 (Must) Reveal sales contact, with logging
 - [ ] FR-CNT-02 (Should) Daily reveal limit
-- [ ] FR-CNT-03 (Must) Call, open WhatsApp or copy after a reveal
+- [x] FR-CNT-03 (Must) Call, open WhatsApp or copy after a reveal
 
 ## CAT: Catalogs and presentation
 
@@ -103,19 +103,19 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## LOC: Localization
 
-**1 / 4 done** (4 Must, 0 Should)
+**4 / 4 done** (4 Must, 0 Should)
 
-- [ ] FR-LOC-01 (Must) Prices in AED, converted display beside AED — rates and AED fallback done; price display pending
-- [ ] FR-LOC-02 (Must) Areas in m² or ft²
-- [ ] FR-LOC-03 (Must) Arabic and English names, with fallback
+- [x] FR-LOC-01 (Must) Prices in AED, converted display beside AED
+- [x] FR-LOC-02 (Must) Areas in m² or ft²
+- [x] FR-LOC-03 (Must) Arabic and English names, with fallback
 - [x] FR-LOC-04 (Must) UAE as the only market, every area keeps its country
 
 ## DAT: Content management
 
-**9 / 12 done** (10 Must, 2 Should)
+**10 / 12 done** (10 Must, 2 Should)
 
 - [x] FR-DAT-01 (Must) Manage developers
-- [ ] FR-DAT-02 (Must) Manage sales contacts
+- [x] FR-DAT-02 (Must) Manage sales contacts
 - [x] FR-DAT-03 (Must) Manage emirates and communities
 - [x] FR-DAT-04 (Must) Create and edit projects
 - [x] FR-DAT-05 (Must) Publish only complete projects
@@ -129,14 +129,14 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## ADM: Platform administration
 
-**4 / 10 done** (6 Must, 4 Should)
+**5 / 10 done** (6 Must, 4 Should)
 
 - [x] FR-ADM-01 (Must) Manage agencies, first Agency Admin invitation
 - [x] FR-ADM-02 (Must) Suspend or reactivate agency
 - [x] FR-ADM-03 (Must) Manage staff accounts and invitations
 - [x] FR-ADM-04 (Must) Manage reference data
-- [ ] FR-ADM-05 (Must) Display currencies and dated exchange rates — backend and screen done; converted prices and catalog rate pending
-- [ ] FR-ADM-06 (Must) Settings: stale threshold, invitation validity, reveal limit — backend and screen done; stale badges pending
+- [ ] FR-ADM-05 (Must) Display currencies and dated exchange rates — card done; catalog part in Phase 7
+- [x] FR-ADM-06 (Must) Settings: stale threshold, invitation validity, reveal limit
 - [ ] FR-ADM-07 (Should) Review reveal log
 - [ ] FR-ADM-08 (Should) Audit log of administrative actions
 - [ ] FR-ADM-09 (Should) Member limit per agency
