@@ -79,6 +79,14 @@ Places where the built screen differs from these files on purpose.
 |---|---|---|---|
 | Project panel | 05, 05-ar | The panel floats over the map at the inline end instead of taking its own column, so the map never moves or resizes when a project opens (FR-PRJ-01) | Approved (P5.2) |
 | Phone top bar and the "Filters · N" button | 06b | The top bar is taller than in 06b, and "Filters · N" sits in the filter row instead of the top bar | Accepted for now; revisit in P8 |
+| Full units list by layout | 07 | One flat table with a Layout column, status, sort and order controls and pages of 20, instead of one table per layout: FR-UNT-03 asks for one list sorted by floor, price, size or layout, and a sort across layouts needs one list. The groups by layout of FR-UNT-01 are the Units tab of the project panel | Approved (P6.3, question 5) |
+| Exchange rate in a list of units | 07 | The rate and its date are shown once above the rows; every row still has the converted price with the AED price beside it (BR-03) | Approved (P6.3, question 3) |
+| Unit card picture | 07 | The project's first image with a "Floor plan (PDF)" button when one is linked: floor plans are PDF files, so there is no picture of one to show | Approved (Phase 6, answer 10) |
+| "Add to catalog" | 05, 06, 07 | Shown but not active, with a note, until catalogs exist (Phase 7) | Approved (Phase 6, answer 9) |
+| Price history of a unit, "Reveals today: 4 of 30" | 07 | Should items, not built | Phase 9 (FR-UNT-05, FR-CNT-02) |
+| Dates | 05–07 | ISO dates ("2026-10-17") as on every other screen, not "17 Oct 2026" | Open item for P8.3 (NFR-06) |
+| Masked phone number | 06 | Dots only, without "+971": no digit of a number is sent before a reveal, so the real country code is not known to the page (FR-CNT-01) | Built in P6.3d |
+| Documents: View | 06 | A PDF opens in a new browser tab and a video in a dialog; both have Download | Approved (P6.3 plan) |
 
 ## Not yet built
 

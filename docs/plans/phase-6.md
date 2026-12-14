@@ -174,6 +174,28 @@ are not re-encoded by Caddy's encode; recorded. NFR-03 is not ticked until P8.2.
 - Every query has loading, empty and error-with-Retry states; a project unpublished meanwhile shows
   that it is no longer available. Query keys include locale, currency and area unit.
 
+### P6.3 as approved and built (2026-12-13 and 2026-12-14)
+
+The owner approved the detailed P6.3 plan with these points:
+
+- The stale-threshold test (FR-PRJ-03, FR-ADM-06) and the new-rate test (FR-ADM-05) change values
+  other tests read. They run serially and put the old values back in finally and afterAll.
+- Every row of a units list shows the converted price with the AED price beside it (BR-03); only the
+  rate and its date move above the rows.
+- Thousands separators with the en-AE and ar-AE formats, Latin digits, left to right in Arabic text.
+- The full units list is one flat table (FR-UNT-03), recorded under "Built differently" in
+  docs/design/ui/README.md.
+- The phone's Back button is an open item for P8.3 (docs/decisions.md).
+- The test video is made by the test itself (BR-14, D-02): the browser records an MP4 of a drawing.
+- With the approval of P6.3a: the service charge shows exactly the unit of the data (AED per m², no
+  period); the upcoming pin has an e2e assertion that it is a diamond (FR-MAP-02); no tab shows the
+  temporary text after P6.3d, checked in e2e; leftover test data is one cleanup in P8.
+
+Tests: apps/e2e/tests/project-card.spec.ts (panel, header, Information, phone),
+apps/e2e/tests/project-flow.spec.ts (the other tabs, units, reveal, files, rates, thresholds),
+apps/e2e/screens/keyboard.spec.ts (NFR-14) and apps/e2e/screens/project-card.spec.ts (pictures beside
+references 05, 06, 06b and 07).
+
 ## Tests (named with IDs)
 
 API: roles on every endpoint (broker and agency_admin 200; data_operator and platform_admin 403; no

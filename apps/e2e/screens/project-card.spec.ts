@@ -1,16 +1,24 @@
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
 import {
   apiGet,
   openMapAt,
   publishProject,
+  recordedFilm,
   uaeDay,
   unpublishProject,
+  writtenPdf,
 } from '../tests/project-fixture';
-import { activateAndLogIn, apiCall, createDataOperator, inviteAgencyAdmin } from '../tests/support';
+import {
+  activateAndLogIn,
+  apiCall,
+  createDataOperator,
+  inviteAgencyAdmin,
+  shown,
+} from '../tests/support';
 import { SCREENS_DIR } from './catalogue';
 
 const UI_DIR = resolve(import.meta.dirname, '../../../docs/design/ui');
@@ -23,7 +31,7 @@ const MARINA = { lng: 55.1405, lat: 25.0815, zoom: 14 };
  * reference on the left and the built screen on the right. They go to
  * docs/design/screens/project-card/ (not committed). Its project is made here and unpublished again.
  */
-test('the project card beside references 05, 06 and 06b', async ({ browser }) => {
+test('the project card beside references 05, 06, 06b and 07', async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
   const { operator } = await createDataOperator(browser);
   const broker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
@@ -64,6 +72,7 @@ test('the project card beside references 05, 06 and 06b', async ({ browser }) =>
     const developer = developers.items.find((item) => !item.nameEn.startsWith('E2E'));
     expect(community && developer, 'the demo data (pnpm db:seed:demo)').toBeTruthy();
     const shared = { developer: { id: developer!.id }, community: { id: community!.id } };
+    const film = await recordedFilm(operator);
     const main = await publishProject(operator, broker, {
       ...shared,
       nameEn: 'Marina Vista Residences',
@@ -76,12 +85,88 @@ test('the project card beside references 05, 06 and 06b', async ({ browser }) =>
       images: 4,
       serviceChargeAedPerSqm: '193.75',
       verified: { date: uaeDay(), source: 'Developer price list' },
+      amenities: 4,
+      documents: [
+        { type: 'brochure', title: 'Brochure 2026', buffer: writtenPdf('Brochure 2026') },
+        { type: 'floor_plan', title: 'Floor plans, tower A', buffer: writtenPdf('Floor plans') },
+        { type: 'master_plan', title: 'Master plan', buffer: writtenPdf('Master plan') },
+        ...(film ? [{ type: 'video' as const, title: 'Site video', buffer: film }] : []),
+      ],
+      plans: [
+        {
+          name: '60/40',
+          milestones: [
+            { labelEn: 'Booking', labelAr: 'الحجز', percentage: '10', timing: 'on_booking' },
+            {
+              labelEn: 'Construction',
+              labelAr: 'الإنشاء',
+              percentage: '50',
+              timing: 'construction_stage',
+              constructionPct: 60,
+            },
+            { labelEn: 'Handover', labelAr: 'التسليم', percentage: '40', timing: 'on_handover' },
+          ],
+        },
+        {
+          name: 'Post-handover 50/50',
+          milestones: [
+            { labelEn: 'Booking', labelAr: 'الحجز', percentage: '50', timing: 'on_booking' },
+            {
+              labelEn: 'After handover',
+              labelAr: 'بعد التسليم',
+              percentage: '50',
+              timing: 'after_handover',
+              monthsAfterHandover: 24,
+            },
+          ],
+        },
+      ],
+      contacts: [
+        {
+          fullName: 'Rania Saleh',
+          title: 'Senior sales manager',
+          phone: '+971500000001',
+          whatsapp: '+971500000001',
+          email: 'rania@reih.test',
+          languages: ['ar', 'en'],
+        },
+        {
+          fullName: 'Yousef Karim',
+          title: 'Sales manager',
+          phone: '+971500000002',
+          languages: ['en', 'ru'],
+        },
+      ],
       units: [
-        { unitNumber: '0812', bedrooms: 1, internalAreaSqm: '89', priceAed: '2050000' },
-        { unitNumber: '0401', bedrooms: 1, internalAreaSqm: '52.40', priceAed: '1450000' },
-        { unitNumber: '3801', bedrooms: 2, internalAreaSqm: '210', priceAed: '6200000' },
+        {
+          unitNumber: '0812',
+          floorLabel: '8',
+          bedrooms: 1,
+          internalAreaSqm: '89',
+          totalAreaSqm: '101.5',
+          priceAed: '2050000',
+          view: 'Sea view',
+          bathrooms: 2,
+          tagged: true,
+          floorPlan: 'Floor plans, tower A',
+        },
+        {
+          unitNumber: '0401',
+          floorLabel: '4',
+          bedrooms: 1,
+          internalAreaSqm: '52.40',
+          priceAed: '1450000',
+        },
+        {
+          unitNumber: '3801',
+          floorLabel: '38',
+          bedrooms: 2,
+          internalAreaSqm: '210',
+          priceAed: '6200000',
+        },
         {
           unitNumber: '1407',
+          floorLabel: '14',
           bedrooms: 1,
           internalAreaSqm: '94',
           priceAed: '2180000',
@@ -142,6 +227,87 @@ test('the project card beside references 05, 06 and 06b', async ({ browser }) =>
         { file: ref, selector: asidePart },
         await panel.screenshot(),
       );
+
+      // Every other tab beside its part of reference 06, in USD and ft² where prices show.
+      const at = (scope: Locator, key: keyof typeof t.project.tabs) =>
+        scope.getByRole('tab', {
+          name: new RegExp(`^${shown(t.project.tabs[key], { count: '' }).trim()}`),
+        });
+      const tabs = {
+        units: 'Units',
+        amenities: 'Amenities',
+        plans: 'Payment plans',
+        documents: 'Documents & videos',
+        seller: 'Seller',
+      } as const;
+      const part = (title: string) => ({
+        file: '06-project-panel-tabs.html',
+        selector: `section.panel:has(h3:text-is("${title}"))`,
+      });
+      for (const [key, title] of Object.entries(tabs)) {
+        await at(panel, key as keyof typeof tabs).click();
+        if (key === 'units') await panel.locator('button.reih-group').first().click();
+        if (key === 'units') await expect(panel.locator('.reih-unit-row').first()).toBeVisible();
+        if (key === 'seller') {
+          const contact = panel.locator('.reih-contact').first();
+          await contact.locator('button.reih-reveal').click();
+          await expect(contact.locator('.reih-phone')).toBeVisible();
+        }
+        await compare(`tab-${key}-${lang}`, part(title), await panel.screenshot());
+      }
+      const reveal = '**/api/v1/contacts/*/reveal';
+      await broker.route(reveal, (route) =>
+        route.fulfill({
+          status: 403,
+          json: { error: { code: 'CONTACT_NOT_AVAILABLE', message: 'x', details: {} } },
+        }),
+      );
+      await panel.locator('button.reih-reveal').click();
+      await expect(panel.getByRole('alert')).toBeVisible();
+      await compare(`tab-seller-refused-${lang}`, part('Seller'), await panel.screenshot());
+      await broker.unroute(reveal);
+      if (film) {
+        await at(panel, 'documents').click();
+        await panel.getByRole('button', { name: `${t.project.documents.play} Site video` }).click();
+        const video = broker.locator('dialog[open] video');
+        await expect
+          .poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime))
+          .toBeGreaterThan(1);
+        await broker.screenshot({ path: join(OUT, `video-${lang}.png`) });
+        await broker.keyboard.press('Escape');
+      }
+      await at(panel, 'units').click();
+      await panel.locator('.reih-unit-row').filter({ hasText: '0812' }).click();
+      await expect(panel.locator('.reih-unit-price')).toBeVisible();
+      await broker.waitForTimeout(500);
+      await compare(
+        `unit-card-${lang}`,
+        { file: '07-units.html', selector: 'aside section >> nth=0' },
+        await panel.screenshot(),
+      );
+
+      // The full list beside reference 07; then while it loads and when it fails.
+      const page07 = { file: '07-units.html', selector: 'body' };
+      const listPage = `https://app.localhost/${lang}/projects/${main.id}/units`;
+      await broker.goto(listPage);
+      await broker.locator('tbody tr').filter({ hasText: '0812' }).getByRole('button').click();
+      await expect(broker.locator('.reih-unit-price')).toBeVisible();
+      await broker.waitForTimeout(500);
+      await compare(`units-${lang}`, page07, await broker.screenshot({ fullPage: true }));
+      const list = `**/api/v1/projects/${main.id}/units?*`;
+      let answer = () => undefined as void;
+      const held = new Promise<void>((done) => (answer = done));
+      await broker.route(list, async (route) => {
+        await held;
+        await route.abort('connectionreset');
+      });
+      await broker.goto(listPage);
+      await expect(broker.getByText(t.state.loading).first()).toBeVisible();
+      await broker.screenshot({ path: join(OUT, `units-loading-${lang}.png`) });
+      answer();
+      await expect(broker.getByRole('button', { name: t.state.retry })).toBeVisible();
+      await broker.screenshot({ path: join(OUT, `units-error-${lang}.png`) });
+      await broker.unroute(list);
       await prefer({ currency: 'AED', areaUnit: 'sqm' });
 
       await openMapAt(broker, MARINA, lang);
@@ -172,6 +338,14 @@ test('the project card beside references 05, 06 and 06b', async ({ browser }) =>
         { file: '06b-phone.html', selector: '.phone >> nth=1' },
         await broker.screenshot(),
       );
+      const full = broker.getByRole('dialog');
+      for (const key of Object.keys(tabs) as (keyof typeof tabs)[]) {
+        await at(full, key).click();
+        await broker.screenshot({ path: join(OUT, `phone-${key}-${lang}.png`) });
+      }
+      await broker.goto(listPage);
+      await expect(broker.locator('tbody tr').first()).toBeVisible();
+      await broker.screenshot({ path: join(OUT, `phone-units-list-${lang}.png`), fullPage: true });
     }
   } finally {
     for (const id of ids) await unpublishProject(operator, id);
