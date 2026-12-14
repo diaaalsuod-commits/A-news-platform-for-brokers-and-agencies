@@ -4,6 +4,8 @@ import boundaries from 'eslint-plugin-boundaries';
 const RULE_1 = 'CLAUDE.md rule 1: a module may import another module only through its index.ts.';
 const RULE_3 =
   'CLAUDE.md rule 3: models/rules/ is pure TypeScript and may not import @nestjs/*, drizzle-orm or the other models/ folders.';
+const DIRECTION =
+  'CLAUDE.md rule 3: inside a module the direction is controllers/ -> services/ -> models/; of models/, a controller may use only models/rules/.';
 const RULE_5 = 'CLAUDE.md rule 5: shared/ may not import a module.';
 const ONE_WAY_IDENTITY =
   'docs/decisions.md (P3.1): identity imports no other module; it reaches them through its ports, bound in src/identity-ports.module.ts.';
@@ -90,6 +92,30 @@ export default [
                 ],
               },
               message: RULE_3,
+            },
+            // Rule 3, the direction: a layer never imports the one above it, and a controller reaches the
+            // data only through a service. The module file at the root wires every layer.
+            {
+              from: { element: { type: 'module', fileInternalPath: 'controllers/**' } },
+              disallow: {
+                to: { element: { type: 'module', fileInternalPath: 'models/!(rules)/**' } },
+              },
+              message: DIRECTION,
+            },
+            {
+              from: { element: { type: 'module', fileInternalPath: 'services/**' } },
+              disallow: { to: { element: { type: 'module', fileInternalPath: 'controllers/**' } } },
+              message: DIRECTION,
+            },
+            {
+              from: { element: { type: 'module', fileInternalPath: 'models/**' } },
+              disallow: {
+                to: [
+                  { element: { type: 'module', fileInternalPath: 'controllers/**' } },
+                  { element: { type: 'module', fileInternalPath: 'services/**' } },
+                ],
+              },
+              message: DIRECTION,
             },
             // The module graph runs one way: admin -> agency -> identity (test/module-graph.test.ts).
             {
