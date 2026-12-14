@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { type Browser, expect, type Page } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { clearRateLimits } from '../rate-limits';
 
 export const MAILPIT_API = `${process.env.MAILPIT_URL ?? 'http://localhost:8025'}/api/v1`;
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
@@ -37,6 +38,8 @@ export async function logIn(page: Page, app: string, email: string, password = P
 export async function activateAndLogIn(browser: Browser, email: string): Promise<Page> {
   const link = await activationLinkFor(email);
   const page = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
+  // NFR-08 allows one address 20 invitation requests in 15 minutes; the whole suite needs more.
+  clearRateLimits('invitation-ip:*');
   await page.goto(link);
   await page.getByLabel(en.auth.activate.password, { exact: true }).fill(PASSWORD);
   await page.getByLabel(en.auth.activate.confirmPassword).fill(PASSWORD);
