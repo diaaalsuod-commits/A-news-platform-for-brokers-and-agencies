@@ -408,6 +408,14 @@ describe('seeds', () => {
       expect(await count(pool, 'exchange_rates')).toBe(4);
     });
 
+    it('FR-ADM-05 a demo rate applies from 00:00 UAE time, so one entered the same day replaces it', async () => {
+      const { rows } = await pool.query(
+        `SELECT DISTINCT to_char(effective_at AT TIME ZONE 'Asia/Dubai', 'HH24:MI:SS.US') AS at
+         FROM exchange_rates`,
+      );
+      expect(rows).toEqual([{ at: '00:00:00.000000' }]);
+    });
+
     it('does not enable again a currency an admin has disabled since', async () => {
       await pool.query(`UPDATE currencies SET is_enabled = false WHERE code = 'GBP'`);
       await runSeedCommand('demo', env);
