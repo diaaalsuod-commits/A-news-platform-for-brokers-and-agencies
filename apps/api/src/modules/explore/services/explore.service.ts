@@ -20,7 +20,7 @@ import {
   hasPriceFilter,
   type RateForFilter,
   toCriteria,
-} from '../domain/criteria.js';
+} from '../models/rules/criteria.rules.js';
 
 /**
  * UC-02.1 to UC-02.3: the map, its filters and search for the Broker and the Agency Admin. Owns no

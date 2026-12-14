@@ -11,7 +11,7 @@ import {
 } from '@reih/contracts';
 import { Roles, ZodValidationPipe } from '../../../shared/http/index.js';
 import { localeFromAcceptLanguage } from '../../../shared/localization/index.js';
-import { ExploreService } from '../application/explore.service.js';
+import { ExploreService } from '../services/explore.service.js';
 
 const mapQuery = new ZodValidationPipe(mapProjectsQuerySchema);
 
