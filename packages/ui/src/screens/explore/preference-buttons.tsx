@@ -25,8 +25,9 @@ export function PreferenceButtons({
   onAreaUnitChanged,
 }: {
   me: MeResponse;
-  onCurrencyChanged: () => void;
-  onAreaUnitChanged: () => void;
+  /** The map clears the filter typed in the old currency or unit; the units list has none. */
+  onCurrencyChanged?: () => void;
+  onAreaUnitChanged?: () => void;
 }) {
   const t = useTranslations('explore.prefs');
   const tUnits = useTranslations('units');
@@ -51,7 +52,7 @@ export function PreferenceButtons({
    * Saves one preference. `before` runs once the server has accepted it and before the new value
    * reaches the page, so no request goes out with a price typed in the old currency.
    */
-  const save = async (body: { currency: string } | { areaUnit: AreaUnit }, before: () => void) => {
+  const save = async (body: { currency: string } | { areaUnit: AreaUnit }, before?: () => void) => {
     setPending(true);
     setError(null);
     try {
@@ -59,7 +60,7 @@ export function PreferenceButtons({
         body,
         schema: meResponseSchema,
       });
-      before();
+      before?.();
       queryClient.setQueryData(ME_QUERY_KEY, next);
       return true;
     } catch (caught) {

@@ -7,7 +7,13 @@ import {
   LINK_MAX_AGE_MS,
   linksAreOld,
   openProjectSchema,
+  parseUnitsList,
   rangeEnds,
+  serializeUnitsList,
+  groupSearch,
+  UNITS_LIST_START,
+  type UnitsListState,
+  unitsListSearch,
 } from './project-model';
 
 const money = (aed: string) => ({ aed, converted: null });
@@ -66,8 +72,48 @@ describe('the card query and its links', () => {
 
 describe('the open card kept for the tab', () => {
   it('FR-CNT-01 keeps the project, its tab and nothing else', () => {
-    const open = { id: '00000000-0000-4000-8000-000000000001', tab: 'seller', full: false };
+    const open = {
+      id: '00000000-0000-4000-8000-000000000001',
+      tab: 'seller',
+      unitId: null,
+      full: false,
+    };
     expect(openProjectSchema.parse({ ...open, phone: '+971500000000' })).toEqual(open);
     expect(openProjectSchema.safeParse({ ...open, tab: 'history' }).success).toBe(false);
+    // Saved before the unit card existed.
+    expect(openProjectSchema.parse({ id: open.id, tab: 'units', full: true }).unitId).toBeNull();
+  });
+});
+
+describe('the units lists', () => {
+  const PROJECT = '00000000-0000-4000-8000-000000000001';
+  const UNIT = '00000000-0000-4000-8000-000000000002';
+  const left: UnitsListState = {
+    status: 'all',
+    sort: 'price',
+    order: 'desc',
+    page: 3,
+    unitId: UNIT,
+  };
+
+  it('FR-UNT-03 the full list opens on the available units by floor, 20 a page', () => {
+    expect(unitsListSearch(UNITS_LIST_START)).toBe(
+      'sort=floor&order=asc&page=1&pageSize=20&status=available',
+    );
+    expect(unitsListSearch(left)).toBe('sort=price&order=desc&page=3&pageSize=20');
+  });
+
+  it('FR-UNT-01 a group lists the first 20 available units of its layout', () => {
+    expect(groupSearch(UNIT)).toBe(`status=available&layoutId=${UNIT}&sort=floor&pageSize=20`);
+  });
+
+  it('SRS 3.1 the list comes back for the same project only', () => {
+    const saved = serializeUnitsList(PROJECT, left);
+    expect(parseUnitsList(saved, PROJECT)).toEqual(left);
+    expect(parseUnitsList(saved, UNIT)).toEqual(UNITS_LIST_START);
+    expect(parseUnitsList(null, PROJECT)).toEqual(UNITS_LIST_START);
+    expect(parseUnitsList('{not json', PROJECT)).toEqual(UNITS_LIST_START);
+    const bad = serializeUnitsList(PROJECT, { ...left, page: 0 });
+    expect(parseUnitsList(bad, PROJECT)).toEqual(UNITS_LIST_START);
   });
 });

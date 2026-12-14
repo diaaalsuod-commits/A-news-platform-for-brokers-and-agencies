@@ -45,6 +45,8 @@ export interface DataTableProps<T> {
    * has no sort parameter. Without it, the whole list is loaded and sorted and paged here.
    */
   server?: ServerPaging;
+  /** The row whose details are open beside the table: shown highlighted. */
+  selectedKey?: string | null;
 }
 
 export interface ServerPaging {
@@ -71,6 +73,7 @@ export function DataTable<T>({
   initialSort,
   pageSize = TABLE_PAGE_SIZE,
   server,
+  selectedKey = null,
 }: DataTableProps<T>) {
   const t = useTranslations('table');
   const locale = useLocale();
@@ -150,7 +153,10 @@ export function DataTable<T>({
             </thead>
             <tbody>
               {visible.map((row) => (
-                <tr key={rowKey(row)}>
+                <tr
+                  key={rowKey(row)}
+                  data-selected={rowKey(row) === selectedKey ? 'true' : undefined}
+                >
                   {columns.map((column) => (
                     <td key={column.key}>{column.cell(row)}</td>
                   ))}

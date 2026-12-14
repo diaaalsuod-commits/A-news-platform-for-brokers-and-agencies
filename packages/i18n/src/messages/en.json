@@ -1259,6 +1259,57 @@
       "availableOf": "<ltr>{available}</ltr> of <ltr>{total}</ltr>",
       "serviceCharge": "Service charge per {unit}",
       "notGiven": "Not given"
-    }
+    },
+    "units": {
+      "listTitle": "{name} · Units",
+      "fullList": "Full units list",
+      "openFullList": "Open the full units list",
+      "back": "Back to map",
+      "groupCount": "<ltr>{count}</ltr> available",
+      "groupFrom": "from <price></price>",
+      "noneInGroup": "No available unit in this layout.",
+      "firstOf": "The first <ltr>{shown}</ltr> of <ltr>{total}</ltr> units.",
+      "unit": "Unit <ltr>{number}</ltr>",
+      "floor": "Floor <ltr>{floor}</ltr>",
+      "size": "<ltr>{size}</ltr> {unit}",
+      "onRequest": "Price on request",
+      "cardTitle": "Unit details",
+      "gone": "This unit is no longer available.",
+      "backToUnits": "Back to units",
+      "floorPlan": "Floor plan (<ltr>PDF</ltr>)",
+      "contact": "Contact",
+      "choose": "Choose a unit to see its details.",
+      "status": "Status",
+      "allStatuses": "All",
+      "sort": "Sort by",
+      "sortBy": {
+        "floor": "Floor",
+        "price": "Price",
+        "size": "Size",
+        "layout": "Layout"
+      },
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "orderLabel": "Order: {order}. Press to reverse it.",
+      "empty": "This project has no units yet.",
+      "noMatch": "No unit with this status.",
+      "facts": {
+        "propertyType": "Property type",
+        "layout": "Layout",
+        "size": "Size",
+        "totalArea": "Total area",
+        "floor": "Floor",
+        "view": "View",
+        "pricePerArea": "Price per {unit}",
+        "bathrooms": "Bathrooms",
+        "unitLevel": "Unit level",
+        "furnishing": "Furnishing",
+        "price": "Price",
+        "tags": "Tags",
+        "status": "Status",
+        "unit": "Unit"
+      }
+    },
+    "fileFailed": "This file could not be opened. Please try again."
   }
 }

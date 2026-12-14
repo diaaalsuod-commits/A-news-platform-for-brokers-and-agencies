@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '../../api/hooks';
 import { localName } from '../../names';
 import { AuthGate, TopbarControls } from '../../shell';
+import { readTab, writeTab } from '../../tab-storage';
 import { ltrMarkup } from '../../text';
 import {
   ExploreMap,
@@ -54,23 +55,6 @@ const PROJECT_ZOOM = 15;
 /** A picked community: the whole community on screen, roughly. */
 const COMMUNITY_ZOOM = 13;
 
-/** sessionStorage can be missing or refuse (private mode, a full quota): the page works without it. */
-function readStored(): string | null {
-  try {
-    return window.sessionStorage.getItem(EXPLORE_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeStored(value: string): void {
-  try {
-    window.sessionStorage.setItem(EXPLORE_STORAGE_KEY, value);
-  } catch {
-    // Not kept for this tab; nothing else depends on it.
-  }
-}
-
 function MapExplorer({ me }: { me: MeResponse }) {
   const t = useTranslations('explore');
   const locale = useLocale();
@@ -79,7 +63,7 @@ function MapExplorer({ me }: { me: MeResponse }) {
     () => ({ currency: me.preferences.currency, areaUnit: me.preferences.areaUnit }),
     [me.preferences.currency, me.preferences.areaUnit],
   );
-  const [initial] = useState(() => parseState(readStored(), prefs));
+  const [initial] = useState(() => parseState(readTab(EXPLORE_STORAGE_KEY), prefs));
   const [filters, setFilters] = useState<ExploreFilters>(initial.filters);
   const [area, setArea] = useState<{ view: MapView; bbox: string } | null>(null);
   const [mapState, setMapState] = useState<MapLoadState>('loading');
@@ -98,14 +82,17 @@ function MapExplorer({ me }: { me: MeResponse }) {
   // Answer 9: the filters, the view and the open card are kept for this tab only, never in the
   // address; a language switch reads them back (SRS 3.1).
   useEffect(() => {
-    writeStored(
+    writeTab(
+      EXPLORE_STORAGE_KEY,
       serializeState({ filters, view: area?.view ?? initial.view, project: open }, prefs),
     );
   }, [filters, area, open, prefs, initial.view]);
 
   const selectProject = (id: string) => {
     setOpened(true);
-    setOpen((current) => (current?.id === id ? current : { id, tab: 'information', full: false }));
+    setOpen((current) =>
+      current?.id === id ? current : { id, tab: 'information', unitId: null, full: false },
+    );
   };
 
   const search = filterSearch(filters, prefs);

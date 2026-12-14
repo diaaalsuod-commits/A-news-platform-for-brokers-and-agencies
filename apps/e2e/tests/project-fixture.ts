@@ -166,7 +166,10 @@ export async function publishProject(
     });
   }
   for (const { bedrooms, ...unit } of project.units ?? []) {
-    const layout = options.layouts.find((item) => item.bedrooms === bedrooms);
+    // A demo layout, not one an admin test left.
+    const layout = options.layouts.find(
+      (item) => item.bedrooms === bedrooms && !item.nameEn.startsWith('E2E'),
+    );
     expect(layout, `a layout with ${bedrooms} bedrooms (pnpm db:seed:demo)`).toBeTruthy();
     await created(operator, `/content/projects/${id}/units`, {
       ...unit,

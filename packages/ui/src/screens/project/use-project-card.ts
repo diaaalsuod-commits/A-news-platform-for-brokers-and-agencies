@@ -1,6 +1,12 @@
 'use client';
 
-import { type ProjectCard, projectCardSchema } from '@reih/contracts';
+import {
+  type ProjectCard,
+  projectCardSchema,
+  type ProjectUnitCard,
+  projectUnitCardSchema,
+  projectUnitListResponseSchema,
+} from '@reih/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { useCallback } from 'react';
@@ -33,5 +39,55 @@ export function useProjectCard(id: string, prefs: DisplayPrefs) {
     const result = await refetch({ cancelRefetch: false });
     return result.isSuccess ? result.data : null;
   }, [refetch]);
-  return { card: query.data, pending: query.isPending, error: query.error, reload };
+  return {
+    card: query.data,
+    pending: query.isPending,
+    error: query.error,
+    reload,
+    /** When the card arrived, by the browser's clock: the age of its signed links (SRS 3.2). */
+    arrivedAt: query.dataUpdatedAt,
+  };
+}
+
+/** GET /projects/:id/units: search is unitsListSearch or groupSearch (FR-UNT-01, FR-UNT-03). */
+export function useProjectUnits(projectId: string, search: string, prefs: DisplayPrefs) {
+  const api = useApi();
+  const locale = useLocale();
+  return useQuery({
+    queryKey: ['project-units', projectId, locale, prefs.currency, prefs.areaUnit, search],
+    queryFn: ({ signal }) =>
+      api.get(`/projects/${projectId}/units?${search}&${displaySearch(prefs)}`, {
+        schema: projectUnitListResponseSchema,
+        signal,
+      }),
+    // The rows on screen stay while the next page, sort or status loads.
+    placeholderData: (previous) => (previous?.project.id === projectId ? previous : undefined),
+  });
+}
+
+/** GET /projects/:id/units/:unitId, the unit card (FR-UNT-02). */
+export function useUnitCard(projectId: string, unitId: string, prefs: DisplayPrefs) {
+  const api = useApi();
+  const locale = useLocale();
+  const query = useQuery({
+    queryKey: ['project-unit', unitId, locale, prefs.currency, prefs.areaUnit],
+    queryFn: ({ signal }) =>
+      api.get(`/projects/${projectId}/units/${unitId}?${displaySearch(prefs)}`, {
+        schema: projectUnitCardSchema,
+        signal,
+      }),
+    placeholderData: (previous) => (previous?.id === unitId ? previous : undefined),
+  });
+  const { refetch } = query;
+  const reload = useCallback(async (): Promise<ProjectUnitCard | null> => {
+    const result = await refetch({ cancelRefetch: false });
+    return result.isSuccess ? result.data : null;
+  }, [refetch]);
+  return {
+    unit: query.data,
+    pending: query.isPending,
+    error: query.error,
+    reload,
+    arrivedAt: query.dataUpdatedAt,
+  };
 }

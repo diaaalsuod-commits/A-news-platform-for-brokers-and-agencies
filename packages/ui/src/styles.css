@@ -2479,6 +2479,226 @@ button.reih-link-button:hover {
   font-size: 15px;
 }
 
+.reih-card-actions,
+.reih-unit-actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.reih-card-actions > *,
+.reih-unit-actions > * {
+  justify-self: stretch;
+  min-height: 46px;
+  text-align: center;
+}
+
+/* A link that looks like a plain button, beside the main action. */
+.reih-button-link[data-quiet='true'] {
+  border-color: var(--ctl);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.reih-button-link[data-quiet='true']:hover {
+  background: var(--subtle);
+}
+
+/* ---------------------------------------------------------------- units (references 06 and 07) */
+
+.reih-list-rate {
+  margin: 0 0 8px;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.reih-group-title {
+  margin: 0;
+}
+
+/* The groups of a tab: units by layout, amenities by category. */
+button.reih-group {
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 0;
+  border: 0;
+  border-block-end: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+}
+
+.reih-group-name::before {
+  display: inline-block;
+  width: 16px;
+  color: var(--mute);
+  content: '▸';
+}
+
+[dir='rtl'] .reih-group-name::before {
+  content: '◂';
+}
+
+.reih-group[aria-expanded='true'] .reih-group-name::before {
+  content: '▾';
+}
+
+.reih-group-summary {
+  display: grid;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: end;
+}
+
+.reih-group-units {
+  padding-inline-start: 16px;
+}
+
+.reih-group-units ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.reih-unit-row {
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 0;
+  border-block-end: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+  text-align: start;
+}
+
+.reih-unit-row-note {
+  display: block;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.reih-unit-row-price {
+  flex: none;
+  font-weight: 600;
+  text-align: end;
+}
+
+.reih-group-summary .reih-amount,
+.reih-unit-row-price .reih-amount,
+.reih-units-list td .reih-amount {
+  white-space: nowrap;
+}
+
+.reih-units-list td button.reih-link-button,
+button.reih-back-to-units {
+  padding-inline: 0;
+}
+
+/* The grey stage badge has no contrast on the page background: give it the outline look. */
+.reih-page-title .reih-card-badges .reih-badge:not([data-tone]) {
+  border: 1px solid var(--field);
+  background: var(--surface);
+}
+
+/* Alone in the top bar (the units list), the currency and the unit sit at its end (reference 07). */
+.reih-topbar-slot > .reih-prefs:only-child {
+  margin-inline-start: auto;
+}
+
+.reih-groups-more {
+  margin: 12px 0 0;
+}
+
+.reih-groups-more a {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.reih-unit-card {
+  display: grid;
+  gap: 12px;
+}
+
+.reih-unit-image,
+.reih-unit-card .reih-image-failed {
+  width: 100%;
+  height: 180px;
+  border-radius: var(--r-ctl);
+  background: #d3dcdb;
+  object-fit: cover;
+}
+
+.reih-unit-card .reih-image-failed {
+  align-content: center;
+}
+
+.reih-unit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reih-unit-head h2,
+.reih-unit-head h3 {
+  margin: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.reih-unit-price {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.reih-unit-price .reih-price-aed {
+  font-size: 13px;
+}
+
+.reih-unit-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reih-units-toolbar {
+  margin-block-end: 12px;
+}
+
+.reih-units-toolbar .reih-field {
+  min-width: 10rem;
+}
+
+.reih-units-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.reih-units-count p {
+  margin: 0 0 8px;
+}
+
+.reih-table tr[data-selected='true'] td {
+  background: var(--teal-row);
+}
+
 /* The selected project at the bottom of the phone's map (reference 06b), above the map credits,
    which stay readable (NFR-15). */
 .reih-project-mini {
@@ -2592,6 +2812,16 @@ button.reih-link-button:hover {
     max-height: 100dvh;
     margin: 0;
     border-radius: 0;
+  }
+
+  .reih-units-toolbar .reih-field {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+
+  .reih-units-list .reih-table th,
+  .reih-units-list .reih-table td {
+    padding-inline: 10px;
   }
 
   .reih-explore-map:has(.reih-project-mini) .reih-map-legend {

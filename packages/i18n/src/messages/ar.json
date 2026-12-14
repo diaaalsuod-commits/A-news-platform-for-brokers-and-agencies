@@ -1259,6 +1259,57 @@
       "availableOf": "<ltr>{available}</ltr> من <ltr>{total}</ltr>",
       "serviceCharge": "رسوم الخدمة لكل {unit}",
       "notGiven": "غير محدّد"
-    }
+    },
+    "units": {
+      "listTitle": "{name} · الوحدات",
+      "fullList": "كل الوحدات",
+      "openFullList": "افتح قائمة الوحدات الكاملة",
+      "back": "العودة إلى الخريطة",
+      "groupCount": "المتاح: <ltr>{count}</ltr>",
+      "groupFrom": "ابتداءً من <price></price>",
+      "noneInGroup": "لا توجد وحدة متاحة بهذا التصميم.",
+      "firstOf": "أول <ltr>{shown}</ltr> من <ltr>{total}</ltr> وحدة.",
+      "unit": "الوحدة <ltr>{number}</ltr>",
+      "floor": "الطابق <ltr>{floor}</ltr>",
+      "size": "<ltr>{size}</ltr> {unit}",
+      "onRequest": "السعر عند الطلب",
+      "cardTitle": "تفاصيل الوحدة",
+      "gone": "لم تعد هذه الوحدة متاحة.",
+      "backToUnits": "العودة إلى الوحدات",
+      "floorPlan": "مخطط الطابق (<ltr>PDF</ltr>)",
+      "contact": "تواصل",
+      "choose": "اختر وحدة لعرض تفاصيلها.",
+      "status": "الحالة",
+      "allStatuses": "الكل",
+      "sort": "الترتيب حسب",
+      "sortBy": {
+        "floor": "الطابق",
+        "price": "السعر",
+        "size": "المساحة",
+        "layout": "التصميم"
+      },
+      "ascending": "تصاعدي",
+      "descending": "تنازلي",
+      "orderLabel": "الترتيب: {order}. اضغط لعكسه.",
+      "empty": "لا توجد وحدات لهذا المشروع بعد.",
+      "noMatch": "لا توجد وحدة بهذه الحالة.",
+      "facts": {
+        "propertyType": "نوع العقار",
+        "layout": "التصميم",
+        "size": "المساحة",
+        "totalArea": "المساحة الإجمالية",
+        "floor": "الطابق",
+        "view": "الإطلالة",
+        "pricePerArea": "السعر لكل {unit}",
+        "bathrooms": "دورات المياه",
+        "unitLevel": "مستوى الوحدة",
+        "furnishing": "التأثيث",
+        "price": "السعر",
+        "tags": "الوسوم",
+        "status": "الحالة",
+        "unit": "الوحدة"
+      }
+    },
+    "fileFailed": "تعذّر فتح هذا الملف. حاول مرة أخرى."
   }
 }

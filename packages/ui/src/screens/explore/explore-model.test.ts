@@ -187,7 +187,7 @@ describe('kept for the tab (answer 9)', () => {
   const state = {
     filters: filters({ priceMax: '800000', sizeMin: '900', stages: ['ready' as const] }),
     view: { lng: 55.27, lat: 25.2, zoom: 12 },
-    project: { id: MARINA, tab: 'units' as const, full: true },
+    project: { id: MARINA, tab: 'units' as const, unitId: MARINA, full: true },
   };
 
   it('SRS 3.1 the open card comes back too; a state saved before it existed still works', () => {

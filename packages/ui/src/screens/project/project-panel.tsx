@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { Link } from '../../navigation';
 import { LoadState } from '../../shell';
 import { Tabs } from '../../tabs';
 import { Ltr, richTags } from '../../text';
@@ -21,6 +22,7 @@ import { InformationTab } from './information-tab';
 import { FreshnessBadge, StageBadges } from './project-badges';
 import { formatAmount, handoverText, type OpenProject, type ProjectTab } from './project-model';
 import { SignedImage } from './signed-image';
+import { UnitsTab } from './units-tab';
 import { useIsPhone } from './use-is-phone';
 import { isGone, useProjectCard } from './use-project-card';
 
@@ -71,8 +73,11 @@ export function ProjectPanel({
     name: card?.name ?? known?.name ?? t('label'),
     stage: card?.stage ?? known?.stage,
     titleId,
+    prefs,
     tab: open.tab,
     onTab: (tab) => onChange({ ...open, tab }),
+    unitId: open.unitId,
+    onUnit: (unitId) => onChange({ ...open, unitId }),
     onClose,
     reload,
     status: gone ? (
@@ -164,6 +169,10 @@ interface CardViewProps {
   titleId: string;
   tab: ProjectTab;
   onTab: (tab: ProjectTab) => void;
+  prefs: DisplayPrefs;
+  /** The unit card open in the Units tab. */
+  unitId: string | null;
+  onUnit: (unitId: string | null) => void;
   onClose: () => void;
   reload: () => Promise<ProjectCard | null>;
   /** Loading, the error with Retry, or "no longer available": shown while there is no card. */
@@ -201,6 +210,9 @@ function CardView({
   titleId,
   tab,
   onTab,
+  prefs,
+  unitId,
+  onUnit,
   onClose,
   reload,
   status,
@@ -215,6 +227,7 @@ function CardView({
     [reload],
   );
   const loaded = card !== undefined;
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
 
   // A tab that comes back selected can be past the edge of the row.
   useEffect(() => {
@@ -273,7 +286,17 @@ function CardView({
                     })}
                   </span>
                 ),
-                content: pending,
+                content: (
+                  <UnitsTab
+                    card={card}
+                    prefs={prefs}
+                    open={openGroups}
+                    onOpen={setOpenGroups}
+                    unitId={unitId}
+                    onUnit={onUnit}
+                    onContact={() => onTab('seller')}
+                  />
+                ),
               },
               { id: 'amenities', label: t('tabs.amenities'), content: pending },
               { id: 'plans', label: t('tabs.plans'), content: pending },
@@ -288,14 +311,23 @@ function CardView({
       {card && (
         <footer className="reih-card-foot">
           {/* aria-disabled, so the button keeps its place in the Tab order and its reason is read. */}
-          <button
-            type="button"
-            className="reih-primary"
-            aria-disabled="true"
-            aria-describedby={soonId}
-          >
-            {t('addToCatalog')}
-          </button>
+          <div className="reih-card-actions">
+            <button
+              type="button"
+              className="reih-primary"
+              aria-disabled="true"
+              aria-describedby={soonId}
+            >
+              {t('addToCatalog')}
+            </button>
+            <Link
+              href={`/projects/${card.id}/units`}
+              className="reih-button-link"
+              data-quiet="true"
+            >
+              {t('units.fullList')}
+            </Link>
+          </div>
           <p id={soonId} className="reih-hint">
             {t('catalogsSoon')}
           </p>

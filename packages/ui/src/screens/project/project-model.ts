@@ -1,4 +1,10 @@
-import type { Money, MoneyRange } from '@reih/contracts';
+import {
+  type Money,
+  type MoneyRange,
+  projectUnitSortValues,
+  type UnitStatus,
+  unitStatusSchema,
+} from '@reih/contracts';
 import { z } from 'zod';
 
 /*
@@ -73,6 +79,8 @@ export const linksAreOld = (arrivedAt: number, now: number): boolean =>
 export interface OpenProject {
   id: string;
   tab: ProjectTab;
+  /** The unit card open in the Units tab; null shows the groups (FR-UNT-01, FR-UNT-02). */
+  unitId: string | null;
   /** On a phone: the full-screen card, not only the card at the bottom of the map. */
   full: boolean;
 }
@@ -81,5 +89,74 @@ export interface OpenProject {
 export const openProjectSchema = z.object({
   id: z.uuid(),
   tab: z.enum(PROJECT_TABS),
+  unitId: z.uuid().nullable().catch(null),
   full: z.boolean(),
 });
+
+/* ------------------------------------------------------------------ units (FR-UNT-01, FR-UNT-03) */
+
+/** How many units a group of the Units tab lists; the full list has every unit. */
+export const GROUP_UNITS = 20;
+export const UNITS_PAGE_SIZE = 20;
+
+/** The full units list as the broker left it: its filter, sort and page, and the open unit card. */
+export interface UnitsListState {
+  status: UnitStatus | 'all';
+  sort: (typeof projectUnitSortValues)[number];
+  order: 'asc' | 'desc';
+  page: number;
+  unitId: string | null;
+}
+
+/** It opens on the available units, from the lowest floor up (B, G, M, 1, 2 …). */
+export const UNITS_LIST_START: UnitsListState = {
+  status: 'available',
+  sort: 'floor',
+  order: 'asc',
+  page: 1,
+  unitId: null,
+};
+
+export const UNITS_STORAGE_KEY = 'reih.units.v1';
+
+const savedUnitsSchema = z.object({
+  projectId: z.uuid(),
+  list: z.object({
+    status: z.union([unitStatusSchema, z.literal('all')]),
+    sort: z.enum(projectUnitSortValues),
+    order: z.enum(['asc', 'desc']),
+    page: z.number().int().min(1),
+    unitId: z.uuid().nullable(),
+  }),
+});
+
+/** What the tab kept of this project's list; another project's list, or a bad value, starts anew. */
+export function parseUnitsList(text: string | null, projectId: string): UnitsListState {
+  if (!text) return UNITS_LIST_START;
+  try {
+    const saved = savedUnitsSchema.safeParse(JSON.parse(text));
+    return saved.success && saved.data.projectId === projectId ? saved.data.list : UNITS_LIST_START;
+  } catch {
+    return UNITS_LIST_START;
+  }
+}
+
+export const serializeUnitsList = (projectId: string, list: UnitsListState): string =>
+  JSON.stringify({ projectId, list });
+
+/** The query of GET /projects/:id/units for the full list; "all" sends no status. */
+export function unitsListSearch({ status, sort, order, page }: UnitsListState): string {
+  const search = new URLSearchParams({ sort, order, page: String(page) });
+  search.set('pageSize', String(UNITS_PAGE_SIZE));
+  if (status !== 'all') search.set('status', status);
+  return search.toString();
+}
+
+/** The query of one open group: the first available units of a layout, from the lowest floor up. */
+export const groupSearch = (layoutId: string): string =>
+  new URLSearchParams({
+    status: 'available',
+    layoutId,
+    sort: 'floor',
+    pageSize: String(GROUP_UNITS),
+  }).toString();
