@@ -1,13 +1,13 @@
-export { InvitationService, type InviteResult } from './application/invitation.service.js';
+export { InvitationService, type InviteResult } from './services/invitation.service.js';
 export {
   AgencyStatusPort,
   CurrencyPolicyPort,
   type IdentitySettings,
   IdentitySettingsPort,
-} from './application/ports.js';
-export { UserDirectory } from './application/user-directory.js';
-export { ALL_ROLES } from './domain/roles.js';
-export type { Inviter } from './domain/link-policy.js';
+} from './services/ports.js';
+export { UserDirectory } from './services/user-directory.service.js';
+export { ALL_ROLES } from './models/rules/roles.rules.js';
+export type { Inviter } from './models/rules/link.policy.js';
 export { IdentityModule } from './identity.module.js';
 export {
   createActivePlatformAdmin,
@@ -15,4 +15,4 @@ export {
   ensureSeedOperator,
   seedDemoAgencyUsers,
   setSeededUserPassword,
-} from './infrastructure/identity.seed.js';
+} from './models/seeds/identity.seed.js';
