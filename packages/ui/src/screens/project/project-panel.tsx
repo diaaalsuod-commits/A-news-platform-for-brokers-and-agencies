@@ -17,8 +17,11 @@ import { LoadState } from '../../shell';
 import { Tabs } from '../../tabs';
 import { Ltr, richTags } from '../../text';
 import { compactAed, type DisplayPrefs } from '../explore/explore-model';
+import { AmenitiesTab } from './amenities-tab';
+import { DocumentsTab } from './documents-tab';
 import { Gallery } from './gallery';
 import { InformationTab } from './information-tab';
+import { PlansTab } from './plans-tab';
 import { FreshnessBadge, StageBadges } from './project-badges';
 import { formatAmount, handoverText, type OpenProject, type ProjectTab } from './project-model';
 import { SignedImage } from './signed-image';
@@ -60,10 +63,12 @@ export function ProjectPanel({
   const t = useTranslations('project');
   const phone = useIsPhone();
   const titleId = useId();
-  const { card, pending, error, reload } = useProjectCard(open.id, prefs);
+  const { card, pending, error, reload, arrivedAt } = useProjectCard(open.id, prefs);
   const gone = isGone(error);
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Escape') return;
+    // Esc in a dialog opened from the card (a video) closes that dialog only.
+    if ((event.target as Element).closest('dialog')) return;
     event.stopPropagation();
     onClose();
   };
@@ -80,6 +85,7 @@ export function ProjectPanel({
     onUnit: (unitId) => onChange({ ...open, unitId }),
     onClose,
     reload,
+    arrivedAt,
     status: gone ? (
       <div role="alert" className="reih-alert" data-tone="info">
         <p>{t('gone')}</p>
@@ -175,6 +181,8 @@ interface CardViewProps {
   onUnit: (unitId: string | null) => void;
   onClose: () => void;
   reload: () => Promise<ProjectCard | null>;
+  /** When the card arrived: the age of its signed links. */
+  arrivedAt: number;
   /** Loading, the error with Retry, or "no longer available": shown while there is no card. */
   status: ReactNode;
   takeFocus?: boolean;
@@ -215,6 +223,7 @@ function CardView({
   onUnit,
   onClose,
   reload,
+  arrivedAt,
   status,
   takeFocus,
 }: CardViewProps) {
@@ -298,9 +307,30 @@ function CardView({
                   />
                 ),
               },
-              { id: 'amenities', label: t('tabs.amenities'), content: pending },
-              { id: 'plans', label: t('tabs.plans'), content: pending },
-              { id: 'documents', label: t('tabs.documents'), content: pending },
+              {
+                id: 'amenities',
+                label: t('tabs.amenities'),
+                content: <AmenitiesTab groups={card.amenityGroups} />,
+              },
+              {
+                id: 'plans',
+                label: t('tabs.plans'),
+                content: (
+                  <PlansTab
+                    plans={card.paymentPlans}
+                    handover={
+                      card.information.actualHandoverDate ? null : card.information.expectedHandover
+                    }
+                  />
+                ),
+              },
+              {
+                id: 'documents',
+                label: t('tabs.documents'),
+                content: (
+                  <DocumentsTab documents={card.documents} arrivedAt={arrivedAt} reload={reload} />
+                ),
+              },
               { id: 'seller', label: t('tabs.seller'), content: pending },
             ]}
           />

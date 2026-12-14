@@ -19,17 +19,24 @@ export function useSignedFiles({
   /** The file that could not be opened. */
   const [failedId, setFailedId] = useState<string | null>(null);
 
-  const current = async (file: CardDocument) =>
-    linksAreOld(arrivedAt, Date.now()) ? freshFile(file.id) : file;
+  /** The file with a link that still works; null, with the message, when none arrived. */
+  const ready = async (file: CardDocument): Promise<CardDocument | null> => {
+    setFailedId(null);
+    const fresh = linksAreOld(arrivedAt, Date.now()) ? await freshFile(file.id) : file;
+    if (!fresh) setFailedId(file.id);
+    return fresh;
+  };
 
   const view = async (file: CardDocument) => {
-    setFailedId(null);
     // Opened during the click itself: a browser blocks a tab that opens after an answer arrives.
     const tab = window.open('', '_blank');
-    const fresh = tab && (await current(file));
-    if (!fresh) {
-      tab?.close();
+    if (!tab) {
       setFailedId(file.id);
+      return;
+    }
+    const fresh = await ready(file);
+    if (!fresh) {
+      tab.close();
       return;
     }
     tab.opener = null;
@@ -37,17 +44,13 @@ export function useSignedFiles({
   };
 
   const download = async (file: CardDocument) => {
-    setFailedId(null);
-    const fresh = await current(file);
-    if (!fresh) {
-      setFailedId(file.id);
-      return;
-    }
+    const fresh = await ready(file);
+    if (!fresh) return;
     const link = document.createElement('a');
     link.href = fresh.downloadUrl;
     link.download = '';
     link.click();
   };
 
-  return { failedId, current, view, download };
+  return { failedId, ready, view, download };
 }

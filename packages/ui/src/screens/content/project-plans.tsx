@@ -2,7 +2,6 @@
 
 import {
   CONSTRUCTION_PCT_MAX,
-  type Milestone,
   milestoneTimingValues,
   MONTHS_AFTER_HANDOVER_MAX,
   type PaymentPlan,
@@ -29,6 +28,7 @@ import {
 } from '../../forms';
 import { serverIssueKey } from '../../form-issues';
 import { Ltr, richTags } from '../../text';
+import { MilestoneTiming } from '../milestone-timing';
 import { DateTime } from '../parts';
 import {
   emptyMilestone,
@@ -213,24 +213,6 @@ export function PlansTab({ project }: { project: Project }) {
       />
     </section>
   );
-}
-
-/** A milestone's timing, with its date, construction share or months after handover. */
-function MilestoneTiming({ milestone }: { milestone: Milestone }) {
-  const t = useTranslations('content.projects.plans.timing');
-  switch (milestone.timing) {
-    case 'on_date':
-      return t.rich('onDateValue', { date: milestone.dueDate ?? '', ...richTags });
-    case 'construction_stage':
-      return t.rich('constructionStageValue', { pct: milestone.constructionPct ?? 0, ...richTags });
-    case 'after_handover':
-      return t.rich('afterHandoverValue', {
-        months: milestone.monthsAfterHandover ?? 0,
-        ...richTags,
-      });
-    default:
-      return t(milestone.timing);
-  }
 }
 
 // ---------------------------------------------------------------- editor

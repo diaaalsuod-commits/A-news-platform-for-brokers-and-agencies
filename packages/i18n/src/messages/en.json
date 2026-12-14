@@ -1310,6 +1310,29 @@
         "unit": "Unit"
       }
     },
-    "fileFailed": "This file could not be opened. Please try again."
+    "fileFailed": "This file could not be opened. Please try again.",
+    "amenities": {
+      "empty": "No amenities are listed for this project."
+    },
+    "plans": {
+      "empty": "No payment plan is available for this project.",
+      "default": "Default",
+      "defaultOption": "{name} (default)",
+      "switch": "Payment plan",
+      "caption": "Milestones of {name}",
+      "milestone": "Milestone",
+      "percentage": "Percentage",
+      "when": "When",
+      "total": "Total"
+    },
+    "documents": {
+      "empty": "No documents or videos are available for this project.",
+      "view": "View",
+      "download": "Download",
+      "play": "Play",
+      "licensed": "Only files with a recorded license are listed.",
+      "videoFailed": "This video could not be played.",
+      "retry": "Try again"
+    }
   }
 }

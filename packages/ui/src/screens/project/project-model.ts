@@ -6,6 +6,7 @@ import {
   unitStatusSchema,
 } from '@reih/contracts';
 import { z } from 'zod';
+import { fromHundredths, sumHundredths } from '../../decimal';
 
 /*
  * The project card's rules as pure functions (P6.3): how amounts and quarters are written, how old a
@@ -45,6 +46,13 @@ export function formatAmount(text: string, locale: string): string {
 export function formatRate(text: string): string {
   return text.includes('.') ? text.replace(/\.?0+$/, '') : text;
 }
+
+/** A percentage of a payment plan: "10.00" → "10%", "33.33" → "33.33%". */
+export const formatPercent = (text: string): string => `${formatRate(text)}%`;
+
+/** BR-02: the milestones added up exactly, without floats: "100.00". */
+export const plansTotal = (milestones: readonly { percentage: string }[]): string =>
+  fromHundredths(sumHundredths(milestones.map(({ percentage }) => percentage)).total);
 
 /** FR-PRJ-02: a handover quarter, written the same in both languages (the map's handover tag). */
 export const handoverText = ({ quarter, year }: { quarter: number; year: number }): string =>

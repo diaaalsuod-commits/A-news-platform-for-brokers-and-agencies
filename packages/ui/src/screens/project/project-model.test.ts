@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   displaySearch,
   formatAmount,
+  formatPercent,
   formatRate,
   handoverText,
   LINK_MAX_AGE_MS,
   linksAreOld,
   openProjectSchema,
   parseUnitsList,
+  plansTotal,
   rangeEnds,
   serializeUnitsList,
   groupSearch,
@@ -41,6 +43,14 @@ describe('amounts on the project card (FR-LOC-01, BR-03)', () => {
     expect(formatRate('3.67250000')).toBe('3.6725');
     expect(formatRate('4.00000000')).toBe('4');
     expect(formatRate('10')).toBe('10');
+  });
+
+  it('BR-02 FR-PRJ-05 a plan adds up to exactly 100%, with no float error', () => {
+    const plan = ['33.33', '33.33', '33.34'].map((percentage) => ({ percentage }));
+    expect(formatPercent(plansTotal(plan))).toBe('100%');
+    expect(formatPercent('33.33')).toBe('33.33%');
+    expect(formatPercent('12.50')).toBe('12.5%');
+    expect(formatPercent('10.00')).toBe('10%');
   });
 
   it('FR-PRJ-02 a range whose ends are equal is one price', () => {
