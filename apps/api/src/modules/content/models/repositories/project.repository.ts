@@ -160,7 +160,7 @@ const detailColumns = {
   createdAt: projects.createdAt,
 };
 
-/** BR-14: a non-blank source and license; the SQL twin of isLicensed in domain/project.ts. */
+/** BR-14: a non-blank source and license; SQL twin of isLicensed, models/rules/project.rules.ts. */
 export const licensedMedia = sql`btrim(${mediaFiles.sourceNote}) <> '' AND btrim(${mediaFiles.licenseNote}) <> ''`;
 
 /** FR-DAT-04, FR-DAT-05, FR-DAT-10: projects as the Data Operator manages them. */

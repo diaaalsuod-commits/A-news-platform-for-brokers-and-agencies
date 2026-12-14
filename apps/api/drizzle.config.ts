@@ -12,10 +12,9 @@ export default defineConfig({
   // fk-targets.ts stays out on purpose: its stand-ins must not become tables.
   schema: [
     './src/shared/database/enums.ts',
+    // A table that no glob finds looks deleted to drizzle-kit, which would then write a migration that
+    // drops it: a schema file belongs in models/schema/ and nowhere else.
     './src/modules/*/models/schema/*.schema.ts',
-    // Until every module has moved to the MVC folders (docs/plans/mvc-structure.md). A table that no
-    // glob finds looks deleted to drizzle-kit, which would then write a migration that drops it.
-    './src/modules/*/infrastructure/*.schema.ts',
     './src/shared/audit/audit.schema.ts',
   ],
   out: './drizzle',

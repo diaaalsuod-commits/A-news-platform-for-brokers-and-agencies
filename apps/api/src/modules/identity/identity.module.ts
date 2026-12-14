@@ -25,7 +25,7 @@ import { UserRepository } from './models/repositories/user.repository.js';
 
 @Module({
   // identity imports no other module. What it needs from agency and admin comes through the ports in
-  // application/ports.ts, bound in src/identity-ports.module.ts (docs/decisions.md, P3.1).
+  // services/ports.ts, bound in src/identity-ports.module.ts (docs/decisions.md, P3.1).
   imports: [DatabaseModule, MailModule, FilesModule],
   controllers: [AuthController, MeController],
   providers: [
