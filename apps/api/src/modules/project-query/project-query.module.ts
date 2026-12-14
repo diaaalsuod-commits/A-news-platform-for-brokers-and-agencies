@@ -3,8 +3,8 @@ import { DatabaseModule } from '../../shared/database/index.js';
 import { FilesModule } from '../../shared/files/index.js';
 import { AdminModule } from '../admin/index.js';
 import { ContentModule } from '../content/index.js';
-import { ProjectQueryController } from './api/project-query.controller.js';
-import { ProjectQueryService } from './application/project-query.service.js';
+import { ProjectQueryController } from './controllers/project-query.controller.js';
+import { ProjectQueryService } from './services/project-query.service.js';
 
 /** PRJ, UNT (UC-02.4 to UC-02.7): owns no table; reads through content and admin. */
 @Module({

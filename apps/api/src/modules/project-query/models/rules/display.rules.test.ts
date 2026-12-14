@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { area, type Display, money, moneyPerArea, moneyRange } from './display.js';
+import { area, type Display, money, moneyPerArea, moneyRange } from './display.rules.js';
 
 const usd = { code: 'USD', aedPerUnit: '3.6725' };
 const aedSqm: Display = { areaUnit: 'sqm', rate: null };

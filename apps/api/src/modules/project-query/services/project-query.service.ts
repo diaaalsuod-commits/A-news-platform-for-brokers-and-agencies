@@ -34,8 +34,14 @@ import { type DatabaseReader, DatabaseService } from '../../../shared/database/i
 import { SignedUrls } from '../../../shared/files/index.js';
 import { AppError } from '../../../shared/http/index.js';
 import { pickDescription, pickName, uaeDate } from '../../../shared/localization/index.js';
-import { area, type Display, money, moneyPerArea, moneyRange } from '../domain/display.js';
-import { byListOrder } from '../domain/order.js';
+import {
+  area,
+  type Display,
+  money,
+  moneyPerArea,
+  moneyRange,
+} from '../models/rules/display.rules.js';
+import { byListOrder } from '../models/rules/order.rules.js';
 
 /** Admin's items by id: what names and orders the ids content stores. */
 type Items = ReadonlyMap<string, ReferenceItem>;
