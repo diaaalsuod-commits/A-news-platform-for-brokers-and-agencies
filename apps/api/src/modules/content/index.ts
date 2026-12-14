@@ -1,6 +1,6 @@
 export { ContentModule } from './content.module.js';
-export { OperatorNamesPort } from './application/ports.js';
-export { isStale } from './domain/project.js';
+export { OperatorNamesPort } from './services/ports.js';
+export { isStale } from './models/rules/project.rules.js';
 export {
   type FilterEmirate,
   type PriceAndArea,
@@ -14,12 +14,12 @@ export {
   type PublishedUnitsQuery,
   type PublishedUnitSummary,
   ProjectReadModel,
-} from './application/project-read-model.js';
+} from './services/project-read-model.service.js';
 export {
   type ContactDetails,
   SalesContactReader,
   type SellerContact,
-} from './application/sales-contact-reader.js';
+} from './services/sales-contact-reader.service.js';
 export {
   DEMO_PROJECT_COUNT,
   FULL_LOAD_SIZE,
@@ -28,4 +28,4 @@ export {
   seedAreas,
   seedDemoContent,
   seedLoadContent,
-} from './infrastructure/content.seed.js';
+} from './models/seeds/content.seed.js';
