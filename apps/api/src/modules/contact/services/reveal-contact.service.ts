@@ -3,8 +3,8 @@ import type { RevealedContact } from '@reih/contracts';
 import { AgencyService } from '../../agency/index.js';
 import { SalesContactReader } from '../../content/index.js';
 import { AppError, type RequestUser } from '../../../shared/http/index.js';
-import { refusalOf } from '../domain/reveal-policy.js';
-import { ContactRevealRepository } from '../infrastructure/contact-reveal.repository.js';
+import { refusalOf } from '../models/rules/reveal.policy.js';
+import { ContactRevealRepository } from '../models/repositories/contact-reveal.repository.js';
 
 /** UC-02.8: the one way a sales contact's numbers reach a broker (FR-CNT-01, BR-10). */
 @Injectable()

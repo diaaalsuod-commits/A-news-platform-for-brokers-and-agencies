@@ -3,7 +3,7 @@ import boundaries from 'eslint-plugin-boundaries';
 
 const RULE_1 = 'CLAUDE.md rule 1: a module may import another module only through its index.ts.';
 const RULE_3 =
-  'CLAUDE.md rule 3: domain/ is pure TypeScript and may not import @nestjs/*, drizzle-orm or infrastructure/.';
+  'CLAUDE.md rule 3: models/rules/ is pure TypeScript and may not import @nestjs/*, drizzle-orm or the other models/ folders (until every module has moved: domain/ and infrastructure/).';
 const RULE_5 = 'CLAUDE.md rule 5: shared/ may not import a module.';
 const ONE_WAY_IDENTITY =
   'docs/decisions.md (P3.1): identity imports no other module; it reaches them through its ports, bound in src/identity-ports.module.ts.';
@@ -35,7 +35,8 @@ export default [
       'boundaries/dependencies': [
         'error',
         {
-          // checkInternals covers a domain/ file importing infrastructure/ in its own module.
+          // checkInternals covers a models/rules/ file importing models/repositories/ or models/schema/
+          // in its own module.
           // checkAllOrigins covers packages, which rule 3 restricts.
           checkInternals: true,
           checkAllOrigins: true,
@@ -80,11 +81,17 @@ export default [
               disallow: { to: { element: { type: 'module' } } },
               message: RULE_5,
             },
+            // domain/ and infrastructure/ are the old names, kept until every module has moved to the
+            // MVC folders (docs/plans/mvc-structure.md).
             {
-              from: { element: { type: 'module', fileInternalPath: 'domain/**' } },
+              from: [
+                { element: { type: 'module', fileInternalPath: 'models/rules/**' } },
+                { element: { type: 'module', fileInternalPath: 'domain/**' } },
+              ],
               disallow: {
                 to: [
                   { module: { origin: 'external', source: ['@nestjs/*', 'drizzle-orm'] } },
+                  { element: { type: 'module', fileInternalPath: 'models/!(rules)/**' } },
                   { element: { type: 'module', fileInternalPath: 'infrastructure/**' } },
                 ],
               },
