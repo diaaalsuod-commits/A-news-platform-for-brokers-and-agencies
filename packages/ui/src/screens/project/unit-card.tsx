@@ -175,7 +175,8 @@ export function UnitCard({
               )}
               {shown.floorPlan && (
                 <button type="button" onClick={() => void files.view(shown.floorPlan!)}>
-                  {t.rich('floorPlan', richTags)}
+                  {/* One element: a button puts a gap between its parts. */}
+                  <span>{t.rich('floorPlan', richTags)}</span>
                 </button>
               )}
               {files.failedId && (

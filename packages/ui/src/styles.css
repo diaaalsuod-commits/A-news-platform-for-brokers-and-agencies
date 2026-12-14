@@ -2487,8 +2487,8 @@ button.reih-link-button:hover {
   gap: 8px;
 }
 
-.reih-card-actions > *,
-.reih-unit-actions > * {
+.reih-card-actions > :is(a, button),
+.reih-unit-actions > :is(a, button) {
   justify-self: stretch;
   min-height: 46px;
   text-align: center;
@@ -2613,6 +2613,11 @@ button.reih-back-to-units {
 /* Alone in the top bar (the units list), the currency and the unit sit at its end (reference 07). */
 .reih-topbar-slot > .reih-prefs:only-child {
   margin-inline-start: auto;
+}
+
+/* Both at the end of the bar (reference 07), instead of sharing the free space. */
+.reih-topbar-slot:has(> .reih-prefs:only-child) ~ .reih-user {
+  margin-inline-start: 0;
 }
 
 .reih-groups-more {
@@ -2803,6 +2808,105 @@ button.reih-back-to-units {
   width: 100%;
   max-height: 70dvh;
   background: #000;
+}
+
+/* ---------------------------------------------------------------- seller (references 06 and 07) */
+
+.reih-seller {
+  display: grid;
+  gap: 12px;
+}
+
+.reih-seller ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reih-seller p {
+  margin: 0;
+}
+
+.reih-seller-developer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reih-seller-logo {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  object-fit: contain;
+}
+
+img.reih-seller-logo {
+  background: none;
+}
+
+.reih-contact {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+}
+
+.reih-contact-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reih-contact-head > div {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+button.reih-reveal:not([aria-disabled='true']) {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.reih-reveal:not([aria-disabled='true']):hover {
+  background: var(--navy-2);
+}
+
+.reih-contact .reih-alert {
+  margin: 0;
+}
+
+.reih-numbers {
+  display: grid;
+  gap: 8px;
+}
+
+.reih-phone {
+  font-size: 16px;
+}
+
+.reih-numbers a:not(.reih-button-link) {
+  color: var(--teal);
+  overflow-wrap: anywhere;
+}
+
+.reih-numbers .reih-button-link {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
 }
 
 /* The selected project at the bottom of the phone's map (reference 06b), above the map credits,

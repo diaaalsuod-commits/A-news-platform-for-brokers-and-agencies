@@ -6,6 +6,7 @@ import {
   unitStatusSchema,
 } from '@reih/contracts';
 import { z } from 'zod';
+import { ApiError } from '../../api/errors';
 import { fromHundredths, sumHundredths } from '../../decimal';
 
 /*
@@ -100,6 +101,45 @@ export const openProjectSchema = z.object({
   unitId: z.uuid().nullable().catch(null),
   full: z.boolean(),
 });
+
+/* ------------------------------------------------------------------ seller (FR-PRJ-07, FR-CNT-01) */
+
+/**
+ * BR-10: the refusals that asking again cannot change, for the whole agency or for this contact.
+ * Null for any other failure (too many attempts, no connection), where the user can try again.
+ */
+export function refusalOf(error: unknown): 'agency' | 'contact' | null {
+  if (!(error instanceof ApiError)) return null;
+  if (error.code === 'AGENCY_SUSPENDED') return 'agency';
+  if (error.code === 'CONTACT_NOT_AVAILABLE') return 'contact';
+  return null;
+}
+
+/** FR-CNT-03: a WhatsApp chat with an E.164 number: "+971501234567" → wa.me/971501234567. */
+export const whatsappLink = (number: string): string =>
+  `https://wa.me/${number.replace(/\D/g, '')}`;
+
+/** A sales manager's languages by name; a code the browser does not know is shown as it is. */
+export function languageNames(codes: readonly string[], locale: string): string[] {
+  const names = new Intl.DisplayNames([locale], { type: 'language' });
+  return codes.map((code) => {
+    try {
+      return names.of(code) ?? code;
+    } catch {
+      return code;
+    }
+  });
+}
+
+/** Two letters instead of a logo (reference 06): "Sahil Developments" → "SD". */
+export const initials = (name: string): string =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0] ?? '')
+    .join('')
+    .toUpperCase();
 
 /* ------------------------------------------------------------------ units (FR-UNT-01, FR-UNT-03) */
 

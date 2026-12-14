@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ApiError } from '../../api/errors';
 import {
   displaySearch,
   formatAmount,
@@ -13,6 +14,10 @@ import {
   rangeEnds,
   serializeUnitsList,
   groupSearch,
+  initials,
+  languageNames,
+  refusalOf,
+  whatsappLink,
   UNITS_LIST_START,
   type UnitsListState,
   unitsListSearch,
@@ -92,6 +97,33 @@ describe('the open card kept for the tab', () => {
     expect(openProjectSchema.safeParse({ ...open, tab: 'history' }).success).toBe(false);
     // Saved before the unit card existed.
     expect(openProjectSchema.parse({ id: open.id, tab: 'units', full: true }).unitId).toBeNull();
+  });
+});
+
+describe('the seller (FR-PRJ-07, FR-CNT-01, FR-CNT-03)', () => {
+  it('BR-10 a suspended agency and an unavailable contact are refusals; other failures are not', () => {
+    expect(refusalOf(new ApiError('AGENCY_SUSPENDED', 403))).toBe('agency');
+    expect(refusalOf(new ApiError('CONTACT_NOT_AVAILABLE', 403))).toBe('contact');
+    expect(refusalOf(new ApiError('TOO_MANY_REQUESTS', 429, {}, 600))).toBeNull();
+    expect(refusalOf(new ApiError('SERVICE_UNAVAILABLE', 503))).toBeNull();
+    expect(refusalOf(new ApiError('NETWORK_ERROR', 0))).toBeNull();
+    expect(refusalOf(new Error('x'))).toBeNull();
+  });
+
+  it('FR-CNT-03 WhatsApp opens the number without its plus sign', () => {
+    expect(whatsappLink('+971501234567')).toBe('https://wa.me/971501234567');
+  });
+
+  it('FR-PRJ-07 languages by name in the language of the screen', () => {
+    expect(languageNames(['ar', 'en'], 'en')).toEqual(['Arabic', 'English']);
+    expect(languageNames(['ar', 'en'], 'ar')).toEqual(['العربية', 'الإنجليزية']);
+    expect(languageNames(['not a code'], 'en')).toEqual(['not a code']);
+  });
+
+  it('FR-PRJ-07 a developer with no logo shows its initials', () => {
+    expect(initials('Sahil Developments')).toBe('SD');
+    expect(initials('  emaar ')).toBe('E');
+    expect(initials('ساحل للتطوير العقاري')).toBe('سل');
   });
 });
 

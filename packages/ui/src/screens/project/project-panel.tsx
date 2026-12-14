@@ -24,8 +24,10 @@ import { InformationTab } from './information-tab';
 import { PlansTab } from './plans-tab';
 import { FreshnessBadge, StageBadges } from './project-badges';
 import { formatAmount, handoverText, type OpenProject, type ProjectTab } from './project-model';
+import { SellerSection } from './seller-section';
 import { SignedImage } from './signed-image';
 import { UnitsTab } from './units-tab';
+import { useReveals } from './use-reveals';
 import { useIsPhone } from './use-is-phone';
 import { isGone, useProjectCard } from './use-project-card';
 
@@ -74,6 +76,7 @@ export function ProjectPanel({
   };
 
   const view: CardViewProps = {
+    projectId: open.id,
     card: gone ? undefined : card,
     name: card?.name ?? known?.name ?? t('label'),
     stage: card?.stage ?? known?.stage,
@@ -169,6 +172,7 @@ function FullScreen({
 }
 
 interface CardViewProps {
+  projectId: string;
   card: ProjectCard | undefined;
   name: string;
   stage: ProjectStage | undefined;
@@ -212,6 +216,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
 
 /** The gallery, the header, the six tabs and the actions (references 05 and 06). */
 function CardView({
+  projectId,
   card,
   name,
   stage,
@@ -236,6 +241,9 @@ function CardView({
     [reload],
   );
   const loaded = card !== undefined;
+  // Kept while the card is open, over a change of tab; gone with it (FR-CNT-01).
+  const reveals = useReveals(projectId);
+  const [contactRequest, setContactRequest] = useState(0);
   const [openGroups, setOpenGroups] = useState<string[]>([]);
 
   // A tab that comes back selected can be past the edge of the row.
@@ -245,7 +253,6 @@ function CardView({
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [loaded]);
 
-  const pending = <p className="reih-muted">{t('tabPending')}</p>;
   return (
     <>
       <div className="reih-card-scroll" ref={body}>
@@ -277,7 +284,10 @@ function CardView({
           <Tabs
             label={t('tabs.label')}
             selected={tab}
-            onSelect={(next) => onTab(next as ProjectTab)}
+            onSelect={(next) => {
+              setContactRequest(0);
+              onTab(next as ProjectTab);
+            }}
             tabs={[
               {
                 id: 'information',
@@ -303,7 +313,10 @@ function CardView({
                     onOpen={setOpenGroups}
                     unitId={unitId}
                     onUnit={onUnit}
-                    onContact={() => onTab('seller')}
+                    onContact={() => {
+                      setContactRequest((count) => count + 1);
+                      onTab('seller');
+                    }}
                   />
                 ),
               },
@@ -331,7 +344,18 @@ function CardView({
                   <DocumentsTab documents={card.documents} arrivedAt={arrivedAt} reload={reload} />
                 ),
               },
-              { id: 'seller', label: t('tabs.seller'), content: pending },
+              {
+                id: 'seller',
+                label: t('tabs.seller'),
+                content: (
+                  <SellerSection
+                    seller={card.seller}
+                    reveals={reveals}
+                    reload={reload}
+                    focusRequest={contactRequest}
+                  />
+                ),
+              },
             ]}
           />
         ) : (

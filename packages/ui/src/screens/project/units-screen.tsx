@@ -13,7 +13,7 @@ import { type Column, DataTable } from '../../data-table';
 import { Dialog } from '../../dialog';
 import { SelectField } from '../../forms';
 import { Link } from '../../navigation';
-import { AuthGate, PageHeader, TopbarControls } from '../../shell';
+import { AuthGate, LoadState, PageHeader, TopbarControls } from '../../shell';
 import { readTab, writeTab } from '../../tab-storage';
 import { Ltr, richTags } from '../../text';
 import type { DisplayPrefs } from '../explore/explore-model';
@@ -27,8 +27,10 @@ import {
   type UnitsListState,
   unitsListSearch,
 } from './project-model';
+import { SellerSection } from './seller-section';
 import { UnitCard } from './unit-card';
 import { ListRate, UnitArea, UnitPrice, UnitStatusBadge, UnitSummary } from './unit-parts';
+import { useReveals } from './use-reveals';
 import { useIsPhone } from './use-is-phone';
 import { isGone, useProjectCard, useProjectUnits } from './use-project-card';
 
@@ -80,6 +82,9 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
   );
   /** A unit chosen here takes the focus; a card that comes back with the page does not. */
   const [chosen, setChosen] = useState(false);
+  // FR-CNT-01: gone with this page.
+  const reveals = useReveals(projectId);
+  const [contactRequest, setContactRequest] = useState(0);
 
   // SRS 3.1: the sort, the status, the page and the open unit stay after a language switch.
   useEffect(() => {
@@ -177,6 +182,11 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
       prefs={prefs}
       heading="h2"
       takeFocus={chosen}
+      onContact={() => {
+        // On a phone the card is a dialog over the page: it closes first.
+        if (phone) setList((current) => ({ ...current, unitId: null }));
+        setContactRequest((count) => count + 1);
+      }}
     />
   );
   return (
@@ -290,6 +300,22 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
               {unitCard || <p className="reih-muted">{t('choose')}</p>}
             </section>
           )}
+          <section className="reih-card">
+            <LoadState
+              pending={project.pending}
+              error={project.card ? null : project.error}
+              onRetry={() => void project.reload()}
+            >
+              {project.card && (
+                <SellerSection
+                  seller={project.card.seller}
+                  reveals={reveals}
+                  reload={project.reload}
+                  focusRequest={contactRequest}
+                />
+              )}
+            </LoadState>
+          </section>
         </div>
       </div>
       <Dialog

@@ -1219,7 +1219,6 @@
     "launch": "Launch expected <ltr>{date}</ltr>",
     "addToCatalog": "Add to catalog",
     "catalogsSoon": "Catalogs are coming soon.",
-    "tabPending": "This tab is not ready yet.",
     "gallery": {
       "label": "Project images",
       "previous": "Previous image",
@@ -1333,6 +1332,19 @@
       "licensed": "Only files with a recorded license are listed.",
       "videoFailed": "This video could not be played.",
       "retry": "Try again"
+    },
+    "seller": {
+      "label": "Seller of this project",
+      "role": "Developer · seller of this project",
+      "empty": "No sales manager is assigned to this project.",
+      "reveal": "Reveal number",
+      "revealing": "Revealing…",
+      "logged": "Each reveal is logged.",
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "copy": "Copy",
+      "copied": "Number copied.",
+      "copyFailed": "The number could not be copied. Select it and copy it yourself."
     }
   }
 }
