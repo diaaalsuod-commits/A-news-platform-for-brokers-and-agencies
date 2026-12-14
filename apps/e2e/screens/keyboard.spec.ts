@@ -356,11 +356,28 @@ test.describe.serial('keyboard review', () => {
     const answer = (await (
       await broker.request.get(`${origin}/api/v1/map/projects?bbox=51,22.5,56.5,26.5`)
     ).json()) as {
-      features: { geometry: { coordinates: [number, number] }; properties: { name: string } }[];
+      features: {
+        geometry: { coordinates: [number, number] };
+        properties: { id: string; name: string };
+      }[];
     };
     // A demo project, not one the e2e tests left in the desert.
     const project = answer.features.find((item) => !item.properties.name.startsWith('E2E'));
     expect(project, 'a published project').toBeTruthy();
+    // A project with units, for the panel's tabs and the units list (P6.3).
+    const withUnits = await Promise.all(
+      answer.features
+        .filter((item) => !item.properties.name.startsWith('E2E'))
+        .slice(0, 12)
+        .map(async ({ properties }) => {
+          const units = (await (
+            await broker.request.get(`${origin}/api/v1/projects/${properties.id}/units?pageSize=1`)
+          ).json()) as { total?: number };
+          return units.total ? properties.id : null;
+        }),
+    );
+    const projectWithUnits = withUnits.find((found) => found !== null);
+    expect(projectWithUnits, 'a published project with available units').toBeTruthy();
     for (const lang of LANGS) {
       const explore = messages[lang].explore;
       await setLanguage(broker, lang);
@@ -408,6 +425,27 @@ test.describe.serial('keyboard review', () => {
         Boolean(document.activeElement?.classList.contains('reih-pin')),
       );
       if (!onPin) note(`map ${lang}`, 'after Esc in the panel the focus did not go to the pin');
+
+      // Every tab of the panel, then the full units list with a unit open beside it.
+      await box.focus();
+      await broker.keyboard.type(project!.properties.name.slice(0, 12));
+      await expect(broker.getByRole('listbox')).toBeVisible();
+      await broker.keyboard.press('ArrowDown');
+      await broker.keyboard.press('Enter');
+      const tabs = panel.getByRole('tab');
+      await expect(tabs).toHaveCount(6);
+      await tabList(broker, lang, `project panel tabs ${lang}`);
+      for (let index = 1; index < 6; index += 1) {
+        await tabs.nth(index).click();
+        await walk(broker, `project panel tab ${index + 1} ${lang}`);
+      }
+      await broker.goto(`${BROKER}/${lang}/projects/${projectWithUnits}/units`);
+      await settle(broker, lang);
+      const row = broker.locator('tbody tr').first().getByRole('button');
+      await row.focus();
+      await broker.keyboard.press('Enter');
+      await expect(broker.getByRole('article').getByRole('heading')).toBeFocused();
+      await walk(broker, `units list ${lang}`);
     }
   });
 
