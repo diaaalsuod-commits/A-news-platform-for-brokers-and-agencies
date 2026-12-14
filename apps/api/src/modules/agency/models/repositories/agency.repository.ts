@@ -2,8 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AgencyStatus } from '@reih/contracts';
 import { and, asc, count, eq, ilike, or, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { containsPattern, DATABASE } from '../../../shared/database/index.js';
-import { agencies } from './agency.schema.js';
+import { containsPattern, DATABASE } from '../../../../shared/database/index.js';
+import { agencies } from '../schema/agency.schema.js';
 
 export interface AgencyRow {
   id: string;

@@ -14,7 +14,7 @@ import {
   Roles,
   ZodValidationPipe,
 } from '../../../shared/http/index.js';
-import { AgencyService } from '../application/agency.service.js';
+import { AgencyService } from '../services/agency.service.js';
 import { ownAgency } from './own-agency.js';
 
 /**

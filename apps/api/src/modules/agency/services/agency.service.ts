@@ -19,16 +19,22 @@ import {
   AGENCY_TRANSITIONS,
   type AgencyStatusAction,
   statusReason,
-} from '../domain/agency-status.js';
+} from '../models/rules/agency-status.rules.js';
 import {
   DEFAULT_PRIMARY_COLOR,
   DEFAULT_SECONDARY_COLOR,
   LOGO_DIRECTORY,
   logoUrl,
   normaliseColor,
-} from '../domain/branding.js';
-import { type AgencyDetailRow, AgencyRepository } from '../infrastructure/agency.repository.js';
-import { BrandingRepository, type BrandingRow } from '../infrastructure/branding.repository.js';
+} from '../models/rules/branding.rules.js';
+import {
+  type AgencyDetailRow,
+  AgencyRepository,
+} from '../models/repositories/agency.repository.js';
+import {
+  BrandingRepository,
+  type BrandingRow,
+} from '../models/repositories/branding.repository.js';
 
 function toAgency(row: AgencyDetailRow): Agency {
   return {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AGENCY_TRANSITIONS, statusReason } from './agency-status.js';
+import { AGENCY_TRANSITIONS, statusReason } from './agency-status.rules.js';
 
 describe('agency status', () => {
   it('FR-ADM-02 a suspension without a reason is refused', () => {
