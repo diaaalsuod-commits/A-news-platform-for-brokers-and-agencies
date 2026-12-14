@@ -576,6 +576,8 @@ test.describe.serial('project card, full flow', () => {
   test('FR-LOC-03 a description with no Arabic text is shown in English on the Arabic card', async () => {
     await openCard('ar', upcomingId);
     await expect(panel().locator('.reih-card-description')).toContainText(onlyEnglish);
+    // The saved language wins over the address (FR-ACC-06), also in the tests after this one.
+    await prefer({ language: 'en' });
   });
 
   test('BR-08 the units list of a project that is not published, and an address that names none', async () => {
