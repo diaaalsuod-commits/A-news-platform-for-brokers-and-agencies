@@ -46,6 +46,7 @@ test.describe.serial('project card, full flow', () => {
     lat: Number((22.95 + Math.random() * 0.9).toFixed(4)),
   };
   const names = { en: `E2E Flow ${stamp}`, ar: `رحلة ${stamp}` };
+  const onlyEnglish = `Described in English only, ${stamp}`;
   const upcomingName = `E2E Flow Upcoming ${stamp}`;
   const developer = { nameAr: `مطوّر الرحلة ${stamp}`, nameEn: `E2E Flow Developer ${stamp}` };
   const source = `E2E list ${stamp}`;
@@ -188,6 +189,8 @@ test.describe.serial('project card, full flow', () => {
     ({ id: upcomingId } = await publishProject(operator, broker, {
       nameAr: upcomingName,
       nameEn: upcomingName,
+      // No Arabic text: the Arabic card shows this one (FR-LOC-03).
+      descriptionEn: onlyEnglish,
       developer: { id: main.developerId },
       community: { id: main.communityId },
       location: { lng: Number((spot.lng + 0.03).toFixed(4)), lat: spot.lat },
@@ -568,6 +571,11 @@ test.describe.serial('project card, full flow', () => {
     }
     await broker.locator('tbody tr button').first().click();
     await expect(broker.getByRole('article')).toContainText(messages.en.explore.preliminary);
+  });
+
+  test('FR-LOC-03 a description with no Arabic text is shown in English on the Arabic card', async () => {
+    await openCard('ar', upcomingId);
+    await expect(panel().locator('.reih-card-description')).toContainText(onlyEnglish);
   });
 
   test('BR-08 the units list of a project that is not published, and an address that names none', async () => {
