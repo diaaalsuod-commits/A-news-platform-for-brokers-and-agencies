@@ -10,12 +10,12 @@ import {
 } from '@reih/contracts';
 import { AppError } from '../../../shared/http/index.js';
 import { isFutureUaeDate, uaeDate } from '../../../shared/localization/index.js';
-import { canonicalRate, effectiveAtOf, normaliseRate } from '../domain/rates.js';
+import { canonicalRate, effectiveAtOf, normaliseRate } from '../models/rules/rates.rules.js';
 import {
   CurrencyRepository,
   type CurrencyRow,
   type RateRow,
-} from '../infrastructure/currency.repository.js';
+} from '../models/repositories/currency.repository.js';
 
 function toRate(row: RateRow): ExchangeRate {
   return {

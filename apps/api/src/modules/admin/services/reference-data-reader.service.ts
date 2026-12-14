@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { ReferenceItem, ReferenceKind } from '@reih/contracts';
 import type { DatabaseReader } from '../../../shared/database/index.js';
-import { ReferenceDataRepository } from '../infrastructure/reference-data.repository.js';
+import { ReferenceDataRepository } from '../models/repositories/reference-data.repository.js';
 import { toReferenceItem } from './reference-data.service.js';
 
 /**

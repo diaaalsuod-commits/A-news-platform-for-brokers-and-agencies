@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { PlatformSettingsResponse, UpdateSettingsRequest } from '@reih/contracts';
-import { SettingsRepository } from '../infrastructure/settings.repository.js';
-import { SettingsReader } from './settings-reader.js';
+import { SettingsRepository } from '../models/repositories/settings.repository.js';
+import { SettingsReader } from './settings-reader.service.js';
 
 /**
  * FR-ADM-06: the stale-data threshold, the invitation validity and the daily reveal limit. The

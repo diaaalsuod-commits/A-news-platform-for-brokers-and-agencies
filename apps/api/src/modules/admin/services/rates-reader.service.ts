@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { BASE_CURRENCY, type CurrencyListResponse, type PageQuery } from '@reih/contracts';
 import type { DatabaseReader } from '../../../shared/database/index.js';
 import { uaeDate } from '../../../shared/localization/index.js';
-import { canonicalRate } from '../domain/rates.js';
-import { AdminReadRepository } from '../infrastructure/admin-read.repository.js';
-import { CurrencyRepository } from '../infrastructure/currency.repository.js';
+import { canonicalRate } from '../models/rules/rates.rules.js';
+import { AdminReadRepository } from '../models/repositories/admin-read.repository.js';
+import { CurrencyRepository } from '../models/repositories/currency.repository.js';
 
 /** FR-LOC-01: the rate to convert a price with, and the date shown next to it. */
 export interface LatestRate {

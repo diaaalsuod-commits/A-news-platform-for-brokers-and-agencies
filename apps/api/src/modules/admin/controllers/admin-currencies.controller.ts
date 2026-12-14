@@ -18,7 +18,7 @@ import {
   Roles,
   ZodValidationPipe,
 } from '../../../shared/http/index.js';
-import { CurrencyService } from '../application/currency.service.js';
+import { CurrencyService } from '../services/currency.service.js';
 
 const code = new ZodValidationPipe(currencyCodeParamSchema);
 

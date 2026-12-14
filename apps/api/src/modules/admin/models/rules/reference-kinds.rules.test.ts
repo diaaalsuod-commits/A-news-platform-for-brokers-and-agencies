@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSelectable, REFERENCE_KINDS } from './reference-kinds.js';
+import { isSelectable, REFERENCE_KINDS } from './reference-kinds.rules.js';
 
 describe('reference data kinds', () => {
   it('FR-ADM-04 only amenity categories and amenities have an icon', () => {

@@ -1,8 +1,8 @@
 import { asc, eq } from 'drizzle-orm';
-import { recordSeedAudit } from '../../../shared/audit/index.js';
-import { seedId, type SeedDb } from '../../../shared/database/seed-helpers.js';
-import { uaeDate } from '../../../shared/localization/index.js';
-import { effectiveAtOf } from '../domain/rates.js';
+import { recordSeedAudit } from '../../../../shared/audit/index.js';
+import { seedId, type SeedDb } from '../../../../shared/database/seed-helpers.js';
+import { uaeDate } from '../../../../shared/localization/index.js';
+import { effectiveAtOf } from '../rules/rates.rules.js';
 import {
   amenities,
   amenityCategories,
@@ -14,7 +14,7 @@ import {
   settings,
   unitLevels,
   unitTags,
-} from './admin.schema.js';
+} from '../schema/admin.schema.js';
 
 type Lookup = readonly [code: string, nameEn: string, nameAr: string];
 

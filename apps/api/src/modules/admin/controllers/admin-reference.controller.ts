@@ -24,7 +24,7 @@ import {
   updateReferenceRequestSchemas,
 } from '@reih/contracts';
 import { Roles, ZodValidationPipe } from '../../../shared/http/index.js';
-import { ReferenceDataService } from '../application/reference-data.service.js';
+import { ReferenceDataService } from '../services/reference-data.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);
 const kindPipe = new ZodValidationPipe(referenceKindSchema);

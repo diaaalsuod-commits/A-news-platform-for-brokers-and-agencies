@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE, type DatabaseReader } from '../../../shared/database/index.js';
-import { currencies, exchangeRates } from './admin.schema.js';
+import { DATABASE, type DatabaseReader } from '../../../../shared/database/index.js';
+import { currencies, exchangeRates } from '../schema/admin.schema.js';
 
 export interface CurrencyRow {
   id: string;

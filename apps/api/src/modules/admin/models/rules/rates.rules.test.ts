@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isFutureUaeDate } from '../../../shared/localization/index.js';
-import { effectiveAtOf, normaliseRate } from './rates.js';
+import { isFutureUaeDate } from '../../../../shared/localization/index.js';
+import { effectiveAtOf, normaliseRate } from './rates.rules.js';
 
 describe('exchange rates', () => {
   it('FR-ADM-05 a rate applies from 00:00 UAE time of its date', () => {

@@ -36,7 +36,7 @@ import {
   Roles,
   ZodValidationPipe,
 } from '../../../shared/http/index.js';
-import { AgencyOnboardingService } from '../application/agency-onboarding.service.js';
+import { AgencyOnboardingService } from '../services/agency-onboarding.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);
 

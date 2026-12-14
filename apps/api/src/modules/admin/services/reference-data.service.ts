@@ -10,12 +10,12 @@ import type {
 } from '@reih/contracts';
 import { isForeignKeyViolation, isUniqueViolation } from '../../../shared/database/index.js';
 import { AppError } from '../../../shared/http/index.js';
-import { REFERENCE_KINDS } from '../domain/reference-kinds.js';
+import { REFERENCE_KINDS } from '../models/rules/reference-kinds.rules.js';
 import {
   ReferenceDataRepository,
   type ReferenceRow,
   type ReferenceValues,
-} from '../infrastructure/reference-data.repository.js';
+} from '../models/repositories/reference-data.repository.js';
 
 export function toReferenceItem(kind: ReferenceKind, row: ReferenceRow): ReferenceItem {
   return {

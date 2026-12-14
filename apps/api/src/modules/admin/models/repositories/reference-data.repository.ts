@@ -3,8 +3,12 @@ import type { ReferenceKind } from '@reih/contracts';
 import { and, asc, count, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
-import { containsPattern, DATABASE, type DatabaseReader } from '../../../shared/database/index.js';
-import { isSelectable, REFERENCE_KINDS } from '../domain/reference-kinds.js';
+import {
+  containsPattern,
+  DATABASE,
+  type DatabaseReader,
+} from '../../../../shared/database/index.js';
+import { isSelectable, REFERENCE_KINDS } from '../rules/reference-kinds.rules.js';
 import {
   amenities,
   amenityCategories,
@@ -13,7 +17,7 @@ import {
   propertyTypes,
   unitLevels,
   unitTags,
-} from './admin.schema.js';
+} from '../schema/admin.schema.js';
 
 export interface ReferenceRow {
   id: string;

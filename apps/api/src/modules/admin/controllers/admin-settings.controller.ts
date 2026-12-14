@@ -10,7 +10,7 @@ import {
   Roles,
   ZodValidationPipe,
 } from '../../../shared/http/index.js';
-import { SettingsService } from '../application/settings.service.js';
+import { SettingsService } from '../services/settings.service.js';
 
 /** FR-ADM-06, UC-06.6. */
 @Roles('platform_admin')

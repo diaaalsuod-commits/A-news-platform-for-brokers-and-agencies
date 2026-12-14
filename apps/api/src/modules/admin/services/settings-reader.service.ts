@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { DatabaseReader } from '../../../shared/database/index.js';
-import { AdminReadRepository, type SettingsRow } from '../infrastructure/admin-read.repository.js';
+import {
+  AdminReadRepository,
+  type SettingsRow,
+} from '../models/repositories/admin-read.repository.js';
 
 export type PlatformSettings = SettingsRow;
 

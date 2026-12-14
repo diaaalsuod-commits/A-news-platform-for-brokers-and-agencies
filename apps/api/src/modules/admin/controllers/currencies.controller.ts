@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { type CurrencyListResponse, type PageQuery, pageQuerySchema } from '@reih/contracts';
 import { Roles, ZodValidationPipe } from '../../../shared/http/index.js';
-import { RatesReader } from '../application/rates-reader.js';
+import { RatesReader } from '../services/rates-reader.service.js';
 
 @Controller('currencies')
 export class CurrenciesController {
