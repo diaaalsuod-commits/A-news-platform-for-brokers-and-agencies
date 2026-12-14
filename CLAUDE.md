@@ -20,7 +20,11 @@ Never invent requirements. If the SRS is silent or ambiguous, stop and ask me.
 Ask me before adding any other runtime dependency.
 
 ## Repository layout
-apps/api/src/modules/<module>/   api/ application/ domain/ infrastructure/ index.ts <module>.module.ts
+apps/api/src/modules/<module>/   controllers/ services/ models/ README.md index.ts <module>.module.ts
+  controllers/                   *.controller.ts, guards and HTTP helpers (no dto/: shapes are zod in packages/contracts)
+  services/                      *.service.ts, ports.ts; event listeners in services/listeners/
+  models/                        rules/ (*.rules.ts, *.policy.ts), schema/ (*.schema.ts), repositories/ (*.repository.ts),
+                                 seeds/ (*.seed.ts), security/ (identity's password hasher)
 apps/api/src/shared/             database, config, events, queue, files, mail, localization, http, audit
 packages/contracts | packages/ui | packages/i18n | packages/config
 docs/srs.md | docs/design/ | docs/progress.md | docs/decisions.md
@@ -45,13 +49,15 @@ Rules:
 1. A module's public API is ONLY its index.ts. Never import another module's internal files.
 2. Never read or write another module's tables; call its exported service
    (e.g. AgencyService, InvitationService, RatesReader, SettingsReader, SalesContactReader, ProjectReadModel).
-3. Inside a module: api/ (controllers + DTOs, HTTP only) -> application/ (services, transactions)
-   -> domain/ (pure TypeScript rules, no Nest or Drizzle imports) -> infrastructure/ (Drizzle schema, repositories).
+3. Inside a module (MVC folders): controllers/ (HTTP only) -> services/ (use cases, transactions) -> models/.
+   models/rules/ is pure TypeScript: no Nest, no Drizzle, none of the other models/ folders. models/schema/ has the
+   Drizzle tables and models/repositories/ the SQL. A layer never imports the one above it, and of models/ a controller
+   may use only models/rules/.
 4. Cross-module side effects use in-process events on shared/events:
    AgencySuspended, MemberDeactivated, ProjectPublished, ProjectUnpublished.
 5. shared/ is infrastructure only and never imports a module. Localization helpers there are pure functions;
    the latest exchange rate comes from admin's RatesReader.
-6. eslint-plugin-boundaries enforces rules 1 and 5 in CI. A violation fails the build.
+6. eslint-plugin-boundaries enforces rules 1, 3 and 5 in CI. A violation fails the build.
 
 ## Data rules
 - Reference design: docs/design/schema.sql (36 tables). The Drizzle schema must produce the same database.
@@ -94,7 +100,7 @@ SVG logos sanitized; files served by short-lived signed links; no secrets in the
 - Every endpoint: a test for an allowed role, a forbidden role (403), and another agency/owner.
 - Every acceptance criterion and business rule has a test named with its ID,
   e.g. it('FR-CNT-01 no phone number before a reveal').
-- domain/ code: unit tests without a database. Repositories and API: integration tests on Testcontainers.
+- models/rules/ code: unit tests without a database. Repositories and API: integration tests on Testcontainers.
 
 ## How to work in this repo
 1. Read this file and the SRS sections named in the task before writing code.

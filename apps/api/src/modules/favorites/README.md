@@ -1,15 +1,15 @@
 # favorites
 
-**Purpose.** The projects and units a broker keeps in a personal list (SRS 4.9: FR-FAV-01). It is a
-Should requirement, built only after every Must passes (D-01). **Today it holds only its database
+**Purpose.** The projects, units and developers a broker keeps in a personal list (SRS 4.9: FR-FAV-01).
+It is a Should requirement, built only after every Must passes (D-01). **Today it holds only its database
 table**: no endpoint, service or rule yet, so `controllers/`, `services/` and `models/rules/` are empty
 (`.gitkeep`).
 
 ## Tables it owns
 
-| Table       | What a row is                           |
-| ----------- | --------------------------------------- |
-| `favorites` | One project or unit that one user keeps |
+| Table       | What a row is                                      |
+| ----------- | -------------------------------------------------- |
+| `favorites` | One project, unit or developer that one user keeps |
 
 ## Endpoints
 

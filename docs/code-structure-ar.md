@@ -2,7 +2,7 @@
 
 # هيكلية كود REIH
 
-يشرح هذا الملف كيف قُسّم الكود، وأين يوجد كل شيء، وكيف ينتقل الطلب من الشاشة إلى قاعدة البيانات. وهو يصف المستودع كما كان في 13 ديسمبر 2026، أثناء المرحلة السادسة وقبل بناء لوحة المشروع (P6.3).
+يشرح هذا الملف كيف قُسّم الكود، وأين يوجد كل شيء، وكيف ينتقل الطلب من الشاشة إلى قاعدة البيانات. وهو يصف المستودع كما هو في 14 ديسمبر 2026، بعد المرحلة السادسة وبعد ترتيب كل وحدة في الخادم بمجلدات MVC.
 
 المرجع عند أي تعارض: `docs/srs.md` للمتطلبات، و`CLAUDE.md` لقواعد العمل، و`docs/decisions.md` للقرارات.
 
@@ -45,21 +45,21 @@ REIH منصة ويب لوسطاء العقارات في الإمارات. الك
 
 ## 4. الخادم (`apps/api`)
 
-الخادم «modular monolith»: تطبيق واحد يعمل كعملية واحدة، لكنه مقسّم إلى وحدات، ولكل وحدة حدود واضحة.
+الخادم «modular monolith»: تطبيق واحد يعمل كعملية واحدة، لكنه مقسّم إلى وحدات، ولكل وحدة حدود واضحة. وداخل كل وحدة ترتيب MVC: ‏controllers ثم services ثم models.
 
-| المسار            | محتواه                                                           |
-| ----------------- | ---------------------------------------------------------------- |
-| `src/main.ts`     | نقطة البداية: يفحص متغيرات البيئة ثم يشغّل التطبيق               |
-| `src/app.module.ts` | يجمع كل الوحدات                                                |
-| `src/modules/`    | وحدات العمل                                                      |
-| `src/shared/`     | بنية تحتية مشتركة لا تعرف شيئًا عن الوحدات                       |
-| `src/cli/`        | أوامر البيانات الأولية (seed) وأوامر تجهيز اختبارات e2e          |
-| `drizzle/`        | ملفات ترحيل قاعدة البيانات (migrations) بالترتيب                 |
-| `test/`           | اختبارات الـ API والتكامل على قاعدة بيانات حقيقية داخل حاوية     |
+| المسار              | محتواه                                                           |
+| ------------------- | ---------------------------------------------------------------- |
+| `src/main.ts`       | نقطة البداية: يفحص متغيرات البيئة ثم يشغّل التطبيق               |
+| `src/app.module.ts` | يجمع كل الوحدات                                                  |
+| `src/modules/`      | وحدات العمل                                                      |
+| `src/shared/`       | بنية تحتية مشتركة لا تعرف شيئًا عن الوحدات                       |
+| `src/cli/`          | أوامر البيانات الأولية (seed) وأوامر تجهيز اختبارات e2e          |
+| `drizzle/`          | ملفات ترحيل قاعدة البيانات (migrations) بالترتيب                 |
+| `test/`             | اختبارات الـ API والتكامل على قاعدة بيانات حقيقية داخل حاوية     |
 
 ### 4.1 الوحدات
 
-كل جدول تملكه وحدة واحدة، وهي وحدها التي تكتب فيه.
+كل جدول تملكه وحدة واحدة، وهي وحدها التي تكتب فيه. وفي كل وحدة ملف `README.md` يشرح غرضها وجداولها ومساراتها وما تستدعيه من غيرها، ويتتبّع طلبًا واحدًا عبر ملفاتها.
 
 | الوحدة          | مسؤوليتها                                                             | الحالة            |
 | --------------- | --------------------------------------------------------------------- | ----------------- |
@@ -68,33 +68,58 @@ REIH منصة ويب لوسطاء العقارات في الإمارات. الك
 | `admin`         | العملات وأسعار الصرف والإعدادات والقوائم المرجعية                     | مبنية             |
 | `content`       | المطوّرون والمناطق والمشاريع والوحدات السكنية والوسائط وخطط الدفع     | مبنية             |
 | `explore`       | بيانات الخريطة والبحث والفلاتر. لا تملك جداول                         | مبنية             |
-| `project-query` | بطاقة المشروع وقائمة الوحدات وبطاقة الوحدة. لا تملك جداول            | مبنية في الخادم   |
-| `contact`       | إظهار أرقام مسؤول المبيعات وتسجيل كل إظهار                            | مبنية في الخادم   |
+| `project-query` | بطاقة المشروع وقائمة الوحدات وبطاقة الوحدة. لا تملك جداول            | مبنية             |
+| `contact`       | إظهار أرقام مسؤول المبيعات وتسجيل كل إظهار                            | مبنية             |
 | `catalog`       | الكتالوجات وعناصرها ونسخها                                            | مخطط الجداول فقط  |
 | `favorites`     | المفضلة                                                               | مخطط الجداول فقط  |
 
-### 4.2 الطبقات داخل الوحدة
+### 4.2 مجلدات MVC داخل الوحدة
 
-| الطبقة            | دورها                                                                  |
-| ----------------- | ---------------------------------------------------------------------- |
-| `api/`            | المتحكمات (controllers): استقبال طلب HTTP والتحقق منه، دون منطق عمل     |
-| `application/`    | الخدمات: تنفيذ حالة الاستخدام والمعاملات (transactions)                |
-| `domain/`         | قواعد العمل بـ TypeScript خالص، دون NestJS أو Drizzle، فتُختبر بسرعة    |
-| `infrastructure/` | تعريف الجداول بـ Drizzle والمستودعات (repositories) التي تنفّذ SQL      |
-| `index.ts`        | الباب الوحيد للوحدة: ما لا يُصدَّر هنا لا تراه الوحدات الأخرى          |
+| المجلد                 | دوره                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `controllers/`         | المتحكمات: استقبال طلب HTTP والتحقق منه ثم استدعاء الخدمة، دون منطق عمل                  |
+| `services/`            | الخدمات: تنفيذ حالة الاستخدام خطوة خطوة، والمعاملات (transactions)                       |
+| `services/listeners/`  | خدمات تستجيب لأحداث الوحدات الأخرى                                                       |
+| `models/rules/`        | قواعد العمل بـ TypeScript خالص، دون NestJS أو Drizzle، فتُختبر بسرعة ودون قاعدة بيانات   |
+| `models/schema/`       | تعريف الجداول بـ Drizzle                                                                 |
+| `models/repositories/` | المستودعات (repositories): استعلامات SQL على جداول الوحدة                                |
+| `models/seeds/`        | البيانات الأولية لجداول الوحدة                                                           |
+| `models/security/`     | في `identity` فقط: تشفير كلمة المرور بـ Argon2id                                         |
+| `index.ts`             | الباب الوحيد للوحدة: ما لا يُصدَّر هنا لا تراه الوحدات الأخرى                            |
+
+أين الـ View في MVC؟ الخادم يعيد JSON فقط، فالعرض في الواجهة: شاشات React في `packages/ui`.
+
+الاتجاه واحد دائمًا:
+
+</div>
+
+```text
+controllers/  ->  services/  ->  models/repositories/  ->  models/schema/
+      |               |                  |
+      +---------------+------------------+---->  models/rules/
+```
+
+<div dir="rtl">
+
+- لا تستورد طبقةٌ الطبقةَ التي فوقها.
+- يستعمل المتحكم من `models/` مجلد `rules/` فقط، مثل حدود المحاولات. ولا يصل إلى البيانات إلا عبر خدمة.
+- لا يوجد مجلد `dto/`، لأن شكل الطلب والجواب معرّف بمخططات zod في `packages/contracts`.
+
+ولاحقة اسم الملف تدل على دوره: `*.controller.ts` و`*.service.ts` و`*.rules.ts` و`*.policy.ts` و`*.schema.ts` و`*.repository.ts`.
 
 مثال من وحدة `contact`:
 
-- `api/contact.controller.ts` يستقبل `POST /contacts/:id/reveal` ويطبّق حد المحاولات.
-- `application/reveal-contact.service.ts` يجمع المعلومات، ويسجّل الإظهار، ثم يعيد الأرقام.
-- `domain/reveal-policy.ts` يقرر: هل الوكالة نشطة؟ وهل المسؤول متاح لهذا المشروع؟
-- `infrastructure/contact-reveal.repository.ts` يكتب السطر في جدول `contact_reveals`.
+- `controllers/contact.controller.ts` يستقبل `POST /contacts/:contactId/reveal` ويطبّق حد المحاولات.
+- `services/reveal-contact.service.ts` يجمع المعلومات، ويسجّل الإظهار، ثم يعيد الأرقام.
+- `models/rules/reveal.policy.ts` يقرر: هل الوكالة نشطة؟ وهل المسؤول متاح لهذا المشروع؟
+- `models/repositories/contact-reveal.repository.ts` يكتب السطر في جدول `contact_reveals`.
+- `models/schema/contact.schema.ts` يعرّف الجدول.
 
 ### 4.3 كيف تتعامل الوحدات مع بعضها
 
-1. **عبر `index.ts` فقط.** مثلًا تقرأ `explore` المشاريع من `ProjectReadModel` الذي تصدّره `content`، ولا تلمس جداولها.
+1. **عبر `index.ts` فقط.** مثلًا تقرأ `explore` المشاريع من `ProjectReadModel` الذي تصدّره `content`، ولا تلمس جداولها. وهو خدمة قراءة، فملفه في `services/` رغم كلمة Model في اسمه.
 2. **عبر الأحداث** في `shared/events`. مثلًا ينشر إيقاف وكالة الحدث `AgencySuspended`، فتُنهي `identity` جلسات أعضائها.
-3. **عبر المنافذ (ports)** عندما يسبب الاستيراد المباشر دورة. تعلن `identity` و`content` ما تحتاجانه، ويُربط التنفيذ في `identity-ports.module.ts` و`content-ports.module.ts`.
+3. **عبر المنافذ (ports)** عندما يسبب الاستيراد المباشر دورة. تعلن `identity` و`content` ما تحتاجانه في `services/ports.ts`، ويُربط التنفيذ في `identity-ports.module.ts` و`content-ports.module.ts`.
 
 الاستيراد يسير في اتجاه واحد:
 
@@ -111,7 +136,7 @@ identity                ->  (no module)
 
 <div dir="rtl">
 
-هذه الحدود ليست اتفاقًا شفهيًا: يفحصها `eslint-plugin-boundaries` في `apps/api/eslint.config.mjs`، وأي مخالفة توقف البناء في CI.
+هذه الحدود ليست اتفاقًا شفهيًا: يفحص `eslint-plugin-boundaries` حدود الوحدات واتجاه الطبقات معًا في `apps/api/eslint.config.mjs`، وأي مخالفة توقف البناء في CI.
 
 ### 4.4 البنية المشتركة (`src/shared/`)
 
@@ -135,29 +160,89 @@ identity                ->  (no module)
 | `src/screens/`                  | شاشات الحساب والوكالة                                                                     |
 | `src/screens/admin/`            | شاشات مدير المنصة                                                                         |
 | `src/screens/content/`          | شاشات مدخل البيانات: المشاريع والوحدات والوسائط وخطط الدفع                                |
-| `src/screens/explore/`          | الخريطة والبحث والفلاتر، ولوحة المشروع المؤقتة                                            |
+| `src/screens/explore/`          | الخريطة والبحث والفلاتر                                                                   |
+| `src/screens/project/`          | لوحة المشروع وقائمة وحداته وبطاقة الوحدة وإظهار الأرقام                                   |
 | `src/map/`                      | تحميل MapLibre ومصدر الخرائط                                                              |
-| `shell.tsx`                     | إطار الصفحة، وفحص الجلسة والدور (`AuthGate`)، وتبديل اللغة                                |
-| `data-table.tsx`, `dialog.tsx`, `tabs.tsx`, `popover.tsx`, `forms.tsx` | المكوّنات المشتركة                                |
+| `src/shell.tsx`                 | إطار الصفحة، وفحص الجلسة والدور (`AuthGate`)، وتبديل اللغة                                |
+
+والمكوّنات المشتركة في `src/` مباشرة: `data-table.tsx` و`dialog.tsx` و`tabs.tsx` و`popover.tsx` و`forms.tsx`.
 
 نمط متكرر: ملف `*-model.ts` يحوي المنطق الخالص وله اختبارات وحدة، وملف `*.tsx` المقابل يعرضه. مثلًا `explore-model.ts` مع `map-explorer.tsx`.
 
-## 6. رحلة طلب واحد
+## 6. رحلة خمسة طلبات
 
-عندما يحرّك الوسيط الخريطة:
+البداية واحدة في كل الرحلات: ترسل الشاشة الطلب عبر `packages/ui/src/api/client.ts`، ثم يوجّه `Caddyfile` كل ما يبدأ بـ `/api/` إلى الخادم، ثم تعمل الحُرّاس في `apps/api/src/modules/identity/controllers/guards.ts` بالترتيب: الجلسة، ثم رمز CSRF للطلبات التي تغيّر البيانات، ثم الدور. لذلك تبدأ خطوات الخادم أدناه بعد الحُرّاس.
 
-1. تطلب شاشة `map-explorer.tsx` المشاريع عبر TanStack Query و`client.ts`.
-2. يستقبل Caddy الطلب، ويرسل كل ما يبدأ بـ `/api/` إلى الخادم.
-3. تفحص حُرّاس `identity` الجلسة، ثم رمز CSRF للطلبات التي تغيّر البيانات، ثم الدور.
-4. يتحقق `ExploreController` من المعاملات بمخطط zod من `contracts`.
-5. يطلب `ExploreService` البيانات من `ProjectReadModel` في وحدة `content`.
-6. ينفّذ `project-read.repository.ts` استعلام PostGIS على المشاريع المنشورة فقط.
-7. يعود الجواب، فتفحصه الواجهة بالمخطط نفسه، ثم ترسم العلامات.
+مسارات الواجهة أدناه تبدأ من `packages/ui/src/screens/`، ومسارات الخادم تبدأ من `apps/api/src/modules/`.
+
+### 6.1 تسجيل الدخول
+
+`POST /api/v1/auth/login`
+
+1. `login.tsx` يفحص النموذج بمخطط zod ويرسل البريد وكلمة المرور.
+2. المسار معلن `@Public()`، فلا تُطلب جلسة، ويُفحص رمز CSRF فقط.
+3. `identity/controllers/auth.controller.ts` يطبّق حدود المحاولات من `identity/models/rules/rate-limits.rules.ts`، ثم يستدعي الخدمة.
+4. `identity/services/auth.service.ts` يطلب المستخدم من `identity/models/repositories/user.repository.ts`.
+5. `identity/models/rules/login.policy.ts` يقرر هل الحساب مقفل، و`identity/models/security/password-hasher.ts` يفحص كلمة المرور.
+6. إذا كان المستخدم عضوًا في وكالة، تُسأل `agency` عبر المنفذ في `identity/services/ports.ts`: هل الوكالة نشطة؟ وكل رفض له الجواب نفسه، فلا يُعرف السبب.
+7. `identity/services/session.service.ts` ينشئ الجلسة عبر `identity/models/repositories/session.repository.ts`، ولا يُخزَّن من رمزها إلا بصمته (SHA-256).
+8. يضع المتحكم ملف تعريف الارتباط `reih_session`، وتنتقل الشاشة إلى الصفحة الرئيسية للمستخدم.
+
+### 6.2 الخريطة مع فلتر
+
+`GET /api/v1/map/projects`
+
+1. يختار الوسيط فلترًا في `explore/filter-bar.tsx`، فتتغيّر الفلاتر في `explore/map-explorer.tsx`.
+2. `explore/explore-model.ts` يحوّل الفلاتر إلى معاملات في العنوان، وتُرسل مع حدود الخريطة الظاهرة.
+3. `explore/controllers/explore.controller.ts` يتحقق من المعاملات بمخطط zod من `packages/contracts/src/explore.ts`.
+4. إذا كُتب السعر بعملة أخرى، يطلب `explore/services/explore.service.ts` آخر سعر صرف من `admin/services/rates-reader.service.ts`.
+5. `explore/models/rules/criteria.rules.ts` يحوّل السعر إلى الدرهم والمساحة إلى المتر المربع.
+6. تطلب الخدمة المشاريع من `content/services/project-read-model.service.ts`.
+7. `content/models/repositories/project-read.repository.ts` ينفّذ استعلام PostGIS على المشاريع المنشورة فقط.
+8. يعود الجواب بصيغة GeoJSON، فتفحصه الواجهة بالمخطط نفسه، ثم يرسم `explore/explore-map.tsx` العلامات.
+
+### 6.3 فتح بطاقة مشروع
+
+`GET /api/v1/projects/:projectId`
+
+1. يضغط الوسيط علامة في `explore/explore-map.tsx`، فتفتح `explore/map-explorer.tsx` اللوحة `project/project-panel.tsx`.
+2. `project/use-project-card.ts` يطلب البطاقة بلغة المستخدم وعملته ووحدة المساحة.
+3. `project-query/controllers/project-query.controller.ts` يتحقق من الرقم والمعاملات.
+4. `project-query/services/project-query.service.ts` يفتح لقطة قراءة واحدة (`withSnapshot`)، فتعرض البطاقة كلها حالة واحدة من القاعدة.
+5. يقرأ داخلها المشروع ووحداته ووسائطه وخططه من `content/services/project-read-model.service.ts`، ومسؤولي المبيعات دون أرقامهم من `content/services/sales-contact-reader.service.ts`.
+6. ويقرأ الأسماء وسعر الصرف والإعدادات من `admin/services/reference-data-reader.service.ts` و`admin/services/rates-reader.service.ts` و`admin/services/settings-reader.service.ts`.
+7. `project-query/models/rules/display.rules.ts` يجهّز الأسعار والمساحات للعرض، و`project-query/models/rules/order.rules.ts` يرتّب القوائم.
+8. توقّع الخدمة روابط الصور والمستندات بـ `apps/api/src/shared/files/signed-urls.ts`، ثم تعرض اللوحة البطاقة في تبويباتها.
+
+المشروع غير المنشور والمشروع غير الموجود لهما الجواب نفسه: 404.
+
+### 6.4 إظهار أرقام مسؤول المبيعات
+
+`POST /api/v1/contacts/:contactId/reveal`
+
+1. يضغط الوسيط زر الإظهار في `project/seller-section.tsx`، فيرسل `project/use-reveals.ts` الطلب. والضغط المزدوج يرسل طلبًا واحدًا.
+2. `contact/controllers/contact.controller.ts` يطبّق الحد من `contact/models/rules/rate-limits.rules.ts`: عشرون محاولة لكل مستخدم في 15 دقيقة.
+3. `contact/services/reveal-contact.service.ts` يسأل `agency/services/agency.service.ts`: هل الوكالة نشطة؟ ويطلب المسؤول من `content/services/sales-contact-reader.service.ts`.
+4. `contact/models/rules/reveal.policy.ts` يقرر السماح أو الرفض. والرفض لا يكتب سطرًا.
+5. `contact/models/repositories/contact-reveal.repository.ts` يسجّل الإظهار في `contact_reveals` أولًا. فإن تعذّر التسجيل فشل الطلب ولم يخرج أي رقم.
+6. تعود الأرقام إلى الشاشة، وتبقى في ذاكرة المكوّن فقط، فتختفي عند إغلاق البطاقة.
+
+### 6.5 مدخل البيانات ينشر مشروعًا
+
+`POST /api/v1/content/projects/:id/publish`
+
+1. يضغط مدخل البيانات زر النشر في `content/project-status.tsx`.
+2. `content/controllers/projects.controller.ts` يتحقق من الرقم ويستدعي الخدمة.
+3. `content/services/project-publishing.service.ts` يفتح معاملة ويقفل صف المشروع عبر `content/models/repositories/project.repository.ts`.
+4. `content/services/publish-gate.service.ts` يجمع المعلومات، و`content/models/rules/project.rules.ts` يعيد قائمة النواقص.
+5. إن وُجد نقص، يكون الجواب 422 بالرمز `PUBLISH_BLOCKED` مع القائمة ولا يتغيّر شيء. ويعرضها `content/project-status.tsx`، ويحدد `content/publish-blockers.ts` مكان إصلاح كل نقص.
+6. وإلا تصبح حالة المشروع منشورًا، وبعد اكتمال المعاملة يُنشر الحدث `ProjectPublished` عبر `apps/api/src/shared/events/event-bus.ts`. لا أحد يستمع إليه حتى الآن.
+7. `content/project-cache.ts` يحدّث المشروع والقوائم في الشاشة. ومن هذه اللحظة يراه الوسطاء، لأن `ProjectReadModel` يقرأ المنشور فقط.
 
 ## 7. قاعدة البيانات
 
 - PostgreSQL 16 مع PostGIS، والتصميم المرجعي في `docs/design/schema.sql` (36 جدولًا).
-- كل وحدة تعرّف جداولها في ملف `infrastructure/<module>.schema.ts`.
+- كل وحدة تعرّف جداولها في ملف `models/schema/<module>.schema.ts`، ويقرأها `apps/api/drizzle.config.ts` من هذا المجلد فقط.
 - أي تغيير يكون بملف ترحيل جديد في `apps/api/drizzle/`، ولا يُعدَّل ملف طُبِّق من قبل.
 - بعض القواعد محمية داخل القاعدة نفسها في `0002_business_rules.sql`: مجموع خطة الدفع 100%، وسجل الوحدات لا يُعدَّل ولا يُحذف، وكل تغيير في سعر الوحدة أو حالتها يُسجَّل تلقائيًا.
 
@@ -186,11 +271,15 @@ identity                ->  (no module)
 
 | أريد أن…                  | أبدأ من                                                                                      |
 | ------------------------- | -------------------------------------------------------------------------------------------- |
+| أفهم وحدة في الخادم       | `apps/api/src/modules/<module>/README.md`                                                    |
 | أغيّر نصًا في الواجهة     | `packages/i18n/src/messages/ar.json` و`en.json`                                              |
 | أعدّل شاشة                | `packages/ui/src/screens/`                                                                   |
 | أغيّر شكل طلب أو جواب     | `packages/contracts/src/`                                                                    |
-| أعدّل قاعدة عمل           | `apps/api/src/modules/<module>/domain/`                                                      |
-| أعدّل استعلامًا           | `apps/api/src/modules/<module>/infrastructure/`                                              |
+| أعدّل مسارًا أو صلاحيته   | `apps/api/src/modules/<module>/controllers/`                                                 |
+| أعدّل خطوات حالة استخدام  | `apps/api/src/modules/<module>/services/`                                                    |
+| أعدّل قاعدة عمل           | `apps/api/src/modules/<module>/models/rules/`                                                |
+| أعدّل استعلامًا           | `apps/api/src/modules/<module>/models/repositories/`                                         |
+| أعدّل جدولًا              | `apps/api/src/modules/<module>/models/schema/`، ثم `pnpm db:generate`                        |
 | أضيف صفحة جديدة           | شاشة في `packages/ui`، ثم `page.tsx` في التطبيق، ثم رابط في `packages/ui/src/app-config.ts`   |
 | أفهم سبب قرار             | `docs/decisions.md`                                                                          |
 | أعرف ما أُنجز             | `docs/progress.md`                                                                           |
