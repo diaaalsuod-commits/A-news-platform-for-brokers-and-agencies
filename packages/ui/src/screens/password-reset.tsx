@@ -13,11 +13,11 @@ import {
   TextField,
   useFieldErrorText,
   useZodForm,
-} from '../forms';
-import { isFinalLinkRefusal, useLinkToken } from '../link-token';
+} from '../components/forms';
+import { isFinalLinkRefusal, useLinkToken } from '../utils/link-token';
 import { Link } from '../navigation';
-import { PublicFrame } from '../shell';
-import { richTags } from '../text';
+import { PublicFrame } from '../components/shell';
+import { richTags } from '../components/text';
 
 /** FR-ACC-03: asks for a reset link. The answer is the same for every email. */
 export function ForgotPasswordScreen() {

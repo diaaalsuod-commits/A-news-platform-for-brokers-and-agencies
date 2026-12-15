@@ -10,7 +10,12 @@ import {
   PLAN_MILESTONES_MAX,
 } from '@reih/contracts';
 import { z } from 'zod';
-import { fromHundredths, PLAN_TOTAL_HUNDREDTHS, sumHundredths, toHundredths } from '../../decimal';
+import {
+  fromHundredths,
+  PLAN_TOTAL_HUNDREDTHS,
+  sumHundredths,
+  toHundredths,
+} from '../../utils/decimal';
 
 /*
  * The payment plan editor (FR-DAT-07, BR-02): a plan's name and its milestone rows as the form holds

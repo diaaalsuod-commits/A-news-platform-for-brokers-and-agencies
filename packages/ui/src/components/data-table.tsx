@@ -9,7 +9,7 @@ import {
   type SortValue,
   TABLE_PAGE_SIZE,
   tableView,
-} from './table-model';
+} from '../table-model';
 import { Ltr } from './text';
 
 export interface Column<T> {

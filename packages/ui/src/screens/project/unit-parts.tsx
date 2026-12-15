@@ -2,7 +2,7 @@
 
 import type { AreaUnit, DisplayRate, Money, ProjectUnit, UnitStatus } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
-import { richTags } from '../../text';
+import { richTags } from '../../components/text';
 import { Price, RateNote } from './price';
 import { formatAmount } from './project-model';
 

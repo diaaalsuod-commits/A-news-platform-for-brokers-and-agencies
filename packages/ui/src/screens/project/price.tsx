@@ -2,7 +2,7 @@
 
 import type { DisplayRate, Money, MoneyRange } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
-import { richTags } from '../../text';
+import { richTags } from '../../components/text';
 import { useCurrencyLabel } from '../explore/filter-bar';
 import { formatAmount, formatRate, rangeEnds } from './project-model';
 

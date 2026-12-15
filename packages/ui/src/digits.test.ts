@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { asNullableNumber, asOptionalNumber, fieldNumber, latinDigits } from './digits';
+import { asNullableNumber, asOptionalNumber, fieldNumber, latinDigits } from './utils/digits';
 
 // Owner decision of 2026-12-05 (docs/decisions.md): digits in form fields are Latin (0–9) in both
 // languages. Chromium writes a type="number" value in the browser's own digits, so no field may use it.

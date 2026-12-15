@@ -3,7 +3,7 @@
 import type { CardImage } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useRef, useState } from 'react';
-import { Ltr } from '../../text';
+import { Ltr } from '../../components/text';
 import { SignedImage } from './signed-image';
 
 /**

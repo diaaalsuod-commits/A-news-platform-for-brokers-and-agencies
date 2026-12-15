@@ -3,8 +3,8 @@
 import type { ProjectCard } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { Ltr } from '../../text';
-import { MilestoneTiming } from '../milestone-timing';
+import { Ltr } from '../../components/text';
+import { MilestoneTiming } from '../../components/milestone-timing';
 import { formatPercent, handoverText, plansTotal } from './project-model';
 
 /**

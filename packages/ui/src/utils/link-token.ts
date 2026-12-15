@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError } from './api/errors';
+import { ApiError } from '../api/errors';
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 

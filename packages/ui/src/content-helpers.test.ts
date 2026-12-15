@@ -1,8 +1,8 @@
 import { messages } from '@reih/i18n';
 import { describe, expect, it } from 'vitest';
-import { issueField, serverIssueKey } from './form-issues';
-import { formatLanguageList, parseLanguageList } from './language-list';
-import { localName, localText } from './names';
+import { issueField, serverIssueKey } from './utils/form-issues';
+import { formatLanguageList, parseLanguageList } from './utils/language-list';
+import { localName, localText } from './utils/names';
 
 describe('FR-LOC-03 names in the screen language with a fallback', () => {
   const both = { nameAr: 'الواحة', nameEn: 'Oasis' };

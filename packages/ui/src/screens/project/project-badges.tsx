@@ -3,7 +3,7 @@
 import type { ProjectCard, ProjectStage } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { richTags } from '../../text';
+import { richTags } from '../../components/text';
 
 /** Names and sources can be in the other language (FR-LOC-03): each keeps its own direction. */
 const nameTags = { ...richTags, name: (chunks: ReactNode) => <bdi>{chunks}</bdi> };

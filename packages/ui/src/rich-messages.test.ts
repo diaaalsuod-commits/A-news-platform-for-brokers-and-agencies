@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { messages } from '@reih/i18n';
 import { describe, expect, it } from 'vitest';
-import { ltrMarkup } from './text';
+import { ltrMarkup } from './components/text';
 
 // A message with tags (<ltr>, <strong>, …) in either language must be shown with t.rich and the
 // tag functions: t() cannot format it, logs FORMATTING_ERROR and puts the message's key on the

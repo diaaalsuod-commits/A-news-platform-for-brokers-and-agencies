@@ -6,8 +6,8 @@ import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tan
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
-import type { AppKind, AppLinks } from '../app-config';
-import { richTags } from '../text';
+import type { AppKind, AppLinks } from '../utils/app-config';
+import { richTags } from '../components/text';
 import { ApiClient } from './client';
 import { ApiError, errorMessageRef } from './errors';
 import { currentNextValue } from './safe-next';

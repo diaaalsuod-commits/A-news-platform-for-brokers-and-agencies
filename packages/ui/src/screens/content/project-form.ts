@@ -77,7 +77,7 @@ export function projectDetailsRequest(values: ProjectDetailsValues): CreateProje
 }
 
 /** An empty number field clears its value (null), unlike leaving a PATCH field out. */
-export { asNullableNumber } from '../../digits';
+export { asNullableNumber } from '../../utils/digits';
 
 /** The amenities of one category, for the checkbox groups of the Amenities tab. */
 export interface AmenityGroup {

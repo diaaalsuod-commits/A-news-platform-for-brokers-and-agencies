@@ -15,12 +15,12 @@ import {
   useErrorText,
   useLogout,
   useMe,
-} from './api/hooks';
-import { ApiError } from './api/errors';
-import { withLocale } from './api/safe-next';
-import { navItemsFor, servesRole } from './app-config';
-import { localName } from './names';
-import { Link, usePathname } from './navigation';
+} from '../api/hooks';
+import { ApiError } from '../api/errors';
+import { withLocale } from '../api/safe-next';
+import { navItemsFor, servesRole } from '../utils/app-config';
+import { localName } from '../utils/names';
+import { Link, usePathname } from '../navigation';
 import { richTags } from './text';
 
 /** First on every page: a link that skips to the main landmark (NFR-14). */

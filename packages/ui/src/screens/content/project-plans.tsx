@@ -14,8 +14,8 @@ import { useFieldArray, useWatch } from 'react-hook-form';
 import { ApiError } from '../../api/errors';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { ConfirmDialog, Dialog } from '../../dialog';
+import { type Column, DataTable } from '../../components/data-table';
+import { ConfirmDialog, Dialog } from '../../components/dialog';
 import {
   ErrorSummary,
   FieldPair,
@@ -25,11 +25,11 @@ import {
   TextField,
   useFieldErrorText,
   useZodForm,
-} from '../../forms';
-import { serverIssueKey } from '../../form-issues';
-import { Ltr, richTags } from '../../text';
-import { MilestoneTiming } from '../milestone-timing';
-import { DateTime } from '../parts';
+} from '../../components/forms';
+import { serverIssueKey } from '../../utils/form-issues';
+import { Ltr, richTags } from '../../components/text';
+import { MilestoneTiming } from '../../components/milestone-timing';
+import { DateTime } from '../../components/parts';
 import {
   emptyMilestone,
   milestoneLabel,

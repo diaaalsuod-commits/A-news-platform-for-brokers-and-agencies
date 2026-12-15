@@ -15,11 +15,11 @@ import {
   TextField,
   useFieldErrorText,
   useZodForm,
-} from '../forms';
-import { isFinalLinkRefusal, useLinkToken } from '../link-token';
+} from '../components/forms';
+import { isFinalLinkRefusal, useLinkToken } from '../utils/link-token';
 import { Link } from '../navigation';
-import { LoadState, PublicFrame } from '../shell';
-import { richTags } from '../text';
+import { LoadState, PublicFrame } from '../components/shell';
+import { richTags } from '../components/text';
 
 /** FR-ACC-01: the password rule of packages/contracts, typed twice, and the terms accepted. */
 const activationFormSchema = z

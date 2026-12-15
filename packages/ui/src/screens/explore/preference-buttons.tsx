@@ -10,8 +10,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { ME_QUERY_KEY, useApi, useErrorText } from '../../api/hooks';
-import { localName } from '../../names';
-import { Popover } from '../../popover';
+import { localName } from '../../utils/names';
+import { Popover } from '../../components/popover';
 import { useCurrencyLabel } from './filter-bar';
 
 /**

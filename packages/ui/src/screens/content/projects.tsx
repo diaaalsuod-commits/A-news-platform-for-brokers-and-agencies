@@ -19,7 +19,7 @@ import { type FormEvent, useMemo, useState } from 'react';
 import { ApiError } from '../../api/errors';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, usePagedList, useRefreshLists, withQuery } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
+import { type Column, DataTable } from '../../components/data-table';
 import {
   ApiForm,
   CheckboxField,
@@ -31,15 +31,15 @@ import {
   TextField,
   useApiForm,
   useFieldErrorText,
-} from '../../forms';
-import { serverIssueKey } from '../../form-issues';
-import { localName } from '../../names';
+} from '../../components/forms';
+import { serverIssueKey } from '../../utils/form-issues';
+import { localName } from '../../utils/names';
 import { Link, useRouter } from '../../navigation';
-import { AuthGate, LoadState, PageHeader } from '../../shell';
+import { AuthGate, LoadState, PageHeader } from '../../components/shell';
 import { TABLE_PAGE_SIZE } from '../../table-model';
-import { Tabs } from '../../tabs';
-import { Ltr, richTags } from '../../text';
-import { DateTime } from '../parts';
+import { Tabs } from '../../components/tabs';
+import { Ltr, richTags } from '../../components/text';
+import { DateTime } from '../../components/parts';
 import { LocationFields } from './location-fields';
 import { asOptionalNumber, DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { MediaTab } from './project-media';

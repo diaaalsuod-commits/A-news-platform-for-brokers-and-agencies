@@ -10,11 +10,11 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
-import { Dialog } from '../../dialog';
-import { uaeToday } from '../../format';
-import { localName } from '../../names';
-import { Popover } from '../../popover';
-import { richTags } from '../../text';
+import { Dialog } from '../../components/dialog';
+import { uaeToday } from '../../utils/format';
+import { localName } from '../../utils/names';
+import { Popover } from '../../components/popover';
+import { richTags } from '../../components/text';
 import {
   activeCount,
   clearGroup,

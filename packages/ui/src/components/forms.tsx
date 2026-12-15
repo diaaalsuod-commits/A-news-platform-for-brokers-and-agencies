@@ -23,9 +23,9 @@ import {
   useForm,
 } from 'react-hook-form';
 import type { z } from 'zod';
-import { ApiError } from './api/errors';
-import { useErrorText } from './api/hooks';
-import { issueField, serverIssueKey } from './form-issues';
+import { ApiError } from '../api/errors';
+import { useErrorText } from '../api/hooks';
+import { issueField, serverIssueKey } from '../utils/form-issues';
 import { richTags } from './text';
 
 /**

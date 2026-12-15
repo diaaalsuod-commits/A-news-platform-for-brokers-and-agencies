@@ -15,13 +15,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { uaeToday } from '../../format';
-import { ApiForm, TextField, useApiForm, useFieldErrorText } from '../../forms';
-import { AuthGate, LoadState, PageHeader } from '../../shell';
-import { Ltr, richTags } from '../../text';
-import { fieldNumber } from '../../digits';
-import { DateTime } from '../parts';
+import { type Column, DataTable } from '../../components/data-table';
+import { uaeToday } from '../../utils/format';
+import { ApiForm, TextField, useApiForm, useFieldErrorText } from '../../components/forms';
+import { AuthGate, LoadState, PageHeader } from '../../components/shell';
+import { Ltr, richTags } from '../../components/text';
+import { fieldNumber } from '../../utils/digits';
+import { DateTime } from '../../components/parts';
 
 /** FR-ADM-05, FR-ADM-06, FR-LOC-01, UC-06.5, UC-06.6. */
 export function CurrenciesSettingsScreen() {

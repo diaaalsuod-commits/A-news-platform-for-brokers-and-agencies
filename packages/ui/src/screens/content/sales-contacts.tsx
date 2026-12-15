@@ -16,8 +16,8 @@ import { type FormEvent, useState } from 'react';
 import { z } from 'zod';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { Dialog } from '../../dialog';
+import { type Column, DataTable } from '../../components/data-table';
+import { Dialog } from '../../components/dialog';
 import {
   ApiForm,
   CheckboxField,
@@ -26,12 +26,12 @@ import {
   TextField,
   useApiForm,
   useFieldErrorText,
-} from '../../forms';
-import { uaeToday } from '../../format';
-import { formatLanguageList, parseLanguageList } from '../../language-list';
-import { localName } from '../../names';
-import { AuthGate, LoadState, PageHeader } from '../../shell';
-import { Ltr, richTags } from '../../text';
+} from '../../components/forms';
+import { uaeToday } from '../../utils/format';
+import { formatLanguageList, parseLanguageList } from '../../utils/language-list';
+import { localName } from '../../utils/names';
+import { AuthGate, LoadState, PageHeader } from '../../components/shell';
+import { Ltr, richTags } from '../../components/text';
 import { ActiveBadge, DATA_OPERATOR } from './parts';
 
 const PATH = '/content/sales-contacts';

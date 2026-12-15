@@ -13,13 +13,19 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { useApi } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { Dialog, ReasonDialog } from '../../dialog';
-import { ApiForm, SelectField, TextField, useApiForm, useFieldErrorText } from '../../forms';
+import { type Column, DataTable } from '../../components/data-table';
+import { Dialog, ReasonDialog } from '../../components/dialog';
+import {
+  ApiForm,
+  SelectField,
+  TextField,
+  useApiForm,
+  useFieldErrorText,
+} from '../../components/forms';
 import { Link, useRouter } from '../../navigation';
-import { AuthGate, LoadState, PageHeader } from '../../shell';
-import { Ltr, richTags } from '../../text';
-import { DateTime, InvitationsTable } from '../parts';
+import { AuthGate, LoadState, PageHeader } from '../../components/shell';
+import { Ltr, richTags } from '../../components/text';
+import { DateTime, InvitationsTable } from '../../components/parts';
 
 const PLATFORM_ADMIN = ['platform_admin'] as const;
 

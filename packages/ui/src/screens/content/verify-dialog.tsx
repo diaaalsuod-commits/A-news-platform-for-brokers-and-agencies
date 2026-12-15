@@ -4,10 +4,16 @@ import { type Project, projectSchema } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { useApi } from '../../api/hooks';
-import { Dialog } from '../../dialog';
-import { ApiForm, TextAreaField, TextField, useApiForm, useFieldErrorText } from '../../forms';
-import { uaeToday } from '../../format';
-import { localName } from '../../names';
+import { Dialog } from '../../components/dialog';
+import {
+  ApiForm,
+  TextAreaField,
+  TextField,
+  useApiForm,
+  useFieldErrorText,
+} from '../../components/forms';
+import { uaeToday } from '../../utils/format';
+import { localName } from '../../utils/names';
 import { PROJECTS_PATH, useProjectUpdated } from './project-cache';
 import { verifyFormDefaults, verifyFormSchema } from './verify-form';
 

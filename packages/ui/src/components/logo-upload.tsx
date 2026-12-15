@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { type FormEvent, type ReactNode, useId, useRef, useState } from 'react';
 import { useApi, useErrorText } from '../api/hooks';
-import { ConfirmDialog } from '../dialog';
-import { FormMessage } from '../forms';
-import { richTags } from '../text';
+import { ConfirmDialog } from './dialog';
+import { FormMessage } from './forms';
+import { richTags } from './text';
 
 const LOGO_TYPES = ['image/png', 'image/svg+xml'];
 

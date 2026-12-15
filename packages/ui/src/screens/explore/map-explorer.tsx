@@ -9,10 +9,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '../../api/hooks';
-import { localName } from '../../names';
-import { AuthGate, TopbarControls } from '../../shell';
-import { readTab, writeTab } from '../../tab-storage';
-import { ltrMarkup } from '../../text';
+import { localName } from '../../utils/names';
+import { AuthGate, TopbarControls } from '../../components/shell';
+import { readTab, writeTab } from '../../utils/tab-storage';
+import { ltrMarkup } from '../../components/text';
 import {
   ExploreMap,
   type ExploreMapHandle,

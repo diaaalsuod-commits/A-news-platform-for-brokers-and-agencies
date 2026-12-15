@@ -3,7 +3,7 @@
 import { agencyStatusChangeRequestSchema } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { useErrorText } from './api/hooks';
+import { useErrorText } from '../api/hooks';
 import { ApiForm, useApiForm, useFieldErrorText } from './forms';
 
 const FOCUSABLE_PARTS = [

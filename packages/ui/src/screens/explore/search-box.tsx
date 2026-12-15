@@ -10,7 +10,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
-import { localName } from '../../names';
+import { localName } from '../../utils/names';
 import { moveActive } from './explore-model';
 
 export type ProjectSuggestion = SearchResponse['projects'][number];

@@ -1,5 +1,5 @@
 import { verifyProjectRequestSchema } from '@reih/contracts';
-import { uaeToday } from '../../format';
+import { uaeToday } from '../../utils/format';
 
 /**
  * FR-DAT-10: the Verify form is the contract's body (a date, a required source, optional notes)

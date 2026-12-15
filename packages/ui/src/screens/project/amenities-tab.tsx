@@ -3,7 +3,7 @@
 import type { AmenityGroup } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { Ltr } from '../../text';
+import { Ltr } from '../../components/text';
 import { formatAmount } from './project-model';
 
 /** FR-PRJ-04 (reference 06): the project's amenities by category, in groups that open and close. */

@@ -11,8 +11,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { ConfirmDialog, Dialog } from '../../dialog';
+import { type Column, DataTable } from '../../components/data-table';
+import { ConfirmDialog, Dialog } from '../../components/dialog';
 import {
   ApiForm,
   CheckboxField,
@@ -22,11 +22,11 @@ import {
   TextField,
   useApiForm,
   useFieldErrorText,
-} from '../../forms';
-import { localName } from '../../names';
-import { AuthGate, PageHeader } from '../../shell';
-import { Tabs } from '../../tabs';
-import { Ltr, richTags } from '../../text';
+} from '../../components/forms';
+import { localName } from '../../utils/names';
+import { AuthGate, PageHeader } from '../../components/shell';
+import { Tabs } from '../../components/tabs';
+import { Ltr, richTags } from '../../components/text';
 import { LocationFields } from './location-fields';
 import { ActiveBadge, DATA_OPERATOR } from './parts';
 

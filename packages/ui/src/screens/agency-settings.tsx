@@ -16,12 +16,18 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { useApi } from '../api/hooks';
 import { useRefreshLists } from '../api/lists';
-import { ApiForm, SelectField, TextField, useApiForm, useFieldErrorText } from '../forms';
-import { AuthGate, LoadState } from '../shell';
-import { Tabs } from '../tabs';
-import { Ltr, richTags } from '../text';
-import { LogoUpload } from './logo-upload';
-import { AccountsTable, InvitationsTable } from './parts';
+import {
+  ApiForm,
+  SelectField,
+  TextField,
+  useApiForm,
+  useFieldErrorText,
+} from '../components/forms';
+import { AuthGate, LoadState } from '../components/shell';
+import { Tabs } from '../components/tabs';
+import { Ltr, richTags } from '../components/text';
+import { LogoUpload } from '../components/logo-upload';
+import { AccountsTable, InvitationsTable } from '../components/parts';
 
 const BRANDING_PATH = '/agency/branding';
 

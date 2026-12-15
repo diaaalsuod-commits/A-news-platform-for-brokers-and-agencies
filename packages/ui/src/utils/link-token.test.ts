@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from './api/errors';
+import { ApiError } from '../api/errors';
 import { isFinalLinkRefusal, linkTokenStore, type TokenStorage } from './link-token';
 
 const TOKEN = 'A'.repeat(43);

@@ -3,8 +3,8 @@
 import type { CardDocument, ProjectCard } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Dialog } from '../../dialog';
-import { Ltr } from '../../text';
+import { Dialog } from '../../components/dialog';
+import { Ltr } from '../../components/text';
 import { formatBytes } from '../content/media-model';
 import { SignedVideo } from './signed-video';
 import { useSignedFiles } from './use-signed-files';

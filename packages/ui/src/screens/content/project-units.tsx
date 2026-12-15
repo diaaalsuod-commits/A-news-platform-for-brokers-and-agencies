@@ -18,8 +18,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useApi, useErrorText, useMe } from '../../api/hooks';
 import { useFullList, useRefreshLists, withQuery } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { ConfirmDialog, Dialog } from '../../dialog';
+import { type Column, DataTable } from '../../components/data-table';
+import { ConfirmDialog, Dialog } from '../../components/dialog';
 import {
   ApiForm,
   CheckboxField,
@@ -27,12 +27,12 @@ import {
   TextField,
   useApiForm,
   useFieldErrorText,
-} from '../../forms';
-import { groupDecimal } from '../../decimal';
-import { localName } from '../../names';
-import { LoadState } from '../../shell';
-import { Ltr, richTags } from '../../text';
-import { DateTime } from '../parts';
+} from '../../components/forms';
+import { groupDecimal } from '../../utils/decimal';
+import { localName } from '../../utils/names';
+import { LoadState } from '../../components/shell';
+import { Ltr, richTags } from '../../components/text';
+import { DateTime } from '../../components/parts';
 import { amenityCheckable } from './project-form';
 import {
   includeIds,

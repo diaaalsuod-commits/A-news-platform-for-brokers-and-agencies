@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { type FieldValues, type Path, type UseFormReturn, useWatch } from 'react-hook-form';
-import { FieldPair, TextField, useFieldErrorText } from '../../forms';
+import { FieldPair, TextField, useFieldErrorText } from '../../components/forms';
 import { MapPicker } from '../../map/map-picker';
 import { pointFromFields } from '../../map/map-model';
 import { asOptionalNumber } from './parts';

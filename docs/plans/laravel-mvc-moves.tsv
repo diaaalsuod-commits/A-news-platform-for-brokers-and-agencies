@@ -412,3 +412,32 @@ doc	-	docs/plans/laravel-mvc-moves.tsv
 # Commit 16b: the area graph reads bare and dynamic imports
 config	apps/api/tests/unit/architecture/area-graph.test.ts	apps/api/tests/unit/architecture/area-graph.test.ts
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 17: ui components, utils and styles
+move	packages/ui/src/data-table.tsx	packages/ui/src/components/data-table.tsx
+move	packages/ui/src/dialog.tsx	packages/ui/src/components/dialog.tsx
+move	packages/ui/src/forms.tsx	packages/ui/src/components/forms.tsx
+move	packages/ui/src/popover.tsx	packages/ui/src/components/popover.tsx
+move	packages/ui/src/tabs.tsx	packages/ui/src/components/tabs.tsx
+move	packages/ui/src/text.tsx	packages/ui/src/components/text.tsx
+move	packages/ui/src/shell.tsx	packages/ui/src/components/shell.tsx
+move	packages/ui/src/health-panel.tsx	packages/ui/src/components/health-panel.tsx
+move	packages/ui/src/screens/parts.tsx	packages/ui/src/components/parts.tsx
+move	packages/ui/src/screens/logo-upload.tsx	packages/ui/src/components/logo-upload.tsx
+move	packages/ui/src/screens/milestone-timing.tsx	packages/ui/src/components/milestone-timing.tsx
+move	packages/ui/src/decimal.ts	packages/ui/src/utils/decimal.ts
+move	packages/ui/src/digits.ts	packages/ui/src/utils/digits.ts
+move	packages/ui/src/format.ts	packages/ui/src/utils/format.ts
+move	packages/ui/src/form-issues.ts	packages/ui/src/utils/form-issues.ts
+move	packages/ui/src/language-list.ts	packages/ui/src/utils/language-list.ts
+move	packages/ui/src/link-token.ts	packages/ui/src/utils/link-token.ts
+move	packages/ui/src/names.ts	packages/ui/src/utils/names.ts
+move	packages/ui/src/tab-storage.ts	packages/ui/src/utils/tab-storage.ts
+move	packages/ui/src/app-config.ts	packages/ui/src/utils/app-config.ts
+move	packages/ui/src/decimal.test.ts	packages/ui/src/utils/decimal.test.ts
+move	packages/ui/src/format.test.ts	packages/ui/src/utils/format.test.ts
+move	packages/ui/src/link-token.test.ts	packages/ui/src/utils/link-token.test.ts
+move	packages/ui/src/app-config.test.ts	packages/ui/src/utils/app-config.test.ts
+move	packages/ui/src/styles.css	packages/ui/src/styles/styles.css
+move	packages/ui/src/tokens.test.ts	packages/ui/src/styles/tokens.test.ts
+config	-	packages/ui/package.json
+doc	-	docs/plans/laravel-mvc-moves.tsv

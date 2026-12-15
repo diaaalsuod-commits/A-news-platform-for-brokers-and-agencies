@@ -13,8 +13,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { useApi } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { ConfirmDialog, Dialog } from '../../dialog';
+import { type Column, DataTable } from '../../components/data-table';
+import { ConfirmDialog, Dialog } from '../../components/dialog';
 import {
   ApiForm,
   FieldPair,
@@ -23,13 +23,13 @@ import {
   TextField,
   useApiForm,
   useFieldErrorText,
-} from '../../forms';
-import { localName } from '../../names';
+} from '../../components/forms';
+import { localName } from '../../utils/names';
 import { Link, useRouter } from '../../navigation';
-import { AuthGate, LoadState, PageHeader } from '../../shell';
-import { Ltr, richTags } from '../../text';
-import { LogoUpload } from '../logo-upload';
-import { DateTime } from '../parts';
+import { AuthGate, LoadState, PageHeader } from '../../components/shell';
+import { Ltr, richTags } from '../../components/text';
+import { LogoUpload } from '../../components/logo-upload';
+import { DateTime } from '../../components/parts';
 import { DATA_OPERATOR, RecordStatusBadge } from './parts';
 
 const PATH = '/content/developers';

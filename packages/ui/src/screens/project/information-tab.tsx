@@ -3,7 +3,7 @@
 import type { ProjectCard } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
-import { Ltr, richTags } from '../../text';
+import { Ltr, richTags } from '../../components/text';
 import { Price } from './price';
 import { formatAmount, handoverText } from './project-model';
 

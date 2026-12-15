@@ -2,7 +2,7 @@
 
 import type { MilestoneTiming as Timing } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
-import { richTags } from '../text';
+import { richTags } from './text';
 
 /**
  * A payment milestone's timing, with its date, construction share or months after handover: the same

@@ -3,9 +3,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useApp, useAppLinks } from '../api/hooks';
-import { otherApp } from '../app-config';
+import { otherApp } from '../utils/app-config';
 import { Link } from '../navigation';
-import { PublicFrame } from '../shell';
+import { PublicFrame } from '../components/shell';
 
 /**
  * For a user who logged in to the other app: Brokers and Agency Admins work in the Broker Web App,

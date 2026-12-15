@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
-import { trapTarget } from './popover-model';
+import { trapTarget } from '../popover-model';
 
 const FOCUSABLE = [
   'a[href]',

@@ -10,10 +10,16 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useApi } from '../../api/hooks';
 import { useRefreshLists } from '../../api/lists';
-import { ApiForm, SelectField, TextField, useApiForm, useFieldErrorText } from '../../forms';
-import { AuthGate, PageHeader } from '../../shell';
-import { richTags } from '../../text';
-import { AccountsTable, InvitationsTable } from '../parts';
+import {
+  ApiForm,
+  SelectField,
+  TextField,
+  useApiForm,
+  useFieldErrorText,
+} from '../../components/forms';
+import { AuthGate, PageHeader } from '../../components/shell';
+import { richTags } from '../../components/text';
+import { AccountsTable, InvitationsTable } from '../../components/parts';
 
 /** FR-ADM-03, UC-06.3: Data Operators and Platform Admins. */
 export function StaffScreen() {

@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { HealthPanel } from '../health-panel';
-import { AuthGate } from '../shell';
-import { richTags } from '../text';
+import { HealthPanel } from '../components/health-panel';
+import { AuthGate } from '../components/shell';
+import { richTags } from '../components/text';
 
 /** The role's home page. The app's own features come later; for now it greets the user. */
 export function HomeScreen() {

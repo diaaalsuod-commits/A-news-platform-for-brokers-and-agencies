@@ -5,15 +5,15 @@
   "type": "module",
   "exports": {
     "./api": "./src/api/index.ts",
-    "./app-config": "./src/app-config.ts",
+    "./app-config": "./src/utils/app-config.ts",
     "./font": "./src/font.ts",
-    "./health-panel": "./src/health-panel.tsx",
+    "./health-panel": "./src/components/health-panel.tsx",
     "./i18n-request": "./src/i18n-request.ts",
     "./navigation": "./src/navigation.ts",
     "./providers": "./src/api/hooks.tsx",
     "./routing": "./src/routing.ts",
     "./screens": "./src/screens/index.ts",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles/styles.css"
   },
   "scripts": {
     "lint": "eslint .",

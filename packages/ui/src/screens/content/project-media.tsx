@@ -21,8 +21,8 @@ import {
 import { isUploadCancelled } from '../../api/errors';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { ConfirmDialog, Dialog } from '../../dialog';
+import { type Column, DataTable } from '../../components/data-table';
+import { ConfirmDialog, Dialog } from '../../components/dialog';
 import {
   ApiForm,
   applyServerFieldErrors,
@@ -34,8 +34,8 @@ import {
   useApiForm,
   useFieldErrorText,
   useZodForm,
-} from '../../forms';
-import { Ltr, ltrMarkup, richTags } from '../../text';
+} from '../../components/forms';
+import { Ltr, ltrMarkup, richTags } from '../../components/text';
 import {
   checkMediaFile,
   formatBytes,

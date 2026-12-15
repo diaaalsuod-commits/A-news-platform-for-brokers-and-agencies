@@ -2,8 +2,8 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
-import { LoadState } from '../../shell';
-import { Ltr, richTags } from '../../text';
+import { LoadState } from '../../components/shell';
+import { Ltr, richTags } from '../../components/text';
 import type { DisplayPrefs } from '../explore/explore-model';
 import { StageBadges } from './project-badges';
 import { formatAmount } from './project-model';

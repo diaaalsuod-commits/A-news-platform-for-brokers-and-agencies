@@ -31,9 +31,9 @@ import {
   TextField,
   useFieldErrorText,
   useZodForm,
-} from '../forms';
-import { AuthGate, LoadState } from '../shell';
-import { richTags } from '../text';
+} from '../components/forms';
+import { AuthGate, LoadState } from '../components/shell';
+import { richTags } from '../components/text';
 
 /** FR-ACC-05, FR-ACC-06, FR-ACC-03: the caller's own account. */
 export function ProfileScreen() {

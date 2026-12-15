@@ -12,8 +12,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
-import { type Column, DataTable } from '../../data-table';
-import { ConfirmDialog, Dialog } from '../../dialog';
+import { type Column, DataTable } from '../../components/data-table';
+import { ConfirmDialog, Dialog } from '../../components/dialog';
 import {
   ApiForm,
   CheckboxField,
@@ -21,11 +21,11 @@ import {
   TextField,
   useApiForm,
   useFieldErrorText,
-} from '../../forms';
-import { asOptionalNumber } from '../../digits';
-import { AuthGate, PageHeader } from '../../shell';
-import { Tabs } from '../../tabs';
-import { Ltr } from '../../text';
+} from '../../components/forms';
+import { asOptionalNumber } from '../../utils/digits';
+import { AuthGate, PageHeader } from '../../components/shell';
+import { Tabs } from '../../components/tabs';
+import { Ltr } from '../../components/text';
 
 /** The fields a kind has, read from its request schema in packages/contracts. */
 function fieldsOf(kind: ReferenceKind) {

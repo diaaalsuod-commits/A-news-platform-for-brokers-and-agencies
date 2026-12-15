@@ -13,9 +13,9 @@ import {
   useState,
 } from 'react';
 import { Link } from '../../navigation';
-import { LoadState } from '../../shell';
-import { Tabs } from '../../tabs';
-import { Ltr, richTags } from '../../text';
+import { LoadState } from '../../components/shell';
+import { Tabs } from '../../components/tabs';
+import { Ltr, richTags } from '../../components/text';
 import { compactAed, type DisplayPrefs } from '../explore/explore-model';
 import { AmenitiesTab } from './amenities-tab';
 import { DocumentsTab } from './documents-tab';

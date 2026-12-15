@@ -4,10 +4,10 @@ import { type Project, type PublishBlocker, projectSchema } from '@reih/contract
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
-import { ConfirmDialog, Dialog } from '../../dialog';
-import { localName } from '../../names';
+import { ConfirmDialog, Dialog } from '../../components/dialog';
+import { localName } from '../../utils/names';
 import { Link } from '../../navigation';
-import { richTags } from '../../text';
+import { richTags } from '../../components/text';
 import { PROJECTS_PATH, useProjectUpdated } from './project-cache';
 import { projectTabHref } from './project-tabs';
 import { PUBLISH_BLOCKER_FIX, publishBlockersOf } from './publish-blockers';
