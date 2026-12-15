@@ -22,6 +22,22 @@ const PORT_BINDINGS = ['identity-ports.module.ts', 'content-ports.module.ts'];
 
 const areaName = (name: string): string => AREA_OF_MODULE[name] ?? name;
 
+/**
+ * The areas whose Nest module file in src/providers counts as part of the area. The other files
+ * there wire infrastructure (config, database, mail, ...), which belongs to no area.
+ */
+const AREAS = new Set([
+  'auth',
+  'admin',
+  'agency',
+  'content',
+  'explore',
+  'projects',
+  'contacts',
+  'catalog',
+  'favorites',
+]);
+
 function filesUnder(directory: string): string[] {
   if (!existsSync(directory)) return [];
   return readdirSync(directory).flatMap((name) => {
@@ -41,7 +57,8 @@ function areaOf(file: string): string | null {
     return basename(file, '.seeder.ts');
   }
   if (top === 'providers' && parts.length === 2 && !PORT_BINDINGS.includes(basename(file))) {
-    return areaName(basename(file, '.module.ts'));
+    const area = areaName(basename(file, '.module.ts'));
+    return AREAS.has(area) ? area : null;
   }
   return null;
 }

@@ -12,8 +12,9 @@ import { FavoritesModule } from './modules/favorites/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { ProjectQueryModule } from './modules/project-query/index.js';
 import { AuditModule } from './shared/audit/index.js';
-import { ConfigModule, ENV, type Env } from './shared/config/index.js';
-import { EventsModule } from './shared/events/index.js';
+import { ConfigModule } from './providers/config.module.js';
+import { ENV, type Env } from './config/index.js';
+import { EventsModule } from './providers/events.module.js';
 import type { DestinationStream } from 'pino';
 import {
   buildPinoHttpOptions,

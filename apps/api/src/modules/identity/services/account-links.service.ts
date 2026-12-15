@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { LangCode, UserRole } from '@reih/contracts';
-import { ENV, type Env } from '../../../shared/config/index.js';
+import { ENV, type Env } from '../../../config/index.js';
 import { isAgencyRole } from '../models/rules/roles.rules.js';
 
 /**

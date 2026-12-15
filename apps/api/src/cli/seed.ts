@@ -1,4 +1,4 @@
-import { EnvValidationError, parseEnv } from '../shared/config/index.js';
+import { EnvValidationError, parseEnv } from '../config/index.js';
 import { SeedRefused } from '../shared/database/seed-helpers.js';
 import { runSeedCommand, type SeedCommand, seedCommands } from './seed-commands.js';
 

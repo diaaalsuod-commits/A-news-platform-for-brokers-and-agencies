@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ENV, type Env } from '../config/index.js';
+import { ENV, type Env } from '../../config/index.js';
 import { CatalogPdfQueue } from './catalog-pdf.queue.js';
 
 @Module({

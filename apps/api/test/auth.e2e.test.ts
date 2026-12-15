@@ -6,7 +6,7 @@ import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { AgencyService } from '../src/modules/agency/index.js';
 import { Roles } from '../src/shared/http/index.js';
-import { AgencySuspended, EventBus, MemberDeactivated } from '../src/shared/events/index.js';
+import { AgencySuspended, EventBus, MemberDeactivated } from '../src/events/index.js';
 import { CSRF_COOKIE, PASSWORD, SESSION_COOKIE, useIdentityApp } from './support/identity-app.js';
 
 /** Test-only routes with each kind of role check. Registered here, never in AppModule. */

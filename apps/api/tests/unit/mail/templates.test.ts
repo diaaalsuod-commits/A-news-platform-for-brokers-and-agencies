@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderMail } from './templates.js';
+import { renderMail } from '../../../src/mail/templates.js';
 
 const LINK = 'https://app.localhost/activate?token=abc&next=1';
 

@@ -2,11 +2,11 @@ import { Writable } from 'node:stream';
 import type { Transporter } from 'nodemailer';
 import pino from 'pino';
 import { describe, expect, it } from 'vitest';
-import { parseEnv } from '../config/index.js';
-import { buildPinoHttpOptions } from '../http/index.js';
-import { serializeError } from '../http/log-safety.js';
-import { MailDeliveryError } from './mail-delivery-error.js';
-import { MailService } from './mail.service.js';
+import { parseEnv } from '../../../src/config/index.js';
+import { buildPinoHttpOptions } from '../../../src/shared/http/index.js';
+import { serializeError } from '../../../src/shared/http/log-safety.js';
+import { MailDeliveryError } from '../../../src/mail/mail-delivery-error.js';
+import { MailService } from '../../../src/mail/mail.service.js';
 
 const RECIPIENT = 'invitee.person@agency.example';
 

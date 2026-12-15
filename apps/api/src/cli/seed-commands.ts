@@ -20,7 +20,7 @@ import {
   seedDemoAgencyUsers,
   setSeededUserPassword,
 } from '../modules/identity/index.js';
-import type { Env } from '../shared/config/index.js';
+import type { Env } from '../config/index.js';
 import type { SeedDb } from '../shared/database/seed-helpers.js';
 import { FileStorage } from '../shared/files/index.js';
 import { SeedRefused } from '../shared/database/seed-helpers.js';

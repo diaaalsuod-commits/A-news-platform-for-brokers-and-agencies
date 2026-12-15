@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import { type ChangePasswordRequest, linkTokenSchema } from '@reih/contracts';
 import { AppError, type ErrorCode, type RequestUser } from '../../../shared/http/index.js';
-import { MailService } from '../../../shared/mail/index.js';
+import { MailService } from '../../../mail/index.js';
 import {
   RESET_LINK_MINUTES,
   resetLinkExpiresAt,

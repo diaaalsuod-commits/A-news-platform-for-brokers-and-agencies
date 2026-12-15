@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Env } from '../config/index.js';
+import type { Env } from '../../config/index.js';
 import { downloadHeaders, SignedUrls } from './signed-urls.js';
 
 const KEY = 'media/images/plan one.png';

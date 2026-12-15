@@ -1,9 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import {
-  AgencySuspended,
-  MemberDeactivated,
-  OnDomainEvent,
-} from '../../../../shared/events/index.js';
+import { AgencySuspended, MemberDeactivated, OnDomainEvent } from '../../../../events/index.js';
 import { SessionService } from '../session.service.js';
 
 /** Ends the affected sessions at once (FR-ADM-02, FR-AGY-04, BR-13). */

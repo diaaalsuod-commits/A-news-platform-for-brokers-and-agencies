@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { DatabaseModule } from '../../shared/database/index.js';
 import { FilesModule } from '../../shared/files/index.js';
-import { MailModule } from '../../shared/mail/index.js';
+import { MailModule } from '../../providers/mail.module.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { AuthGuard, CsrfGuard, RolesGuard } from './controllers/guards.js';
 import { MeController } from './controllers/me.controller.js';

@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { extname } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
-import { ENV, type Env } from '../config/index.js';
+import { ENV, type Env } from '../../config/index.js';
 import { fileKinds } from './file-types.js';
 
 /**

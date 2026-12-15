@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import pino from 'pino';
 import type { Options } from 'pino-http';
-import type { Env } from '../config/index.js';
+import type { Env } from '../../config/index.js';
 import {
   isRedactedQueryKey,
   REDACTED,

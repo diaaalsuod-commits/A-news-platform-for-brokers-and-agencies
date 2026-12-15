@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import nodemailer from 'nodemailer';
 import { ENV, type Env } from '../config/index.js';
-import { MAIL_TRANSPORT, MailService } from './mail.service.js';
+import { MAIL_TRANSPORT, MailService } from '../mail/mail.service.js';
 
 const IMPLICIT_TLS_PORT = 465;
 

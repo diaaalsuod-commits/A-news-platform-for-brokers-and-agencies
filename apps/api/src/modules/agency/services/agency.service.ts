@@ -12,7 +12,7 @@ import {
   type UpdateBrandingRequest,
 } from '@reih/contracts';
 import { isUniqueViolation } from '../../../shared/database/index.js';
-import { AgencySuspended, EventBus } from '../../../shared/events/index.js';
+import { AgencySuspended, EventBus } from '../../../events/index.js';
 import { type FileDownload, FileStorage } from '../../../shared/files/index.js';
 import { AppError } from '../../../shared/http/index.js';
 import {

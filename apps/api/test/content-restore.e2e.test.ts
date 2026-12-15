@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ProjectReadModel } from '../src/modules/content/index.js';
-import { ProjectPublished, ProjectUnpublished } from '../src/shared/events/index.js';
+import { ProjectPublished, ProjectUnpublished } from '../src/events/index.js';
 import { uaeDate, uaeDayStart } from '../src/shared/localization/index.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';

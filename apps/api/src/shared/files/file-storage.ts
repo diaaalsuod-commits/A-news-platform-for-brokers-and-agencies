@@ -5,7 +5,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { type Readable, Transform, type TransformCallback } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { ENV, type Env } from '../config/index.js';
+import { ENV, type Env } from '../../config/index.js';
 import { AppError } from '../http/app-error.js';
 import type { ByteRange } from './byte-range.js';
 import { detectBinaryKind, type FileKind, fileKinds, HEAD_BYTES } from './file-types.js';

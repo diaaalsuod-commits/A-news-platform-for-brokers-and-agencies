@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EnvValidationError, parseEnv } from './env.schema.js';
+import { EnvValidationError, parseEnv } from '../../../src/config/env.schema.js';
 
 const valid = {
   NODE_ENV: 'test',

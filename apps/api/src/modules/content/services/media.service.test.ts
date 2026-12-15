@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import type { MediaUploadFields } from '@reih/contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Env } from '../../../shared/config/index.js';
+import type { Env } from '../../../config/index.js';
 import { FileStorage } from '../../../shared/files/index.js';
 import type { MediaRepository } from '../models/repositories/media.repository.js';
 import type {

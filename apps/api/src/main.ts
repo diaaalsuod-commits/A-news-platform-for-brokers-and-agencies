@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
 import { configureApp } from './app.setup.js';
-import { EnvValidationError, parseEnv } from './shared/config/index.js';
+import { EnvValidationError, parseEnv } from './config/index.js';
 
 async function bootstrap(): Promise<void> {
   // Validate first, so a bad environment stops the process before anything connects.

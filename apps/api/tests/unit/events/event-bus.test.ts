@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   AgencySuspended,
   EventBus,
-  EventsModule,
   MemberDeactivated,
   OnDomainEvent,
   ProjectPublished,
   ProjectUnpublished,
-} from './index.js';
+} from '../../../src/events/index.js';
+import { EventsModule } from '../../../src/providers/events.module.js';
 
 @Injectable()
 class Subscriber {

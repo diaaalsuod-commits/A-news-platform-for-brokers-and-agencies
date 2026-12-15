@@ -6,7 +6,7 @@ import { join, relative, sep } from 'node:path';
 import type { Request } from 'express';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import type { Env } from '../config/index.js';
+import type { Env } from '../../config/index.js';
 import { FileStorage } from '../files/file-storage.js';
 import { readFileWithFields, readSingleFile } from './multipart.js';
 

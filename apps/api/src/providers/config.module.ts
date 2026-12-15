@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
-import { parseEnv } from './env.schema.js';
-import { ENV } from './env.token.js';
+import { parseEnv } from '../config/env.schema.js';
+import { ENV } from '../config/env.token.js';
 
 @Global()
 @Module({

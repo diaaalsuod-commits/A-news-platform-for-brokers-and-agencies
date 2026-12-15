@@ -39,3 +39,26 @@ pathfix	apps/api/test/schema.integration.test.ts	apps/api/test/schema.integratio
 pathfix	apps/api/test/seeds.integration.test.ts	apps/api/test/seeds.integration.test.ts
 pathfix	apps/api/test/support/identity-app.ts	apps/api/test/support/identity-app.ts
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 4: config, events, mail
+move	apps/api/src/shared/config/env.schema.ts	apps/api/src/config/env.schema.ts
+move	apps/api/src/shared/config/env.token.ts	apps/api/src/config/env.token.ts
+move	apps/api/src/shared/config/index.ts	apps/api/src/config/index.ts
+move	apps/api/src/shared/config/config.module.ts	apps/api/src/providers/config.module.ts
+move	apps/api/src/shared/config/env.schema.test.ts	apps/api/tests/unit/config/env.schema.test.ts
+move	apps/api/src/shared/events/domain-events.ts	apps/api/src/events/domain-events.ts
+move	apps/api/src/shared/events/event-bus.ts	apps/api/src/events/event-bus.ts
+move	apps/api/src/shared/events/index.ts	apps/api/src/events/index.ts
+move	apps/api/src/shared/events/events.module.ts	apps/api/src/providers/events.module.ts
+move	apps/api/src/shared/events/event-bus.test.ts	apps/api/tests/unit/events/event-bus.test.ts
+move	apps/api/src/shared/mail/mail.service.ts	apps/api/src/mail/mail.service.ts
+move	apps/api/src/shared/mail/templates.ts	apps/api/src/mail/templates.ts
+move	apps/api/src/shared/mail/mail-delivery-error.ts	apps/api/src/mail/mail-delivery-error.ts
+move	apps/api/src/shared/mail/index.ts	apps/api/src/mail/index.ts
+move	apps/api/src/shared/mail/mail.module.ts	apps/api/src/providers/mail.module.ts
+move	apps/api/src/shared/mail/mail.service.test.ts	apps/api/tests/unit/mail/mail.service.test.ts
+move	apps/api/src/shared/mail/templates.test.ts	apps/api/tests/unit/mail/templates.test.ts
+barrel	apps/api/src/shared/config/index.ts	apps/api/src/config/index.ts
+barrel	apps/api/src/shared/events/index.ts	apps/api/src/events/index.ts
+barrel	apps/api/src/shared/mail/index.ts	apps/api/src/mail/index.ts
+doc	-	docs/plans/laravel-mvc-moves.tsv
+config	apps/api/tests/unit/architecture/area-graph.test.ts	apps/api/tests/unit/architecture/area-graph.test.ts

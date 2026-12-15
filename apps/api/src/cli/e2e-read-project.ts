@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { EnvValidationError, parseEnv } from '../shared/config/env.schema.js';
+import { EnvValidationError, parseEnv } from '../config/env.schema.js';
 import { SeedRefused } from '../shared/database/seed-helpers.js';
 import { assertE2eAllowed } from './e2e-guards.js';
 import { formatReadProjectLine, parseProjectIdArg, readPublishedProject } from './e2e-read.js';

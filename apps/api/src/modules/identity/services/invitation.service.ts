@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { LangCode, UserRole } from '@reih/contracts';
 import { isUniqueViolation } from '../../../shared/database/index.js';
 import { AppError } from '../../../shared/http/index.js';
-import { MailService } from '../../../shared/mail/index.js';
+import { MailService } from '../../../mail/index.js';
 import {
   type Inviter,
   invitationExpiresAt,
