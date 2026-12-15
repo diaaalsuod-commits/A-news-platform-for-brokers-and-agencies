@@ -19,9 +19,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { z } from 'zod';
-import { ApiError } from '../api/errors';
-import { ME_QUERY_KEY, rememberLocale, useApi, useErrorText } from '../api/hooks';
-import { withLocale } from '../api/safe-next';
+import { ApiError } from '../../api/errors';
+import { ME_QUERY_KEY, rememberLocale, useApi, useErrorText } from '../../api/hooks';
+import { withLocale } from '../../api/safe-next';
 import {
   applyServerFieldErrors,
   ErrorSummary,
@@ -31,9 +31,9 @@ import {
   TextField,
   useFieldErrorText,
   useZodForm,
-} from '../components/forms';
-import { AuthGate, LoadState } from '../components/shell';
-import { richTags } from '../components/text';
+} from '../../components/forms';
+import { AuthGate, LoadState } from '../../components/shell';
+import { richTags } from '../../components/text';
 
 /** FR-ACC-05, FR-ACC-06, FR-ACC-03: the caller's own account. */
 export function ProfileScreen() {

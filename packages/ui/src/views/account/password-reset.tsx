@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { z } from 'zod';
-import { useApi, useErrorText } from '../api/hooks';
+import { useApi, useErrorText } from '../../api/hooks';
 import {
   ErrorSummary,
   FormMessage,
@@ -13,11 +13,11 @@ import {
   TextField,
   useFieldErrorText,
   useZodForm,
-} from '../components/forms';
-import { isFinalLinkRefusal, useLinkToken } from '../utils/link-token';
-import { Link } from '../navigation';
-import { PublicFrame } from '../components/shell';
-import { richTags } from '../components/text';
+} from '../../components/forms';
+import { isFinalLinkRefusal, useLinkToken } from '../../utils/link-token';
+import { Link } from '../../navigation';
+import { PublicFrame } from '../../components/shell';
+import { richTags } from '../../components/text';
 
 /** FR-ACC-03: asks for a reset link. The answer is the same for every email. */
 export function ForgotPasswordScreen() {

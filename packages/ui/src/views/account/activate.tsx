@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
-import { useApi, useErrorText } from '../api/hooks';
+import { useApi, useErrorText } from '../../api/hooks';
 import {
   CheckboxField,
   ErrorSummary,
@@ -15,11 +15,11 @@ import {
   TextField,
   useFieldErrorText,
   useZodForm,
-} from '../components/forms';
-import { isFinalLinkRefusal, useLinkToken } from '../utils/link-token';
-import { Link } from '../navigation';
-import { LoadState, PublicFrame } from '../components/shell';
-import { richTags } from '../components/text';
+} from '../../components/forms';
+import { isFinalLinkRefusal, useLinkToken } from '../../utils/link-token';
+import { Link } from '../../navigation';
+import { LoadState, PublicFrame } from '../../components/shell';
+import { richTags } from '../../components/text';
 
 /** FR-ACC-01: the password rule of packages/contracts, typed twice, and the terms accepted. */
 const activationFormSchema = z

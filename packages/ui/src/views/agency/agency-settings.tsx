@@ -14,20 +14,20 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
-import { useApi } from '../api/hooks';
-import { useRefreshLists } from '../api/lists';
+import { useApi } from '../../api/hooks';
+import { useRefreshLists } from '../../api/lists';
 import {
   ApiForm,
   SelectField,
   TextField,
   useApiForm,
   useFieldErrorText,
-} from '../components/forms';
-import { AuthGate, LoadState } from '../components/shell';
-import { Tabs } from '../components/tabs';
-import { Ltr, richTags } from '../components/text';
-import { LogoUpload } from '../components/logo-upload';
-import { AccountsTable, InvitationsTable } from '../components/parts';
+} from '../../components/forms';
+import { AuthGate, LoadState } from '../../components/shell';
+import { Tabs } from '../../components/tabs';
+import { Ltr, richTags } from '../../components/text';
+import { LogoUpload } from '../../components/logo-upload';
+import { AccountsTable, InvitationsTable } from '../../components/parts';
 
 const BRANDING_PATH = '/agency/branding';
 

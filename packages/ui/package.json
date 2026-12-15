@@ -12,7 +12,7 @@
     "./navigation": "./src/navigation.ts",
     "./providers": "./src/api/hooks.tsx",
     "./routing": "./src/routing.ts",
-    "./screens": "./src/screens/index.ts",
+    "./screens": "./src/views/index.ts",
     "./styles.css": "./src/styles/styles.css"
   },
   "scripts": {

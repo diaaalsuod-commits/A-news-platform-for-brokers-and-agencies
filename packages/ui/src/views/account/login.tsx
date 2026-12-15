@@ -14,9 +14,9 @@ import {
   useErrorText,
   useLogout,
   useOptionalMe,
-} from '../api/hooks';
-import { safeNextPath, withLocale } from '../api/safe-next';
-import { homePath, servesRole } from '../utils/app-config';
+} from '../../api/hooks';
+import { safeNextPath, withLocale } from '../../api/safe-next';
+import { homePath, servesRole } from '../../utils/app-config';
 import {
   applyServerFieldErrors,
   ErrorSummary,
@@ -25,9 +25,9 @@ import {
   TextField,
   useFieldErrorText,
   useZodForm,
-} from '../components/forms';
-import { Link } from '../navigation';
-import { PublicFrame } from '../components/shell';
+} from '../../components/forms';
+import { Link } from '../../navigation';
+import { PublicFrame } from '../../components/shell';
 
 export interface LoginScreenProps {
   /** ?next=: checked by safeNextPath, otherwise the role's home. */
