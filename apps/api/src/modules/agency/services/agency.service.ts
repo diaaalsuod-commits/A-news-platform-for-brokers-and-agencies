@@ -14,7 +14,7 @@ import {
 import { isUniqueViolation } from '../../../support/database/index.js';
 import { AgencySuspended, EventBus } from '../../../events/index.js';
 import { type FileDownload, FileStorage } from '../../../support/files/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import {
   AGENCY_TRANSITIONS,
   type AgencyStatusAction,

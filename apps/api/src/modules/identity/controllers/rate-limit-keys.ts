@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Request } from 'express';
-import type { RequestWithUser } from '../../../shared/http/index.js';
+import type { RequestWithUser } from '../../../support/http/index.js';
 
 /**
  * Keys for @RateLimit. Counted before validation, so each normalises the raw value the same way the

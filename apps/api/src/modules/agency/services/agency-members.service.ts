@@ -11,7 +11,7 @@ import type {
   PageQuery,
 } from '@reih/contracts';
 import { InvitationService, type Inviter, UserDirectory } from '../../identity/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 
 /**
  * FR-AGY-02 to FR-AGY-04, UC-04.2 to UC-04.7: the Agency Admin's team. Users and invitations are

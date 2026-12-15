@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rateLimitsOf } from '../../../shared/http/index.js';
+import { rateLimitsOf } from '../../../middleware/rate-limit.js';
 import { IDENTITY_RATE_LIMITS } from '../models/rules/rate-limits.rules.js';
 import { AuthController } from './auth.controller.js';
 import { MeController } from './me.controller.js';

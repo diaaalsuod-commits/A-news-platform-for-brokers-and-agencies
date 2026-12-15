@@ -7,7 +7,7 @@ import {
   safeErrorMessage,
   serializeError,
   withSafeMessage,
-} from './log-safety.js';
+} from '../../../../src/support/http/log-safety.js';
 
 const PHONE = '+971501234567';
 const WHATSAPP = '+971509876543';

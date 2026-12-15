@@ -15,7 +15,7 @@ import {
   isForeignKeyViolation,
   isUniqueViolation,
 } from '../../../support/database/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { ReferenceDataReader } from '../../admin/index.js';
 import { parseFloor } from '../models/rules/floor.rules.js';
 import { isLicensed } from '../models/rules/project.rules.js';

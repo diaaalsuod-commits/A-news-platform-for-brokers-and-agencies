@@ -6,7 +6,7 @@ import {
   type UpdateProfileRequest,
 } from '@reih/contracts';
 import { type FileDownload, FileStorage } from '../../../support/files/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { UserRepository } from '../models/repositories/user.repository.js';
 import { CurrencyPolicyPort } from './ports.js';
 

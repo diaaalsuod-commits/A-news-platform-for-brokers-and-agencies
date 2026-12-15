@@ -28,7 +28,8 @@ import {
   updateDeveloperRequestSchema,
 } from '@reih/contracts';
 import type { Request, Response } from 'express';
-import { readSingleFile, Roles, ZodValidationPipe } from '../../../shared/http/index.js';
+import { readSingleFile, ZodValidationPipe } from '../../../support/http/index.js';
+import { Roles } from '../../../middleware/roles.decorator.js';
 import { DeveloperService } from '../services/developer.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);

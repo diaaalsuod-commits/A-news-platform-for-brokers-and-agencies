@@ -1,5 +1,5 @@
 import { asc, eq } from 'drizzle-orm';
-import { recordSeedAudit } from '../../../../shared/audit/index.js';
+import { recordSeedAudit } from '../../../../database/seeders/audit.seeder.js';
 import { seedId, type SeedDb } from '../../../../database/seeders/seed-helpers.js';
 import { uaeDate } from '../../../../support/localization/index.js';
 import { effectiveAtOf } from '../rules/rates.rules.js';

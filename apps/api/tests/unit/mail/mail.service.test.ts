@@ -3,8 +3,8 @@ import type { Transporter } from 'nodemailer';
 import pino from 'pino';
 import { describe, expect, it } from 'vitest';
 import { parseEnv } from '../../../src/config/index.js';
-import { buildPinoHttpOptions } from '../../../src/shared/http/index.js';
-import { serializeError } from '../../../src/shared/http/log-safety.js';
+import { buildPinoHttpOptions } from '../../../src/support/http/index.js';
+import { serializeError } from '../../../src/support/http/log-safety.js';
 import { MailDeliveryError } from '../../../src/mail/mail-delivery-error.js';
 import { MailService } from '../../../src/mail/mail.service.js';
 

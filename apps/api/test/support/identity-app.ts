@@ -16,9 +16,9 @@ import pg from 'pg';
 import request from 'supertest';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 import { afterAll, beforeAll, beforeEach, expect, vi } from 'vitest';
-import { AppModule } from '../../src/app.module.js';
+import { AppModule } from '../../src/providers/app.module.js';
 import { API_PREFIX, configureApp } from '../../src/app.setup.js';
-import { LOG_DESTINATION } from '../../src/shared/http/index.js';
+import { LOG_DESTINATION } from '../../src/support/http/index.js';
 import { startPostgis } from './postgres.js';
 
 const MIGRATIONS = join(import.meta.dirname, '../../src/database/migrations');

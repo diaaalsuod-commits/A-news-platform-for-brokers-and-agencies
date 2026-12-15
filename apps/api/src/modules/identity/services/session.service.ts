@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { RequestUser } from '../../../shared/http/index.js';
+import type { RequestUser } from '../../../support/http/index.js';
 import { shouldTouch } from '../models/rules/session.policy.js';
 import { SessionRepository } from '../models/repositories/session.repository.js';
 import { hashToken, isWellFormedToken, newToken } from './tokens.js';

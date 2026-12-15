@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { LangCode, UserRole } from '@reih/contracts';
 import { isUniqueViolation } from '../../../support/database/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { MailService } from '../../../mail/index.js';
 import {
   type Inviter,

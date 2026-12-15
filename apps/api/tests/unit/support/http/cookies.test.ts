@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCookies } from './cookies.js';
+import { parseCookies } from '../../../../src/support/http/cookies.js';
 
 describe('parseCookies', () => {
   it('reads name-value pairs and trims spaces', () => {

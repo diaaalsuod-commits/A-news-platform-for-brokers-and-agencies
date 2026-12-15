@@ -2,8 +2,12 @@ import { Writable } from 'node:stream';
 import { DrizzleQueryError } from 'drizzle-orm';
 import pino from 'pino';
 import { describe, expect, it } from 'vitest';
-import { parseEnv } from '../../config/index.js';
-import { buildPinoHttpOptions, LOG_REDACT_PATHS, redactUrl } from './logger.options.js';
+import { parseEnv } from '../../../../src/config/index.js';
+import {
+  buildPinoHttpOptions,
+  LOG_REDACT_PATHS,
+  redactUrl,
+} from '../../../../src/support/http/logger.options.js';
 
 const env = parseEnv({
   NODE_ENV: 'test',

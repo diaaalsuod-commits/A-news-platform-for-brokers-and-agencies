@@ -270,6 +270,14 @@ export default [
                 ],
               },
             },
+            // rate-limit.ts also defines RateLimitModule (docs/plans/laravel-mvc.md, Q12), which needs
+            // RedisModule. The one import of providers/ outside providers/.
+            {
+              from: { element: { type: 'middleware', fileInternalPath: 'rate-limit.ts' } },
+              allow: {
+                to: { element: { type: 'providers', fileInternalPath: 'redis.module.ts' } },
+              },
+            },
             {
               from: { element: { type: 'support' } },
               allow: { to: [{ element: { type: ['support', 'config', 'shared'] } }] },

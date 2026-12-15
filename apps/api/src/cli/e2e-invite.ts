@@ -5,7 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { langCodeSchema } from '@reih/contracts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
-import { AppModule } from '../app.module.js';
+import { AppModule } from '../providers/app.module.js';
 import { InvitationService } from '../modules/identity/index.js';
 import { EnvValidationError, parseEnv } from '../config/index.js';
 import { SeedRefused } from '../database/seeders/seed-helpers.js';

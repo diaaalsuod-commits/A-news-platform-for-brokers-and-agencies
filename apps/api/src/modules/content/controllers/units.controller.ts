@@ -21,12 +21,8 @@ import {
   type UpdateUnitRequest,
   updateUnitRequestSchema,
 } from '@reih/contracts';
-import {
-  CurrentUser,
-  type RequestUser,
-  Roles,
-  ZodValidationPipe,
-} from '../../../shared/http/index.js';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
+import { type RequestUser, ZodValidationPipe } from '../../../support/http/index.js';
 import { UnitService } from '../services/unit.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);

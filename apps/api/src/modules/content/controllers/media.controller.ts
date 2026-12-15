@@ -27,13 +27,12 @@ import {
   updateMediaRequestSchema,
 } from '@reih/contracts';
 import type { Request, Response } from 'express';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
 import {
-  CurrentUser,
   readFileWithFields,
   type RequestUser,
-  Roles,
   ZodValidationPipe,
-} from '../../../shared/http/index.js';
+} from '../../../support/http/index.js';
 import { MediaService } from '../services/media.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);

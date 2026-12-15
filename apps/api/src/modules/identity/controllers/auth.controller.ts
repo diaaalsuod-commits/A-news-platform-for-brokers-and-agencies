@@ -13,7 +13,9 @@ import {
   resetPasswordRequestSchema,
 } from '@reih/contracts';
 import type { Request, Response } from 'express';
-import { Public, RateLimit, ZodValidationPipe } from '../../../shared/http/index.js';
+import { Public } from '../../../middleware/public.decorator.js';
+import { RateLimit } from '../../../middleware/rate-limit.js';
+import { ZodValidationPipe } from '../../../support/http/index.js';
 import { ActivationService } from '../services/activation.service.js';
 import { AuthService } from '../services/auth.service.js';
 import { PasswordService } from '../services/password.service.js';

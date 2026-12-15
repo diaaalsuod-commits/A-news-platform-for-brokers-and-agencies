@@ -13,9 +13,9 @@ import { messages } from '@reih/i18n';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { AppError } from './app-error.js';
-import { HttpExceptionFilter } from './http-exception.filter.js';
-import { ZodValidationPipe } from './zod-validation.pipe.js';
+import { AppError } from '../../../src/support/http/app-error.js';
+import { HttpExceptionFilter } from '../../../src/middleware/http-exception.filter.js';
+import { ZodValidationPipe } from '../../../src/support/http/zod-validation.pipe.js';
 
 const bodySchema = z.object({ name: z.string().min(1), age: z.number().int() });
 

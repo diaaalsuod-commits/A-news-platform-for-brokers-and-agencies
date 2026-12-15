@@ -10,7 +10,8 @@ import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainer
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { configureApp } from '../src/app.setup.js';
 import { ConfigModule } from '../src/providers/config.module.js';
-import { HttpExceptionFilter, RateLimit, RateLimitModule } from '../src/shared/http/index.js';
+import { HttpExceptionFilter } from '../src/middleware/http-exception.filter.js';
+import { RateLimit, RateLimitModule } from '../src/middleware/rate-limit.js';
 import { MailModule } from '../src/providers/mail.module.js';
 import { MailService } from '../src/mail/index.js';
 import { CatalogPdfQueue, catalogPdfJobOptions } from '../src/support/queue/index.js';

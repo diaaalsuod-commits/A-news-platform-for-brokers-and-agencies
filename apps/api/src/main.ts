@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
-import { AppModule } from './app.module.js';
+import { AppModule } from './providers/app.module.js';
 import { configureApp } from './app.setup.js';
 import { EnvValidationError, parseEnv } from './config/index.js';
 

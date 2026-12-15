@@ -5,14 +5,13 @@ import {
   revealContactRequestSchema,
   type RevealedContact,
 } from '@reih/contracts';
+import { CurrentUser, Roles } from '../../middleware/roles.decorator.js';
+import { RateLimit } from '../../middleware/rate-limit.js';
 import {
-  CurrentUser,
-  RateLimit,
   type RequestUser,
   type RequestWithUser,
-  Roles,
   ZodValidationPipe,
-} from '../../shared/http/index.js';
+} from '../../support/http/index.js';
 import { RevealContactService } from '../../services/contacts/reveal-contact.service.js';
 import { REVEAL_RATE_LIMIT } from '../../policies/contacts/rate-limits.policy.js';
 

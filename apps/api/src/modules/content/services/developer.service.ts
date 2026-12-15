@@ -10,7 +10,7 @@ import {
 } from '@reih/contracts';
 import { isForeignKeyViolation } from '../../../support/database/index.js';
 import { type FileDownload, FileStorage } from '../../../support/files/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { DEVELOPER_LOGO_DIRECTORY, developerLogoUrl } from '../models/rules/developer.rules.js';
 import {
   DeveloperRepository,

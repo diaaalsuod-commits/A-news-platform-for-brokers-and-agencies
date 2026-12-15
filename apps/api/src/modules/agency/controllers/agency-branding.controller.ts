@@ -7,13 +7,12 @@ import {
   updateBrandingRequestSchema,
 } from '@reih/contracts';
 import type { Request, Response } from 'express';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
 import {
-  CurrentUser,
   readSingleFile,
   type RequestUser,
-  Roles,
   ZodValidationPipe,
-} from '../../../shared/http/index.js';
+} from '../../../support/http/index.js';
 import { AgencyService } from '../services/agency.service.js';
 import { ownAgency } from './own-agency.js';
 

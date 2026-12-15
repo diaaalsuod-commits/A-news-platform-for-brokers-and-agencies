@@ -13,7 +13,7 @@ import {
 import type { Locale } from '@reih/i18n';
 import { RatesReader, ReferenceDataReader } from '../../admin/index.js';
 import { ProjectReadModel } from '../../content/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { pickName } from '../../../support/localization/index.js';
 import {
   appliedPriceFilter,

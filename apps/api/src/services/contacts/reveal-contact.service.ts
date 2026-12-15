@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { RevealedContact } from '@reih/contracts';
 import { AgencyService } from '../../modules/agency/index.js';
 import { SalesContactReader } from '../../modules/content/index.js';
-import { AppError, type RequestUser } from '../../shared/http/index.js';
+import { AppError, type RequestUser } from '../../support/http/index.js';
 import { refusalOf } from '../../policies/contacts/reveal.policy.js';
 import { ContactRevealRepository } from '../../repositories/contacts/contact-reveal.repository.js';
 

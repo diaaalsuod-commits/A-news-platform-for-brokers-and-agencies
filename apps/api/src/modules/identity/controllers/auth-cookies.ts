@@ -1,5 +1,5 @@
 import type { CookieOptions, Request, Response } from 'express';
-import { parseCookies } from '../../../shared/http/index.js';
+import { parseCookies } from '../../../support/http/index.js';
 
 /** FR-ACC-02, SRS 3.3: the session cookie. */
 export const SESSION_COOKIE = 'reih_session';

@@ -8,7 +8,9 @@ import {
 import { Reflector } from '@nestjs/core';
 import { csrfHeaderName, type UserRole } from '@reih/contracts';
 import type { Response } from 'express';
-import { AppError, IS_PUBLIC, type RequestWithUser, ROLES } from '../../../shared/http/index.js';
+import { AppError, type RequestWithUser } from '../../../support/http/index.js';
+import { IS_PUBLIC } from '../../../middleware/public.decorator.js';
+import { ROLES } from '../../../middleware/roles.decorator.js';
 import { SessionService } from '../services/session.service.js';
 import { isWellFormedToken, tokensMatch } from '../services/tokens.js';
 import { hasRequiredRole } from '../models/rules/roles.rules.js';

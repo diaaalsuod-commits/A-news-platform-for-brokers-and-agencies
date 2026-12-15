@@ -8,7 +8,7 @@ import {
   type ExchangeRateListResponse,
   type PageQuery,
 } from '@reih/contracts';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { isFutureUaeDate, uaeDate } from '../../../support/localization/index.js';
 import { canonicalRate, effectiveAtOf, normaliseRate } from '../models/rules/rates.rules.js';
 import {

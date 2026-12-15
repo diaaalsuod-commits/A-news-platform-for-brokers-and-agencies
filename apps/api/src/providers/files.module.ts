@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { FilesController } from '../shared/files/files.controller.js';
+import { FilesController } from '../controllers/files/files.controller.js';
 import { FileStorage } from '../support/files/file-storage.js';
 import { SignedUrls } from '../support/files/signed-urls.js';
 

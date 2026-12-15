@@ -1,6 +1,6 @@
 import { Global, Module, type Provider } from '@nestjs/common';
-import { OperatorNamesPort } from './modules/content/index.js';
-import { IdentityModule, UserDirectory } from './modules/identity/index.js';
+import { OperatorNamesPort } from '../modules/content/index.js';
+import { IdentityModule, UserDirectory } from '../modules/identity/index.js';
 
 /** A typed useExisting: the implementation must have every method the port declares. */
 function bind<T>(

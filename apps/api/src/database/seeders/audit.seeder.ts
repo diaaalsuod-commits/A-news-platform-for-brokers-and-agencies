@@ -1,5 +1,5 @@
-import { seedId, type SeedDb } from '../../database/seeders/seed-helpers.js';
-import { auditLogs } from './audit.schema.js';
+import { seedId, type SeedDb } from './seed-helpers.js';
+import { auditLogs } from '../../models/audit/audit-log.model.js';
 
 /** Records what a seed wrote and why, so demo values stay identifiable in the database. */
 export async function recordSeedAudit(

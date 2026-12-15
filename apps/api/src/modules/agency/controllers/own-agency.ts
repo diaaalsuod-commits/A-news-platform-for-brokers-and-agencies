@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { AppError, type RequestUser } from '../../../shared/http/index.js';
+import { AppError, type RequestUser } from '../../../support/http/index.js';
 
 /**
  * NFR-09: the caller's own agency, from the session. No agency route takes an agency id, so an

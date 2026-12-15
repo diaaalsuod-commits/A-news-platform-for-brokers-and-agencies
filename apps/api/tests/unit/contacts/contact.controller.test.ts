@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rateLimitsOf } from '../../../src/shared/http/index.js';
+import { rateLimitsOf } from '../../../src/middleware/rate-limit.js';
 import { ContactController } from '../../../src/controllers/contacts/contact.controller.js';
 
 describe('contact reveal rate limit', () => {

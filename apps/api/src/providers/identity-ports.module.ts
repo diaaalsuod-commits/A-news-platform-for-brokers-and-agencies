@@ -1,11 +1,11 @@
 import { Global, Module, type Provider } from '@nestjs/common';
-import { AdminModule, RatesReader, SettingsReader } from './modules/admin/index.js';
-import { AgencyModule, AgencyService } from './modules/agency/index.js';
+import { AdminModule, RatesReader, SettingsReader } from '../modules/admin/index.js';
+import { AgencyModule, AgencyService } from '../modules/agency/index.js';
 import {
   AgencyStatusPort,
   CurrencyPolicyPort,
   IdentitySettingsPort,
-} from './modules/identity/index.js';
+} from '../modules/identity/index.js';
 
 /** A typed useExisting: the implementation must have every method the port declares. */
 function bind<T>(

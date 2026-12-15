@@ -14,7 +14,7 @@ import type {
   UserRole,
 } from '@reih/contracts';
 import { EventBus, MemberDeactivated } from '../../../events/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { type AccountChange, MEMBER_ROLES } from '../models/rules/account.policy.js';
 import type { Inviter } from '../models/rules/link.policy.js';
 import {

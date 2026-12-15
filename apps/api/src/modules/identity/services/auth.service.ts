@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { LoginRequest, MeResponse } from '@reih/contracts';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { isLocked } from '../models/rules/login.policy.js';
 import { isAgencyRole } from '../models/rules/roles.rules.js';
 import { PasswordHasher } from '../../../support/security/password-hasher.js';

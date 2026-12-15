@@ -1,8 +1,8 @@
 import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import type { HealthResponse } from '@reih/contracts';
 import type { Response } from 'express';
-import { HealthService } from './health.service.js';
-import { Public } from './public.decorator.js';
+import { HealthService } from '../../services/health/health.service.js';
+import { Public } from '../../middleware/public.decorator.js';
 
 @Controller('health')
 export class HealthController {

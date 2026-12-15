@@ -4,7 +4,7 @@ import {
   type InvitationCheckResponse,
   linkTokenSchema,
 } from '@reih/contracts';
-import { AppError, type ErrorCode } from '../../../shared/http/index.js';
+import { AppError, type ErrorCode } from '../../../support/http/index.js';
 import type { LinkState } from '../models/rules/link.policy.js';
 import {
   InvitationRepository,

@@ -24,12 +24,8 @@ import {
   type VerifyProjectRequest,
   verifyProjectRequestSchema,
 } from '@reih/contracts';
-import {
-  CurrentUser,
-  type RequestUser,
-  Roles,
-  ZodValidationPipe,
-} from '../../../shared/http/index.js';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
+import { type RequestUser, ZodValidationPipe } from '../../../support/http/index.js';
 import { ProjectPublishingService } from '../services/project-publishing.service.js';
 import { ProjectService } from '../services/project.service.js';
 

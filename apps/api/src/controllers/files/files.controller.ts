@@ -10,8 +10,8 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { AppError } from '../http/app-error.js';
-import { Public } from '../http/public.decorator.js';
+import { AppError } from '../../support/http/app-error.js';
+import { Public } from '../../middleware/public.decorator.js';
 import { parseByteRange } from '../../support/files/byte-range.js';
 import { FileStorage, isStoredKey } from '../../support/files/file-storage.js';
 import { SignedUrls } from '../../support/files/signed-urls.js';

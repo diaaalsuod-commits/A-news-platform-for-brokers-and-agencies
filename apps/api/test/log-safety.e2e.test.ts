@@ -5,7 +5,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { DATABASE } from '../src/support/database/index.js';
 import { DatabaseModule } from '../src/providers/database.module.js';
-import { Roles } from '../src/shared/http/index.js';
+import { Roles } from '../src/middleware/roles.decorator.js';
 import { useIdentityApp } from './support/identity-app.js';
 
 const PHONE = '+971501239901';

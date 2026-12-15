@@ -4,12 +4,8 @@ import {
   type UpdateSettingsRequest,
   updateSettingsRequestSchema,
 } from '@reih/contracts';
-import {
-  CurrentUser,
-  type RequestUser,
-  Roles,
-  ZodValidationPipe,
-} from '../../../shared/http/index.js';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
+import { type RequestUser, ZodValidationPipe } from '../../../support/http/index.js';
 import { SettingsService } from '../services/settings.service.js';
 
 /** FR-ADM-06, UC-06.6. */

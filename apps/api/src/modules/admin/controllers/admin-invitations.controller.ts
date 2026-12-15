@@ -1,12 +1,8 @@
 import { Controller, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import { idParamSchema } from '@reih/contracts';
 import { InvitationService } from '../../identity/index.js';
-import {
-  CurrentUser,
-  type RequestUser,
-  Roles,
-  ZodValidationPipe,
-} from '../../../shared/http/index.js';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
+import { type RequestUser, ZodValidationPipe } from '../../../support/http/index.js';
 
 const id = new ZodValidationPipe(idParamSchema);
 

@@ -3,7 +3,8 @@ import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
 import { ModulesContainer, Reflector } from '@nestjs/core';
 import { projectUnitSortValues, type UserRole, unitStatusValues } from '@reih/contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { IS_PUBLIC, ROLES } from '../../../src/shared/http/index.js';
+import { IS_PUBLIC } from '../../../src/middleware/public.decorator.js';
+import { ROLES } from '../../../src/middleware/roles.decorator.js';
 import { contentFixtures } from '../../../test/support/content-fixtures.js';
 import { useIdentityApp } from '../../../test/support/identity-app.js';
 

@@ -5,7 +5,7 @@ import type {
   VerifyProjectRequest,
 } from '@reih/contracts';
 import { EventBus, ProjectPublished, ProjectUnpublished } from '../../../events/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { uaeDayStart } from '../../../support/localization/index.js';
 import { SettingsReader } from '../../admin/index.js';
 import {

@@ -1,6 +1,6 @@
 import { createParamDecorator, type ExecutionContext, SetMetadata } from '@nestjs/common';
 import type { UserRole } from '@reih/contracts';
-import type { RequestUser, RequestWithUser } from './request-user.js';
+import type { RequestUser, RequestWithUser } from '../support/http/request-user.js';
 
 export const ROLES = 'roles';
 

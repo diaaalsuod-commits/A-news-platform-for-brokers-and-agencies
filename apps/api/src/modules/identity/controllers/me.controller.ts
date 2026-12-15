@@ -24,14 +24,13 @@ import {
   updateProfileRequestSchema,
 } from '@reih/contracts';
 import type { Request, Response } from 'express';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
+import { RateLimit } from '../../../middleware/rate-limit.js';
 import {
-  CurrentUser,
-  RateLimit,
   readSingleFile,
   type RequestUser,
-  Roles,
   ZodValidationPipe,
-} from '../../../shared/http/index.js';
+} from '../../../support/http/index.js';
 import { AccountService } from '../services/account.service.js';
 import { MeService } from '../services/me.service.js';
 import { PasswordService } from '../services/password.service.js';

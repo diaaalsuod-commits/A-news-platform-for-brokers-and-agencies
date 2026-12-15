@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { MeResponse } from '@reih/contracts';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { UserRepository } from '../models/repositories/user.repository.js';
 import { AgencyStatusPort, CurrencyPolicyPort } from './ports.js';
 

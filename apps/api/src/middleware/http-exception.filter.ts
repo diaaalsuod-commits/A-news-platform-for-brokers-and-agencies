@@ -8,9 +8,9 @@ import {
 } from '@nestjs/common';
 import { messages } from '@reih/i18n';
 import type { Response } from 'express';
-import { localeFromAcceptLanguage } from '../../support/localization/index.js';
-import { AppError, type ErrorCode } from './app-error.js';
-import type { RequestWithUser } from './request-user.js';
+import { localeFromAcceptLanguage } from '../support/localization/index.js';
+import { AppError, type ErrorCode } from '../support/http/app-error.js';
+import type { RequestWithUser } from '../support/http/request-user.js';
 
 const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: 'BAD_REQUEST',

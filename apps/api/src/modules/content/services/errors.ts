@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import type { Issue } from '../models/rules/issues.js';
 
 export const notFound = () => new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);

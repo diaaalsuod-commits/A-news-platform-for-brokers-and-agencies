@@ -17,7 +17,6 @@ export default defineConfig({
     './src/modules/*/models/schema/*.schema.ts',
     // The layered layout of docs/plans/laravel-mvc.md; the glob above goes at its cleanup.
     './src/models/*/*.model.ts',
-    './src/shared/audit/audit.schema.ts',
   ],
   out: './src/database/migrations',
   dbCredentials: { url: process.env.DATABASE_URL ?? '' },

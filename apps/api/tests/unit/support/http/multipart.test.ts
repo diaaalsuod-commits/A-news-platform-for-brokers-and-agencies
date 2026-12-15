@@ -6,9 +6,9 @@ import { join, relative, sep } from 'node:path';
 import type { Request } from 'express';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import type { Env } from '../../config/index.js';
-import { FileStorage } from '../../support/files/file-storage.js';
-import { readFileWithFields, readSingleFile } from './multipart.js';
+import type { Env } from '../../../../src/config/index.js';
+import { FileStorage } from '../../../../src/support/files/file-storage.js';
+import { readFileWithFields, readSingleFile } from '../../../../src/support/http/multipart.js';
 
 const BOUNDARY = 'reih-test-boundary';
 const PNG_HEAD = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

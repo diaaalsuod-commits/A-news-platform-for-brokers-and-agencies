@@ -9,7 +9,7 @@ import type {
   UpdateReferenceRequest,
 } from '@reih/contracts';
 import { isForeignKeyViolation, isUniqueViolation } from '../../../support/database/index.js';
-import { AppError } from '../../../shared/http/index.js';
+import { AppError } from '../../../support/http/index.js';
 import { REFERENCE_KINDS } from '../models/rules/reference-kinds.rules.js';
 import {
   ReferenceDataRepository,

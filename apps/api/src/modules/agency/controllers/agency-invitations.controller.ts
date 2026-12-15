@@ -8,12 +8,8 @@ import {
   type PageQuery,
   pageQuerySchema,
 } from '@reih/contracts';
-import {
-  CurrentUser,
-  type RequestUser,
-  Roles,
-  ZodValidationPipe,
-} from '../../../shared/http/index.js';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
+import { type RequestUser, ZodValidationPipe } from '../../../support/http/index.js';
 import { AgencyMembersService } from '../services/agency-members.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);

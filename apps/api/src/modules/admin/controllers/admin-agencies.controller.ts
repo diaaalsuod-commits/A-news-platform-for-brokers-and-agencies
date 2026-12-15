@@ -30,12 +30,8 @@ import {
 } from '@reih/contracts';
 import { AgencyService } from '../../agency/index.js';
 import { UserDirectory } from '../../identity/index.js';
-import {
-  CurrentUser,
-  type RequestUser,
-  Roles,
-  ZodValidationPipe,
-} from '../../../shared/http/index.js';
+import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
+import { type RequestUser, ZodValidationPipe } from '../../../support/http/index.js';
 import { AgencyOnboardingService } from '../services/agency-onboarding.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);
