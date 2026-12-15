@@ -4,8 +4,8 @@ import {
   type PublishedProjectFilter,
   ProjectReadModel,
 } from '../../../src/services/content/index.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 type Bbox = PublishedProjectFilter['bbox'];
 type UnitFilter = NonNullable<PublishedProjectFilter['unit']>;

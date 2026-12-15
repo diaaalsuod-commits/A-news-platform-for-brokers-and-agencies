@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { AMENITY_ICON_KEYS, type ReferenceKind } from '@reih/contracts';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ReferenceDataReader } from '../../../src/services/admin/index.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const tag = () => randomUUID().replace(/-/g, '').slice(0, 10);
 

@@ -1,7 +1,7 @@
 // Runs an API command from its TypeScript source, for tests that spawn a command where no build
 // exists (CI runs pnpm test before pnpm build, and Turborepo builds only the dependencies first):
 //
-//   node --import ./test/support/run-ts.mjs src/console/<command>.ts
+//   node --import ./tests/support/run-ts.mjs src/console/<command>.ts
 //
 // A relative "./x.js" import from a .ts file resolves to "./x.ts", as TypeScript's NodeNext
 // resolution does, and .ts files are compiled by @swc/core with the decorator options of

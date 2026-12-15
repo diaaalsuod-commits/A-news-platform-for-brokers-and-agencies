@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ProjectReadModel, type PublishedUnitsQuery } from '../../../src/services/content/index.js';
 import { DatabaseService } from '../../../src/support/database/index.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const FLOORS = { B2: -2, B1: -1, G: 0, M: 1, '1': 2, '2': 3, '10': 11 };
 

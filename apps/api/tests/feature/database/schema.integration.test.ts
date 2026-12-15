@@ -6,11 +6,11 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startPostgis } from './support/postgres.js';
-import { DatabaseService } from '../src/support/database/index.js';
+import { startPostgis } from '../../support/postgres.js';
+import { DatabaseService } from '../../../src/support/database/index.js';
 
-const MIGRATIONS = join(import.meta.dirname, '../src/database/migrations');
-const REFERENCE_SQL = join(import.meta.dirname, '../../../docs/design/schema.sql');
+const MIGRATIONS = join(import.meta.dirname, '../../../src/database/migrations');
+const REFERENCE_SQL = join(import.meta.dirname, '../../../../../docs/design/schema.sql');
 
 const NOT_FROM_EXTENSION = (oidColumn: string, catalog: string) => `NOT EXISTS (
   SELECT 1 FROM pg_depend d

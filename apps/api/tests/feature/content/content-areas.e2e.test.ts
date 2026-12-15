@@ -3,8 +3,8 @@ import { areaSchema } from '@reih/contracts';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedAreas } from '../../../src/database/seeders/content.seeder.js';
 import { DATABASE } from '../../../src/support/database/index.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const DUBAI = { lng: 55.2708, lat: 25.2048 };
 const MARINA = { lng: 55.1405, lat: 25.0805 };

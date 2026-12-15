@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ProjectReadModel } from '../../../src/services/content/index.js';
 import { uaeDate, uaeDayStart } from '../../../src/support/localization/index.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const CONTACT_PHONE = '+971509876543';
 const CONTACT_WHATSAPP = '+971501112233';

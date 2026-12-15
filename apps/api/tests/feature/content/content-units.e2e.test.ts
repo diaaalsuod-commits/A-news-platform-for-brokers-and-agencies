@@ -3,8 +3,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { OperatorNamesPort } from '../../../src/services/content/index.js';
 import { UserDirectory } from '../../../src/services/auth/index.js';
 import { DB_POOL } from '../../../src/support/database/database.tokens.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 type Body = Record<string, unknown>;
 

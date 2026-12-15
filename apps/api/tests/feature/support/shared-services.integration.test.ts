@@ -8,13 +8,13 @@ import { Worker } from 'bullmq';
 import request from 'supertest';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { configureApp } from '../src/app.setup.js';
-import { ConfigModule } from '../src/providers/config.module.js';
-import { HttpExceptionFilter } from '../src/middleware/http-exception.filter.js';
-import { RateLimit, RateLimitModule } from '../src/middleware/rate-limit.js';
-import { MailModule } from '../src/providers/mail.module.js';
-import { MailService } from '../src/mail/index.js';
-import { CatalogPdfQueue, catalogPdfJobOptions } from '../src/support/queue/index.js';
+import { configureApp } from '../../../src/app.setup.js';
+import { ConfigModule } from '../../../src/providers/config.module.js';
+import { HttpExceptionFilter } from '../../../src/middleware/http-exception.filter.js';
+import { RateLimit, RateLimitModule } from '../../../src/middleware/rate-limit.js';
+import { MailModule } from '../../../src/providers/mail.module.js';
+import { MailService } from '../../../src/mail/index.js';
+import { CatalogPdfQueue, catalogPdfJobOptions } from '../../../src/support/queue/index.js';
 
 function setEnvironment(overrides: Record<string, string>): void {
   Object.assign(process.env, {

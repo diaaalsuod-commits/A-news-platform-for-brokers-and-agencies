@@ -384,3 +384,21 @@ doc	-	apps/api/test/support/run-ts.mjs
 doc	-	apps/e2e/local-stack.ts
 doc	-	apps/e2e/tests/support.ts
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 15: the remaining tests to tests/
+pathfix	apps/api/test/migrations.test.ts	apps/api/tests/feature/database/migrations.test.ts
+pathfix	apps/api/test/schema.integration.test.ts	apps/api/tests/feature/database/schema.integration.test.ts
+pathfix	apps/api/test/seeds.integration.test.ts	apps/api/tests/feature/database/seeds.integration.test.ts
+move	apps/api/test/shared-services.integration.test.ts	apps/api/tests/feature/support/shared-services.integration.test.ts
+move	apps/api/test/log-safety.e2e.test.ts	apps/api/tests/feature/support/log-safety.e2e.test.ts
+move	apps/api/test/log-free-text.e2e.test.ts	apps/api/tests/feature/support/log-free-text.e2e.test.ts
+pathfix	apps/api/test/e2e-read-project.cli.test.ts	apps/api/tests/feature/console/e2e-read-project.cli.test.ts
+move	apps/api/test/files-download.e2e.test.ts	apps/api/tests/feature/files/files-download.e2e.test.ts
+move	apps/api/test/health.e2e.test.ts	apps/api/tests/feature/health/health.e2e.test.ts
+pathfix	apps/api/test/contracts-dist.test.ts	apps/api/tests/unit/architecture/contracts-dist.test.ts
+move	apps/api/test/support/content-fixtures.ts	apps/api/tests/support/content-fixtures.ts
+move	apps/api/test/support/identity-app.ts	apps/api/tests/support/identity-app.ts
+move	apps/api/test/support/postgres.ts	apps/api/tests/support/postgres.ts
+move	apps/api/test/support/postgres.test.ts	apps/api/tests/support/postgres.test.ts
+pathfix	apps/api/test/support/run-ts.mjs	apps/api/tests/support/run-ts.mjs
+doc	-	docs/plans/laravel-mvc-moves.tsv
+config	-	apps/api/vitest.config.ts

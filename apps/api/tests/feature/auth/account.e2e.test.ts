@@ -11,7 +11,7 @@ import { messages } from '@reih/i18n';
 import request from 'supertest';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { type Inviter, InvitationService } from '../../../src/services/auth/index.js';
-import { PASSWORD, useIdentityApp } from '../../../test/support/identity-app.js';
+import { PASSWORD, useIdentityApp } from '../../support/identity-app.js';
 
 const NEW_PASSWORD = 'a-brand-new-password-9';
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
   const h = useIdentityApp({ mailpit: true });

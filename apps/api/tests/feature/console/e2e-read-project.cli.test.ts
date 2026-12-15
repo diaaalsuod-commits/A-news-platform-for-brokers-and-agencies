@@ -8,13 +8,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 /**
  * docs/plans/p4.4.md rule 11: e2e:read-project refuses production and non-local targets before it
- * connects to anything. The command runs from its source (test/support/run-ts.mjs), because CI runs
+ * connects to anything. The command runs from its source (tests/support/run-ts.mjs), because CI runs
  * the tests before any build of the API. One local TCP listener stands in for PostgreSQL and Redis
  * and counts every connection: a refusal must leave it at zero, and the control case, which is
  * allowed, must reach it, which shows the count works.
  */
-const API_ROOT = join(import.meta.dirname, '..');
-const LOADER = pathToFileURL(join(API_ROOT, 'test/support/run-ts.mjs')).href;
+const API_ROOT = join(import.meta.dirname, '../../..');
+const LOADER = pathToFileURL(join(API_ROOT, 'tests/support/run-ts.mjs')).href;
 const COMMAND = join(API_ROOT, 'src/console/e2e-read-project.ts');
 const PROJECT_ID = '0b9c2a64-3c1e-4c55-9a77-5d2f1f0e8a11';
 const DB_PASSWORD = 'cli-test-db-password';

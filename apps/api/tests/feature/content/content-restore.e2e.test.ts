@@ -4,8 +4,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ProjectReadModel } from '../../../src/services/content/index.js';
 import { ProjectPublished, ProjectUnpublished } from '../../../src/events/index.js';
 import { uaeDate, uaeDayStart } from '../../../src/support/localization/index.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const daysAgo = (n: number) => {
   const today = uaeDayStart(uaeDate(new Date()));

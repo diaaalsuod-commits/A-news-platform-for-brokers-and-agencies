@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { AGENCY_LOGO_MAX_BYTES } from '@reih/contracts';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AgencyService } from '../../../src/services/agency/index.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const PNG = Buffer.concat([
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

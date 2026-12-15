@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { DEVELOPER_LOGO_MAX_BYTES, developerSchema } from '@reih/contracts';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { pickDescription, pickName } from '../../../src/support/localization/index.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const PNG = Buffer.concat([
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

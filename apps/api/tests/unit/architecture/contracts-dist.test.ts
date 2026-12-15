@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
  * ESLint boundaries treat another package's src as an import of the API; Vitest compiles it.
  */
 const SOURCE_INDEX = pathToFileURL(
-  join(import.meta.dirname, '../../../packages/contracts/src/index.ts'),
+  join(import.meta.dirname, '../../../../../packages/contracts/src/index.ts'),
 ).href;
 
 const REBUILD =

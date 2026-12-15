@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { UserRole } from '@reih/contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 type Method = 'get' | 'post' | 'patch' | 'delete';
 

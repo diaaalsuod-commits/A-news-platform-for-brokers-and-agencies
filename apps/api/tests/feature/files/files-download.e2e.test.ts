@@ -4,9 +4,9 @@ import { request as httpRequest } from 'node:http';
 import type { AddressInfo, Server } from 'node:net';
 import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { FileStorage, SignedUrls } from '../src/support/files/index.js';
-import { API_PREFIX } from '../src/app.setup.js';
-import { useIdentityApp } from './support/identity-app.js';
+import { FileStorage, SignedUrls } from '../../../src/support/files/index.js';
+import { API_PREFIX } from '../../../src/app.setup.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const CONTENT = Buffer.from(Array.from({ length: 1000 }, (_, i) => i % 256));
 

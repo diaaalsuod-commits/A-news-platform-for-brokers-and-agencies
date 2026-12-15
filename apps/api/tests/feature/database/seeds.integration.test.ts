@@ -7,20 +7,20 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startPostgis } from './support/postgres.js';
-import { LOAD_USER_EMAIL, runSeedCommand } from '../src/console/seed-commands.js';
-import { readSeedReferences } from '../src/database/seeders/admin.seeder.js';
+import { startPostgis } from '../../support/postgres.js';
+import { LOAD_USER_EMAIL, runSeedCommand } from '../../../src/console/seed-commands.js';
+import { readSeedReferences } from '../../../src/database/seeders/admin.seeder.js';
 import {
   FULL_LOAD_SIZE,
   type LoadSeedSize,
   planUnitCounts,
   seedLoadContent,
-} from '../src/database/seeders/content.seeder.js';
-import { ensureSeedOperator } from '../src/database/seeders/auth.seeder.js';
-import { type Env, parseEnv } from '../src/config/index.js';
-import { FileStorage } from '../src/support/files/index.js';
+} from '../../../src/database/seeders/content.seeder.js';
+import { ensureSeedOperator } from '../../../src/database/seeders/auth.seeder.js';
+import { type Env, parseEnv } from '../../../src/config/index.js';
+import { FileStorage } from '../../../src/support/files/index.js';
 
-const MIGRATIONS = join(import.meta.dirname, '../src/database/migrations');
+const MIGRATIONS = join(import.meta.dirname, '../../../src/database/migrations');
 const ADMIN_PASSWORD = 'a-long-test-password';
 const SMALL_LOAD: LoadSeedSize = { projects: 25, units: 2_000, largeProjects: 2, developers: 5 };
 // A check, not a promise that no other company shares an invented name.

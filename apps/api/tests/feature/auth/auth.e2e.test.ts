@@ -12,7 +12,7 @@ import {
   PASSWORD,
   SESSION_COOKIE,
   useIdentityApp,
-} from '../../../test/support/identity-app.js';
+} from '../../support/identity-app.js';
 
 /** Test-only routes with each kind of role check. Registered here, never in AppModule. */
 @Controller('probe')

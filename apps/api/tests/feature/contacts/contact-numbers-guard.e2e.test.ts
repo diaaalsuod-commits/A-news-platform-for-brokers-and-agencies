@@ -5,8 +5,8 @@ import { projectUnitSortValues, type UserRole, unitStatusValues } from '@reih/co
 import { beforeAll, describe, expect, it } from 'vitest';
 import { IS_PUBLIC } from '../../../src/middleware/public.decorator.js';
 import { ROLES } from '../../../src/middleware/roles.decorator.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 /** Three contacts, so a leak of any kind of contact is seen; every value is used nowhere else. */
 const CONTACTS = {

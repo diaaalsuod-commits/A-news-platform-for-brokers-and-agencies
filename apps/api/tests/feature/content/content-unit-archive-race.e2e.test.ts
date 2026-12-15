@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 type Response = {
   status: number;

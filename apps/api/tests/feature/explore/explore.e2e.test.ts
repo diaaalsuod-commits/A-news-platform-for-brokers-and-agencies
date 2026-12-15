@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { UserRole } from '@reih/contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const FAR_BBOX = '51.4,22.4,51.5,22.5';
 /** Every explore endpoint, each with a query it accepts. */

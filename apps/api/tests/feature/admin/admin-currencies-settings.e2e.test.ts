@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RatesReader, SettingsReader } from '../../../src/services/admin/index.js';
 import { seedAdminReference } from '../../../src/database/seeders/admin.seeder.js';
 import { convertFromAed } from '../../../src/support/localization/index.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 /** The UAE calendar day, offset by some days (Asia/Dubai is UTC+4 all year). */
 function uaeDay(offsetDays = 0): string {

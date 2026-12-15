@@ -7,8 +7,8 @@ import { MEDIA_MAX_BYTES, mediaSchema } from '@reih/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { uaeDate } from '../../../src/support/localization/index.js';
-import { contentFixtures } from '../../../test/support/content-fixtures.js';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { contentFixtures } from '../../support/content-fixtures.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 const BOUNDARY = 'reih-media-boundary';
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { REFERENCE_INCLUDE_MAX } from '@reih/contracts';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { useIdentityApp } from '../../../test/support/identity-app.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 interface Item {
   id: string;

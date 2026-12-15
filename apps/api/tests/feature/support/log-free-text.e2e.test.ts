@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Controller, Get, Module } from '@nestjs/common';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { Roles } from '../src/middleware/roles.decorator.js';
-import { MAIL_TRANSPORT } from '../src/mail/index.js';
-import { useIdentityApp } from './support/identity-app.js';
+import { Roles } from '../../../src/middleware/roles.decorator.js';
+import { MAIL_TRANSPORT } from '../../../src/mail/index.js';
+import { useIdentityApp } from '../../support/identity-app.js';
 
 /** A test-only route that fails unexpectedly, so the exception filter logs it. */
 @Controller('probe')
