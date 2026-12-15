@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AdminModule } from './admin.module.js';
-import { ContentModule } from '../modules/content/index.js';
+import { ContentModule } from './content.module.js';
 import { ExploreController } from '../controllers/explore/explore.controller.js';
 import { ExploreService } from '../services/explore/explore.service.js';
 

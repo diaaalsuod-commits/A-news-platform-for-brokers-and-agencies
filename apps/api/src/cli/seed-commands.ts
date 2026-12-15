@@ -12,7 +12,7 @@ import {
   seedAreas,
   seedDemoContent,
   seedLoadContent,
-} from '../modules/content/index.js';
+} from '../database/seeders/content.seeder.js';
 import { seedDemoAgencies } from '../database/seeders/agency.seeder.js';
 import {
   createFirstPlatformAdmin,

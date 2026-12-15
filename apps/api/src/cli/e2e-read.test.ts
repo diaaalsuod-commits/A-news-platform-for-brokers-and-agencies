@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { PublishedMedia, PublishedProject } from '../modules/content/index.js';
+import type { PublishedMedia, PublishedProject } from '../services/content/index.js';
 import { SeedRefused } from '../database/seeders/seed-helpers.js';
 import {
   E2E_READ_PROJECT_MARKER,

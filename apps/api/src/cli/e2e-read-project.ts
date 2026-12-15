@@ -22,7 +22,7 @@ async function main(): Promise<void> {
 
   const { NestFactory } = await import('@nestjs/core');
   const { AppModule } = await import('../providers/app.module.js');
-  const { ProjectReadModel } = await import('../modules/content/index.js');
+  const { ProjectReadModel } = await import('../services/content/index.js');
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
   try {
     const result = await readPublishedProject(app.get(ProjectReadModel), projectId);

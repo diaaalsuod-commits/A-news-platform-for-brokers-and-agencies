@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { DatabaseModule } from './database.module.js';
 import { FilesModule } from './files.module.js';
 import { AdminModule } from './admin.module.js';
-import { ContentModule } from '../modules/content/index.js';
+import { ContentModule } from './content.module.js';
 import { ProjectQueryController } from '../controllers/projects/project-query.controller.js';
 import { ProjectQueryService } from '../services/projects/project-query.service.js';
 

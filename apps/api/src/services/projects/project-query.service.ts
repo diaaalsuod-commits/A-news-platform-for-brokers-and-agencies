@@ -29,7 +29,7 @@ import {
   type PublishedUnit,
   type PublishedUnitSummary,
   SalesContactReader,
-} from '../../modules/content/index.js';
+} from '../content/index.js';
 import { type DatabaseReader, DatabaseService } from '../../support/database/index.js';
 import { SignedUrls } from '../../support/files/index.js';
 import { AppError } from '../../support/http/index.js';

@@ -1,5 +1,5 @@
 import { Global, Module, type Provider } from '@nestjs/common';
-import { OperatorNamesPort } from '../modules/content/index.js';
+import { OperatorNamesPort } from '../services/content/index.js';
 import { IdentityModule } from './identity.module.js';
 import { UserDirectory } from '../services/auth/index.js';
 

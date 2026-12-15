@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import type { PublishedMedia, PublishedProject } from '../modules/content/index.js';
+import type { PublishedMedia, PublishedProject } from '../services/content/index.js';
 import { SeedRefused } from '../database/seeders/seed-helpers.js';
 
 /** Printed before the JSON result, so a caller can find it in the output. */

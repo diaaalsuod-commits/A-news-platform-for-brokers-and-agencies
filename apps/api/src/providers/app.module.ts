@@ -6,7 +6,7 @@ import { AdminModule } from './admin.module.js';
 import { AgencyModule } from './agency.module.js';
 import { CatalogModule } from '../modules/catalog/index.js';
 import { ContactModule } from './contact.module.js';
-import { ContentModule } from '../modules/content/index.js';
+import { ContentModule } from './content.module.js';
 import { ExploreModule } from './explore.module.js';
 import { FavoritesModule } from '../modules/favorites/index.js';
 import { IdentityModule } from './identity.module.js';
