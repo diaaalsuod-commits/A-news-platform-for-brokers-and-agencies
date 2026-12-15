@@ -15,6 +15,7 @@
     "@reih/i18n": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
+    "pdfjs-dist": "catalog:",
     "typescript": "catalog:"
   }
 }
