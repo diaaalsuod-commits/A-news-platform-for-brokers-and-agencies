@@ -106,4 +106,20 @@ export class ProjectReadModel {
   usedUnitReferenceIds(): Promise<{ propertyTypeIds: string[]; layoutIds: string[] }> {
     return this.repository.usedUnitReferenceIds();
   }
+
+  /**
+   * FR-CAT-04: project names whatever the status, for the catalog items of a project that is no
+   * longer published. Names only (BR-08 keeps everything else of such a project hidden).
+   */
+  projectNames(
+    projectIds: readonly string[],
+    reader?: DatabaseReader,
+  ): Promise<Map<string, { nameAr: string; nameEn: string }>> {
+    return this.repository.projectNames(projectIds, reader);
+  }
+
+  /** FR-CAT-04: unit numbers whatever the project's status, for the same catalog items. */
+  unitNumbers(unitIds: readonly string[], reader?: DatabaseReader): Promise<Map<string, string>> {
+    return this.repository.unitNumbers(unitIds, reader);
+  }
 }

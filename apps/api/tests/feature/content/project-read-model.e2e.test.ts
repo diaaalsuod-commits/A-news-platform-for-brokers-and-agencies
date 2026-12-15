@@ -137,4 +137,29 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
     }
     expect(everything).not.toMatch(/phone|whatsapp|email/i);
   });
+
+  it('FR-CAT-04 names and unit numbers are read whatever the status, and nothing more', async () => {
+    const propertyTypeId = await fixtures.reference('property_types');
+    const layoutId = await fixtures.reference('layouts');
+    const draft = await fixtures.project({
+      developerId,
+      communityId,
+      createdBy: operator.id,
+      status: 'draft',
+      nameEn: 'Draft Names',
+      nameAr: 'أسماء المسودة',
+    });
+    const unitId = await fixtures.unit(draft, { propertyTypeId, layoutId, unitNumber: 'D-1' });
+    const unknown = '00000000-0000-4000-8000-000000000000';
+
+    const names = await readModel.projectNames([draft, unknown]);
+    expect([...names.entries()]).toEqual([
+      [draft, { nameAr: 'أسماء المسودة', nameEn: 'Draft Names' }],
+    ]);
+    expect([...(await readModel.unitNumbers([unitId, unknown])).entries()]).toEqual([
+      [unitId, 'D-1'],
+    ]);
+    expect(await readModel.projectNames([])).toEqual(new Map());
+    expect(await readModel.unitNumbers([])).toEqual(new Map());
+  });
 });

@@ -774,4 +774,33 @@ export class ProjectReadRepository {
       layoutIds: [...new Set(rows.map((row) => row.layoutId))],
     };
   }
+
+  /**
+   * FR-CAT-04: the names of these projects whatever their status, so a catalog can still label an
+   * item whose project is no longer published. Names only: nothing else of an unpublished project.
+   */
+  async projectNames(
+    projectIds: readonly string[],
+    reader: DatabaseReader = this.db,
+  ): Promise<Map<string, Bilingual>> {
+    if (projectIds.length === 0) return new Map();
+    const rows = await reader
+      .select({ id: projects.id, nameAr: projects.nameAr, nameEn: projects.nameEn })
+      .from(projects)
+      .where(inArray(projects.id, [...projectIds]));
+    return new Map(rows.map(({ id, ...names }) => [id, names]));
+  }
+
+  /** FR-CAT-04: the numbers of these units whatever their project's status. Numbers only. */
+  async unitNumbers(
+    unitIds: readonly string[],
+    reader: DatabaseReader = this.db,
+  ): Promise<Map<string, string>> {
+    if (unitIds.length === 0) return new Map();
+    const rows = await reader
+      .select({ id: units.id, unitNumber: units.unitNumber })
+      .from(units)
+      .where(inArray(units.id, [...unitIds]));
+    return new Map(rows.map((row) => [row.id, row.unitNumber]));
+  }
 }

@@ -51,7 +51,7 @@ All paths are under `apps/api/`.
 |  | `index.ts` | The area's public API |
 | `src/policies/content/` | `area`, `developer`, `floor`, `media`, `payment-plan`, `project`, `sales-contact`, `uae-bounds`, `unit` (`.policy.ts`), `issues.ts` | The rules, in pure TypeScript; `issues.ts` is the type of a refused field |
 | `src/repositories/content/` | `area`, `developer`, `sales-contact`, `project`, `unit`, `payment-plan`, `media` (`.repository.ts`) | The SQL of each resource |
-|  | `project-read.repository.ts` | The SQL of `ProjectReadModel`: published projects only |
+|  | `project-read.repository.ts` | The SQL of `ProjectReadModel`: published projects only, except the names and unit numbers a catalog item still shows (FR-CAT-04) |
 | `src/models/content/` | `area`, `developer`, `media-file`, `payment-plan`, `payment-plan-milestone`, `project`, `project-amenity`, `project-sales-contact`, `project-verification`, `sales-contact`, `unit`, `unit-history`, `unit-tag-link` (`.model.ts`) | One table in Drizzle per file |
 | `src/database/seeders/` | `content.seeder.ts` | Areas, demo content and load content (D-02) |
 | `src/providers/` | `content.module.ts`, `content-ports.module.ts` | Nest wiring: `ContentModule`; the binding of content's ports |
