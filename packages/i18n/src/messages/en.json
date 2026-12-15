@@ -58,7 +58,12 @@
     "DEFAULT_PLAN_REQUIRED": "This plan is the project's default. Make another plan the default before deleting it.",
     "UNIT_NUMBER_TAKEN": "Another unit of this project already has this unit number.",
     "UNIT_IN_USE": "This unit cannot be deleted: its project has been published or its price and status history exists. Change its status instead.",
-    "CONTACT_NOT_AVAILABLE": "This sales contact is not available for this project."
+    "CONTACT_NOT_AVAILABLE": "This sales contact is not available for this project.",
+    "ALREADY_IN_CATALOG": "This is already in the catalog.",
+    "GENERATION_IN_PROGRESS": "A PDF of this catalog is already being generated. Please wait for it to finish.",
+    "CATALOG_EMPTY": "Add at least one published project before generating a PDF.",
+    "VERSION_NOT_RETRYABLE": "This version cannot be retried.",
+    "ORDER_OUT_OF_DATE": "The catalog changed meanwhile. Reload it and try again."
   },
   "email": {
     "invitation": {

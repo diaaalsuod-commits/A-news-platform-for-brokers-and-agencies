@@ -24,8 +24,12 @@ export class CatalogPdfQueue implements OnModuleDestroy {
     this.queue.on('error', (error) => new Logger(CatalogPdfQueue.name).warn(error.message));
   }
 
-  async add(job: CatalogPdfJob): Promise<void> {
-    await this.queue.add(catalogPdfQueueName, catalogPdfJobSchema.parse(job));
+  /**
+   * jobId names one run of a version, so the same run is never queued twice; a retry passes a new
+   * one. BullMQ refuses ':' in a custom id.
+   */
+  async add(job: CatalogPdfJob, options: { jobId?: string } = {}): Promise<void> {
+    await this.queue.add(catalogPdfQueueName, catalogPdfJobSchema.parse(job), options);
   }
 
   async onModuleDestroy(): Promise<void> {

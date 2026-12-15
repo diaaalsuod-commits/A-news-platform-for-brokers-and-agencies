@@ -114,6 +114,18 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
       [operatorId],
     );
 
+    // A catalog of each user with the guarded project and one of its units, generated once
+    // (FR-CAT-01, FR-CAT-05). BR-12: each user reads their own, and the other one's is 404.
+    const catalogs: string[] = [];
+    for (const session of [broker, agencyAdmin]) {
+      const created = await h.post('/catalogs', { session, body: { title: 'Guarded catalog' } });
+      const catalogId = created.body.id as string;
+      const unitId = (units[0] as string).split('/units/')[1];
+      await h.post(`/catalogs/${catalogId}/items`, { session, body: { projectId, unitId } });
+      expect((await h.post(`/catalogs/${catalogId}/generate`, { session })).status).toBe(202);
+      catalogs.push(catalogId);
+    }
+
     const displays = ['currency=AED&areaUnit=sqm', 'currency=USD&areaUnit=sqft'];
     const bbox = 'bbox=51.4,22.4,56.6,26.5';
     const searched = [
@@ -142,6 +154,9 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
       'map/projects/count': [`/map/projects/count?${bbox}`],
       'map/filter-options': ['/map/filter-options'],
       search: searched.map((q) => `/search?q=${encodeURIComponent(q)}`),
+      catalogs: ['/catalogs', '/catalogs?q=Guarded'],
+      'catalogs/:catalogId': catalogs.map((id) => `/catalogs/${id}`),
+      'catalogs/:catalogId/versions/:versionNo': catalogs.map((id) => `/catalogs/${id}/versions/1`),
       // Not about projects: the user's own account and agency, which have emails and phones of
       // their own. No value of a sales contact may be in them either.
       health: ['/health'],
@@ -206,11 +221,13 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
     const ok = new Set<string>();
     for (const [route, urls] of Object.entries(calls)) {
       const ownAccount = /^(me|agency|auth|files|health)\b/.test(route);
+      // BR-12: a catalog is its owner's, so the other user's one answers 404.
+      const ownCatalog = route.startsWith('catalogs/');
       for (const url of urls) {
         for (const session of [broker, agencyAdmin]) {
           const response = await h.get(url, session);
           if (response.status === 200) ok.add(route);
-          else expect(ownAccount, `${url} answered ${response.status}`).toBe(true);
+          else expect(ownAccount || ownCatalog, `${url} answered ${response.status}`).toBe(true);
           expect(leaksIn(response.text ?? ''), url).toEqual([]);
           expect(leaksIn(JSON.stringify(response.headers)), url).toEqual([]);
           if (!ownAccount) expect(contactKeysIn(response.body), url).toEqual([]);
@@ -219,7 +236,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
     }
     expect([...ok]).toEqual(
       expect.arrayContaining(
-        Object.keys(calls).filter((route) => /^(projects|map|search)/.test(route)),
+        Object.keys(calls).filter((route) => /^(projects|map|search|catalogs)/.test(route)),
       ),
     );
   });
