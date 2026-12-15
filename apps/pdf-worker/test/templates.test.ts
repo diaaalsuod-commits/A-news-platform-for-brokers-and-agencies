@@ -135,6 +135,26 @@ describe('catalog page (FR-CAT-04)', () => {
     );
   });
 
+  it('FR-CAT-04 FR-ADM-05 the disclaimer page shows each verification date and the rate used, in Arabic and English', () => {
+    const rate = { currency: 'USD', aedPerUnit: '3.6725', effectiveDate: '2026-10-21' };
+    const contactPage = (html: string) =>
+      textOf(html.split('<section class="page contact">')[1] ?? '');
+
+    const arabic = contactPage(catalogHtml(arabicSnapshot({ rate }), assets));
+    expect(arabic).toContain(ar.disclaimerTitle);
+    expect(arabic).toContain(
+      `${ar.disclaimerVerified} مارينا فيستا ريزيدنسز 17 أكتوبر 2026، كريكلاين غاردنز 14 أكتوبر 2026.`,
+    );
+    expect(arabic).toMatch(/سعر صرف 3\.6725 درهم لكل USD بتاريخ 21 أكتوبر 2026\./);
+
+    const english = contactPage(catalogHtml({ ...englishSnapshot(), rate }, assets));
+    expect(english).toContain(en.disclaimerTitle);
+    expect(english).toContain(
+      `${en.disclaimerVerified.replace("'", '&#39;')} Marina Vista Residences 17 October 2026, Creekline Gardens 14 October 2026.`,
+    );
+    expect(english).toMatch(/3\.6725 AED per USD\s*, the rate of 21 October 2026\./);
+  });
+
   it('NFR-08 every value from the snapshot is escaped, so a name cannot add markup or script', () => {
     const snapshot = englishSnapshot();
     snapshot.catalog.title = '<script>alert(1)</script>';
