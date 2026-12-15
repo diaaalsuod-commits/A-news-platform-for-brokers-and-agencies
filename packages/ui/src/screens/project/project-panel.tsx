@@ -32,9 +32,9 @@ import {
 import { SellerSection } from './seller-section';
 import { SignedImage } from './signed-image';
 import { UnitsTab } from './units-tab';
-import { useReveals } from './use-reveals';
-import { useIsPhone } from './use-is-phone';
-import { isGone, useProjectCard } from './use-project-card';
+import { useReveals } from '../../hooks/use-reveals';
+import { useIsPhone } from '../../hooks/use-is-phone';
+import { isGone, useProjectCard } from '../../hooks/use-project-card';
 
 /** What the map or a search suggestion already knows of the project, shown until its card loads. */
 export interface PanelProject {

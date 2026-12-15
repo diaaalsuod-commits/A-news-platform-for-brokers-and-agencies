@@ -11,7 +11,7 @@ import { Price } from './price';
 import { formatAmount, groupSearch } from '../../view-models/project-model';
 import { UnitCard } from './unit-card';
 import { ListRate, UnitPrice, UnitSummary } from './unit-parts';
-import { useProjectUnits } from './use-project-card';
+import { useProjectUnits } from '../../hooks/use-project-card';
 
 /**
  * FR-UNT-01 (reference 06): the units by layout, each group with the count and the lowest price of

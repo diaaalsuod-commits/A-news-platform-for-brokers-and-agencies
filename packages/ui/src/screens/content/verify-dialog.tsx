@@ -14,7 +14,7 @@ import {
 } from '../../components/forms';
 import { uaeToday } from '../../utils/format';
 import { localName } from '../../utils/names';
-import { PROJECTS_PATH, useProjectUpdated } from './project-cache';
+import { PROJECTS_PATH, useProjectUpdated } from '../../hooks/use-project-updated';
 import { verifyFormDefaults, verifyFormSchema } from '../../view-models/verify-form-model';
 
 type NamedProject = { id: string; nameAr: string; nameEn: string };

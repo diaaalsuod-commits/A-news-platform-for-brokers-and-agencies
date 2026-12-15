@@ -7,7 +7,7 @@ import { Dialog } from '../../components/dialog';
 import { Ltr } from '../../components/text';
 import { formatBytes } from '../../view-models/media-model';
 import { SignedVideo } from './signed-video';
-import { useSignedFiles } from './use-signed-files';
+import { useSignedFiles } from '../../hooks/use-signed-files';
 
 /**
  * FR-PRJ-06, BR-14 (reference 06): the project's licensed brochures, floor plans, master plans and

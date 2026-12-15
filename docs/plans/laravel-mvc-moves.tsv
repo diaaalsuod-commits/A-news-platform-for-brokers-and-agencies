@@ -468,3 +468,10 @@ move	packages/ui/src/popover-model.test.ts	packages/ui/src/view-models/popover-m
 move	packages/ui/src/table-model.ts	packages/ui/src/view-models/table-model.ts
 move	packages/ui/src/table-model.test.ts	packages/ui/src/view-models/table-model.test.ts
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 19: ui hooks
+move	packages/ui/src/screens/project/use-is-phone.ts	packages/ui/src/hooks/use-is-phone.ts
+move	packages/ui/src/screens/project/use-project-card.ts	packages/ui/src/hooks/use-project-card.ts
+move	packages/ui/src/screens/project/use-reveals.ts	packages/ui/src/hooks/use-reveals.ts
+move	packages/ui/src/screens/project/use-signed-files.ts	packages/ui/src/hooks/use-signed-files.ts
+move	packages/ui/src/screens/content/project-cache.ts	packages/ui/src/hooks/use-project-updated.ts
+doc	-	docs/plans/laravel-mvc-moves.tsv

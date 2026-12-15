@@ -30,9 +30,9 @@ import {
 import { SellerSection } from './seller-section';
 import { UnitCard } from './unit-card';
 import { ListRate, UnitArea, UnitPrice, UnitStatusBadge, UnitSummary } from './unit-parts';
-import { useReveals } from './use-reveals';
-import { useIsPhone } from './use-is-phone';
-import { isGone, useProjectCard, useProjectUnits } from './use-project-card';
+import { useReveals } from '../../hooks/use-reveals';
+import { useIsPhone } from '../../hooks/use-is-phone';
+import { isGone, useProjectCard, useProjectUnits } from '../../hooks/use-project-card';
 
 /** FR-UNT-03, FR-PRJ-08: the full units list of a project, with the unit card beside it. */
 export function ProjectUnitsScreen({ projectId }: { projectId: string }) {

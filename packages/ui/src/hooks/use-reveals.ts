@@ -2,8 +2,8 @@
 
 import { type RevealedContact, revealedContactSchema } from '@reih/contracts';
 import { useRef, useState } from 'react';
-import { useApi } from '../../api/hooks';
-import { refusalOf } from '../../view-models/project-model';
+import { useApi } from '../api/hooks';
+import { refusalOf } from '../view-models/project-model';
 
 export interface ContactReveal {
   busy: boolean;

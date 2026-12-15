@@ -7,7 +7,7 @@ import { useErrorText } from '../../api/hooks';
 import { Ltr } from '../../components/text';
 import { initials, languageNames, whatsappLink } from '../../view-models/project-model';
 import { SignedImage } from './signed-image';
-import type { ContactReveal, Reveals } from './use-reveals';
+import type { ContactReveal, Reveals } from '../../hooks/use-reveals';
 
 /**
  * FR-PRJ-07, FR-CNT-01, FR-CNT-03 (references 06 and 07): the developer and the sales managers of

@@ -9,8 +9,8 @@ import { StageBadges } from './project-badges';
 import { formatAmount } from '../../view-models/project-model';
 import { SignedImage } from './signed-image';
 import { UnitArea, UnitPrice, UnitStatusBadge } from './unit-parts';
-import { isGone, useUnitCard } from './use-project-card';
-import { useSignedFiles } from './use-signed-files';
+import { isGone, useUnitCard } from '../../hooks/use-project-card';
+import { useSignedFiles } from '../../hooks/use-signed-files';
 
 /**
  * FR-UNT-02, FR-UNT-04 (reference 07): one unit, in the Units tab of the panel and beside the full

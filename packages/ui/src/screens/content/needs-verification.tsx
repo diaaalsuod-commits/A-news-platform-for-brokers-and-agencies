@@ -12,7 +12,7 @@ import { AuthGate, PageHeader } from '../../components/shell';
 import { pageCount, TABLE_PAGE_SIZE } from '../../view-models/table-model';
 import { richTags } from '../../components/text';
 import { DATA_OPERATOR, PublishStatusBadge } from './parts';
-import { NEEDS_VERIFICATION_PATH } from './project-cache';
+import { NEEDS_VERIFICATION_PATH } from '../../hooks/use-project-updated';
 import { VerifyDialog } from './verify-dialog';
 
 const STATUSES = ['draft', 'published'] as const;

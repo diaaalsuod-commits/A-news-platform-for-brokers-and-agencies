@@ -8,7 +8,7 @@ import { ConfirmDialog, Dialog } from '../../components/dialog';
 import { localName } from '../../utils/names';
 import { Link } from '../../navigation';
 import { richTags } from '../../components/text';
-import { PROJECTS_PATH, useProjectUpdated } from './project-cache';
+import { PROJECTS_PATH, useProjectUpdated } from '../../hooks/use-project-updated';
 import { projectTabHref } from '../../view-models/project-tabs-model';
 import { PUBLISH_BLOCKER_FIX, publishBlockersOf } from '../../view-models/publish-blockers-model';
 import { VerifyDialog } from './verify-dialog';

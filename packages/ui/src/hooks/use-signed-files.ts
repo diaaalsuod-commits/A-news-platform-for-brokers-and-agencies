@@ -2,7 +2,7 @@
 
 import type { CardDocument } from '@reih/contracts';
 import { useState } from 'react';
-import { linksAreOld } from '../../view-models/project-model';
+import { linksAreOld } from '../view-models/project-model';
 
 /**
  * FR-PRJ-06: opens or downloads a licensed file behind a signed link. A link works for a few minutes
