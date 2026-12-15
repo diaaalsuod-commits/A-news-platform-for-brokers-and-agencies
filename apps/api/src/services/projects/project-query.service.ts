@@ -16,6 +16,7 @@ import type {
 } from '@reih/contracts';
 import type { Locale } from '@reih/i18n';
 import {
+  byListOrder,
   type LatestRate,
   RatesReader,
   ReferenceDataReader,
@@ -33,15 +34,16 @@ import {
 import { type DatabaseReader, DatabaseService } from '../../support/database/index.js';
 import { SignedUrls } from '../../support/files/index.js';
 import { AppError } from '../../support/http/index.js';
-import { pickDescription, pickName, uaeDate } from '../../support/localization/index.js';
 import {
   area,
   type Display,
   money,
   moneyPerArea,
   moneyRange,
-} from '../../policies/projects/display.policy.js';
-import { byListOrder } from '../../policies/projects/order.policy.js';
+  pickDescription,
+  pickName,
+  uaeDate,
+} from '../../support/localization/index.js';
 
 /** Admin's items by id: what names and orders the ids content stores. */
 type Items = ReadonlyMap<string, ReferenceItem>;

@@ -5,7 +5,7 @@ import {
   money,
   moneyPerArea,
   moneyRange,
-} from '../../../src/policies/projects/display.policy.js';
+} from '../../../../src/support/localization/display.js';
 
 const usd = { code: 'USD', aedPerUnit: '3.6725' };
 const aedSqm: Display = { areaUnit: 'sqm', rate: null };

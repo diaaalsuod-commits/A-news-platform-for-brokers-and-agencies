@@ -46,7 +46,7 @@ All paths are under `apps/api/`.
 |  | `agency-onboarding.service.ts` | Invites an agency's admin, through `agency` and `auth` |
 |  | `rates-reader`, `reference-data-reader`, `settings-reader` (`.service.ts`) | The public readers for the other areas |
 |  | `index.ts` | The area's public API |
-| `src/policies/admin/` | `rates.policy.ts`, `reference-kinds.policy.ts` | Exact decimal rates; the fields of each kind |
+| `src/policies/admin/` | `rates.policy.ts`, `reference-kinds.policy.ts`, `list-order.policy.ts` | Exact decimal rates; the fields of each kind; the order of admin's lists (exported as `byListOrder`) |
 | `src/repositories/admin/` | `admin-read`, `currency`, `reference-data`, `settings` (`.repository.ts`) | The SQL |
 | `src/models/admin/` | `amenity`, `amenity-category`, `catalog-theme`, `currency`, `exchange-rate`, `furnishing-type`, `layout`, `property-type`, `settings`, `unit-level`, `unit-tag` (`.model.ts`) | One table in Drizzle per file |
 |  | `lookup-columns.ts` | The columns of the four code-only reference tables |

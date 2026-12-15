@@ -214,7 +214,7 @@ auth               ->  (no area)
 4. `services/projects/project-query.service.ts` يفتح لقطة قراءة واحدة (`withSnapshot`)، فتعرض البطاقة كلها حالة واحدة من القاعدة.
 5. يقرأ داخلها المشروع ووحداته ووسائطه وخططه من `services/content/project-read-model.service.ts`، ومسؤولي المبيعات دون أرقامهم من `services/content/sales-contact-reader.service.ts`.
 6. ويقرأ الأسماء وسعر الصرف والإعدادات من `services/admin/reference-data-reader.service.ts` و`services/admin/rates-reader.service.ts` و`services/admin/settings-reader.service.ts`.
-7. `policies/projects/display.policy.ts` يجهّز الأسعار والمساحات للعرض، و`policies/projects/order.policy.ts` يرتّب القوائم.
+7. `support/localization/display.ts` يجهّز الأسعار والمساحات للعرض، و`byListOrder` من `services/admin/index.ts` يرتّب القوائم.
 8. توقّع الخدمة روابط الصور والمستندات بـ `support/files/signed-urls.ts`، ثم تعرض اللوحة البطاقة في تبويباتها.
 
 المشروع غير المنشور والمشروع غير الموجود لهما الجواب نفسه: 404.

@@ -30,8 +30,6 @@ All paths are under `apps/api/`.
 | --- | --- | --- |
 | `src/controllers/projects/` | `project-query.controller.ts` | HTTP only: routes, roles, validation, language |
 | `src/services/projects/` | `project-query.service.ts` | Reads everything on one database snapshot and builds the answer |
-| `src/policies/projects/` | `display.policy.ts` | Prices and areas as shown: AED first, converted beside it (BR-03, BR-04) |
-|  | `order.policy.ts` | The order of reference items (FR-ADM-04) |
 | `src/providers/` | `project-query.module.ts` | Nest wiring: `ProjectQueryModule` |
 
 ## What it calls in other areas
@@ -47,6 +45,7 @@ Only through their public `services/<area>/index.ts`:
 | `admin`   | `ReferenceDataReader`  | `findByIds`                                                                | Names of types, layouts, amenities and tags             |
 | `admin`   | `RatesReader`          | `latest`                                                                   | BR-03: the rate of the display currency                 |
 | `admin`   | `SettingsReader`       | `get`                                                                      | The stale-data threshold                                |
+| `admin`   | `byListOrder` (a function) |                                                                        | The order of reference items (FR-ADM-04)                |
 
 No other area calls this one, so it has no `services/projects/index.ts`; `app.module.ts` imports
 `ProjectQueryModule` from `src/providers/project-query.module.ts`.
@@ -63,12 +62,12 @@ A broker opens a project from the map: `GET /api/v1/projects/:projectId?currency
 4. Inside it, the service asks `ProjectReadModel` for the project, its unit summary, licensed media and
    payment plans, `SalesContactReader` for the contacts, and `admin`'s readers for names, rate and
    settings.
-5. `policies/projects/display.policy.ts` converts prices and areas, and `policies/projects/order.policy.ts` sorts
+5. `support/localization/display.ts` converts prices and areas (BR-03, BR-04), and admin's `byListOrder` sorts
    the reference items.
 6. The service signs the links of images and documents (`SignedUrls` of `support/files`) and returns the
    card.
 
 ## Tests
 
-- `tests/unit/projects/display.policy.test.ts`: the conversions, without a database.
+- `tests/unit/support/localization/display.test.ts`: the conversions, without a database.
 - `tests/feature/projects/project-query.e2e.test.ts`: the three endpoints, their roles and answers.
