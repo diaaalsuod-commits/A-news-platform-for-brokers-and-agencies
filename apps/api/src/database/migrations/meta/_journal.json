@@ -29,6 +29,13 @@
       "when": 1794144609533,
       "tag": "0003_reference_restrict",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797337905352,
+      "tag": "0004_catalog_items_fk",
+      "breakpoints": true
     }
   ]
 }

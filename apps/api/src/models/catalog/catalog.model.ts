@@ -111,12 +111,12 @@ export const catalogItems = pgTable(
       name: 'catalog_items_unit_id_fk',
       columns: [t.unitId],
       foreignColumns: [unitsTarget.id],
-    }).onDelete('cascade'),
+    }).onDelete('restrict'),
     foreignKey({
       name: 'catalog_items_payment_plan_id_fk',
       columns: [t.paymentPlanId],
       foreignColumns: [paymentPlansTarget.id],
-    }).onDelete('cascade'),
+    }).onDelete('set null'),
   ],
 );
 
