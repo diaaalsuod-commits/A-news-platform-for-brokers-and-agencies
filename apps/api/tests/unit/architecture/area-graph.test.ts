@@ -62,10 +62,19 @@ function areaOf(file: string): string | null {
   return null;
 }
 
-/** Every import and export ... from '...' specifier in a file, type-only ones included. */
+/**
+ * Every specifier a file imports: import and export ... from '...' (type-only ones included), a bare
+ * import '...', and a dynamic import('...') with a string literal.
+ */
+const IMPORT_FORMS = [
+  /(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]/g,
+  /\bimport\s+['"]([^'"]+)['"]/g,
+  /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g,
+];
+
 function specifiers(source: string): string[] {
-  return [...source.matchAll(/(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]/g)].map(
-    (match) => match[1] as string,
+  return IMPORT_FORMS.flatMap((form) =>
+    [...source.matchAll(form)].map((match) => match[1] as string),
   );
 }
 

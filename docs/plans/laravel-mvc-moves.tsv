@@ -409,3 +409,6 @@ config	-	apps/api/tsconfig.json
 config	-	apps/api/drizzle.config.ts
 config	apps/api/tests/unit/architecture/area-graph.test.ts	apps/api/tests/unit/architecture/area-graph.test.ts
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 16b: the area graph reads bare and dynamic imports
+config	apps/api/tests/unit/architecture/area-graph.test.ts	apps/api/tests/unit/architecture/area-graph.test.ts
+doc	-	docs/plans/laravel-mvc-moves.tsv
