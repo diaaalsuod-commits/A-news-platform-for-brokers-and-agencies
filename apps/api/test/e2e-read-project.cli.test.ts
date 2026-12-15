@@ -15,7 +15,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
  */
 const API_ROOT = join(import.meta.dirname, '..');
 const LOADER = pathToFileURL(join(API_ROOT, 'test/support/run-ts.mjs')).href;
-const COMMAND = join(API_ROOT, 'src/cli/e2e-read-project.ts');
+const COMMAND = join(API_ROOT, 'src/console/e2e-read-project.ts');
 const PROJECT_ID = '0b9c2a64-3c1e-4c55-9a77-5d2f1f0e8a11';
 const DB_PASSWORD = 'cli-test-db-password';
 

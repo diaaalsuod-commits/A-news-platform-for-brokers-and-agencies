@@ -77,7 +77,7 @@ export async function switchToArabic(page: Page) {
 
 /**
  * A fresh invited Agency Admin, through the e2e:invite command (InvitationService in a Nest
- * application context; never an HTTP endpoint). The API's dev build provides dist/cli.
+ * application context; never an HTTP endpoint). The API's dev build provides dist/console.
  */
 export function inviteAgencyAdmin(language: 'en' | 'ar' = 'en'): { email: string } {
   const output = execSync(`pnpm --silent --filter @reih/api e2e:invite --language ${language}`, {

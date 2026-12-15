@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SeedRefused } from '../database/seeders/seed-helpers.js';
-import { assertE2eAllowed } from './e2e-guards.js';
+import { SeedRefused } from '../../../src/database/seeders/seed-helpers.js';
+import { assertE2eAllowed } from '../../../src/console/e2e-guards.js';
 
 const local = {
   NODE_ENV: 'development',

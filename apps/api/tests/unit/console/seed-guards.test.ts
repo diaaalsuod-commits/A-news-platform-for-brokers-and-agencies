@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SeedRefused } from '../database/seeders/seed-helpers.js';
-import { assertDemoSeedAllowed, assertLoadSeedAllowed } from './seed-guards.js';
+import { SeedRefused } from '../../../src/database/seeders/seed-helpers.js';
+import { assertDemoSeedAllowed, assertLoadSeedAllowed } from '../../../src/console/seed-guards.js';
 
 const LOAD_URL = 'postgres://user:secret-value@localhost:5432/reih_load';
 const DEV_URL = 'postgres://user:secret-value@localhost:5432/reih';

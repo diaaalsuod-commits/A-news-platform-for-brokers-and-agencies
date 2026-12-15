@@ -364,3 +364,23 @@ delete	apps/api/src/modules/favorites/index.ts	-
 barrel	apps/api/src/modules/favorites/index.ts	apps/api/src/modules/favorites/index.ts
 doc	apps/api/src/modules/favorites/README.md	docs/areas/favorites.md
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 14: console (src/cli to src/console)
+move	apps/api/src/cli/e2e-fixtures.ts	apps/api/src/console/e2e-fixtures.ts
+move	apps/api/src/cli/e2e-guards.test.ts	apps/api/tests/unit/console/e2e-guards.test.ts
+move	apps/api/src/cli/e2e-guards.ts	apps/api/src/console/e2e-guards.ts
+move	apps/api/src/cli/e2e-invite.ts	apps/api/src/console/e2e-invite.ts
+move	apps/api/src/cli/e2e-platform-admin.ts	apps/api/src/console/e2e-platform-admin.ts
+move	apps/api/src/cli/e2e-read-project.ts	apps/api/src/console/e2e-read-project.ts
+move	apps/api/src/cli/e2e-read.test.ts	apps/api/tests/unit/console/e2e-read.test.ts
+move	apps/api/src/cli/e2e-read.ts	apps/api/src/console/e2e-read.ts
+move	apps/api/src/cli/seed-commands.ts	apps/api/src/console/seed-commands.ts
+move	apps/api/src/cli/seed-guards.test.ts	apps/api/tests/unit/console/seed-guards.test.ts
+move	apps/api/src/cli/seed-guards.ts	apps/api/src/console/seed-guards.ts
+move	apps/api/src/cli/seed.ts	apps/api/src/console/seed.ts
+config	-	apps/api/package.json
+config	-	apps/api/eslint.config.mjs
+pathfix	apps/api/test/e2e-read-project.cli.test.ts	apps/api/test/e2e-read-project.cli.test.ts
+doc	-	apps/api/test/support/run-ts.mjs
+doc	-	apps/e2e/local-stack.ts
+doc	-	apps/e2e/tests/support.ts
+doc	-	docs/plans/laravel-mvc-moves.tsv

@@ -22,7 +22,7 @@ function hostOf(url: string | undefined): string | null {
 }
 
 /**
- * The same rule as the e2e CLIs (apps/api/src/cli/e2e-guards.ts): never in production, and both web
+ * The same rule as the e2e CLIs (apps/api/src/console/e2e-guards.ts): never in production, and both web
  * apps on *.localhost. Clearing Redis keys also needs Redis itself on this machine. Throws with the
  * reason, so nothing is deleted anywhere else.
  */

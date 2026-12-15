@@ -8,7 +8,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startPostgis } from './support/postgres.js';
-import { LOAD_USER_EMAIL, runSeedCommand } from '../src/cli/seed-commands.js';
+import { LOAD_USER_EMAIL, runSeedCommand } from '../src/console/seed-commands.js';
 import { readSeedReferences } from '../src/database/seeders/admin.seeder.js';
 import {
   FULL_LOAD_SIZE,

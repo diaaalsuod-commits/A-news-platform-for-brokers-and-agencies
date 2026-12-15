@@ -140,7 +140,7 @@ export async function setSeededUserPassword(
 }
 
 /**
- * The end-to-end tests' Platform Admin (src/cli/e2e-platform-admin.ts only; local stacks only): an
+ * The end-to-end tests' Platform Admin (src/console/e2e-platform-admin.ts only; local stacks only): an
  * active account that logs in with the given password. Returns its id.
  */
 export async function createActivePlatformAdmin(

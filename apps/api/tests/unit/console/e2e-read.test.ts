@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { PublishedMedia, PublishedProject } from '../services/content/index.js';
-import { SeedRefused } from '../database/seeders/seed-helpers.js';
+import type { PublishedMedia, PublishedProject } from '../../../src/services/content/index.js';
+import { SeedRefused } from '../../../src/database/seeders/seed-helpers.js';
 import {
   E2E_READ_PROJECT_MARKER,
   formatReadProjectLine,
   parseProjectIdArg,
   readPublishedProject,
-} from './e2e-read.js';
+} from '../../../src/console/e2e-read.js';
 
 const ID = '0b9c2a64-3c1e-4c55-9a77-5d2f1f0e8a11';
 

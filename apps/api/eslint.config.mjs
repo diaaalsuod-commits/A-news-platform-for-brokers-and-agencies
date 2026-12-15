@@ -90,9 +90,9 @@ export default [
         { type: 'mail', pattern: 'src/mail', partialMatch: false },
         { type: 'console', pattern: 'src/console', partialMatch: false },
       ],
-      // main.ts, app.module.ts and app.setup.ts wire the application together, and src/cli does the
-      // same for the command-line seeds.
-      'boundaries/files': [{ pattern: ['src/*.ts', 'src/cli/*.ts'], category: 'app' }],
+      // main.ts and app.setup.ts start the application; the Nest wiring is in src/providers and the
+      // commands are in src/console.
+      'boundaries/files': [{ pattern: ['src/*.ts'], category: 'app' }],
     },
     rules: {
       'boundaries/dependencies': [

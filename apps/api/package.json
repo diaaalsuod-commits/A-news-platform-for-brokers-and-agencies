@@ -12,14 +12,14 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "node --env-file-if-exists=../../.env dist/cli/seed.js reference",
-    "db:seed:admin": "node --env-file-if-exists=../../.env dist/cli/seed.js admin",
-    "db:seed:demo": "node --env-file-if-exists=../../.env dist/cli/seed.js demo",
-    "db:seed:load": "node --env-file-if-exists=../../.env dist/cli/seed.js load",
-    "db:seed:load-password": "node --env-file-if-exists=../../.env dist/cli/seed.js load-password",
-    "e2e:invite": "node --env-file-if-exists=../../.env dist/cli/e2e-invite.js",
-    "e2e:platform-admin": "node --env-file-if-exists=../../.env dist/cli/e2e-platform-admin.js",
-    "e2e:read-project": "node --env-file-if-exists=../../.env dist/cli/e2e-read-project.js"
+    "db:seed": "node --env-file-if-exists=../../.env dist/console/seed.js reference",
+    "db:seed:admin": "node --env-file-if-exists=../../.env dist/console/seed.js admin",
+    "db:seed:demo": "node --env-file-if-exists=../../.env dist/console/seed.js demo",
+    "db:seed:load": "node --env-file-if-exists=../../.env dist/console/seed.js load",
+    "db:seed:load-password": "node --env-file-if-exists=../../.env dist/console/seed.js load-password",
+    "e2e:invite": "node --env-file-if-exists=../../.env dist/console/e2e-invite.js",
+    "e2e:platform-admin": "node --env-file-if-exists=../../.env dist/console/e2e-platform-admin.js",
+    "e2e:read-project": "node --env-file-if-exists=../../.env dist/console/e2e-read-project.js"
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
