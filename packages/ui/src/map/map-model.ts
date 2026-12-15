@@ -6,7 +6,7 @@ export interface LngLat {
 
 /**
  * The view the map opens on when no point is set: the UAE, as the API's bounding box
- * (content/models/rules/uae-bounds.rules.ts, 51.4 to 56.6 east, 22.4 to 26.5 north). West-south,
+ * (apps/api/src/policies/content/uae-bounds.policy.ts, 51.4 to 56.6 east, 22.4 to 26.5 north). West-south,
  * east-north.
  */
 export const UAE_VIEW: [[number, number], [number, number]] = [

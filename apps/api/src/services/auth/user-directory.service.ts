@@ -151,7 +151,7 @@ export class UserDirectory {
   // ---------------------------------------------------------------- display names (P4.4 rule 5)
 
   /**
-   * Bound to content's OperatorNamesPort (src/content-ports.module.ts) for the unit history the Data
+   * Bound to content's OperatorNamesPort (src/providers/content-ports.module.ts) for the unit history the Data
    * Operator sees (FR-DAT-09). The display name only, never an email, a phone or anything else; a
    * user without one maps to null and an unknown id is left out. Deactivated users keep their name,
    * since history is permanent (BR-16). No HTTP route reaches this method, so it takes no caller:

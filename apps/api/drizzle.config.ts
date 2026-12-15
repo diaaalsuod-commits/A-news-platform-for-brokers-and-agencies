@@ -13,9 +13,7 @@ export default defineConfig({
   schema: [
     './src/support/database/enums.ts',
     // A table that no glob finds looks deleted to drizzle-kit, which would then write a migration that
-    // drops it: a schema file belongs in models/schema/ and nowhere else.
-    './src/modules/*/models/schema/*.schema.ts',
-    // The layered layout of docs/plans/laravel-mvc.md; the glob above goes at its cleanup.
+    // drops it: a table belongs in src/models/<area>/*.model.ts and nowhere else.
     './src/models/*/*.model.ts',
   ],
   out: './src/database/migrations',

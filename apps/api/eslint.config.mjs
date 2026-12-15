@@ -1,35 +1,27 @@
 import base from '@reih/config/eslint/base';
 import boundaries from 'eslint-plugin-boundaries';
 
-const RULE_1 = 'CLAUDE.md rule 1: a module may import another module only through its index.ts.';
-const RULE_3 =
-  'CLAUDE.md rule 3: models/rules/ is pure TypeScript and may not import @nestjs/*, drizzle-orm or the other models/ folders.';
-const DIRECTION =
-  'CLAUDE.md rule 3: inside a module the direction is controllers/ -> services/ -> models/; of models/, a controller may use only models/rules/.';
-const RULE_5 = 'CLAUDE.md rule 5: shared/ may not import a module.';
-const ONE_WAY_IDENTITY =
-  'docs/decisions.md (P3.1): identity (area auth) imports no other module; it reaches them through its ports, bound in identity-ports.module.ts.';
+// The layers of CLAUDE.md (Architecture), adopted in docs/plans/laravel-mvc.md.
+const NOT_ALLOWED =
+  'CLAUDE.md: this import is not among the allowed directions (controllers -> services -> repositories -> models).';
+const LAYERED =
+  'CLAUDE.md: controllers -> services -> repositories -> models; a layer never imports the one above it.';
+const OWNERSHIP =
+  'CLAUDE.md: only repositories/<area>/ and the <area> seeder may import models/<area>/ (table ownership).';
+const CROSS_AREA = 'CLAUDE.md: another area is reached only through services/<area>/index.ts.';
+const PURE_POLICY =
+  'CLAUDE.md: policies/ is pure TypeScript: no @nestjs/*, no drizzle-orm, no other layer.';
+const MIDDLEWARE =
+  'CLAUDE.md: middleware/ reaches a service only through services/<area>/index.ts.';
+const SUPPORT = 'CLAUDE.md: support/ imports no area, no middleware and no providers.';
+const ONE_WAY_AUTH =
+  'docs/decisions.md (P3.1): auth imports no other area; it reaches them through its ports, bound in providers/identity-ports.module.ts.';
 const ONE_WAY_AGENCY =
   'docs/decisions.md (P3.1): agency may not import admin; admin imports agency.';
 const ONE_WAY_CONTENT =
-  'docs/decisions.md (P4.1): content may import only admin among the modules; the modules that read content import it.';
+  'docs/decisions.md (P4.1): content may import only admin among the areas; the areas that read content import it.';
 const NOT_INTO_CONTENT =
   'docs/decisions.md (P4.1): admin and agency may not import content; content imports admin.';
-
-// The layout of docs/plans/laravel-mvc.md. Until its cleanup commit, the modules not moved yet keep
-// the rules above, and the two layouts may import each other only through the public files.
-const LAYERED =
-  'docs/plans/laravel-mvc.md: controllers -> services -> repositories -> models; a layer never imports the one above it.';
-const OWNERSHIP =
-  'docs/plans/laravel-mvc.md: only repositories/<area>/ and the <area> seeder may import models/<area>/ (table ownership).';
-const CROSS_AREA =
-  'docs/plans/laravel-mvc.md: another area is reached only through services/<area>/index.ts.';
-const PURE_POLICY =
-  'docs/plans/laravel-mvc.md: policies/ is pure TypeScript: no @nestjs/*, no drizzle-orm, no other layer.';
-const MIDDLEWARE =
-  'docs/plans/laravel-mvc.md: middleware/ reaches a service only through services/<area>/index.ts.';
-const SUPPORT =
-  'docs/plans/laravel-mvc.md: support/ imports no area, no middleware and no providers.';
 
 /** The layers that hold one folder per area. */
 const AREA_LAYERS = ['controller', 'service', 'repository', 'model', 'policy'];
@@ -44,26 +36,21 @@ const seederOf = (area) => ({
 const sameArea = (type) => ({
   element: { type, captured: { area: '{{ from.element.captured.area }}' } },
 });
-/** An old module, or an area of the layered layout, by name; '!' and globs as in micromatch. */
-const moduleNamed = (module) => ({ element: { type: 'module', captured: { module } } });
+/** An area by name; '!' and globs as in micromatch. */
 const areaNamed = (area) => ({ element: { type: AREA_LAYERS, captured: { area } } });
 const publicService = { element: { type: 'service', fileInternalPath: 'index.ts' } };
-const moduleIndex = { element: { type: 'module', fileInternalPath: 'index.ts' } };
-/** Infrastructure any layer may use: the old shared/ until it has moved, and its new folders. */
-const infrastructure = [{ element: { type: ['shared', 'support', 'config'] } }];
+/** Infrastructure any layer may use. */
+const infrastructure = [{ element: { type: ['support', 'config'] } }];
 
 export default [
   ...base,
   {
-    files: ['src/**/*.ts', 'test/**/*.ts', 'tests/**/*.ts'],
+    files: ['src/**/*.ts', 'tests/**/*.ts'],
     plugins: { boundaries },
     settings: {
       'boundaries/root-path': import.meta.dirname,
       'import/resolver': { typescript: { project: './tsconfig.json' } },
       'boundaries/elements': [
-        { type: 'module', pattern: 'src/modules/*', partialMatch: false, capture: ['module'] },
-        { type: 'shared', pattern: 'src/shared/*', partialMatch: false, capture: ['area'] },
-        { type: 'test', pattern: 'test', partialMatch: false },
         { type: 'tests', pattern: 'tests', partialMatch: false },
         {
           type: 'controller',
@@ -98,88 +85,16 @@ export default [
       'boundaries/dependencies': [
         'error',
         {
-          // checkInternals covers a models/rules/ file importing models/repositories/ or models/schema/
-          // in its own module.
-          // checkAllOrigins covers packages, which rule 3 restricts.
+          // checkInternals covers imports inside one element, such as a model importing a repository
+          // of its own area. checkAllOrigins covers packages, which the pure policies restrict.
           checkInternals: true,
           checkAllOrigins: true,
           default: 'disallow',
-          message: RULE_1,
+          message: NOT_ALLOWED,
           // The last policy that matches decides.
           policies: [
             { allow: { to: { module: { origin: ['external', 'core'] } } } },
-            {
-              from: { element: { type: 'module' } },
-              allow: {
-                to: {
-                  element: {
-                    type: 'module',
-                    captured: { module: '{{ from.element.captured.module }}' },
-                  },
-                },
-              },
-            },
-            {
-              from: [{ element: { type: ['module', 'test'] } }, { file: { categories: 'app' } }],
-              allow: { to: { element: { type: 'module', fileInternalPath: 'index.ts' } } },
-            },
-            {
-              from: [
-                { element: { type: ['module', 'shared', 'test'] } },
-                { file: { categories: 'app' } },
-              ],
-              allow: { to: { element: { type: 'shared' } } },
-            },
-            {
-              from: [{ element: { type: 'test' } }, { file: { categories: 'app' } }],
-              allow: { to: { file: { categories: 'app' } } },
-            },
-            // Tests share their setup, for example test/support/identity-app.ts.
-            {
-              from: { element: { type: 'test' } },
-              allow: { to: { element: { type: 'test' } } },
-            },
-            {
-              from: { element: { type: 'shared' } },
-              disallow: { to: { element: { type: 'module' } } },
-              message: RULE_5,
-            },
-            {
-              from: { element: { type: 'module', fileInternalPath: 'models/rules/**' } },
-              disallow: {
-                to: [
-                  { module: { origin: 'external', source: ['@nestjs/*', 'drizzle-orm'] } },
-                  { element: { type: 'module', fileInternalPath: 'models/!(rules)/**' } },
-                ],
-              },
-              message: RULE_3,
-            },
-            // Rule 3, the direction: a layer never imports the one above it, and a controller reaches the
-            // data only through a service. The module file at the root wires every layer.
-            {
-              from: { element: { type: 'module', fileInternalPath: 'controllers/**' } },
-              disallow: {
-                to: { element: { type: 'module', fileInternalPath: 'models/!(rules)/**' } },
-              },
-              message: DIRECTION,
-            },
-            {
-              from: { element: { type: 'module', fileInternalPath: 'services/**' } },
-              disallow: { to: { element: { type: 'module', fileInternalPath: 'controllers/**' } } },
-              message: DIRECTION,
-            },
-            {
-              from: { element: { type: 'module', fileInternalPath: 'models/**' } },
-              disallow: {
-                to: [
-                  { element: { type: 'module', fileInternalPath: 'controllers/**' } },
-                  { element: { type: 'module', fileInternalPath: 'services/**' } },
-                ],
-              },
-              message: DIRECTION,
-            },
 
-            // ---- The layered layout (docs/plans/laravel-mvc.md) ----
             // Every allowed import, by layer. Anything not allowed here is refused by the default.
             {
               from: { element: { type: 'controller' } },
@@ -189,7 +104,6 @@ export default [
                   sameArea('service'),
                   sameArea('policy'),
                   publicService,
-                  moduleIndex,
                   { element: { type: 'middleware' } },
                   ...infrastructure,
                 ],
@@ -203,7 +117,6 @@ export default [
                   sameArea('repository'),
                   sameArea('policy'),
                   publicService,
-                  moduleIndex,
                   { element: { type: ['events', 'mail'] } },
                   ...infrastructure,
                 ],
@@ -225,7 +138,7 @@ export default [
               allow: {
                 to: [
                   sameArea('model'),
-                  { element: { type: ['shared', 'support'], captured: { area: 'database' } } },
+                  { element: { type: 'support', captured: { area: 'database' } } },
                 ],
               },
             },
@@ -234,10 +147,10 @@ export default [
               allow: {
                 to: [
                   sameArea('policy'),
-                  { element: { type: ['shared', 'support'], captured: { area: 'localization' } } },
+                  { element: { type: 'support', captured: { area: 'localization' } } },
                   {
                     element: {
-                      type: ['shared', 'support'],
+                      type: 'support',
                       captured: { area: 'files' },
                       fileInternalPath: 'file-types.ts',
                     },
@@ -265,7 +178,6 @@ export default [
                 to: [
                   { element: { type: ['middleware', 'policy'] } },
                   publicService,
-                  moduleIndex,
                   ...infrastructure,
                 ],
               },
@@ -280,7 +192,7 @@ export default [
             },
             {
               from: { element: { type: 'support' } },
-              allow: { to: [{ element: { type: ['support', 'config', 'shared'] } }] },
+              allow: { to: [{ element: { type: ['support', 'config'] } }] },
             },
             {
               from: { element: { type: ['config', 'events', 'mail'] } },
@@ -306,31 +218,9 @@ export default [
               ],
               allow: { to: [{ element: { type: ['*'] } }, { file: { categories: 'app' } }] },
             },
-            // Until the cleanup: the modules not moved yet use the new folders as they use shared/.
+            // Tests may import any file they test, and share their setup in tests/support.
             {
-              from: { element: { type: ['module', 'shared'] } },
-              allow: {
-                to: [
-                  publicService,
-                  {
-                    element: {
-                      type: [
-                        'providers',
-                        'middleware',
-                        'events',
-                        'mail',
-                        'support',
-                        'config',
-                        'seeders',
-                      ],
-                    },
-                  },
-                ],
-              },
-            },
-            // Tests may import any file they test.
-            {
-              from: { element: { type: ['test', 'tests'] } },
+              from: { element: { type: 'tests' } },
               allow: { to: [{ element: { type: ['*'] } }, { file: { categories: 'app' } }] },
             },
 
@@ -380,7 +270,7 @@ export default [
               message: OWNERSHIP,
             },
             {
-              from: { element: { type: ['service', 'console', 'listeners', 'module', 'shared'] } },
+              from: { element: { type: ['service', 'console', 'listeners'] } },
               disallow: { to: { element: { type: 'model' } } },
               message: OWNERSHIP,
             },
@@ -422,38 +312,31 @@ export default [
             {
               from: { element: { type: 'support' } },
               disallow: {
-                to: { element: { type: [...AREA_LAYERS, 'middleware', 'providers', 'module'] } },
+                to: { element: { type: [...AREA_LAYERS, 'middleware', 'providers', 'seeders'] } },
               },
               message: SUPPORT,
             },
 
-            // The graph runs one way: admin -> agency -> identity (tests/unit/architecture/area-graph.test.ts).
-            // Each rule names the old module and its new area, so it holds in both layouts.
+            // The graph runs one way: admin -> agency -> auth, content -> admin
+            // (tests/unit/architecture/area-graph.test.ts).
             {
-              from: [moduleNamed('identity'), areaNamed('auth')],
-              disallow: { to: [moduleNamed('!identity'), areaNamed('!auth')] },
-              message: ONE_WAY_IDENTITY,
+              from: areaNamed('auth'),
+              disallow: { to: areaNamed('!auth') },
+              message: ONE_WAY_AUTH,
             },
             {
-              from: [moduleNamed('agency'), areaNamed('agency')],
-              disallow: { to: [moduleNamed('admin'), areaNamed('admin')] },
+              from: areaNamed('agency'),
+              disallow: { to: areaNamed('admin') },
               message: ONE_WAY_AGENCY,
             },
-            // content -> admin -> agency -> identity. Content reaches nothing else, and the
-            // modules below it never reach back, which would close a cycle.
             {
-              from: [moduleNamed('content'), areaNamed('content')],
-              disallow: { to: [moduleNamed('!(content|admin)'), areaNamed('!(content|admin)')] },
+              from: areaNamed('content'),
+              disallow: { to: areaNamed('!(content|admin)') },
               message: ONE_WAY_CONTENT,
             },
             {
-              from: [
-                moduleNamed('admin'),
-                moduleNamed('agency'),
-                areaNamed('admin'),
-                areaNamed('agency'),
-              ],
-              disallow: { to: [moduleNamed('content'), areaNamed('content')] },
+              from: [areaNamed('admin'), areaNamed('agency')],
+              disallow: { to: areaNamed('content') },
               message: NOT_INTO_CONTENT,
             },
           ],

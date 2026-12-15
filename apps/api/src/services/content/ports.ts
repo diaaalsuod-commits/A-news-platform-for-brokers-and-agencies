@@ -1,6 +1,6 @@
 /*
  * What content needs from modules it may not import (docs/decisions.md, P4.4 rule 5). Content
- * imports only admin; src/content-ports.module.ts binds each port to the owning module's public
+ * imports only admin; src/providers/content-ports.module.ts binds each port to the owning module's public
  * service.
  */
 

@@ -6,7 +6,7 @@ import { char, pgTable, uuid } from 'drizzle-orm/pg-core';
  *
  * Use them only inside foreignKey(), never in a query (rule 2). drizzle.config.ts leaves this file
  * out, so no table is created from it. The owning module's schema file defines the real table, and
- * test/schema.integration.test.ts compares the result with docs/design/schema.sql.
+ * tests/feature/database/schema.integration.test.ts compares the result with docs/design/schema.sql.
  */
 const target = (name: string) => pgTable(name, { id: uuid('id').notNull() });
 

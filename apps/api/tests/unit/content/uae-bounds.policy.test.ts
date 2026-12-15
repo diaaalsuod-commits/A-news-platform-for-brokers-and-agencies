@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isInsideUae, UAE_BOUNDS } from '../../../src/policies/content/uae-bounds.policy.js';
 
-/** The centers the reference seed gives the seven emirates (content.seed.ts). */
+/** The centers the reference seed gives the seven emirates (content.seeder.ts). */
 const SEEDED_EMIRATES: [name: string, lng: number, lat: number][] = [
   ['Abu Dhabi', 54.3773, 24.4539],
   ['Dubai', 55.2708, 25.2048],

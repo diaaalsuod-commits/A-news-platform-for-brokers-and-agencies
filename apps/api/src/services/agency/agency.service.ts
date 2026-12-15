@@ -59,7 +59,7 @@ const licenseTaken = () => new AppError('TRADE_LICENSE_TAKEN', HttpStatus.CONFLI
  * The agency module's public service. Other modules reach agencies only through it (rule 2).
  *
  * It must never depend on an identity provider: identity's AgencyStatusPort is bound to it
- * (src/identity-ports.module.ts), so such a dependency would be a provider cycle.
+ * (src/providers/identity-ports.module.ts), so such a dependency would be a provider cycle.
  */
 @Injectable()
 export class AgencyService {

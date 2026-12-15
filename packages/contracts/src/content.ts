@@ -427,7 +427,7 @@ export const MEDIA_MAX_BYTES = {
 
 /**
  * FR-DAT-06: the file types each media type accepts, as MIME types. The API judges the real type
- * by the file's bytes against this list (content/models/rules/media.rules.ts); a browser uses it
+ * by the file's bytes against this list (apps/api/src/policies/content/media.policy.ts); a browser uses it
  * only for a quick check and the file picker's accept list.
  */
 export const MEDIA_MIME_TYPES = {

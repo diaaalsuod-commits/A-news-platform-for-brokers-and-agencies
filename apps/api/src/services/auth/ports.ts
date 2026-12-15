@@ -2,7 +2,7 @@ import type { MeAgency } from '@reih/contracts';
 
 /*
  * What identity needs from other modules, declared here so that identity imports no other module
- * (docs/decisions.md, P3.1). src/identity-ports.module.ts binds each port to the owning module's
+ * (docs/decisions.md, P3.1). src/providers/identity-ports.module.ts binds each port to the owning module's
  * public service; agency and admin import identity, never the other way round.
  */
 

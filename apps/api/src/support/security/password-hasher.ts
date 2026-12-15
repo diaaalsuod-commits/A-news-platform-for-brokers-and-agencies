@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { hash, verify } from '@node-rs/argon2';
 
-// The library's default algorithm is Argon2id (NFR-08); test/seeds.integration.test.ts checks the
+// The library's default algorithm is Argon2id (NFR-08); tests/feature/database/seeds.integration.test.ts checks the
 // stored hash, which also records these parameters.
 const ARGON2_OPTIONS = { memoryCost: 19_456, timeCost: 2, parallelism: 1 };
 

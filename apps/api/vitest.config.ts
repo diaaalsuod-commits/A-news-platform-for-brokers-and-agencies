@@ -4,8 +4,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    // src/ and test/ until the cleanup of docs/plans/laravel-mvc.md.
-    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+    include: ['tests/**/*.test.ts'],
     // Most test files start their own PostGIS and Redis containers, so at most two files run at once
     // (four until 2026-12-05; docs/decisions.md). Never more than Vitest's own default (cores - 1),
     // so a small CI runner keeps its lower number.

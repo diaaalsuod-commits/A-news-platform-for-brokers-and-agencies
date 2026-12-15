@@ -7,8 +7,8 @@ const SRC = resolve(import.meta.dirname, '../../../src');
 /** The folders that hold one sub-folder per area (docs/plans/laravel-mvc.md). */
 const AREA_LAYERS = ['controllers', 'services', 'repositories', 'models', 'policies'];
 
-/** Old module names that became a different area name. Removed with src/modules at the cleanup. */
-const AREA_OF_MODULE: Record<string, string> = {
+/** Nest module files in src/providers whose name is not their area's (docs/plans/laravel-mvc.md). */
+const AREA_OF_PROVIDER: Record<string, string> = {
   identity: 'auth',
   'project-query': 'projects',
   contact: 'contacts',
@@ -20,7 +20,7 @@ const AREA_OF_MODULE: Record<string, string> = {
  */
 const PORT_BINDINGS = ['identity-ports.module.ts', 'content-ports.module.ts'];
 
-const areaName = (name: string): string => AREA_OF_MODULE[name] ?? name;
+const areaName = (name: string): string => AREA_OF_PROVIDER[name] ?? name;
 
 /**
  * The areas whose Nest module file in src/providers counts as part of the area. The other files
@@ -51,7 +51,6 @@ function areaOf(file: string): string | null {
   const parts = relative(SRC, file).split(sep);
   const [top, second] = parts;
   if (top === undefined || top.startsWith('..')) return null;
-  if (top === 'modules' && second !== undefined) return areaName(second);
   if (AREA_LAYERS.includes(top) && parts.length > 2 && second !== undefined) return second;
   if (top === 'database' && second === 'seeders' && file.endsWith('.seeder.ts')) {
     return basename(file, '.seeder.ts');
@@ -70,10 +69,9 @@ function specifiers(source: string): string[] {
   );
 }
 
-/** area -> the other areas it imports, from every source file of an area, in either layout. */
+/** area -> the other areas it imports, from every source file of an area. */
 function areaGraph(): Map<string, Set<string>> {
   const files = [
-    ...filesUnder(join(SRC, 'modules')),
     ...AREA_LAYERS.flatMap((layer) => filesUnder(join(SRC, layer))),
     ...filesUnder(join(SRC, 'database', 'seeders')),
     ...filesUnder(join(SRC, 'providers')),
