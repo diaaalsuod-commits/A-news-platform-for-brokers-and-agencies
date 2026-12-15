@@ -113,6 +113,8 @@ development database. Keep the output of `pnpm dev` during the full e2e run (wat
 
 ## Part B: packages/ui/src/screens (only after part A is done and approved)
 
+Cancelled by the project owner on 2026-12-15: replaced by docs/plans/laravel-mvc.md.
+
 screens/index.ts stays where it is, so neither web app changes. One commit per feature.
 
 | Feature | views/ | hooks/ | models/ |

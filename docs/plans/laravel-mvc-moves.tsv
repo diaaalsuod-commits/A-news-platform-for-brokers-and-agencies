@@ -1,0 +1,24 @@
+# Move table of docs/plans/laravel-mvc.md: kind<TAB>old<TAB>new, paths from the repository root.
+# move: only import/export specifiers may differ. delete, add, config, doc: listed for review.
+# Rows are added commit by commit.
+# Pilot: contacts
+move	apps/api/src/modules/contact/controllers/contact.controller.ts	apps/api/src/controllers/contacts/contact.controller.ts
+move	apps/api/src/modules/contact/controllers/contact.controller.test.ts	apps/api/tests/unit/contacts/contact.controller.test.ts
+move	apps/api/src/modules/contact/services/reveal-contact.service.ts	apps/api/src/services/contacts/reveal-contact.service.ts
+move	apps/api/src/modules/contact/models/repositories/contact-reveal.repository.ts	apps/api/src/repositories/contacts/contact-reveal.repository.ts
+move	apps/api/src/modules/contact/models/schema/contact.schema.ts	apps/api/src/models/contacts/contact-reveal.model.ts
+move	apps/api/src/modules/contact/models/rules/reveal.policy.ts	apps/api/src/policies/contacts/reveal.policy.ts
+move	apps/api/src/modules/contact/models/rules/reveal.policy.test.ts	apps/api/tests/unit/contacts/reveal.policy.test.ts
+move	apps/api/src/modules/contact/models/rules/rate-limits.rules.ts	apps/api/src/policies/contacts/rate-limits.policy.ts
+move	apps/api/src/modules/contact/contact.module.ts	apps/api/src/providers/contact.module.ts
+move	apps/api/test/contact-reveal.e2e.test.ts	apps/api/tests/feature/contacts/contact-reveal.e2e.test.ts
+move	apps/api/test/contact-numbers-guard.e2e.test.ts	apps/api/tests/feature/contacts/contact-numbers-guard.e2e.test.ts
+delete	apps/api/src/modules/contact/index.ts	-
+doc	apps/api/src/modules/contact/README.md	docs/areas/contacts.md
+config	-	apps/api/eslint.config.mjs
+config	-	apps/api/drizzle.config.ts
+config	-	apps/api/vitest.config.ts
+config	-	apps/api/tsconfig.json
+config	apps/api/test/module-graph.test.ts	-
+doc	-	docs/plans/laravel-mvc.md
+doc	-	docs/plans/laravel-mvc-moves.tsv
