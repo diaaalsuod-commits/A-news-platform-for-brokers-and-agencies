@@ -7,14 +7,10 @@ import {
   updateBrandingRequestSchema,
 } from '@reih/contracts';
 import type { Request, Response } from 'express';
-import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
-import {
-  readSingleFile,
-  type RequestUser,
-  ZodValidationPipe,
-} from '../../../support/http/index.js';
-import { AgencyService } from '../services/agency.service.js';
-import { ownAgency } from './own-agency.js';
+import { CurrentUser, Roles } from '../../middleware/roles.decorator.js';
+import { readSingleFile, type RequestUser, ZodValidationPipe } from '../../support/http/index.js';
+import { AgencyService } from '../../services/agency/agency.service.js';
+import { ownAgency } from '../../middleware/own-agency.js';
 
 /**
  * FR-AGY-01, UC-04.1: the caller's own agency's branding. Brokers read it (catalogs and

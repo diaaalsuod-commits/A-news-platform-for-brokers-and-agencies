@@ -28,7 +28,7 @@ import {
   type UpdateAgencyRequest,
   updateAgencyRequestSchema,
 } from '@reih/contracts';
-import { AgencyService } from '../../agency/index.js';
+import { AgencyService } from '../../../services/agency/index.js';
 import { UserDirectory } from '../../identity/index.js';
 import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
 import { type RequestUser, ZodValidationPipe } from '../../../support/http/index.js';

@@ -10,9 +10,9 @@ import {
   type MemberListResponse,
   memberListQuerySchema,
 } from '@reih/contracts';
-import { CurrentUser, Roles } from '../../../middleware/roles.decorator.js';
-import { type RequestUser, ZodValidationPipe } from '../../../support/http/index.js';
-import { AgencyMembersService } from '../services/agency-members.service.js';
+import { CurrentUser, Roles } from '../../middleware/roles.decorator.js';
+import { type RequestUser, ZodValidationPipe } from '../../support/http/index.js';
+import { AgencyMembersService } from '../../services/agency/agency-members.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);
 

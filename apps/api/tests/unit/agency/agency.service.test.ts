@@ -1,10 +1,10 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
-import type { EventBus } from '../../../events/index.js';
-import type { FileStorage } from '../../../support/files/index.js';
-import type { AgencyRepository } from '../models/repositories/agency.repository.js';
-import type { BrandingRepository } from '../models/repositories/branding.repository.js';
-import { AgencyService } from './agency.service.js';
+import type { EventBus } from '../../../src/events/index.js';
+import type { FileStorage } from '../../../src/support/files/index.js';
+import type { AgencyRepository } from '../../../src/repositories/agency/agency.repository.js';
+import type { BrandingRepository } from '../../../src/repositories/agency/branding.repository.js';
+import { AgencyService } from '../../../src/services/agency/agency.service.js';
 
 describe('AgencyService logo storage', () => {
   function service(setLogo: () => Promise<void>) {

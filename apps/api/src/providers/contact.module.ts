@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from './database.module.js';
-import { AgencyModule } from '../modules/agency/index.js';
+import { AgencyModule } from './agency.module.js';
 import { ContentModule } from '../modules/content/index.js';
 import { ContactController } from '../controllers/contacts/contact.controller.js';
 import { RevealContactService } from '../services/contacts/reveal-contact.service.js';

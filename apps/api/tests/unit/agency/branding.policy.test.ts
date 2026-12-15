@@ -5,7 +5,7 @@ import {
   updateBrandingRequestSchema,
 } from '@reih/contracts';
 import { describe, expect, it } from 'vitest';
-import { logoUrl, normaliseColor } from './branding.rules.js';
+import { logoUrl, normaliseColor } from '../../../src/policies/agency/branding.policy.js';
 
 const valid = {
   marketingName: 'Sandline Realty',

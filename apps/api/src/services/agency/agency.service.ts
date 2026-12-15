@@ -11,30 +11,30 @@ import {
   type UpdateAgencyRequest,
   type UpdateBrandingRequest,
 } from '@reih/contracts';
-import { isUniqueViolation } from '../../../support/database/index.js';
-import { AgencySuspended, EventBus } from '../../../events/index.js';
-import { type FileDownload, FileStorage } from '../../../support/files/index.js';
-import { AppError } from '../../../support/http/index.js';
+import { isUniqueViolation } from '../../support/database/index.js';
+import { AgencySuspended, EventBus } from '../../events/index.js';
+import { type FileDownload, FileStorage } from '../../support/files/index.js';
+import { AppError } from '../../support/http/index.js';
 import {
   AGENCY_TRANSITIONS,
   type AgencyStatusAction,
   statusReason,
-} from '../models/rules/agency-status.rules.js';
+} from '../../policies/agency/agency-status.policy.js';
 import {
   DEFAULT_PRIMARY_COLOR,
   DEFAULT_SECONDARY_COLOR,
   LOGO_DIRECTORY,
   logoUrl,
   normaliseColor,
-} from '../models/rules/branding.rules.js';
+} from '../../policies/agency/branding.policy.js';
 import {
   type AgencyDetailRow,
   AgencyRepository,
-} from '../models/repositories/agency.repository.js';
+} from '../../repositories/agency/agency.repository.js';
 import {
   BrandingRepository,
   type BrandingRow,
-} from '../models/repositories/branding.repository.js';
+} from '../../repositories/agency/branding.repository.js';
 
 function toAgency(row: AgencyDetailRow): Agency {
   return {

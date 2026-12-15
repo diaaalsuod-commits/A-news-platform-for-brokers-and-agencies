@@ -15,9 +15,9 @@ import {
   primaryId,
   timestamptz,
   updatedAt,
-} from '../../../../support/database/column-types.js';
-import { agencyStatusEnum } from '../../../../support/database/enums.js';
-import { usersTarget } from '../../../../support/database/fk-targets.js';
+} from '../../support/database/column-types.js';
+import { agencyStatusEnum } from '../../support/database/enums.js';
+import { usersTarget } from '../../support/database/fk-targets.js';
 
 export const agencies = pgTable(
   'agencies',

@@ -13,7 +13,7 @@ import {
   seedDemoContent,
   seedLoadContent,
 } from '../modules/content/index.js';
-import { seedDemoAgencies } from '../modules/agency/index.js';
+import { seedDemoAgencies } from '../database/seeders/agency.seeder.js';
 import {
   createFirstPlatformAdmin,
   ensureSeedOperator,

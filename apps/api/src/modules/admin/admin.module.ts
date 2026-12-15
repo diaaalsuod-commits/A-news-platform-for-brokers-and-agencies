@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AgencyModule } from '../agency/index.js';
+import { AgencyModule } from '../../providers/agency.module.js';
 import { IdentityModule } from '../identity/index.js';
 import { DatabaseModule } from '../../providers/database.module.js';
 import { AdminAgenciesController } from './controllers/admin-agencies.controller.js';

@@ -164,3 +164,27 @@ delete	apps/api/src/modules/project-query/index.ts	-
 barrel	apps/api/src/modules/project-query/index.ts	apps/api/src/modules/project-query/index.ts
 doc	apps/api/src/modules/project-query/README.md	docs/areas/projects.md
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 9: the agency area (module agency)
+move	apps/api/src/modules/agency/agency.module.ts	apps/api/src/providers/agency.module.ts
+move	apps/api/src/modules/agency/controllers/agency-branding.controller.ts	apps/api/src/controllers/agency/agency-branding.controller.ts
+move	apps/api/src/modules/agency/controllers/agency-invitations.controller.ts	apps/api/src/controllers/agency/agency-invitations.controller.ts
+move	apps/api/src/modules/agency/controllers/agency-members.controller.ts	apps/api/src/controllers/agency/agency-members.controller.ts
+move	apps/api/src/modules/agency/controllers/own-agency.ts	apps/api/src/middleware/own-agency.ts
+move	apps/api/src/modules/agency/models/repositories/agency.repository.ts	apps/api/src/repositories/agency/agency.repository.ts
+move	apps/api/src/modules/agency/models/repositories/branding.repository.ts	apps/api/src/repositories/agency/branding.repository.ts
+move	apps/api/src/modules/agency/models/rules/agency-status.rules.test.ts	apps/api/tests/unit/agency/agency-status.policy.test.ts
+move	apps/api/src/modules/agency/models/rules/agency-status.rules.ts	apps/api/src/policies/agency/agency-status.policy.ts
+move	apps/api/src/modules/agency/models/rules/branding.rules.test.ts	apps/api/tests/unit/agency/branding.policy.test.ts
+move	apps/api/src/modules/agency/models/rules/branding.rules.ts	apps/api/src/policies/agency/branding.policy.ts
+move	apps/api/src/modules/agency/models/schema/agency.schema.ts	apps/api/src/models/agency/agency.model.ts
+move	apps/api/src/modules/agency/models/seeds/agency.seed.ts	apps/api/src/database/seeders/agency.seeder.ts
+move	apps/api/src/modules/agency/services/agency-members.service.ts	apps/api/src/services/agency/agency-members.service.ts
+move	apps/api/src/modules/agency/services/agency.service.test.ts	apps/api/tests/unit/agency/agency.service.test.ts
+move	apps/api/src/modules/agency/services/agency.service.ts	apps/api/src/services/agency/agency.service.ts
+move	apps/api/src/modules/agency/index.ts	apps/api/src/services/agency/index.ts
+move	apps/api/test/agency-access.e2e.test.ts	apps/api/tests/feature/agency/agency-access.e2e.test.ts
+move	apps/api/test/agency-branding.e2e.test.ts	apps/api/tests/feature/agency/agency-branding.e2e.test.ts
+move	apps/api/test/agency-members.e2e.test.ts	apps/api/tests/feature/agency/agency-members.e2e.test.ts
+barrel	apps/api/src/modules/agency/index.ts	apps/api/src/services/agency/index.ts
+doc	apps/api/src/modules/agency/README.md	docs/areas/agency.md
+doc	-	docs/plans/laravel-mvc-moves.tsv

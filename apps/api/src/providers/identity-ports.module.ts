@@ -1,6 +1,7 @@
 import { Global, Module, type Provider } from '@nestjs/common';
 import { AdminModule, RatesReader, SettingsReader } from '../modules/admin/index.js';
-import { AgencyModule, AgencyService } from '../modules/agency/index.js';
+import { AgencyModule } from './agency.module.js';
+import { AgencyService } from '../services/agency/index.js';
 import {
   AgencyStatusPort,
   CurrencyPolicyPort,

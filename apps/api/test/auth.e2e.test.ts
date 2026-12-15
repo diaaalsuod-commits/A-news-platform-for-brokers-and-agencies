@@ -4,7 +4,7 @@ import { meResponseSchema } from '@reih/contracts';
 import { messages } from '@reih/i18n';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
-import { AgencyService } from '../src/modules/agency/index.js';
+import { AgencyService } from '../src/services/agency/index.js';
 import { Roles } from '../src/middleware/roles.decorator.js';
 import { AgencySuspended, EventBus, MemberDeactivated } from '../src/events/index.js';
 import { CSRF_COOKIE, PASSWORD, SESSION_COOKIE, useIdentityApp } from './support/identity-app.js';
