@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import { ContentPortsModule } from './content-ports.module.js';
 import { IdentityPortsModule } from './identity-ports.module.js';
-import { AdminModule } from '../modules/admin/index.js';
+import { AdminModule } from './admin.module.js';
 import { AgencyModule } from './agency.module.js';
 import { CatalogModule } from '../modules/catalog/index.js';
 import { ContactModule } from './contact.module.js';

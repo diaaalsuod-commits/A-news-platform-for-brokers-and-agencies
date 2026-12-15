@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../providers/database.module.js';
 import { FilesModule } from '../../providers/files.module.js';
-import { AdminModule } from '../admin/index.js';
+import { AdminModule } from '../../providers/admin.module.js';
 import { AreasController } from './controllers/areas.controller.js';
 import { DevelopersController } from './controllers/developers.controller.js';
 import { MediaController } from './controllers/media.controller.js';

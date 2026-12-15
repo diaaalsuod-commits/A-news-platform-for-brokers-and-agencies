@@ -20,7 +20,7 @@ import {
   RatesReader,
   ReferenceDataReader,
   SettingsReader,
-} from '../../modules/admin/index.js';
+} from '../admin/index.js';
 import {
   isStale,
   ProjectReadModel,

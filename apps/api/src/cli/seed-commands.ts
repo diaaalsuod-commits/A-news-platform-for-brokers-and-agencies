@@ -4,7 +4,7 @@ import {
   readSeedReferences,
   seedAdminReference,
   seedDemoExchangeRates,
-} from '../modules/admin/index.js';
+} from '../database/seeders/admin.seeder.js';
 import {
   DEMO_PROJECT_COUNT,
   FULL_LOAD_SIZE,

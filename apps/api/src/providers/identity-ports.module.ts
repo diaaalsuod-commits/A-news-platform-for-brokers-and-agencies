@@ -1,5 +1,6 @@
 import { Global, Module, type Provider } from '@nestjs/common';
-import { AdminModule, RatesReader, SettingsReader } from '../modules/admin/index.js';
+import { AdminModule } from './admin.module.js';
+import { RatesReader, SettingsReader } from '../services/admin/index.js';
 import { AgencyModule } from './agency.module.js';
 import { AgencyService } from '../services/agency/index.js';
 import {

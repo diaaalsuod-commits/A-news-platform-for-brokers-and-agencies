@@ -11,7 +11,7 @@ import {
   type SearchResponse,
 } from '@reih/contracts';
 import type { Locale } from '@reih/i18n';
-import { RatesReader, ReferenceDataReader } from '../../modules/admin/index.js';
+import { RatesReader, ReferenceDataReader } from '../admin/index.js';
 import { ProjectReadModel } from '../../modules/content/index.js';
 import { AppError } from '../../support/http/index.js';
 import { pickName } from '../../support/localization/index.js';

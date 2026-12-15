@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { ContentReferenceListResponse, ReferenceKind } from '@reih/contracts';
-import { ReferenceDataReader } from '../../admin/index.js';
+import { ReferenceDataReader } from '../../../services/admin/index.js';
 
 /**
  * FR-DAT-04, FR-DAT-08, FR-ADM-04: the reference options of the Data Operator's forms, through
