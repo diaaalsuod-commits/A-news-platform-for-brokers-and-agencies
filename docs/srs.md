@@ -2,7 +2,7 @@
 
 > **Change note.** v3.2 (2026-12-15): NFR-13 reworded for the layered MVC layout; no FR, BR or acceptance criterion changed.
 
-# REIH SRS v3.1
+# REIH SRS v3.2
 
 Oct 27, 2026 · Deaa Al-Deen Al-Soud
 
@@ -18,7 +18,7 @@ This SRS is the baseline for building REIH v1.0 as a graduation project between 
 | --- | --- |
 | Product | REIH (Real Estate Intelligence Hub) |
 | Document | Software Requirements Specification |
-| Version | 3.1 (graduation scope, baseline) |
+| Version | 3.2 (graduation scope, baseline) |
 | Date | 27 October 2026 |
 | Prepared by | Deaa Al-Deen Al-Soud |
 | Supervisor | Dr. Modar Kewan |
@@ -97,6 +97,7 @@ Every functional requirement names its source, so the scope stays close to what 
 | 2.3 | October 2026 | Full-product SRS revised: 225 functional requirements, 36 non-functional requirements, 50 use cases, 11 human actors | Deaa Al-Deen Al-Soud |
 | 3.0 | 21 October 2026 | Graduation scope: 78 functional requirements, 17 non-functional requirements, 16 business rules, 6 high-level use cases; actors corrected (Section 2.2) | Deaa Al-Deen Al-Soud |
 | 3.1 | 27 October 2026 | Audit and baseline. Off-plan, primary-market scope stated. Gaps closed: resending staff and first-admin invitations, session timeout, password length, upload limits, time zone, catalog items whose project is unpublished, and backups outside the application. Exact table list (Section 8). Decisions D-01 to D-03 taken (Section 10.3). The counts of requirements, rules, and use cases are unchanged. | Deaa Al-Deen Al-Soud |
+| 3.2 | 15 December 2026 | NFR-13 reworded for the layered MVC layout; no FR, BR or acceptance criterion changed | Deaa Al-Deen Al-Soud |
 
 ## 2. Overall description
 

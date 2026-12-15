@@ -4,7 +4,7 @@
 REIH (Real Estate Intelligence Hub) is a B2B web platform for real-estate brokers in the UAE:
 a map of developers' off-plan projects, filters, project and unit details, sales-contact reveal,
 and branded PDF catalogs. Graduation project, one developer, deadline 31 January 2027.
-Source of truth: docs/srs.md (SRS v3.1). Every feature traces to an ID: FR-XXX-nn, NFR-nn, BR-nn, UC-nn.n, D-nn.
+Source of truth: docs/srs.md (SRS v3.2). Every feature traces to an ID: FR-XXX-nn, NFR-nn, BR-nn, UC-nn.n, D-nn.
 Never invent requirements. If the SRS is silent or ambiguous, stop and ask me.
 
 ## Stack (decided in SRS 2.5 — do not change)
