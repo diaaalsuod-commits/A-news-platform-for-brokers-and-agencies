@@ -21,7 +21,7 @@ import { API_PREFIX, configureApp } from '../../src/app.setup.js';
 import { LOG_DESTINATION } from '../../src/shared/http/index.js';
 import { startPostgis } from './postgres.js';
 
-const MIGRATIONS = join(import.meta.dirname, '../../drizzle');
+const MIGRATIONS = join(import.meta.dirname, '../../src/database/migrations');
 export const PASSWORD = 'correct-horse-battery-1';
 export const SESSION_COOKIE = 'reih_session';
 export const CSRF_COOKIE = '__Host-reih_csrf';

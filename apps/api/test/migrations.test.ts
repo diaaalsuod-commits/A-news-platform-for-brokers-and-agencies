@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATIONS = join(import.meta.dirname, '../drizzle');
+const MIGRATIONS = join(import.meta.dirname, '../src/database/migrations');
 
 describe('migration files', () => {
   // drizzle-kit quotes custom types, and PostgreSQL has no type named "geography(Point,4326)".

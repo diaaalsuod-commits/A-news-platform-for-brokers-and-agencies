@@ -9,6 +9,6 @@ Caddyfile
 **/coverage/
 **/next-env.d.ts
 # Written by drizzle-kit.
-apps/api/drizzle/meta/
+apps/api/src/database/migrations/meta/
 # Throwaway experiments and their recorded output.
 spikes/

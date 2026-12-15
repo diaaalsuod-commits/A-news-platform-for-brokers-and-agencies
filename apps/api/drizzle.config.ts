@@ -19,6 +19,6 @@ export default defineConfig({
     './src/models/*/*.model.ts',
     './src/shared/audit/audit.schema.ts',
   ],
-  out: './drizzle',
+  out: './src/database/migrations',
   dbCredentials: { url: process.env.DATABASE_URL ?? '' },
 });

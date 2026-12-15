@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startPostgis } from './support/postgres.js';
 import { DatabaseService } from '../src/shared/database/index.js';
 
-const MIGRATIONS = join(import.meta.dirname, '../drizzle');
+const MIGRATIONS = join(import.meta.dirname, '../src/database/migrations');
 const REFERENCE_SQL = join(import.meta.dirname, '../../../docs/design/schema.sql');
 
 const NOT_FROM_EXTENSION = (oidColumn: string, catalog: string) => `NOT EXISTS (

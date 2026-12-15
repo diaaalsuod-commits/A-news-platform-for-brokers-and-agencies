@@ -20,7 +20,7 @@ import { ensureSeedOperator } from '../src/modules/identity/index.js';
 import { type Env, parseEnv } from '../src/shared/config/index.js';
 import { FileStorage } from '../src/shared/files/index.js';
 
-const MIGRATIONS = join(import.meta.dirname, '../drizzle');
+const MIGRATIONS = join(import.meta.dirname, '../src/database/migrations');
 const ADMIN_PASSWORD = 'a-long-test-password';
 const SMALL_LOAD: LoadSeedSize = { projects: 25, units: 2_000, largeProjects: 2, developers: 5 };
 // A check, not a promise that no other company shares an invented name.

@@ -22,3 +22,20 @@ config	-	apps/api/tsconfig.json
 config	apps/api/test/module-graph.test.ts	apps/api/tests/unit/architecture/area-graph.test.ts
 doc	-	docs/plans/laravel-mvc.md
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 3: migrations to src/database/migrations
+move	apps/api/drizzle/0000_extensions.sql	apps/api/src/database/migrations/0000_extensions.sql
+move	apps/api/drizzle/0001_schema.sql	apps/api/src/database/migrations/0001_schema.sql
+move	apps/api/drizzle/0002_business_rules.sql	apps/api/src/database/migrations/0002_business_rules.sql
+move	apps/api/drizzle/0003_reference_restrict.sql	apps/api/src/database/migrations/0003_reference_restrict.sql
+move	apps/api/drizzle/meta/0000_snapshot.json	apps/api/src/database/migrations/meta/0000_snapshot.json
+move	apps/api/drizzle/meta/0001_snapshot.json	apps/api/src/database/migrations/meta/0001_snapshot.json
+move	apps/api/drizzle/meta/0002_snapshot.json	apps/api/src/database/migrations/meta/0002_snapshot.json
+move	apps/api/drizzle/meta/0003_snapshot.json	apps/api/src/database/migrations/meta/0003_snapshot.json
+move	apps/api/drizzle/meta/_journal.json	apps/api/src/database/migrations/meta/_journal.json
+config	-	apps/api/drizzle.config.ts
+config	-	.prettierignore
+pathfix	apps/api/test/migrations.test.ts	apps/api/test/migrations.test.ts
+pathfix	apps/api/test/schema.integration.test.ts	apps/api/test/schema.integration.test.ts
+pathfix	apps/api/test/seeds.integration.test.ts	apps/api/test/seeds.integration.test.ts
+pathfix	apps/api/test/support/identity-app.ts	apps/api/test/support/identity-app.ts
+doc	-	docs/plans/laravel-mvc-moves.tsv
