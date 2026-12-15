@@ -141,3 +141,14 @@ barrel	apps/api/src/shared/audit/index.ts	apps/api/src/shared/audit/index.ts
 config	-	apps/api/drizzle.config.ts
 doc	-	docs/plans/laravel-mvc-moves.tsv
 config	-	apps/api/eslint.config.mjs
+# Commit 7: the explore area (module explore)
+move	apps/api/src/modules/explore/controllers/explore.controller.ts	apps/api/src/controllers/explore/explore.controller.ts
+move	apps/api/src/modules/explore/explore.module.ts	apps/api/src/providers/explore.module.ts
+move	apps/api/src/modules/explore/models/rules/criteria.rules.test.ts	apps/api/tests/unit/explore/criteria.policy.test.ts
+move	apps/api/src/modules/explore/models/rules/criteria.rules.ts	apps/api/src/policies/explore/criteria.policy.ts
+move	apps/api/src/modules/explore/services/explore.service.ts	apps/api/src/services/explore/explore.service.ts
+move	apps/api/test/explore.e2e.test.ts	apps/api/tests/feature/explore/explore.e2e.test.ts
+delete	apps/api/src/modules/explore/index.ts	-
+barrel	apps/api/src/modules/explore/index.ts	apps/api/src/modules/explore/index.ts
+doc	apps/api/src/modules/explore/README.md	docs/areas/explore.md
+doc	-	docs/plans/laravel-mvc-moves.tsv

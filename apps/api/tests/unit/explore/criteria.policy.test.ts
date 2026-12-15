@@ -5,7 +5,7 @@ import {
   hasPriceFilter,
   quarterOrdinal,
   toCriteria,
-} from './criteria.rules.js';
+} from '../../../src/policies/explore/criteria.policy.js';
 
 const A = '0b0f6f0e-3c58-4a8e-9d2b-0c7a6f3f1a11';
 const USD = { code: 'USD', aedPerUnit: '3.6725', effectiveDate: '2026-12-01' };

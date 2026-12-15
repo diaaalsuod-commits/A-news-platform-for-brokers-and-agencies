@@ -7,7 +7,7 @@ import { AgencyModule } from '../modules/agency/index.js';
 import { CatalogModule } from '../modules/catalog/index.js';
 import { ContactModule } from './contact.module.js';
 import { ContentModule } from '../modules/content/index.js';
-import { ExploreModule } from '../modules/explore/index.js';
+import { ExploreModule } from './explore.module.js';
 import { FavoritesModule } from '../modules/favorites/index.js';
 import { IdentityModule } from '../modules/identity/index.js';
 import { ProjectQueryModule } from '../modules/project-query/index.js';

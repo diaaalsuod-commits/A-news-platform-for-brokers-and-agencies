@@ -9,10 +9,10 @@ import {
   searchQuerySchema,
   type SearchResponse,
 } from '@reih/contracts';
-import { Roles } from '../../../middleware/roles.decorator.js';
-import { ZodValidationPipe } from '../../../support/http/index.js';
-import { localeFromAcceptLanguage } from '../../../support/localization/index.js';
-import { ExploreService } from '../services/explore.service.js';
+import { Roles } from '../../middleware/roles.decorator.js';
+import { ZodValidationPipe } from '../../support/http/index.js';
+import { localeFromAcceptLanguage } from '../../support/localization/index.js';
+import { ExploreService } from '../../services/explore/explore.service.js';
 
 const mapQuery = new ZodValidationPipe(mapProjectsQuerySchema);
 
