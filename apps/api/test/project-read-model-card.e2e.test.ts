@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ProjectReadModel, type PublishedUnitsQuery } from '../src/modules/content/index.js';
-import { DatabaseService } from '../src/shared/database/index.js';
+import { DatabaseService } from '../src/support/database/index.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';
 

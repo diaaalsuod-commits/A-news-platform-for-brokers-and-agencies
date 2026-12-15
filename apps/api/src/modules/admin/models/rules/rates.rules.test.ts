@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFutureUaeDate } from '../../../../shared/localization/index.js';
+import { isFutureUaeDate } from '../../../../support/localization/index.js';
 import { effectiveAtOf, normaliseRate } from './rates.rules.js';
 
 describe('exchange rates', () => {

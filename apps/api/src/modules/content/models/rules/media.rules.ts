@@ -1,6 +1,6 @@
 import { MEDIA_MAX_BYTES, MEDIA_MIME_TYPES, type MediaType } from '@reih/contracts';
 // file-types.ts itself, not the shared/files index, so this pure file loads no Nest provider.
-import { type FileKind, fileKinds } from '../../../../shared/files/file-types.js';
+import { type FileKind, fileKinds } from '../../../../support/files/file-types.js';
 
 /** Folder under FILES_DIR; each file gets a new random name there, never the client's. */
 export const MEDIA_DIRECTORY = 'project-media';

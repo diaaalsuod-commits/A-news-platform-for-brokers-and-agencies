@@ -1,11 +1,11 @@
 import { foreignKey, index, pgTable, uuid } from 'drizzle-orm/pg-core';
-import { primaryId, timestamptz } from '../../shared/database/column-types.js';
+import { primaryId, timestamptz } from '../../support/database/column-types.js';
 import {
   agenciesTarget,
   projectsTarget,
   salesContactsTarget,
   usersTarget,
-} from '../../shared/database/fk-targets.js';
+} from '../../support/database/fk-targets.js';
 
 /** Kept 12 months (NFR-11). */
 export const contactReveals = pgTable(

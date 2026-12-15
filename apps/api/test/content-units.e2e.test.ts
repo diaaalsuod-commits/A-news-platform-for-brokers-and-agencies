@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OperatorNamesPort } from '../src/modules/content/index.js';
 import { UserDirectory } from '../src/modules/identity/index.js';
-import { DB_POOL } from '../src/shared/database/database.tokens.js';
+import { DB_POOL } from '../src/support/database/database.tokens.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';
 

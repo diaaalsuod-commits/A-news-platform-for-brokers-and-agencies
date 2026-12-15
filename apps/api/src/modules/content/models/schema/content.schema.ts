@@ -25,7 +25,7 @@ import {
   primaryId,
   timestamptz,
   updatedAt,
-} from '../../../../shared/database/column-types.js';
+} from '../../../../support/database/column-types.js';
 import {
   areaLevelEnum,
   historyFieldEnum,
@@ -36,7 +36,7 @@ import {
   publishStatusEnum,
   recordStatusEnum,
   unitStatusEnum,
-} from '../../../../shared/database/enums.js';
+} from '../../../../support/database/enums.js';
 import {
   amenitiesTarget,
   furnishingTypesTarget,
@@ -45,7 +45,7 @@ import {
   unitLevelsTarget,
   unitTagsTarget,
   usersTarget,
-} from '../../../../shared/database/fk-targets.js';
+} from '../../../../support/database/fk-targets.js';
 
 export const developers = pgTable(
   'developers',

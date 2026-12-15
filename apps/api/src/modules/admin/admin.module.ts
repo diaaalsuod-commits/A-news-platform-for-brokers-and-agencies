@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AgencyModule } from '../agency/index.js';
 import { IdentityModule } from '../identity/index.js';
-import { DatabaseModule } from '../../shared/database/index.js';
+import { DatabaseModule } from '../../providers/database.module.js';
 import { AdminAgenciesController } from './controllers/admin-agencies.controller.js';
 import { AdminCurrenciesController } from './controllers/admin-currencies.controller.js';
 import { AdminInvitationsController } from './controllers/admin-invitations.controller.js';

@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEVELOPER_LOGO_MAX_BYTES, developerSchema } from '@reih/contracts';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { pickDescription, pickName } from '../src/shared/localization/index.js';
+import { pickDescription, pickName } from '../src/support/localization/index.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';
 

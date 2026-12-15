@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { UserRole, UserStatus } from '@reih/contracts';
 import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE } from '../../../../shared/database/index.js';
+import { DATABASE } from '../../../../support/database/index.js';
 import { sessionExpiresAt } from '../rules/session.policy.js';
 import { sessions, users } from '../schema/identity.schema.js';
 

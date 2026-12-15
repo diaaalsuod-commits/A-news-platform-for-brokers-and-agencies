@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { MediaType, PublishStatus } from '@reih/contracts';
 import { and, asc, count, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE, type DatabaseTransaction } from '../../../../shared/database/index.js';
+import { DATABASE, type DatabaseTransaction } from '../../../../support/database/index.js';
 import { mediaFiles, projects } from '../schema/content.schema.js';
 
 export interface MediaRow {

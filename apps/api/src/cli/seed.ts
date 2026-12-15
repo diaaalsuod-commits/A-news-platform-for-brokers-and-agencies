@@ -1,5 +1,5 @@
 import { EnvValidationError, parseEnv } from '../config/index.js';
-import { SeedRefused } from '../shared/database/seed-helpers.js';
+import { SeedRefused } from '../database/seeders/seed-helpers.js';
 import { runSeedCommand, type SeedCommand, seedCommands } from './seed-commands.js';
 
 const isSeedCommand = (value: string | undefined): value is SeedCommand =>

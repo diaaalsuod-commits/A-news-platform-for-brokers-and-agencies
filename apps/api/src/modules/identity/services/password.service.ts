@@ -8,7 +8,7 @@ import {
   type LinkState,
 } from '../models/rules/link.policy.js';
 import { isLocked } from '../models/rules/login.policy.js';
-import { hashPassword, PasswordHasher } from '../models/security/password-hasher.js';
+import { hashPassword, PasswordHasher } from '../../../support/security/password-hasher.js';
 import { PasswordResetRepository } from '../models/repositories/password-reset.repository.js';
 import { UserRepository } from '../models/repositories/user.repository.js';
 import { AccountLinks } from './account-links.service.js';

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { seedId, type SeedDb } from '../shared/database/seed-helpers.js';
+import { seedId, type SeedDb } from '../database/seeders/seed-helpers.js';
 
 /**
  * Fictional test data for the end-to-end tests (D-02). It lives with the seed commands, not in any

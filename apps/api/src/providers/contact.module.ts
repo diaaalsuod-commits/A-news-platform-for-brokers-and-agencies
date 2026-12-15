@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from '../shared/database/index.js';
+import { DatabaseModule } from './database.module.js';
 import { AgencyModule } from '../modules/agency/index.js';
 import { ContentModule } from '../modules/content/index.js';
 import { ContactController } from '../controllers/contacts/contact.controller.js';

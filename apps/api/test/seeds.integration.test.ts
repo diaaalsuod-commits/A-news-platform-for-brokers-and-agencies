@@ -18,7 +18,7 @@ import {
 } from '../src/modules/content/index.js';
 import { ensureSeedOperator } from '../src/modules/identity/index.js';
 import { type Env, parseEnv } from '../src/config/index.js';
-import { FileStorage } from '../src/shared/files/index.js';
+import { FileStorage } from '../src/support/files/index.js';
 
 const MIGRATIONS = join(import.meta.dirname, '../src/database/migrations');
 const ADMIN_PASSWORD = 'a-long-test-password';

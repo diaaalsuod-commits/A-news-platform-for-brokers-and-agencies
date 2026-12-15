@@ -16,8 +16,8 @@ import {
   primaryId,
   timestamptz,
   updatedAt,
-} from '../../../../shared/database/column-types.js';
-import { usersTarget } from '../../../../shared/database/fk-targets.js';
+} from '../../../../support/database/column-types.js';
+import { usersTarget } from '../../../../support/database/fk-targets.js';
 
 /** Columns shared by the reference tables that have a code and no other fields. */
 const lookupColumns = (tableName: string) => ({

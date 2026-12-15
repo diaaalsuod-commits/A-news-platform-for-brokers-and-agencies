@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Currency } from '@reih/contracts';
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE, type DatabaseReader } from '../../../../shared/database/index.js';
+import { DATABASE, type DatabaseReader } from '../../../../support/database/index.js';
 import { currencies, settings } from '../schema/admin.schema.js';
 
 export interface SettingsRow {

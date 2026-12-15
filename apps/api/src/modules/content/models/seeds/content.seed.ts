@@ -7,8 +7,8 @@ import {
   type SeedDb,
   seedId,
   type SeedRandom,
-} from '../../../../shared/database/seed-helpers.js';
-import type { FileStorage } from '../../../../shared/files/index.js';
+} from '../../../../database/seeders/seed-helpers.js';
+import type { FileStorage } from '../../../../support/files/index.js';
 import { parseFloor } from '../rules/floor.rules.js';
 import {
   areas,

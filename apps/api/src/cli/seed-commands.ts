@@ -21,9 +21,9 @@ import {
   setSeededUserPassword,
 } from '../modules/identity/index.js';
 import type { Env } from '../config/index.js';
-import type { SeedDb } from '../shared/database/seed-helpers.js';
-import { FileStorage } from '../shared/files/index.js';
-import { SeedRefused } from '../shared/database/seed-helpers.js';
+import type { SeedDb } from '../database/seeders/seed-helpers.js';
+import { FileStorage } from '../support/files/index.js';
+import { SeedRefused } from '../database/seeders/seed-helpers.js';
 import { assertDemoSeedAllowed, assertLoadSeedAllowed } from './seed-guards.js';
 
 export const seedCommands = ['reference', 'admin', 'demo', 'load', 'load-password'] as const;

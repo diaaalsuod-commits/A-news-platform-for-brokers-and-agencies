@@ -1,4 +1,4 @@
-import { isFutureUaeDate } from '../../../../shared/localization/index.js';
+import { isFutureUaeDate } from '../../../../support/localization/index.js';
 import type { Issue } from './issues.js';
 
 /**

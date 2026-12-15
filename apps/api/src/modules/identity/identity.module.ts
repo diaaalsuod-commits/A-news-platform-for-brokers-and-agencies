@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { DatabaseModule } from '../../shared/database/index.js';
-import { FilesModule } from '../../shared/files/index.js';
+import { DatabaseModule } from '../../providers/database.module.js';
+import { FilesModule } from '../../providers/files.module.js';
 import { MailModule } from '../../providers/mail.module.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { AuthGuard, CsrfGuard, RolesGuard } from './controllers/guards.js';
@@ -17,7 +17,7 @@ import { SessionTerminationListener } from './services/listeners/session-termina
 import { SessionService } from './services/session.service.js';
 import { UserDirectory } from './services/user-directory.service.js';
 import { InvitationRepository } from './models/repositories/invitation.repository.js';
-import { PasswordHasher } from './models/security/password-hasher.js';
+import { PasswordHasher } from '../../support/security/password-hasher.js';
 import { PasswordResetRepository } from './models/repositories/password-reset.repository.js';
 import { SessionRepository } from './models/repositories/session.repository.js';
 import { DirectoryRepository } from './models/repositories/directory.repository.js';

@@ -10,7 +10,7 @@ import {
   projectUnitsQuerySchema,
 } from '@reih/contracts';
 import { Roles, ZodValidationPipe } from '../../../shared/http/index.js';
-import { localeFromAcceptLanguage } from '../../../shared/localization/index.js';
+import { localeFromAcceptLanguage } from '../../../support/localization/index.js';
 import { ProjectQueryService } from '../services/project-query.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);

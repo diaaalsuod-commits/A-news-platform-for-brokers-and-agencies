@@ -1,9 +1,9 @@
 import { Logger, Module } from '@nestjs/common';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
-import { ENV, type Env } from '../../config/index.js';
-import { DatabaseService } from './database.service.js';
-import { DATABASE, DB_POOL } from './database.tokens.js';
+import { ENV, type Env } from '../config/index.js';
+import { DatabaseService } from '../support/database/database.service.js';
+import { DATABASE, DB_POOL } from '../support/database/database.tokens.js';
 
 @Module({
   providers: [

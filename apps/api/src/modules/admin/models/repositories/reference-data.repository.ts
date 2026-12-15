@@ -7,7 +7,7 @@ import {
   containsPattern,
   DATABASE,
   type DatabaseReader,
-} from '../../../../shared/database/index.js';
+} from '../../../../support/database/index.js';
 import { isSelectable, REFERENCE_KINDS } from '../rules/reference-kinds.rules.js';
 import {
   amenities,

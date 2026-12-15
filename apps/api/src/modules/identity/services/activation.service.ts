@@ -10,7 +10,7 @@ import {
   InvitationRepository,
   invitationState,
 } from '../models/repositories/invitation.repository.js';
-import { hashPassword } from '../models/security/password-hasher.js';
+import { hashPassword } from '../../../support/security/password-hasher.js';
 import { hashToken } from './tokens.js';
 import { IdentitySettingsPort } from './ports.js';
 

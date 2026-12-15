@@ -11,7 +11,7 @@ import {
   uaeDate,
   uaeDayStart,
   uaeDaysBetween,
-} from '../../../../shared/localization/index.js';
+} from '../../../../support/localization/index.js';
 import type { Issue } from './issues.js';
 import { isInsideUae, type LngLat } from './uae-bounds.rules.js';
 

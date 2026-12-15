@@ -3,7 +3,7 @@ import type { LoginRequest, MeResponse } from '@reih/contracts';
 import { AppError } from '../../../shared/http/index.js';
 import { isLocked } from '../models/rules/login.policy.js';
 import { isAgencyRole } from '../models/rules/roles.rules.js';
-import { PasswordHasher } from '../models/security/password-hasher.js';
+import { PasswordHasher } from '../../../support/security/password-hasher.js';
 import { type LoginCandidate, UserRepository } from '../models/repositories/user.repository.js';
 import { MeService } from './me.service.js';
 import { SessionService } from './session.service.js';

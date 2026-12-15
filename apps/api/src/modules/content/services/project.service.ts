@@ -7,9 +7,9 @@ import type {
   ProjectSummary,
   UpdateProjectRequest,
 } from '@reih/contracts';
-import type { DatabaseTransaction } from '../../../shared/database/index.js';
+import type { DatabaseTransaction } from '../../../support/database/index.js';
 import { AppError } from '../../../shared/http/index.js';
-import { uaeDate } from '../../../shared/localization/index.js';
+import { uaeDate } from '../../../support/localization/index.js';
 import { ReferenceDataReader } from '../../admin/index.js';
 import { ownershipIssue } from '../models/rules/project.rules.js';
 import {

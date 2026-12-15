@@ -1,6 +1,6 @@
 import { publishBlockerValues } from '@reih/contracts';
 import { describe, expect, it } from 'vitest';
-import { uaeDayStart } from '../../../../shared/localization/index.js';
+import { uaeDayStart } from '../../../../support/localization/index.js';
 import {
   isLicensed,
   isStale,

@@ -12,9 +12,9 @@ import {
 import type { Response } from 'express';
 import { AppError } from '../http/app-error.js';
 import { Public } from '../http/public.decorator.js';
-import { parseByteRange } from './byte-range.js';
-import { FileStorage, isStoredKey } from './file-storage.js';
-import { SignedUrls } from './signed-urls.js';
+import { parseByteRange } from '../../support/files/byte-range.js';
+import { FileStorage, isStoredKey } from '../../support/files/file-storage.js';
+import { SignedUrls } from '../../support/files/signed-urls.js';
 
 const single = (value: unknown) => (typeof value === 'string' ? value : undefined);
 

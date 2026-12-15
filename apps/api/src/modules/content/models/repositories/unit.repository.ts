@@ -6,7 +6,7 @@ import {
   containsPattern,
   DATABASE,
   type DatabaseTransaction,
-} from '../../../../shared/database/index.js';
+} from '../../../../support/database/index.js';
 import { mediaFiles, unitHistory, units, unitTagLinks } from '../schema/content.schema.js';
 
 type Reader = NodePgDatabase | DatabaseTransaction;

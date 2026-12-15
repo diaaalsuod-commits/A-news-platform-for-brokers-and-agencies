@@ -7,8 +7,8 @@ import type {
   MediaUploadFields,
   UpdateMediaRequest,
 } from '@reih/contracts';
-import type { DatabaseTransaction } from '../../../shared/database/index.js';
-import { type FileDownload, FileStorage } from '../../../shared/files/index.js';
+import type { DatabaseTransaction } from '../../../support/database/index.js';
+import { type FileDownload, FileStorage } from '../../../support/files/index.js';
 import { MEDIA_DIRECTORY, mediaFileUrl, uploadRuleOf } from '../models/rules/media.rules.js';
 import { isLicensed } from '../models/rules/project.rules.js';
 import { MediaRepository, type MediaRow } from '../models/repositories/media.repository.js';

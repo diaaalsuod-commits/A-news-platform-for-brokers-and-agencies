@@ -6,7 +6,7 @@ import {
   containsPattern,
   DATABASE,
   type DatabaseTransaction,
-} from '../../../../shared/database/index.js';
+} from '../../../../support/database/index.js';
 import { developers, projects } from '../schema/content.schema.js';
 
 export interface DeveloperRow {

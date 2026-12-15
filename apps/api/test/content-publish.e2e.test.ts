@@ -1,7 +1,7 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ProjectPublished, ProjectUnpublished } from '../src/events/index.js';
-import { uaeDate, uaeDayStart } from '../src/shared/localization/index.js';
+import { uaeDate, uaeDayStart } from '../src/support/localization/index.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';
 

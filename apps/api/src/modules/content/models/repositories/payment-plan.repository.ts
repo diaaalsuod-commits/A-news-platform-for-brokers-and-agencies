@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { MilestoneTiming } from '@reih/contracts';
 import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE, type DatabaseTransaction } from '../../../../shared/database/index.js';
+import { DATABASE, type DatabaseTransaction } from '../../../../support/database/index.js';
 import { paymentPlanMilestones, paymentPlans } from '../schema/content.schema.js';
 
 type Reader = NodePgDatabase | DatabaseTransaction;

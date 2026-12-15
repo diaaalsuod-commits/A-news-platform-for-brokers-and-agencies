@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { DatabaseReader } from '../../../shared/database/index.js';
+import type { DatabaseReader } from '../../../support/database/index.js';
 import { SalesContactRepository } from '../models/repositories/sales-contact.repository.js';
 
 /** FR-PRJ-07: a sales manager as the Seller tab shows one before a reveal. No number, no email. */

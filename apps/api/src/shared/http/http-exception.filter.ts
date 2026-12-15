@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { messages } from '@reih/i18n';
 import type { Response } from 'express';
-import { localeFromAcceptLanguage } from '../localization/index.js';
+import { localeFromAcceptLanguage } from '../../support/localization/index.js';
 import { AppError, type ErrorCode } from './app-error.js';
 import type { RequestWithUser } from './request-user.js';
 

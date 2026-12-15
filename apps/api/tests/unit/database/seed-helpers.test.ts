@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSeedRandom, inBatches, seedId } from './seed-helpers.js';
+import { createSeedRandom, inBatches, seedId } from '../../../src/database/seeders/seed-helpers.js';
 
 describe('seedId', () => {
   it('gives the same valid UUID for the same parts, and another for different parts', () => {

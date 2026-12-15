@@ -9,7 +9,7 @@ import {
   type PageQuery,
 } from '@reih/contracts';
 import { AppError } from '../../../shared/http/index.js';
-import { isFutureUaeDate, uaeDate } from '../../../shared/localization/index.js';
+import { isFutureUaeDate, uaeDate } from '../../../support/localization/index.js';
 import { canonicalRate, effectiveAtOf, normaliseRate } from '../models/rules/rates.rules.js';
 import {
   CurrencyRepository,

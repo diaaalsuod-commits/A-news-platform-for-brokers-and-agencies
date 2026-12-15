@@ -1,5 +1,5 @@
 import type { AppliedPriceFilter, MapFilters, ProjectStage, YearQuarter } from '@reih/contracts';
-import { convertToAed, sqftToSqm } from '../../../../shared/localization/index.js';
+import { convertToAed, sqftToSqm } from '../../../../support/localization/index.js';
 
 /**
  * What the map asks content for (FR-MAP-04, FR-FLT-02 to FR-FLT-07): the same shape as content's

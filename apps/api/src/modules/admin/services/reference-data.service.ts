@@ -8,7 +8,7 @@ import type {
   ReferenceListResponse,
   UpdateReferenceRequest,
 } from '@reih/contracts';
-import { isForeignKeyViolation, isUniqueViolation } from '../../../shared/database/index.js';
+import { isForeignKeyViolation, isUniqueViolation } from '../../../support/database/index.js';
 import { AppError } from '../../../shared/http/index.js';
 import { REFERENCE_KINDS } from '../models/rules/reference-kinds.rules.js';
 import {

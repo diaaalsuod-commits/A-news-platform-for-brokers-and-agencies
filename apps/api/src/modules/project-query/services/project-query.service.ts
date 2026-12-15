@@ -30,10 +30,10 @@ import {
   type PublishedUnitSummary,
   SalesContactReader,
 } from '../../content/index.js';
-import { type DatabaseReader, DatabaseService } from '../../../shared/database/index.js';
-import { SignedUrls } from '../../../shared/files/index.js';
+import { type DatabaseReader, DatabaseService } from '../../../support/database/index.js';
+import { SignedUrls } from '../../../support/files/index.js';
 import { AppError } from '../../../shared/http/index.js';
-import { pickDescription, pickName, uaeDate } from '../../../shared/localization/index.js';
+import { pickDescription, pickName, uaeDate } from '../../../support/localization/index.js';
 import {
   area,
   type Display,

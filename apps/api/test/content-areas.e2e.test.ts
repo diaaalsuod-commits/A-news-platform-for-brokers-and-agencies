@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { areaSchema } from '@reih/contracts';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedAreas } from '../src/modules/content/index.js';
-import { DATABASE } from '../src/shared/database/index.js';
+import { DATABASE } from '../src/support/database/index.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';
 

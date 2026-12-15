@@ -7,7 +7,7 @@ import type {
   PaymentPlanListResponse,
   UpdatePaymentPlanRequest,
 } from '@reih/contracts';
-import type { DatabaseTransaction } from '../../../shared/database/index.js';
+import type { DatabaseTransaction } from '../../../support/database/index.js';
 import {
   deleteRefusal,
   isDefaultOnCreate,

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE } from '../../../../shared/database/index.js';
+import { DATABASE } from '../../../../support/database/index.js';
 import { agencies, agencyBranding } from '../schema/agency.schema.js';
 
 export interface BrandingRow {

@@ -1,6 +1,6 @@
 import type { AreaUnit, Money, MoneyRange } from '@reih/contracts';
 import { Decimal } from 'decimal.js';
-import { convertFromAed, sqmToSqft } from '../../../../shared/localization/index.js';
+import { convertFromAed, sqmToSqft } from '../../../../support/localization/index.js';
 
 // FR-LOC-01, FR-LOC-02, BR-03, BR-04: how stored AED amounts and m² are shown. Amounts are decimal
 // strings; every result is computed from the stored values and rounded once, at the end.

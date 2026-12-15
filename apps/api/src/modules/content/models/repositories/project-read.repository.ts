@@ -26,7 +26,7 @@ import {
   containsPattern,
   DATABASE,
   type DatabaseReader,
-} from '../../../../shared/database/index.js';
+} from '../../../../support/database/index.js';
 import {
   areas,
   developers,

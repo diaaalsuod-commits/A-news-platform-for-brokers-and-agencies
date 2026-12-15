@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSvgDocument, sanitizeSvg } from './svg.js';
+import { isSvgDocument, sanitizeSvg } from '../../../../src/support/files/svg.js';
 
 const svg = (body: string, rootAttributes = '') =>
   `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10" ${rootAttributes}>${body}</svg>`;

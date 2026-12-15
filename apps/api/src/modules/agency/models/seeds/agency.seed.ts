@@ -1,4 +1,4 @@
-import { seedId, type SeedDb } from '../../../../shared/database/seed-helpers.js';
+import { seedId, type SeedDb } from '../../../../database/seeders/seed-helpers.js';
 import { agencies, agencyBranding } from '../schema/agency.schema.js';
 
 /** D-02: fictional demo agencies, made up for REIH. No logos (FR-AGY-01 lets the admin add one). */

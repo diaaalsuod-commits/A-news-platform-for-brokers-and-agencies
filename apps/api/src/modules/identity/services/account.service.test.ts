@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
-import type { FileStorage } from '../../../shared/files/index.js';
+import type { FileStorage } from '../../../support/files/index.js';
 import type { UserRepository } from '../models/repositories/user.repository.js';
 import { AccountService } from './account.service.js';
 import type { CurrencyPolicyPort } from './ports.js';

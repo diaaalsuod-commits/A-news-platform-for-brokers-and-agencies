@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AreaLevel } from '@reih/contracts';
 import { and, asc, count, eq, ilike, or, type SQL, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { containsPattern, DATABASE } from '../../../../shared/database/index.js';
+import { containsPattern, DATABASE } from '../../../../support/database/index.js';
 import { areas } from '../schema/content.schema.js';
 
 export interface AreaRow {

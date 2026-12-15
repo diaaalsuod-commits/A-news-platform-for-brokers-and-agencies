@@ -1,8 +1,8 @@
 import { isAcceptablePassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@reih/contracts';
 import { eq, sql } from 'drizzle-orm';
-import { seedId, type SeedDb, SeedRefused } from '../../../../shared/database/seed-helpers.js';
+import { seedId, type SeedDb, SeedRefused } from '../../../../database/seeders/seed-helpers.js';
 import { users } from '../schema/identity.schema.js';
-import { hashPassword } from '../security/password-hasher.js';
+import { hashPassword } from '../../../../support/security/password-hasher.js';
 
 const SEED_OPERATOR_EMAIL = 'system-seed@reih.localhost';
 

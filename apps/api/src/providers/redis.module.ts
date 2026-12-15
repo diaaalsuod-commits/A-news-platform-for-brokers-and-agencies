@@ -1,8 +1,8 @@
 import { Logger, Module } from '@nestjs/common';
 import { Redis } from 'ioredis';
-import { ENV, type Env } from '../../config/index.js';
-import { RedisService } from './redis.service.js';
-import { REDIS } from './redis.token.js';
+import { ENV, type Env } from '../config/index.js';
+import { RedisService } from '../support/queue/redis.service.js';
+import { REDIS } from '../support/queue/redis.token.js';
 
 @Module({
   providers: [

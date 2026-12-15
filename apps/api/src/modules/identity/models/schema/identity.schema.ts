@@ -17,14 +17,14 @@ import {
   primaryId,
   timestamptz,
   updatedAt,
-} from '../../../../shared/database/column-types.js';
+} from '../../../../support/database/column-types.js';
 import {
   areaUnitEnum,
   langCodeEnum,
   userRoleEnum,
   userStatusEnum,
-} from '../../../../shared/database/enums.js';
-import { agenciesTarget, currenciesTarget } from '../../../../shared/database/fk-targets.js';
+} from '../../../../support/database/enums.js';
+import { agenciesTarget, currenciesTarget } from '../../../../support/database/fk-targets.js';
 
 export const users = pgTable(
   'users',

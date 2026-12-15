@@ -2,7 +2,7 @@ import type { MeResponse, UserRole, UserStatus } from '@reih/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { AppError } from '../../../shared/http/index.js';
 import type { AgencyStatusPort } from './ports.js';
-import type { PasswordHasher } from '../models/security/password-hasher.js';
+import type { PasswordHasher } from '../../../support/security/password-hasher.js';
 import type { LoginCandidate, UserRepository } from '../models/repositories/user.repository.js';
 import { AuthService } from './auth.service.js';
 import type { MeService } from './me.service.js';

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RatesReader, SettingsReader, seedAdminReference } from '../src/modules/admin/index.js';
-import { convertFromAed } from '../src/shared/localization/index.js';
+import { convertFromAed } from '../src/support/localization/index.js';
 import { useIdentityApp } from './support/identity-app.js';
 
 /** The UAE calendar day, offset by some days (Asia/Dubai is UTC+4 all year). */

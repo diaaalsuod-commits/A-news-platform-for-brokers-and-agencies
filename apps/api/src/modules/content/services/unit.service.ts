@@ -14,7 +14,7 @@ import {
   type DatabaseTransaction,
   isForeignKeyViolation,
   isUniqueViolation,
-} from '../../../shared/database/index.js';
+} from '../../../support/database/index.js';
 import { AppError } from '../../../shared/http/index.js';
 import { ReferenceDataReader } from '../../admin/index.js';
 import { parseFloor } from '../models/rules/floor.rules.js';

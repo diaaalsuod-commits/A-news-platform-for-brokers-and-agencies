@@ -3,7 +3,8 @@ import { Controller, Inject, Module, Post } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { DATABASE, DatabaseModule } from '../src/shared/database/index.js';
+import { DATABASE } from '../src/support/database/index.js';
+import { DatabaseModule } from '../src/providers/database.module.js';
 import { Roles } from '../src/shared/http/index.js';
 import { useIdentityApp } from './support/identity-app.js';
 

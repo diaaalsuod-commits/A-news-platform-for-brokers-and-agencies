@@ -1,6 +1,6 @@
 import { foreignKey, index, jsonb, pgTable, text, uuid, varchar } from 'drizzle-orm/pg-core';
-import { createdAt, primaryId } from '../database/column-types.js';
-import { usersTarget } from '../database/fk-targets.js';
+import { createdAt, primaryId } from '../../support/database/column-types.js';
+import { usersTarget } from '../../support/database/fk-targets.js';
 
 export const auditLogs = pgTable(
   'audit_logs',

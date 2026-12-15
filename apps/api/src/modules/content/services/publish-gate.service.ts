@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { PublishBlocker } from '@reih/contracts';
-import type { DatabaseTransaction } from '../../../shared/database/index.js';
+import type { DatabaseTransaction } from '../../../support/database/index.js';
 import { AppError } from '../../../shared/http/index.js';
 import { publishBlockers } from '../models/rules/project.rules.js';
 import {

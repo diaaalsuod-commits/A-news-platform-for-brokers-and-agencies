@@ -20,13 +20,13 @@ import {
   primaryId,
   timestamptz,
   updatedAt,
-} from '../../../../shared/database/column-types.js';
+} from '../../../../support/database/column-types.js';
 import {
   areaUnitEnum,
   generationStatusEnum,
   langCodeEnum,
   noteVisibilityEnum,
-} from '../../../../shared/database/enums.js';
+} from '../../../../support/database/enums.js';
 import {
   catalogThemesTarget,
   currenciesTarget,
@@ -35,7 +35,7 @@ import {
   projectsTarget,
   unitsTarget,
   usersTarget,
-} from '../../../../shared/database/fk-targets.js';
+} from '../../../../support/database/fk-targets.js';
 
 export const catalogs = pgTable(
   'catalogs',

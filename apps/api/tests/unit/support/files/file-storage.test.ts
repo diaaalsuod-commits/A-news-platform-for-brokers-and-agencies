@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Env } from '../../config/index.js';
-import { FileStorage, type SaveFileOptions } from './file-storage.js';
+import type { Env } from '../../../../src/config/index.js';
+import { FileStorage, type SaveFileOptions } from '../../../../src/support/files/file-storage.js';
 
 const PNG = Buffer.concat([
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

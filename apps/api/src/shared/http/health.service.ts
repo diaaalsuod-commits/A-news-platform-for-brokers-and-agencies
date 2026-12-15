@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { HealthResponse, ServiceState } from '@reih/contracts';
-import { DatabaseService } from '../database/index.js';
-import { RedisService } from '../queue/index.js';
+import { DatabaseService } from '../../support/database/index.js';
+import { RedisService } from '../../support/queue/index.js';
 
 const PING_TIMEOUT_MS = 2_000;
 

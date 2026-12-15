@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from '../../shared/database/index.js';
-import { FilesModule } from '../../shared/files/index.js';
+import { DatabaseModule } from '../../providers/database.module.js';
+import { FilesModule } from '../../providers/files.module.js';
 import { AdminModule } from '../admin/index.js';
 import { AreasController } from './controllers/areas.controller.js';
 import { DevelopersController } from './controllers/developers.controller.js';

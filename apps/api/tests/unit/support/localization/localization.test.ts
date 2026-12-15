@@ -12,7 +12,7 @@ import {
   pickName,
   sqftToSqm,
   sqmToSqft,
-} from './index.js';
+} from '../../../../src/support/localization/index.js';
 
 describe('areas', () => {
   it('FR-LOC-02 100 m² shows as 1,076 ft²', () => {

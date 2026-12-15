@@ -14,7 +14,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { Redis } from 'ioredis';
-import { REDIS, RedisModule } from '../queue/index.js';
+import { REDIS } from '../../support/queue/index.js';
+import { RedisModule } from '../../providers/redis.module.js';
 import { AppError } from './app-error.js';
 
 export interface RateLimitOptions {

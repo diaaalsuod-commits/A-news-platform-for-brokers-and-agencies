@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Env } from '../../config/index.js';
-import { downloadHeaders, SignedUrls } from './signed-urls.js';
+import type { Env } from '../../../../src/config/index.js';
+import { downloadHeaders, SignedUrls } from '../../../../src/support/files/signed-urls.js';
 
 const KEY = 'media/images/plan one.png';
 const SECRET = 'a-test-secret-of-at-least-32-characters';

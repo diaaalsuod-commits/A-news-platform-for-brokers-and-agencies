@@ -19,7 +19,7 @@ import {
   DATABASE,
   type DatabaseReader,
   type DatabaseTransaction,
-} from '../../../../shared/database/index.js';
+} from '../../../../support/database/index.js';
 import {
   developers,
   projects,

@@ -13,7 +13,7 @@ import { ConfigModule } from '../src/providers/config.module.js';
 import { HttpExceptionFilter, RateLimit, RateLimitModule } from '../src/shared/http/index.js';
 import { MailModule } from '../src/providers/mail.module.js';
 import { MailService } from '../src/mail/index.js';
-import { CatalogPdfQueue, catalogPdfJobOptions } from '../src/shared/queue/index.js';
+import { CatalogPdfQueue, catalogPdfJobOptions } from '../src/support/queue/index.js';
 
 function setEnvironment(overrides: Record<string, string>): void {
   Object.assign(process.env, {

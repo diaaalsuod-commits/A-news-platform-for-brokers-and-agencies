@@ -25,7 +25,7 @@ import {
   containsPattern,
   DATABASE,
   type DatabaseTransaction,
-} from '../../../../shared/database/index.js';
+} from '../../../../support/database/index.js';
 import type { LngLat } from '../rules/uae-bounds.rules.js';
 import {
   areas,

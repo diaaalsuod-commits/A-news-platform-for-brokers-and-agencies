@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { DatabaseReader } from '../../../shared/database/index.js';
+import type { DatabaseReader } from '../../../support/database/index.js';
 import {
   AdminReadRepository,
   type SettingsRow,

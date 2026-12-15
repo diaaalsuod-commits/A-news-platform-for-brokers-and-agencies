@@ -7,7 +7,7 @@ import type { Request } from 'express';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { Env } from '../../config/index.js';
-import { FileStorage } from '../files/file-storage.js';
+import { FileStorage } from '../../support/files/file-storage.js';
 import { readFileWithFields, readSingleFile } from './multipart.js';
 
 const BOUNDARY = 'reih-test-boundary';

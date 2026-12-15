@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import type { PublishedMedia, PublishedProject } from '../modules/content/index.js';
-import { SeedRefused } from '../shared/database/seed-helpers.js';
+import { SeedRefused } from '../database/seeders/seed-helpers.js';
 
 /** Printed before the JSON result, so a caller can find it in the output. */
 export const E2E_READ_PROJECT_MARKER = 'E2E_READ_PROJECT';

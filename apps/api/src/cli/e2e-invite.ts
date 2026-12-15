@@ -8,7 +8,7 @@ import pg from 'pg';
 import { AppModule } from '../app.module.js';
 import { InvitationService } from '../modules/identity/index.js';
 import { EnvValidationError, parseEnv } from '../config/index.js';
-import { SeedRefused } from '../shared/database/seed-helpers.js';
+import { SeedRefused } from '../database/seeders/seed-helpers.js';
 import { assertE2eAllowed } from './e2e-guards.js';
 import { ensureE2eAgency, ensureE2eInviter } from './e2e-fixtures.js';
 

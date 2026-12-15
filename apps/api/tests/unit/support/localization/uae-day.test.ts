@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isFutureUaeDate, uaeDate, uaeDayStart, uaeDaysBetween } from './uae-day.js';
+import {
+  isFutureUaeDate,
+  uaeDate,
+  uaeDayStart,
+  uaeDaysBetween,
+} from '../../../../src/support/localization/uae-day.js';
 
 describe('UAE calendar day', () => {
   it('NFR-06 the UAE day starts at 20:00 UTC the evening before', () => {

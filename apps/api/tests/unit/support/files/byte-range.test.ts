@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseByteRange } from './byte-range.js';
+import { parseByteRange } from '../../../../src/support/files/byte-range.js';
 
 describe('parseByteRange (FR-PRJ-06, video seeking)', () => {
   it.each([

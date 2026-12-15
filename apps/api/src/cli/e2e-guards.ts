@@ -1,4 +1,4 @@
-import { SeedRefused } from '../shared/database/seed-helpers.js';
+import { SeedRefused } from '../database/seeders/seed-helpers.js';
 
 interface E2eGuardEnv {
   NODE_ENV: string;

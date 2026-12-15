@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PublishedMedia, PublishedProject } from '../modules/content/index.js';
-import { SeedRefused } from '../shared/database/seed-helpers.js';
+import { SeedRefused } from '../database/seeders/seed-helpers.js';
 import {
   E2E_READ_PROJECT_MARKER,
   formatReadProjectLine,

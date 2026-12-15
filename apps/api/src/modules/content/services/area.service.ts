@@ -7,7 +7,7 @@ import {
   type CreateAreaRequest,
   type UpdateAreaRequest,
 } from '@reih/contracts';
-import { isForeignKeyViolation } from '../../../shared/database/index.js';
+import { isForeignKeyViolation } from '../../../support/database/index.js';
 import { AppError } from '../../../shared/http/index.js';
 import { centerIssue, parentAreaIssue, parentIssue } from '../models/rules/area.rules.js';
 import { AreaRepository, type AreaRow } from '../models/repositories/area.repository.js';

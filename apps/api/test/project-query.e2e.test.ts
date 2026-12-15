@@ -12,7 +12,7 @@ import {
 } from '@reih/contracts';
 import pg from 'pg';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { uaeDate } from '../src/shared/localization/index.js';
+import { uaeDate } from '../src/support/localization/index.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';
 

@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { uaeDate } from '../src/shared/localization/index.js';
+import { uaeDate } from '../src/support/localization/index.js';
 import { contentFixtures } from './support/content-fixtures.js';
 import { useIdentityApp } from './support/identity-app.js';
 

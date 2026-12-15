@@ -7,7 +7,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startPostgis } from './support/postgres.js';
-import { DatabaseService } from '../src/shared/database/index.js';
+import { DatabaseService } from '../src/support/database/index.js';
 
 const MIGRATIONS = join(import.meta.dirname, '../src/database/migrations');
 const REFERENCE_SQL = join(import.meta.dirname, '../../../docs/design/schema.sql');

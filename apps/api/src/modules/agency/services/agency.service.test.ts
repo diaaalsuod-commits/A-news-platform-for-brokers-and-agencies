@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
 import type { EventBus } from '../../../events/index.js';
-import type { FileStorage } from '../../../shared/files/index.js';
+import type { FileStorage } from '../../../support/files/index.js';
 import type { AgencyRepository } from '../models/repositories/agency.repository.js';
 import type { BrandingRepository } from '../models/repositories/branding.repository.js';
 import { AgencyService } from './agency.service.js';

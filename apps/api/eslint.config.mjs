@@ -32,8 +32,15 @@ const SUPPORT =
   'docs/plans/laravel-mvc.md: support/ imports no area, no middleware and no providers.';
 
 /** The layers that hold one folder per area. */
-// The seeders join when they move (src/database/seeders/<area>.seeder.ts).
 const AREA_LAYERS = ['controller', 'service', 'repository', 'model', 'policy'];
+/**
+ * The areas that seed their own tables, each from src/database/seeders/<area>.seeder.ts. The seeders
+ * folder is one element (a boundaries element is a folder), so ownership is checked by file name.
+ */
+const SEEDING_AREAS = ['admin', 'agency', 'audit', 'auth', 'content'];
+const seederOf = (area) => ({
+  element: { type: 'seeders', fileInternalPath: `${area}.seeder.ts` },
+});
 const sameArea = (type) => ({
   element: { type, captured: { area: '{{ from.element.captured.area }}' } },
 });
@@ -73,6 +80,7 @@ export default [
         },
         { type: 'model', pattern: 'src/models/*', partialMatch: false, capture: ['area'] },
         { type: 'policy', pattern: 'src/policies/*', partialMatch: false, capture: ['area'] },
+        { type: 'seeders', pattern: 'src/database/seeders', partialMatch: false },
         { type: 'middleware', pattern: 'src/middleware', partialMatch: false },
         { type: 'providers', pattern: 'src/providers', partialMatch: false },
         { type: 'support', pattern: 'src/support/*', partialMatch: false, capture: ['area'] },
@@ -237,6 +245,20 @@ export default [
                 ],
               },
             },
+            // A seeder writes its own area's tables; seed-helpers.ts is shared by all of them.
+            {
+              from: { element: { type: 'seeders' } },
+              allow: { to: [{ element: { type: 'seeders' } }, ...infrastructure] },
+            },
+            ...SEEDING_AREAS.map((area) => ({
+              from: seederOf(area),
+              allow: {
+                to: [
+                  { element: { type: ['model', 'policy'], captured: { area } } },
+                  { element: { type: 'seeders', fileInternalPath: 'seed-helpers.ts' } },
+                ],
+              },
+            })),
             {
               from: { element: { type: 'middleware' } },
               allow: {
@@ -284,7 +306,15 @@ export default [
                   publicService,
                   {
                     element: {
-                      type: ['providers', 'middleware', 'events', 'mail', 'support', 'config'],
+                      type: [
+                        'providers',
+                        'middleware',
+                        'events',
+                        'mail',
+                        'support',
+                        'config',
+                        'seeders',
+                      ],
                     },
                   },
                 ],
@@ -298,7 +328,7 @@ export default [
 
             // Refusals with their own message. Last, so they win over the allows above.
             {
-              from: { element: { type: ['repository', 'model', 'policy'] } },
+              from: { element: { type: ['repository', 'model', 'policy', 'seeders'] } },
               disallow: {
                 to: { element: { type: ['controller', 'service', 'middleware', 'providers'] } },
               },
@@ -316,7 +346,7 @@ export default [
             },
             {
               from: { element: { type: ['controller', 'middleware'] } },
-              disallow: { to: { element: { type: ['repository', 'model'] } } },
+              disallow: { to: { element: { type: ['repository', 'model', 'seeders'] } } },
               message: LAYERED,
             },
             {
@@ -329,6 +359,16 @@ export default [
                   },
                 },
               },
+              message: OWNERSHIP,
+            },
+            ...SEEDING_AREAS.map((area) => ({
+              from: seederOf(area),
+              disallow: { to: { element: { type: 'model', captured: { area: `!${area}` } } } },
+              message: OWNERSHIP,
+            })),
+            {
+              from: { element: { type: 'seeders', fileInternalPath: 'seed-helpers.ts' } },
+              disallow: { to: { element: { type: 'model' } } },
               message: OWNERSHIP,
             },
             {
