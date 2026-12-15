@@ -344,3 +344,23 @@ move	apps/api/test/project-read-model.e2e.test.ts	apps/api/tests/feature/content
 barrel	apps/api/src/modules/content/index.ts	apps/api/src/services/content/index.ts
 doc	apps/api/src/modules/content/README.md	docs/areas/content.md
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 13: the catalog area (module catalog)
+move	apps/api/src/modules/catalog/catalog.module.ts	apps/api/src/providers/catalog.module.ts
+move	apps/api/src/modules/catalog/models/schema/catalog.schema.ts	apps/api/src/models/catalog/catalog.model.ts
+delete	apps/api/src/modules/catalog/controllers/.gitkeep	-
+delete	apps/api/src/modules/catalog/models/rules/.gitkeep	-
+delete	apps/api/src/modules/catalog/services/.gitkeep	-
+delete	apps/api/src/modules/catalog/index.ts	-
+barrel	apps/api/src/modules/catalog/index.ts	apps/api/src/modules/catalog/index.ts
+doc	apps/api/src/modules/catalog/README.md	docs/areas/catalog.md
+doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 13 (part 2): the favorites area (module favorites)
+move	apps/api/src/modules/favorites/favorites.module.ts	apps/api/src/providers/favorites.module.ts
+move	apps/api/src/modules/favorites/models/schema/favorites.schema.ts	apps/api/src/models/favorites/favorite.model.ts
+delete	apps/api/src/modules/favorites/controllers/.gitkeep	-
+delete	apps/api/src/modules/favorites/models/rules/.gitkeep	-
+delete	apps/api/src/modules/favorites/services/.gitkeep	-
+delete	apps/api/src/modules/favorites/index.ts	-
+barrel	apps/api/src/modules/favorites/index.ts	apps/api/src/modules/favorites/index.ts
+doc	apps/api/src/modules/favorites/README.md	docs/areas/favorites.md
+doc	-	docs/plans/laravel-mvc-moves.tsv

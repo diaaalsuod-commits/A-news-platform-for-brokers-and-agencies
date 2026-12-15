@@ -1,13 +1,13 @@
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, pgTable, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-import { createdAt, primaryId } from '../../../../support/database/column-types.js';
-import { favoriteTargetEnum } from '../../../../support/database/enums.js';
+import { createdAt, primaryId } from '../../support/database/column-types.js';
+import { favoriteTargetEnum } from '../../support/database/enums.js';
 import {
   developersTarget,
   projectsTarget,
   unitsTarget,
   usersTarget,
-} from '../../../../support/database/fk-targets.js';
+} from '../../support/database/fk-targets.js';
 
 export const favorites = pgTable(
   'favorites',
