@@ -1,6 +1,6 @@
 import { Controller, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import { idParamSchema } from '@reih/contracts';
-import { InvitationService } from '../../modules/identity/index.js';
+import { InvitationService } from '../../services/auth/index.js';
 import { CurrentUser, Roles } from '../../middleware/roles.decorator.js';
 import { type RequestUser, ZodValidationPipe } from '../../support/http/index.js';
 

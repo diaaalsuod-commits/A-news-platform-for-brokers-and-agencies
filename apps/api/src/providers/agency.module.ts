@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { IdentityModule } from '../modules/identity/index.js';
+import { IdentityModule } from './identity.module.js';
 import { DatabaseModule } from './database.module.js';
 import { FilesModule } from './files.module.js';
 import { AgencyBrandingController } from '../controllers/agency/agency-branding.controller.js';

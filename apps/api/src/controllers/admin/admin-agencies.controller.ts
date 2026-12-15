@@ -29,7 +29,7 @@ import {
   updateAgencyRequestSchema,
 } from '@reih/contracts';
 import { AgencyService } from '../../services/agency/index.js';
-import { UserDirectory } from '../../modules/identity/index.js';
+import { UserDirectory } from '../../services/auth/index.js';
 import { CurrentUser, Roles } from '../../middleware/roles.decorator.js';
 import { type RequestUser, ZodValidationPipe } from '../../support/http/index.js';
 import { AgencyOnboardingService } from '../../services/admin/agency-onboarding.service.js';

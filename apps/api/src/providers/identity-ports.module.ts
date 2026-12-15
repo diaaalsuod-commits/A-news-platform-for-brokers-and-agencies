@@ -7,7 +7,7 @@ import {
   AgencyStatusPort,
   CurrencyPolicyPort,
   IdentitySettingsPort,
-} from '../modules/identity/index.js';
+} from '../services/auth/index.js';
 
 /** A typed useExisting: the implementation must have every method the port declares. */
 function bind<T>(

@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
-import { createActivePlatformAdmin } from '../modules/identity/index.js';
+import { createActivePlatformAdmin } from '../database/seeders/auth.seeder.js';
 import { EnvValidationError, parseEnv } from '../config/index.js';
 import { SeedRefused } from '../database/seeders/seed-helpers.js';
 import { assertE2eAllowed } from './e2e-guards.js';

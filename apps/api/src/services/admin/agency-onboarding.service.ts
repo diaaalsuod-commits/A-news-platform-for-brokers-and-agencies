@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { InviteAgencyAdminRequest, InviteResponse } from '@reih/contracts';
 import { AgencyService } from '../agency/index.js';
-import { InvitationService, type Inviter } from '../../modules/identity/index.js';
+import { InvitationService, type Inviter } from '../auth/index.js';
 import { AppError } from '../../support/http/index.js';
 
 /**

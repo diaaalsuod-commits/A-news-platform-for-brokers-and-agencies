@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { UserDirectory } from '../../../src/modules/identity/index.js';
+import { UserDirectory } from '../../../src/services/auth/index.js';
 import { useIdentityApp } from '../../../test/support/identity-app.js';
 
 describe('Agency members and invitations (FR-AGY-02 to FR-AGY-04)', () => {

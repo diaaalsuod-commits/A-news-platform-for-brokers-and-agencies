@@ -16,7 +16,7 @@ import {
   planUnitCounts,
   seedLoadContent,
 } from '../src/modules/content/index.js';
-import { ensureSeedOperator } from '../src/modules/identity/index.js';
+import { ensureSeedOperator } from '../src/database/seeders/auth.seeder.js';
 import { type Env, parseEnv } from '../src/config/index.js';
 import { FileStorage } from '../src/support/files/index.js';
 

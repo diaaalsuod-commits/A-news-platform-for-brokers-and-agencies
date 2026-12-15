@@ -10,7 +10,7 @@ import type {
   MemberRole,
   PageQuery,
 } from '@reih/contracts';
-import { InvitationService, type Inviter, UserDirectory } from '../../modules/identity/index.js';
+import { InvitationService, type Inviter, UserDirectory } from '../auth/index.js';
 import { AppError } from '../../support/http/index.js';
 
 /**

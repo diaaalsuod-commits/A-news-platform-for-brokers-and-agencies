@@ -21,7 +21,7 @@ import {
   staffListQuerySchema,
   type StaffMember,
 } from '@reih/contracts';
-import { InvitationService, UserDirectory } from '../../modules/identity/index.js';
+import { InvitationService, UserDirectory } from '../../services/auth/index.js';
 import { CurrentUser, Roles } from '../../middleware/roles.decorator.js';
 import { type RequestUser, ZodValidationPipe } from '../../support/http/index.js';
 

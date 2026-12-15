@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AgencyModule } from './agency.module.js';
-import { IdentityModule } from '../modules/identity/index.js';
+import { IdentityModule } from './identity.module.js';
 import { DatabaseModule } from './database.module.js';
 import { AdminAgenciesController } from '../controllers/admin/admin-agencies.controller.js';
 import { AdminCurrenciesController } from '../controllers/admin/admin-currencies.controller.js';

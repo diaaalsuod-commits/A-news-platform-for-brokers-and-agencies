@@ -6,7 +6,7 @@ import { langCodeSchema } from '@reih/contracts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { AppModule } from '../providers/app.module.js';
-import { InvitationService } from '../modules/identity/index.js';
+import { InvitationService } from '../services/auth/index.js';
 import { EnvValidationError, parseEnv } from '../config/index.js';
 import { SeedRefused } from '../database/seeders/seed-helpers.js';
 import { assertE2eAllowed } from './e2e-guards.js';

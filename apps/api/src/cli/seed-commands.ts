@@ -19,7 +19,7 @@ import {
   ensureSeedOperator,
   seedDemoAgencyUsers,
   setSeededUserPassword,
-} from '../modules/identity/index.js';
+} from '../database/seeders/auth.seeder.js';
 import type { Env } from '../config/index.js';
 import type { SeedDb } from '../database/seeders/seed-helpers.js';
 import { FileStorage } from '../support/files/index.js';
