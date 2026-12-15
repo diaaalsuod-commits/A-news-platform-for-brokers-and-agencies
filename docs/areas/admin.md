@@ -48,7 +48,8 @@ All paths are under `apps/api/`.
 |  | `index.ts` | The area's public API |
 | `src/policies/admin/` | `rates.policy.ts`, `reference-kinds.policy.ts` | Exact decimal rates; the fields of each kind |
 | `src/repositories/admin/` | `admin-read`, `currency`, `reference-data`, `settings` (`.repository.ts`) | The SQL |
-| `src/models/admin/` | `admin.model.ts` | The tables in Drizzle |
+| `src/models/admin/` | `amenity`, `amenity-category`, `catalog-theme`, `currency`, `exchange-rate`, `furnishing-type`, `layout`, `property-type`, `settings`, `unit-level`, `unit-tag` (`.model.ts`) | One table in Drizzle per file |
+|  | `lookup-columns.ts` | The columns of the four code-only reference tables |
 | `src/database/seeders/` | `admin.seeder.ts` | Reference data and demo exchange rates |
 | `src/providers/` | `admin.module.ts` | Nest wiring: `AdminModule` |
 
@@ -77,7 +78,7 @@ The Platform Admin adds today's USD rate: `POST /api/v1/admin/currencies/USD/rat
 4. `policies/admin/rates.policy.ts` checks the rate with decimal.js, never a float, and gives the start of
    its UAE day.
 5. `repositories/admin/currency.repository.ts` adds the row to `exchange_rates`
-   (`models/admin/admin.model.ts`). Earlier rates stay as history.
+   (`models/admin/exchange-rate.model.ts`). Earlier rates stay as history.
 6. The next price conversion reads it through `services/admin/rates-reader.service.ts`.
 
 ## Tests

@@ -52,7 +52,7 @@ All paths are under `apps/api/`.
 | `src/policies/content/` | `area`, `developer`, `floor`, `media`, `payment-plan`, `project`, `sales-contact`, `uae-bounds`, `unit` (`.policy.ts`), `issues.ts` | The rules, in pure TypeScript; `issues.ts` is the type of a refused field |
 | `src/repositories/content/` | `area`, `developer`, `sales-contact`, `project`, `unit`, `payment-plan`, `media` (`.repository.ts`) | The SQL of each resource |
 |  | `project-read.repository.ts` | The SQL of `ProjectReadModel`: published projects only |
-| `src/models/content/` | `content.model.ts` | The tables in Drizzle |
+| `src/models/content/` | `area`, `developer`, `media-file`, `payment-plan`, `payment-plan-milestone`, `project`, `project-amenity`, `project-sales-contact`, `project-verification`, `sales-contact`, `unit`, `unit-history`, `unit-tag-link` (`.model.ts`) | One table in Drizzle per file |
 | `src/database/seeders/` | `content.seeder.ts` | Areas, demo content and load content (D-02) |
 | `src/providers/` | `content.module.ts`, `content-ports.module.ts` | Nest wiring: `ContentModule`; the binding of content's ports |
 
@@ -83,7 +83,7 @@ A Data Operator publishes a project: `POST /api/v1/content/projects/:id/publish`
 4. `services/content/publish-gate.service.ts` reads the developer's status and the number of licensed images,
    and `policies/content/project.policy.ts` (`publishBlockers`) lists what is missing. If anything is, the
    answer is 422 `PUBLISH_BLOCKED` with the list, and nothing changes.
-5. The repository sets the status to published in `projects` (`models/content/content.model.ts`).
+5. The repository sets the status to published in `projects` (`models/content/project.model.ts`).
 6. After the commit, the service publishes the event `ProjectPublished`.
 7. The controller returns the project. Brokers now see it through `ProjectReadModel` (BR-08).
 

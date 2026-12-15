@@ -221,7 +221,8 @@ comparison, and the vitest file count unchanged.
 
 ## Later step: files over 8 KB (no split now)
 
-First, owner's order: content.model.ts and admin.model.ts, one file per table.
+First, owner's order: content.model.ts and admin.model.ts, one file per table. Done on 2026-12-15
+(00b7b94 and 8f57abf); the other files below are still open.
 
 API source: content.seed 30 KB (by kind: areas, demo, load), project-read.repository 29 KB (markers,
 card, units, filters), project.repository 16 KB (write vs. list), project-query.service 15 KB (card
