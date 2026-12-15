@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { refusalOf } from './reveal.policy.js';
+import { refusalOf } from '../../../src/policies/contacts/reveal.policy.js';
 
 describe('RevealPolicy (BR-10)', () => {
   it('BR-10 an active agency may reveal an available contact', () => {

@@ -5,7 +5,7 @@ import { IdentityPortsModule } from './identity-ports.module.js';
 import { AdminModule } from './modules/admin/index.js';
 import { AgencyModule } from './modules/agency/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
-import { ContactModule } from './modules/contact/index.js';
+import { ContactModule } from './providers/contact.module.js';
 import { ContentModule } from './modules/content/index.js';
 import { ExploreModule } from './modules/explore/index.js';
 import { FavoritesModule } from './modules/favorites/index.js';

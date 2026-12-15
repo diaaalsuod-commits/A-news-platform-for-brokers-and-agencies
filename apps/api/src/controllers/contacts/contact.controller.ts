@@ -12,9 +12,9 @@ import {
   type RequestWithUser,
   Roles,
   ZodValidationPipe,
-} from '../../../shared/http/index.js';
-import { RevealContactService } from '../services/reveal-contact.service.js';
-import { REVEAL_RATE_LIMIT } from '../models/rules/rate-limits.rules.js';
+} from '../../shared/http/index.js';
+import { RevealContactService } from '../../services/contacts/reveal-contact.service.js';
+import { REVEAL_RATE_LIMIT } from '../../policies/contacts/rate-limits.policy.js';
 
 /** FR-CNT-01, UC-02.8. The user and the agency of a reveal come from the session, never the body. */
 @Roles('broker', 'agency_admin')

@@ -3,9 +3,9 @@ import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
 import { ModulesContainer, Reflector } from '@nestjs/core';
 import { projectUnitSortValues, type UserRole, unitStatusValues } from '@reih/contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { IS_PUBLIC, ROLES } from '../src/shared/http/index.js';
-import { contentFixtures } from './support/content-fixtures.js';
-import { useIdentityApp } from './support/identity-app.js';
+import { IS_PUBLIC, ROLES } from '../../../src/shared/http/index.js';
+import { contentFixtures } from '../../../test/support/content-fixtures.js';
+import { useIdentityApp } from '../../../test/support/identity-app.js';
 
 /** Three contacts, so a leak of any kind of contact is seen; every value is used nowhere else. */
 const CONTACTS = {

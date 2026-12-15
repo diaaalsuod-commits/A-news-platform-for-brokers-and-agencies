@@ -19,6 +19,6 @@ config	-	apps/api/eslint.config.mjs
 config	-	apps/api/drizzle.config.ts
 config	-	apps/api/vitest.config.ts
 config	-	apps/api/tsconfig.json
-config	apps/api/test/module-graph.test.ts	-
+config	apps/api/test/module-graph.test.ts	apps/api/tests/unit/architecture/area-graph.test.ts
 doc	-	docs/plans/laravel-mvc.md
 doc	-	docs/plans/laravel-mvc-moves.tsv

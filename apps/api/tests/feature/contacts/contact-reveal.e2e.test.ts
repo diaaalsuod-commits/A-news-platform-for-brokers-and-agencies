@@ -3,9 +3,9 @@ import { revealedContactSchema, type UserRole } from '@reih/contracts';
 import { messages } from '@reih/i18n';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
-import { RateLimiter } from '../src/shared/http/index.js';
-import { contentFixtures } from './support/content-fixtures.js';
-import { useIdentityApp } from './support/identity-app.js';
+import { RateLimiter } from '../../../src/shared/http/index.js';
+import { contentFixtures } from '../../../test/support/content-fixtures.js';
+import { useIdentityApp } from '../../../test/support/identity-app.js';
 
 const PHONE = '+971502223344';
 const WHATSAPP = '+971505556677';

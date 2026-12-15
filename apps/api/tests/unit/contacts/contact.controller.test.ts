@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rateLimitsOf } from '../../../shared/http/index.js';
-import { ContactController } from './contact.controller.js';
+import { rateLimitsOf } from '../../../src/shared/http/index.js';
+import { ContactController } from '../../../src/controllers/contacts/contact.controller.js';
 
 describe('contact reveal rate limit', () => {
   it('NFR-08 20 reveals per user in 15 minutes, and 503 without Redis', () => {

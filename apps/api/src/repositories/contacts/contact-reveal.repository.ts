@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DATABASE } from '../../../../shared/database/index.js';
-import { contactReveals } from '../schema/contact.schema.js';
+import { DATABASE } from '../../shared/database/index.js';
+import { contactReveals } from '../../models/contacts/contact-reveal.model.js';
 
 export interface NewReveal {
   userId: string;
