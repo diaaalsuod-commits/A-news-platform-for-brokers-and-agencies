@@ -1,31 +1,99 @@
 # catalog
 
-**Purpose.** The branded PDF catalogs a broker makes for a client (SRS 4.8: FR-CAT, UC-03). It is built
-in Phase 7. **Today it holds only its database tables**: no endpoint, service or rule yet, so it has
-only `src/models/catalog/catalog.model.ts` and `src/providers/catalog.module.ts`.
+**Purpose.** The branded PDF catalogs a broker makes for a client (SRS 4.8: FR-CAT, UC-03). Built in
+Phase 7: P7.1 is the API below; the PDFs are drawn by `apps/pdf-worker` (P7.2) from the jobs this
+area puts on the `catalog-pdf` queue. Every catalog is private to the broker who made it (BR-12).
 
 ## Tables it owns
 
-| Table              | What a row is             |
-| ------------------ | ------------------------- |
-| `catalogs`         | One catalog of one broker |
-| `catalog_items`    | One project or unit in it |
-| `catalog_versions` | One generated PDF of it   |
+| Table              | What a row is                                                       |
+| ------------------ | ------------------------------------------------------------------- |
+| `catalogs`         | One catalog of one broker, with its settings; `deleted_at` hides it |
+| `catalog_items`    | One project of it (no unit), or one unit under its project          |
+| `catalog_versions` | One generated PDF of it: status, progress, frozen `snapshot`, file  |
+
+`catalog_items.payment_plan_id` is ON DELETE SET NULL and `unit_id` ON DELETE RESTRICT (migration 0004).
+The PDF worker writes the status, progress, attempts, error code, file and generation time of
+`catalog_versions`; everything else is written here.
+
+## Files
+
+| Folder                         | Files                  | Role                                                           |
+| ------------------------------ | ---------------------- | -------------------------------------------------------------- |
+| `src/controllers/catalog/`     | `catalog.controller.ts` | HTTP only: routes, roles, validation, language                 |
+| `src/services/catalog/`        | `catalog.service.ts`   | Use cases: catalogs, items, versions, the snapshot reads        |
+| `src/repositories/catalog/`    | `catalog.repository.ts` | The SQL, every catalog read scoped to its owner                |
+| `src/policies/catalog/`        | `item.policy.ts`       | Items as projects with their units; positions; a valid order    |
+|                                | `snapshot.policy.ts`   | The frozen snapshot: only what the PDF prints                   |
+|                                | `version.policy.ts`    | Running, lost (10 minutes), retry, error codes, job ids         |
+| `src/models/catalog/`          | `catalog.model.ts`     | The three tables in Drizzle                                     |
+| `src/providers/`               | `catalog.module.ts`    | Nest wiring: `CatalogModule`                                    |
+
+Contracts are in `packages/contracts/src/catalog.ts`, the snapshot schema (`catalogSnapshotSchema`)
+included, which the PDF worker parses too.
 
 ## Endpoints
 
-None yet.
+All under `/api/v1/catalogs`, `@Roles('broker', 'agency_admin')`. Another user's catalog, a deleted
+one and an unknown id are the same 404.
+
+| Method and path                                 | What it does                                                     | IDs                 |
+| ----------------------------------------------- | ---------------------------------------------------------------- | ------------------- |
+| `POST /catalogs`                                | New catalog; language, currency, area unit from the preferences  | FR-CAT-01           |
+| `GET /catalogs?q&page&pageSize`                 | The library: counts and the last version; `q` on title and client | FR-CAT-07           |
+| `GET /catalogs/:id`                             | The builder: settings, items by project (orphans marked), versions | FR-CAT-01 to 06    |
+| `PATCH /catalogs/:id`                           | Rename, client name and settings                                 | FR-CAT-03, FR-CAT-07 |
+| `DELETE /catalogs/:id`                          | Soft delete; versions and PDFs stay                              | FR-CAT-07, BR-11    |
+| `POST /catalogs/:id/duplicate`                  | Copy of settings and items, no versions                          | FR-CAT-07           |
+| `POST /catalogs/:id/items`                      | Add a published project, or a unit (its project comes with it)   | FR-CAT-01, FR-PRJ-08, FR-UNT-04 |
+| `PATCH /catalogs/:id/items/:itemId`             | Plan shown (project item), note, client or internal              | FR-CAT-02           |
+| `DELETE /catalogs/:id/items/:itemId`            | Remove; a project takes its units                                | FR-CAT-02           |
+| `PUT /catalogs/:id/items/order`                 | New order of one level                                           | FR-CAT-02           |
+| `POST /catalogs/:id/generate`                   | 202: freeze the snapshot, queue the PDF                          | FR-CAT-04 to 06     |
+| `GET /catalogs/:id/versions/:versionNo`         | Status, progress, error code, signed download link when ready    | FR-CAT-05           |
+| `POST /catalogs/:id/versions/:versionNo/retry`  | 202: the same version again from the same snapshot               | FR-CAT-05           |
+
+Error codes of this area: `ALREADY_IN_CATALOG`, `ORDER_OUT_OF_DATE`, `GENERATION_IN_PROGRESS`,
+`CATALOG_EMPTY`, `VERSION_NOT_RETRYABLE`, and `CURRENCY_NOT_ENABLED`, `SERVICE_UNAVAILABLE`,
+`NOT_FOUND`, `VALIDATION_FAILED`.
 
 ## What it calls in other areas
 
-Nothing yet. It has no `services/catalog/index.ts`, and `CatalogModule` in `src/providers/catalog.module.ts` is
-empty.
+Only through their public `services/<area>/index.ts`:
+
+| Area      | Service               | Method                                                                     | Why                                             |
+| --------- | --------------------- | -------------------------------------------------------------------------- | ----------------------------------------------- |
+| `content` | `ProjectReadModel`    | `findPublished`, `findPublishedUnit`, `listPublishedMedia`, `listPublishedPlans` | Published projects only (BR-08), licensed media (BR-14) |
+| `content` | `ProjectReadModel`    | `projectNames`, `unitNumbers`                                              | Labels of items whose project is no longer published |
+| `admin`   | `ReferenceDataReader` | `findByIds`                                                                | Names of types, layouts, amenities              |
+| `admin`   | `RatesReader`         | `latest`, `isEnabledCurrency`                                              | The rate frozen in a version (FR-ADM-05)         |
+| `admin`   | `byListOrder`         |                                                                            | The order of amenities and their categories     |
+| `agency`  | `AgencyService`       | `getBranding`                                                              | The branding frozen in a version                |
+| `auth`    | `UserDirectory`       | `catalogProfile`                                                           | The broker's details and preferences            |
+
+It listens to no event: an item is marked orphaned when the catalog is read (Phase 7 plan, Q1).
 
 ## One request through the files
 
-There is none to trace yet. `models/catalog/catalog.model.ts` defines the tables in Drizzle, so the
-migrations in `apps/api/src/database/migrations/` create them.
+A broker generates a PDF: `POST /api/v1/catalogs/:id/generate`.
+
+1. The global guards in `middleware/guards.ts` check the session, the CSRF token and the role.
+2. `controllers/catalog/catalog.controller.ts` validates the id.
+3. `services/catalog/catalog.service.ts` reads the catalog, its items and every published project and
+   unit in one read snapshot (`DatabaseService.withSnapshot`), with the latest rate of the catalog's
+   currency; then the agency's branding and the broker's profile.
+4. In a second transaction it locks the catalog row, refuses when another version is running
+   (`policies/catalog/version.policy.ts`), takes the next version number and builds the snapshot with
+   `policies/catalog/snapshot.policy.ts`.
+5. `repositories/catalog/catalog.repository.ts` stores the version as `queued`, with the rate it used.
+6. After the commit, `support/queue/catalog-pdf.queue.ts` adds the job (`jobId` = version id and its
+   attempts); if Redis refuses, the version is failed with `QUEUE_UNAVAILABLE` and the answer is 503.
 
 ## Tests
 
-- `tests/feature/database/schema.integration.test.ts`: the tables match `docs/design/schema.sql`.
+- `tests/unit/catalog/item.policy.test.ts`, `snapshot.policy.test.ts`, `version.policy.test.ts`: the
+  rules, without a database.
+- `tests/feature/catalog/catalog.e2e.test.ts`: every endpoint with its roles and BR-12, items, settings,
+  library, orphans, generation, retry, download and the frozen snapshot (FR-CAT-06).
+- `tests/feature/catalog/catalog-foreign-keys.e2e.test.ts`: the rules of migration 0004.
+- `packages/contracts/src/catalog.test.ts`: the request schemas and the snapshot's version.
