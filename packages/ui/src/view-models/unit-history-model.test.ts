@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { historyAuthor } from './unit-history';
+import { historyAuthor } from './unit-history-model';
 
 const ME = '3e6d4f5a-9d6b-4a76-8d84-7a9c2e4f5d04';
 const OTHER = '4f7e5a6b-ae7c-4b87-9e95-8bad3f5a6e05';

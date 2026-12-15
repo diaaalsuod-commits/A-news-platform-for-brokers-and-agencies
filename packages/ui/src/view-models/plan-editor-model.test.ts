@@ -10,7 +10,7 @@ import {
   planIssueField,
   planTotal,
   TIMING_FIELD,
-} from './plan-editor';
+} from './plan-editor-model';
 
 const row = (overrides: Partial<MilestoneRow> = {}): MilestoneRow => ({
   ...emptyMilestone(),

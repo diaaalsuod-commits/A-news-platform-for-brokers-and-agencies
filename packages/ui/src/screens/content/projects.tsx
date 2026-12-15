@@ -36,7 +36,7 @@ import { serverIssueKey } from '../../utils/form-issues';
 import { localName } from '../../utils/names';
 import { Link, useRouter } from '../../navigation';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
-import { TABLE_PAGE_SIZE } from '../../table-model';
+import { TABLE_PAGE_SIZE } from '../../view-models/table-model';
 import { Tabs } from '../../components/tabs';
 import { Ltr, richTags } from '../../components/text';
 import { DateTime } from '../../components/parts';
@@ -45,7 +45,11 @@ import { asOptionalNumber, DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { MediaTab } from './project-media';
 import { PlansTab } from './project-plans';
 import { ProjectStatusActions } from './project-status';
-import { PROJECT_TABS, type ProjectTab, projectTabHref } from './project-tabs';
+import {
+  PROJECT_TABS,
+  type ProjectTab,
+  projectTabHref,
+} from '../../view-models/project-tabs-model';
 import { UnitsTab } from './project-units';
 import {
   amenityCheckable,
@@ -54,7 +58,7 @@ import {
   projectDetailsDefaults,
   projectDetailsRequest,
   projectDetailsSchema,
-} from './project-form';
+} from '../../view-models/project-form-model';
 
 const PATH = '/content/projects';
 const DEVELOPERS = '/content/developers';

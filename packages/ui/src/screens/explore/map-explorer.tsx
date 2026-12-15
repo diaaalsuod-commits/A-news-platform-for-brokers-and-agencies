@@ -34,10 +34,10 @@ import {
   clearSize,
   serializeState,
   toggled,
-} from './explore-model';
+} from '../../view-models/explore-model';
 import { FilterBar } from './filter-bar';
 import { PreferenceButtons } from './preference-buttons';
-import type { OpenProject } from '../project/project-model';
+import type { OpenProject } from '../../view-models/project-model';
 import { type PanelProject, ProjectPanel } from '../project/project-panel';
 import { SearchBox } from './search-box';
 

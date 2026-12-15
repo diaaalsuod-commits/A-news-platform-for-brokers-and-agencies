@@ -6,8 +6,8 @@ import {
   unitStatusSchema,
 } from '@reih/contracts';
 import { z } from 'zod';
-import { ApiError } from '../../api/errors';
-import { fromHundredths, sumHundredths } from '../../utils/decimal';
+import { ApiError } from '../api/errors';
+import { fromHundredths, sumHundredths } from '../utils/decimal';
 
 /*
  * The project card's rules as pure functions (P6.3): how amounts and quarters are written, how old a

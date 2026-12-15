@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Ltr } from '../../components/text';
 import { MilestoneTiming } from '../../components/milestone-timing';
-import { formatPercent, handoverText, plansTotal } from './project-model';
+import { formatPercent, handoverText, plansTotal } from '../../view-models/project-model';
 
 /**
  * FR-PRJ-05 (reference 06): one payment plan at a time as a table of milestones, the default plan

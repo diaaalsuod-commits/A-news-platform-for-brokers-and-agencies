@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useErrorText } from '../../api/hooks';
 import { Ltr } from '../../components/text';
-import { initials, languageNames, whatsappLink } from './project-model';
+import { initials, languageNames, whatsappLink } from '../../view-models/project-model';
 import { SignedImage } from './signed-image';
 import type { ContactReveal, Reveals } from './use-reveals';
 

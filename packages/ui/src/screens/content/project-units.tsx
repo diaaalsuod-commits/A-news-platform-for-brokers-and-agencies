@@ -33,15 +33,15 @@ import { localName } from '../../utils/names';
 import { LoadState } from '../../components/shell';
 import { Ltr, richTags } from '../../components/text';
 import { DateTime } from '../../components/parts';
-import { amenityCheckable } from './project-form';
+import { amenityCheckable } from '../../view-models/project-form-model';
 import {
   includeIds,
   inlinePriceAction,
   unitChanges,
   unitDefaults,
   unitFormSchema,
-} from './unit-form';
-import { historyAuthor } from './unit-history';
+} from '../../view-models/unit-form-model';
+import { historyAuthor } from '../../view-models/unit-history-model';
 
 const PROJECTS = '/content/projects';
 const REFERENCE = '/content/reference';

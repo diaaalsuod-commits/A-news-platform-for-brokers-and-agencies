@@ -5,7 +5,7 @@ import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { type Ref, useEffect, useImperativeHandle, useRef } from 'react';
 import { loadMapLibre } from '../../map/load-maplibre';
 import { MAP_STYLE_URL } from '../../map/tiles';
-import { bboxParam, MAX_ZOOM, MIN_ZOOM, type MapView } from './explore-model';
+import { bboxParam, MAX_ZOOM, MIN_ZOOM, type MapView } from '../../view-models/explore-model';
 import {
   clusterSize,
   clusterZoom,
@@ -14,7 +14,7 @@ import {
   markerItems,
   projectLook,
   type ProjectMarker,
-} from './marker-model';
+} from '../../view-models/marker-model';
 
 const SOURCE = 'projects';
 /** Change G: one deeper than the deepest map zoom, so a cluster can still stand at MAX_ZOOM. */

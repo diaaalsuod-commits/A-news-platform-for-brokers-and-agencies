@@ -12,8 +12,8 @@ import { useLocale } from 'next-intl';
 import { useCallback } from 'react';
 import { ApiError } from '../../api/errors';
 import { useApi } from '../../api/hooks';
-import type { DisplayPrefs } from '../explore/explore-model';
-import { displaySearch } from './project-model';
+import type { DisplayPrefs } from '../../view-models/explore-model';
+import { displaySearch } from '../../view-models/project-model';
 
 /** A draft, archived or unknown project (BR-08): the same answer whether it ever was published. */
 export const isGone = (error: unknown): boolean =>

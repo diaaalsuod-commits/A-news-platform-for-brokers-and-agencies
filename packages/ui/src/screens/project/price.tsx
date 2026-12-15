@@ -4,7 +4,7 @@ import type { DisplayRate, Money, MoneyRange } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { richTags } from '../../components/text';
 import { useCurrencyLabel } from '../explore/filter-bar';
-import { formatAmount, formatRate, rangeEnds } from './project-model';
+import { formatAmount, formatRate, rangeEnds } from '../../view-models/project-model';
 
 /** An amount, or the two ends of a range, in one currency. */
 function Amount({ currency, min, max }: { currency: string; min: string; max?: string }) {

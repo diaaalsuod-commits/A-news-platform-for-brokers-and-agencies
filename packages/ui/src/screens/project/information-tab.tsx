@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import { Ltr, richTags } from '../../components/text';
 import { Price } from './price';
-import { formatAmount, handoverText } from './project-model';
+import { formatAmount, handoverText } from '../../view-models/project-model';
 
 const MONEY_FACTS = new Set(['priceRange', 'pricePerArea', 'serviceCharge']);
 

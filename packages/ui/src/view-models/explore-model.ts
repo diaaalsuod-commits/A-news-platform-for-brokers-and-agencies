@@ -5,7 +5,7 @@ import {
   projectStageValues,
 } from '@reih/contracts';
 import { z } from 'zod';
-import { type OpenProject, openProjectSchema } from '../project/project-model';
+import { type OpenProject, openProjectSchema } from './project-model';
 
 /*
  * The map explorer's state as pure functions (P5.2): the filters a broker sets, what the API gets

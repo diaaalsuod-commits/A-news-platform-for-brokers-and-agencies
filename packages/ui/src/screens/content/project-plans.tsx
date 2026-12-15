@@ -38,7 +38,7 @@ import {
   planIssueField,
   planTotal,
   TIMING_FIELD,
-} from './plan-editor';
+} from '../../view-models/plan-editor-model';
 
 const PROJECTS = '/content/projects';
 

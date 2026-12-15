@@ -16,14 +16,19 @@ import { Link } from '../../navigation';
 import { LoadState } from '../../components/shell';
 import { Tabs } from '../../components/tabs';
 import { Ltr, richTags } from '../../components/text';
-import { compactAed, type DisplayPrefs } from '../explore/explore-model';
+import { compactAed, type DisplayPrefs } from '../../view-models/explore-model';
 import { AmenitiesTab } from './amenities-tab';
 import { DocumentsTab } from './documents-tab';
 import { Gallery } from './gallery';
 import { InformationTab } from './information-tab';
 import { PlansTab } from './plans-tab';
 import { FreshnessBadge, StageBadges } from './project-badges';
-import { formatAmount, handoverText, type OpenProject, type ProjectTab } from './project-model';
+import {
+  formatAmount,
+  handoverText,
+  type OpenProject,
+  type ProjectTab,
+} from '../../view-models/project-model';
 import { SellerSection } from './seller-section';
 import { SignedImage } from './signed-image';
 import { UnitsTab } from './units-tab';

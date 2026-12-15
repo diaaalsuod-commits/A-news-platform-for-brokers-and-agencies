@@ -35,7 +35,7 @@ import {
   toggleCommunity,
   toggled,
   toggleEmirate,
-} from './explore-model';
+} from '../../view-models/explore-model';
 
 type Options = MapFilterOptionsResponse;
 

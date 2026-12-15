@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { verifyFormDefaults, verifyFormSchema } from './verify-form';
+import { verifyFormDefaults, verifyFormSchema } from './verify-form-model';
 
 describe('Verify form (FR-DAT-10)', () => {
   it("FR-DAT-10 starts on today's UAE day, with source and notes empty", () => {

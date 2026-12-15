@@ -9,7 +9,7 @@ import { SelectField } from '../../components/forms';
 import { localName } from '../../utils/names';
 import { Link } from '../../navigation';
 import { AuthGate, PageHeader } from '../../components/shell';
-import { pageCount, TABLE_PAGE_SIZE } from '../../table-model';
+import { pageCount, TABLE_PAGE_SIZE } from '../../view-models/table-model';
 import { richTags } from '../../components/text';
 import { DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { NEEDS_VERIFICATION_PATH } from './project-cache';

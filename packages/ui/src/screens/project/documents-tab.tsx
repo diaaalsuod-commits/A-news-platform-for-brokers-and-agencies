@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Dialog } from '../../components/dialog';
 import { Ltr } from '../../components/text';
-import { formatBytes } from '../content/media-model';
+import { formatBytes } from '../../view-models/media-model';
 import { SignedVideo } from './signed-video';
 import { useSignedFiles } from './use-signed-files';
 

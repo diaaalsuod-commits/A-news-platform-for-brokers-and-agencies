@@ -1,6 +1,6 @@
 import { type PublishBlocker, publishBlockerSchema } from '@reih/contracts';
-import { ApiError } from '../../api/errors';
-import type { ProjectTab } from './project-tabs';
+import { ApiError } from '../api/errors';
+import type { ProjectTab } from './project-tabs-model';
 
 /** Where an operator fixes a missing item: a tab of the project, or the Verify dialog. */
 export type BlockerFix = { kind: 'tab'; tab: ProjectTab } | { kind: 'verify' };

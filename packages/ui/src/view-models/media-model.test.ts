@@ -5,7 +5,7 @@ import {
   updateMediaRequestSchema,
 } from '@reih/contracts';
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../../api/errors';
+import { ApiError } from '../api/errors';
 import {
   checkMediaFile,
   formatBytes,

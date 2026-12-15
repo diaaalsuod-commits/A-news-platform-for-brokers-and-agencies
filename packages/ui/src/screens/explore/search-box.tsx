@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
 import { localName } from '../../utils/names';
-import { moveActive } from './explore-model';
+import { moveActive } from '../../view-models/explore-model';
 
 export type ProjectSuggestion = SearchResponse['projects'][number];
 export type CommunitySuggestion = SearchResponse['communities'][number];

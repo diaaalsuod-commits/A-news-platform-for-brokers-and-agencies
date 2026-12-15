@@ -8,7 +8,7 @@ import {
   type MediaUploadFields,
 } from '@reih/contracts';
 import { z } from 'zod';
-import { ApiError } from '../../api/errors';
+import { ApiError } from '../api/errors';
 
 /*
  * The Media tab (FR-DAT-06, BR-14) without React: the upload and edit forms, the browser's quick

@@ -4,7 +4,7 @@ import type { AreaUnit, DisplayRate, Money, ProjectUnit, UnitStatus } from '@rei
 import { useLocale, useTranslations } from 'next-intl';
 import { richTags } from '../../components/text';
 import { Price, RateNote } from './price';
-import { formatAmount } from './project-model';
+import { formatAmount } from '../../view-models/project-model';
 
 const STATUS_TONE: Record<UnitStatus, string | undefined> = {
   available: 'success',

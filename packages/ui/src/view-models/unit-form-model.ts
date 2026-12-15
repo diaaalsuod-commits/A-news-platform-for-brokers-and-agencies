@@ -12,7 +12,7 @@ import {
   type UpdateUnitRequest,
 } from '@reih/contracts';
 import { z } from 'zod';
-import { toHundredths } from '../../utils/decimal';
+import { toHundredths } from '../utils/decimal';
 
 /*
  * The Units tab (FR-DAT-08, FR-DAT-09) without React: the create and edit form, the inline price,

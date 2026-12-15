@@ -7,7 +7,7 @@ import {
   projectDetailsDefaults,
   projectDetailsRequest,
   projectDetailsSchema,
-} from './project-form';
+} from './project-form-model';
 
 const DEVELOPER = '0b9a7c1e-6a3e-4f43-9a51-4d6f9b1d2a01';
 const COMMUNITY = '1c8b6d2f-7b4f-4e54-8b62-5e7a0c2e3b02';

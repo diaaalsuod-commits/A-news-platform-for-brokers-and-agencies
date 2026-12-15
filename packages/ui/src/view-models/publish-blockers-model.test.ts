@@ -1,9 +1,9 @@
 import { publishBlockerValues } from '@reih/contracts';
 import { messages } from '@reih/i18n';
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../../api/errors';
-import { PROJECT_TABS } from './project-tabs';
-import { PUBLISH_BLOCKER_FIX, publishBlockersOf } from './publish-blockers';
+import { ApiError } from '../api/errors';
+import { PROJECT_TABS } from './project-tabs-model';
+import { PUBLISH_BLOCKER_FIX, publishBlockersOf } from './publish-blockers-model';
 
 describe('publishing checklist (FR-DAT-05)', () => {
   it.each(publishBlockerValues)(

@@ -9,8 +9,8 @@ import { localName } from '../../utils/names';
 import { Link } from '../../navigation';
 import { richTags } from '../../components/text';
 import { PROJECTS_PATH, useProjectUpdated } from './project-cache';
-import { projectTabHref } from './project-tabs';
-import { PUBLISH_BLOCKER_FIX, publishBlockersOf } from './publish-blockers';
+import { projectTabHref } from '../../view-models/project-tabs-model';
+import { PUBLISH_BLOCKER_FIX, publishBlockersOf } from '../../view-models/publish-blockers-model';
 import { VerifyDialog } from './verify-dialog';
 
 type StatusAction = 'publish' | 'unpublish' | 'archive' | 'restore';

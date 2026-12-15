@@ -3,7 +3,7 @@
 import { MAX_PAGE_SIZE } from '@reih/contracts';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { TABLE_PAGE_SIZE } from '../table-model';
+import { TABLE_PAGE_SIZE } from '../view-models/table-model';
 import { useApi } from './hooks';
 
 interface ListPage<T> {

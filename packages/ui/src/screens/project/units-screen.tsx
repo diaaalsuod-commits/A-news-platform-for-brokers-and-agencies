@@ -16,7 +16,7 @@ import { Link } from '../../navigation';
 import { AuthGate, LoadState, PageHeader, TopbarControls } from '../../components/shell';
 import { readTab, writeTab } from '../../utils/tab-storage';
 import { Ltr, richTags } from '../../components/text';
-import type { DisplayPrefs } from '../explore/explore-model';
+import type { DisplayPrefs } from '../../view-models/explore-model';
 import { PreferenceButtons } from '../explore/preference-buttons';
 import { FreshnessBadge, StageBadges } from './project-badges';
 import {
@@ -26,7 +26,7 @@ import {
   UNITS_STORAGE_KEY,
   type UnitsListState,
   unitsListSearch,
-} from './project-model';
+} from '../../view-models/project-model';
 import { SellerSection } from './seller-section';
 import { UnitCard } from './unit-card';
 import { ListRate, UnitArea, UnitPrice, UnitStatusBadge, UnitSummary } from './unit-parts';

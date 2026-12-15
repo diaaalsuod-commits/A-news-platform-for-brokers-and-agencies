@@ -47,7 +47,7 @@ import {
   mediaUploadDefaults,
   mediaUploadFormSchema,
   reorderPatches,
-} from './media-model';
+} from '../../view-models/media-model';
 
 const PROJECTS = '/content/projects';
 /** The fields of the upload form, so the API's VALIDATION_FAILED lands on them. */
