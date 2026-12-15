@@ -63,7 +63,8 @@ in `services/auth/ports.ts` and bound in `src/providers/identity-ports.module.ts
 | `CurrencyPolicyPort`   | `RatesReader` (`admin`)    | FR-ACC-06: only an enabled display currency        |
 
 Its own `UserDirectory` and `InvitationService` are used by `agency` and `admin`. `content` gets the
-names of operators from `UserDirectory` through its own port (`src/providers/content-ports.module.ts`).
+names of operators from `UserDirectory` through its own port (`src/providers/content-ports.module.ts`). `catalog` reads
+the broker's own profile and preferences with `UserDirectory.catalogProfile` (FR-CAT-04, FR-ACC-05).
 
 ## One request through the files
 

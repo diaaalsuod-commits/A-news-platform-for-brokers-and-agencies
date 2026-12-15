@@ -5,7 +5,7 @@ export {
   type IdentitySettings,
   IdentitySettingsPort,
 } from './ports.js';
-export { UserDirectory } from './user-directory.service.js';
+export { type CatalogProfile, UserDirectory } from './user-directory.service.js';
 // For the global guards in src/middleware and the session listener, which reach this area only here.
 export { SessionService } from './session.service.js';
 export { isWellFormedToken, tokensMatch } from './tokens.js';

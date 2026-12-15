@@ -1,6 +1,8 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type {
+  AreaUnit,
   InvitationListResponse,
+  LangCode,
   InvitationSummary,
   Member,
   MemberListQuery,
@@ -25,7 +27,23 @@ import {
   type OpenInvitationRow,
   STAFF_SCOPE,
 } from '../../repositories/auth/directory.repository.js';
+import { UserRepository } from '../../repositories/auth/user.repository.js';
 import { AgencyStatusPort } from './ports.js';
+
+/**
+ * FR-CAT-04: what a catalog prints about the broker who made it (FR-ACC-05), and the preferences a
+ * new catalog starts from (FR-ACC-06). photoKey names the stored photo under FILES_DIR.
+ */
+export interface CatalogProfile {
+  fullName: string | null;
+  jobTitle: string | null;
+  mobile: string | null;
+  whatsapp: string | null;
+  email: string;
+  brn: string | null;
+  photoKey: string | null;
+  preferences: { language: LangCode; currency: string; areaUnit: AreaUnit };
+}
 
 function summary(row: OpenInvitationRow, now: Date): InvitationSummary {
   return {
@@ -72,6 +90,7 @@ export class UserDirectory {
     private readonly directory: DirectoryRepository,
     private readonly events: EventBus,
     private readonly agencies: AgencyStatusPort,
+    private readonly users: UserRepository,
   ) {}
 
   // ---------------------------------------------------------------- staff (FR-ADM-03)
@@ -159,6 +178,30 @@ export class UserDirectory {
    */
   async displayNames(userIds: readonly string[]): Promise<Map<string, string | null>> {
     return this.directory.displayNames([...new Set(userIds)]);
+  }
+
+  /**
+   * FR-CAT-04, FR-ACC-05: the user's own profile for their catalogs, read fresh so a catalog
+   * generated after a profile change uses the new details. No HTTP route reaches this method: the
+   * catalog area calls it for the logged-in user only. Null for an unknown id.
+   */
+  async catalogProfile(userId: string): Promise<CatalogProfile | null> {
+    const row = await this.users.findProfile(userId);
+    if (!row) return null;
+    return {
+      fullName: row.fullName,
+      jobTitle: row.jobTitle,
+      mobile: row.mobile,
+      whatsapp: row.whatsapp,
+      email: row.email,
+      brn: row.brn,
+      photoKey: row.photoPath,
+      preferences: {
+        language: row.prefLanguage,
+        currency: row.prefCurrency,
+        areaUnit: row.prefAreaUnit,
+      },
+    };
   }
 
   // ---------------------------------------------------------------- shared
