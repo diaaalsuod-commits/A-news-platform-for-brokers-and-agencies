@@ -27,15 +27,13 @@ import {
   type DatabaseTransaction,
 } from '../../support/database/index.js';
 import type { LngLat } from '../../policies/content/uae-bounds.policy.js';
-import {
-  areas,
-  developers,
-  mediaFiles,
-  projectAmenities,
-  projects,
-  projectSalesContacts,
-  projectVerifications,
-} from '../../models/content/content.model.js';
+import { areas } from '../../models/content/area.model.js';
+import { developers } from '../../models/content/developer.model.js';
+import { mediaFiles } from '../../models/content/media-file.model.js';
+import { projectAmenities } from '../../models/content/project-amenity.model.js';
+import { projectSalesContacts } from '../../models/content/project-sales-contact.model.js';
+import { projectVerifications } from '../../models/content/project-verification.model.js';
+import { projects } from '../../models/content/project.model.js';
 
 export interface ProjectSummaryRow {
   id: string;

@@ -20,12 +20,10 @@ import {
   type DatabaseReader,
   type DatabaseTransaction,
 } from '../../support/database/index.js';
-import {
-  developers,
-  projects,
-  projectSalesContacts,
-  salesContacts,
-} from '../../models/content/content.model.js';
+import { developers } from '../../models/content/developer.model.js';
+import { projectSalesContacts } from '../../models/content/project-sales-contact.model.js';
+import { projects } from '../../models/content/project.model.js';
+import { salesContacts } from '../../models/content/sales-contact.model.js';
 
 /** A sales contact as the Data Operator manages it, numbers included. */
 export interface SalesContactRow {

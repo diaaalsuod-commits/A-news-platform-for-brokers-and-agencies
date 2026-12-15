@@ -3,7 +3,7 @@ import type { AreaLevel } from '@reih/contracts';
 import { and, asc, count, eq, ilike, or, type SQL, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { containsPattern, DATABASE } from '../../support/database/index.js';
-import { areas } from '../../models/content/content.model.js';
+import { areas } from '../../models/content/area.model.js';
 
 export interface AreaRow {
   id: string;

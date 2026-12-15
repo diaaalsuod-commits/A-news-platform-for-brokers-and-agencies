@@ -537,3 +537,19 @@ doc	-	docs/areas/explore.md
 doc	-	docs/areas/favorites.md
 doc	-	docs/areas/projects.md
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 23: content.model.ts one file per table
+delete	apps/api/src/models/content/content.model.ts	-
+add	-	apps/api/src/models/content/area.model.ts
+add	-	apps/api/src/models/content/developer.model.ts
+add	-	apps/api/src/models/content/media-file.model.ts
+add	-	apps/api/src/models/content/payment-plan-milestone.model.ts
+add	-	apps/api/src/models/content/payment-plan.model.ts
+add	-	apps/api/src/models/content/project-amenity.model.ts
+add	-	apps/api/src/models/content/project-sales-contact.model.ts
+add	-	apps/api/src/models/content/project-verification.model.ts
+add	-	apps/api/src/models/content/project.model.ts
+add	-	apps/api/src/models/content/sales-contact.model.ts
+add	-	apps/api/src/models/content/unit-history.model.ts
+add	-	apps/api/src/models/content/unit-tag-link.model.ts
+add	-	apps/api/src/models/content/unit.model.ts
+doc	-	docs/plans/laravel-mvc-moves.tsv

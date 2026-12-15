@@ -3,7 +3,8 @@ import type { MediaType, PublishStatus } from '@reih/contracts';
 import { and, asc, count, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DATABASE, type DatabaseTransaction } from '../../support/database/index.js';
-import { mediaFiles, projects } from '../../models/content/content.model.js';
+import { mediaFiles } from '../../models/content/media-file.model.js';
+import { projects } from '../../models/content/project.model.js';
 
 export interface MediaRow {
   id: string;

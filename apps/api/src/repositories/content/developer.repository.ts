@@ -7,7 +7,8 @@ import {
   DATABASE,
   type DatabaseTransaction,
 } from '../../support/database/index.js';
-import { developers, projects } from '../../models/content/content.model.js';
+import { developers } from '../../models/content/developer.model.js';
+import { projects } from '../../models/content/project.model.js';
 
 export interface DeveloperRow {
   id: string;

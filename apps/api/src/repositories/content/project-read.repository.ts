@@ -23,17 +23,15 @@ import {
 import { alias } from 'drizzle-orm/pg-core';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { containsPattern, DATABASE, type DatabaseReader } from '../../support/database/index.js';
-import {
-  areas,
-  developers,
-  mediaFiles,
-  paymentPlanMilestones,
-  paymentPlans,
-  projectAmenities,
-  projects,
-  units,
-  unitTagLinks,
-} from '../../models/content/content.model.js';
+import { areas } from '../../models/content/area.model.js';
+import { developers } from '../../models/content/developer.model.js';
+import { mediaFiles } from '../../models/content/media-file.model.js';
+import { paymentPlanMilestones } from '../../models/content/payment-plan-milestone.model.js';
+import { paymentPlans } from '../../models/content/payment-plan.model.js';
+import { projectAmenities } from '../../models/content/project-amenity.model.js';
+import { projects } from '../../models/content/project.model.js';
+import { unitTagLinks } from '../../models/content/unit-tag-link.model.js';
+import { units } from '../../models/content/unit.model.js';
 import { licensedMedia } from './project.repository.js';
 
 /** A published project as the broker-facing modules read it. It carries no contact details. */

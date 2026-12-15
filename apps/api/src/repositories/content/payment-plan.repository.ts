@@ -3,7 +3,8 @@ import type { MilestoneTiming } from '@reih/contracts';
 import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DATABASE, type DatabaseTransaction } from '../../support/database/index.js';
-import { paymentPlanMilestones, paymentPlans } from '../../models/content/content.model.js';
+import { paymentPlanMilestones } from '../../models/content/payment-plan-milestone.model.js';
+import { paymentPlans } from '../../models/content/payment-plan.model.js';
 
 type Reader = NodePgDatabase | DatabaseTransaction;
 

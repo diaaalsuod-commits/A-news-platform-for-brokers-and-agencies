@@ -7,12 +7,10 @@ import {
   DATABASE,
   type DatabaseTransaction,
 } from '../../support/database/index.js';
-import {
-  mediaFiles,
-  unitHistory,
-  units,
-  unitTagLinks,
-} from '../../models/content/content.model.js';
+import { mediaFiles } from '../../models/content/media-file.model.js';
+import { unitHistory } from '../../models/content/unit-history.model.js';
+import { unitTagLinks } from '../../models/content/unit-tag-link.model.js';
+import { units } from '../../models/content/unit.model.js';
 
 type Reader = NodePgDatabase | DatabaseTransaction;
 

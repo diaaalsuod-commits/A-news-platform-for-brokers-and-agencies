@@ -10,20 +10,18 @@ import {
 } from './seed-helpers.js';
 import type { FileStorage } from '../../support/files/index.js';
 import { parseFloor } from '../../policies/content/floor.policy.js';
-import {
-  areas,
-  developers,
-  mediaFiles,
-  paymentPlanMilestones,
-  paymentPlans,
-  projectAmenities,
-  projects,
-  projectSalesContacts,
-  projectVerifications,
-  salesContacts,
-  units,
-  unitTagLinks,
-} from '../../models/content/content.model.js';
+import { areas } from '../../models/content/area.model.js';
+import { developers } from '../../models/content/developer.model.js';
+import { mediaFiles } from '../../models/content/media-file.model.js';
+import { paymentPlanMilestones } from '../../models/content/payment-plan-milestone.model.js';
+import { paymentPlans } from '../../models/content/payment-plan.model.js';
+import { projectAmenities } from '../../models/content/project-amenity.model.js';
+import { projectSalesContacts } from '../../models/content/project-sales-contact.model.js';
+import { projectVerifications } from '../../models/content/project-verification.model.js';
+import { projects } from '../../models/content/project.model.js';
+import { salesContacts } from '../../models/content/sales-contact.model.js';
+import { unitTagLinks } from '../../models/content/unit-tag-link.model.js';
+import { units } from '../../models/content/unit.model.js';
 
 export interface ContentSeedReferences {
   propertyTypeIds: string[];
