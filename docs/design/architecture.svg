@@ -226,7 +226,7 @@
 <rect x="711" y="862" width="120" height="54" rx="10" fill="#fff" stroke="#000" stroke-width="1.3"/>
 <text x="771.0" y="886.0" font-size="11.5" font-weight="700" text-anchor="middle" fill="#000">Audit</text>
 <text x="771.0" y="901.0" font-size="10.5" font-weight="400" text-anchor="middle" fill="#000">audit_logs</text>
-<text x="450" y="944" font-size="10.5" font-weight="400" text-anchor="middle" fill="#000" font-style="italic">Every module uses these services; none of them depends on a module.</text>
+<text x="450" y="944" font-size="10.5" font-weight="400" text-anchor="middle" fill="#000" font-style="italic">Every area uses these services; none of them depends on an area.</text>
 <text x="450" y="962" font-size="10.5" font-weight="400" text-anchor="middle" fill="#000" font-style="italic">Each area keeps its tables in models/&lt;area&gt;/ (project.model.ts, unit.model.ts …)</text>
 <path d="M600,808 L600,826" fill="none" stroke="#000" stroke-width="1.3" marker-end="url(#a)"/>
 <rect x="870" y="826" width="280" height="182" fill="#fff" stroke="#000" stroke-width="1.3" stroke-dasharray="7 4"/>

@@ -4,9 +4,9 @@
 
 # REIH SRS v3.2
 
-Oct 27, 2026 · Deaa Al-Deen Al-Soud
+15 December 2026 · Deaa Al-Deen Al-Soud
 
-REIH SRS v3.1 is the baseline of the graduation project: the analysis ends with it, and the design and the code start from it. It covers the GenieMap core for developers' off-plan projects in the UAE that one student can build between October 2026 and January 2027. It defines 78 functional requirements (64 Must, 14 Should), 17 non-functional requirements, and 16 business rules, organized into 6 high-level and 50 detailed use cases. Four roles use the system (Broker, Agency Admin, Data Operator, Platform Admin), with two external services (map tiles and email). It covers 31 of the 32 requirements observed in GenieMap's interface; only places nearby is deferred.
+REIH SRS v3.2 is the baseline (v3.1 as presented in Seminar 1, with only NFR-13 reworded in 3.2) of the graduation project: the analysis ends with it, and the design and the code start from it. It covers the GenieMap core for developers' off-plan projects in the UAE that one student can build between October 2026 and January 2027. It defines 78 functional requirements (64 Must, 14 Should), 17 non-functional requirements, and 16 business rules, organized into 6 high-level and 50 detailed use cases. Four roles use the system (Broker, Agency Admin, Data Operator, Platform Admin), with two external services (map tiles and email). It covers 31 of the 32 requirements observed in GenieMap's interface; only places nearby is deferred.
 
 ## 1. Introduction
 
@@ -19,7 +19,7 @@ This SRS is the baseline for building REIH v1.0 as a graduation project between 
 | Product | REIH (Real Estate Intelligence Hub) |
 | Document | Software Requirements Specification |
 | Version | 3.2 (graduation scope, baseline) |
-| Date | 27 October 2026 |
+| Date | 15 December 2026 |
 | Prepared by | Deaa Al-Deen Al-Soud |
 | Supervisor | Dr. Modar Kewan |
 | University | Syrian Private University (SPU) |
