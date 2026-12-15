@@ -89,6 +89,23 @@ A broker generates a PDF: `POST /api/v1/catalogs/:id/generate`.
 6. After the commit, `support/queue/catalog-pdf.queue.ts` adds the job (`jobId` = version id and its
    attempts); if Redis refuses, the version is failed with `QUEUE_UNAVAILABLE` and the answer is 503.
 
+## The PDF worker (apps/pdf-worker)
+
+A separate process of the same codebase that takes the `catalog-pdf` jobs (P7.2):
+
+| Folder                       | Files                                     | Role                                                  |
+| ---------------------------- | ----------------------------------------- | ----------------------------------------------------- |
+| `src/jobs/`                  | `catalog-pdf.processor.ts`                | The job: claim, render, store, ready; retries and codes |
+| `src/database/`              | `catalog-versions.table.ts`, `versions.repository.ts` | Its view of `catalog_versions` and the status changes |
+| `src/render/`                | `templates.ts`, `format.ts`               | The HTML from the snapshot only; numbers, amounts, dates |
+|                              | `renderer.ts`, `page-server.ts`, `assets.ts` | Chromium (Playwright), the local page server, fonts and MapLibre |
+| `src/storage/`               | `pdf-files.ts`                            | `catalog-pdfs/<versionId>.pdf`, written atomically    |
+
+Its tests: `test/templates.test.ts`, `format.test.ts`, `processor.test.ts`, `storage.test.ts` (no
+browser), `render.e2e.test.ts` (real Chromium, a local map style), `worker.e2e.test.ts` (PostGIS with the
+API's migrations, Redis, Chromium), and `nfr-04.timing.ts` (`pnpm --filter @reih/pdf-worker time:ten`).
+`apps/e2e/tests/catalog-pdf.spec.ts` runs the API and the worker together on the local stack.
+
 ## Tests
 
 - `tests/unit/catalog/item.policy.test.ts`, `snapshot.policy.test.ts`, `version.policy.test.ts`: the
