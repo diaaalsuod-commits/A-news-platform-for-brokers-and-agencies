@@ -1,8 +1,8 @@
 # catalog
 
 **Purpose.** The branded PDF catalogs a broker makes for a client (SRS 4.8: FR-CAT, UC-03). It is built
-in Phase 7. **Today it holds only its database tables**: no endpoint, service or rule yet, so
-`controllers/`, `services/` and `models/rules/` are empty (`.gitkeep`).
+in Phase 7. **Today it holds only its database tables**: no endpoint, service or rule yet, so it has
+only `src/models/catalog/catalog.model.ts` and `src/providers/catalog.module.ts`.
 
 ## Tables it owns
 
@@ -16,15 +16,16 @@ in Phase 7. **Today it holds only its database tables**: no endpoint, service or
 
 None yet.
 
-## What it calls in other modules
+## What it calls in other areas
 
-Nothing yet. `index.ts` exports only `CatalogModule`, which is empty.
+Nothing yet. It has no `services/catalog/index.ts`, and `CatalogModule` in `src/providers/catalog.module.ts` is
+empty.
 
 ## One request through the files
 
-There is none to trace yet. `models/schema/catalog.schema.ts` defines the tables in Drizzle, so the
-migrations in `apps/api/drizzle/` create them.
+There is none to trace yet. `models/catalog/catalog.model.ts` defines the tables in Drizzle, so the
+migrations in `apps/api/src/database/migrations/` create them.
 
 ## Tests
 
-- `apps/api/test/schema.integration.test.ts`: the tables match `docs/design/schema.sql`.
+- `tests/feature/database/schema.integration.test.ts`: the tables match `docs/design/schema.sql`.

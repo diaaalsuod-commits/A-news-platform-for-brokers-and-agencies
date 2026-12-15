@@ -2,8 +2,8 @@
 
 **Purpose.** The projects, units and developers a broker keeps in a personal list (SRS 4.9: FR-FAV-01).
 It is a Should requirement, built only after every Must passes (D-01). **Today it holds only its database
-table**: no endpoint, service or rule yet, so `controllers/`, `services/` and `models/rules/` are empty
-(`.gitkeep`).
+table**: no endpoint, service or rule yet, so it has only `src/models/favorites/favorite.model.ts` and
+`src/providers/favorites.module.ts`.
 
 ## Tables it owns
 
@@ -15,15 +15,16 @@ table**: no endpoint, service or rule yet, so `controllers/`, `services/` and `m
 
 None yet.
 
-## What it calls in other modules
+## What it calls in other areas
 
-Nothing yet. `index.ts` exports only `FavoritesModule`, which is empty.
+Nothing yet. It has no `services/favorites/index.ts`, and `FavoritesModule` in
+`src/providers/favorites.module.ts` is empty.
 
 ## One request through the files
 
-There is none to trace yet. `models/schema/favorites.schema.ts` defines the table in Drizzle, so the
-migrations in `apps/api/drizzle/` create it.
+There is none to trace yet. `models/favorites/favorite.model.ts` defines the table in Drizzle, so the
+migrations in `apps/api/src/database/migrations/` create it.
 
 ## Tests
 
-- `apps/api/test/schema.integration.test.ts`: the table matches `docs/design/schema.sql`.
+- `tests/feature/database/schema.integration.test.ts`: the table matches `docs/design/schema.sql`.

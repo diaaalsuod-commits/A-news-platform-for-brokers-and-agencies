@@ -522,3 +522,18 @@ move	packages/ui/src/screens/project/units-tab.tsx	packages/ui/src/views/project
 move	packages/ui/src/screens/index.ts	packages/ui/src/views/index.ts
 config	-	packages/ui/package.json
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 21: docs for the layered layout
+doc	-	CLAUDE.md
+doc	-	docs/decisions.md
+doc	-	docs/code-structure-ar.md
+doc	-	docs/plans/laravel-mvc.md
+doc	-	docs/areas/admin.md
+doc	-	docs/areas/agency.md
+doc	-	docs/areas/auth.md
+doc	-	docs/areas/catalog.md
+doc	-	docs/areas/contacts.md
+doc	-	docs/areas/content.md
+doc	-	docs/areas/explore.md
+doc	-	docs/areas/favorites.md
+doc	-	docs/areas/projects.md
+doc	-	docs/plans/laravel-mvc-moves.tsv

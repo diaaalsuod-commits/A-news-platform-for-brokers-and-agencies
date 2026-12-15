@@ -14,8 +14,8 @@ FR-ADM-06, UC-06).
 | `amenity_categories`, `amenities`                                           | One amenity and its category                              |
 | `catalog_themes`                                                            | One catalog design (used from Phase 7)                    |
 
-Agencies belong to `agency`, and users and invitations to `identity`: their endpoints here call those
-modules' services.
+Agencies belong to `agency`, and users and invitations to `auth`: their endpoints here call those
+areas' services.
 
 ## Endpoints
 
@@ -35,48 +35,52 @@ All are for `platform_admin`, except the last one.
 | `GET`, `PATCH /api/v1/admin/settings`                                         | The platform settings                            |
 | `GET /api/v1/currencies`                                                      | The enabled currencies, for every logged-in role |
 
-## Folders
+## Files
 
-| Folder                 | Files                                                                      | Role                                                       |
-| ---------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `controllers/`         | 7 `*.controller.ts` files, one per group of endpoints                      | HTTP only                                                  |
-| `services/`            | `currency`, `reference-data`, `settings` (`.service.ts`)                   | The use cases of its own tables                            |
-|                        | `agency-onboarding.service.ts`                                             | Invites an agency's admin, through `agency` and `identity` |
-|                        | `rates-reader`, `reference-data-reader`, `settings-reader` (`.service.ts`) | The public readers for the other modules                   |
-| `models/rules/`        | `rates.rules.ts`, `reference-kinds.rules.ts`                               | Exact decimal rates; the fields of each kind               |
-| `models/schema/`       | `admin.schema.ts`                                                          | The tables in Drizzle                                      |
-| `models/repositories/` | `admin-read`, `currency`, `reference-data`, `settings` (`.repository.ts`)  | The SQL                                                    |
-| `models/seeds/`        | `admin.seed.ts`                                                            | Reference data and demo exchange rates                     |
+All paths are under `apps/api/`.
 
-## What it calls in other modules
+| Folder | Files | Role |
+| --- | --- | --- |
+| `src/controllers/admin/` | 7 `*.controller.ts` files, one per group of endpoints | HTTP only |
+| `src/services/admin/` | `currency`, `reference-data`, `settings` (`.service.ts`) | The use cases of its own tables |
+|  | `agency-onboarding.service.ts` | Invites an agency's admin, through `agency` and `auth` |
+|  | `rates-reader`, `reference-data-reader`, `settings-reader` (`.service.ts`) | The public readers for the other areas |
+|  | `index.ts` | The area's public API |
+| `src/policies/admin/` | `rates.policy.ts`, `reference-kinds.policy.ts` | Exact decimal rates; the fields of each kind |
+| `src/repositories/admin/` | `admin-read`, `currency`, `reference-data`, `settings` (`.repository.ts`) | The SQL |
+| `src/models/admin/` | `admin.model.ts` | The tables in Drizzle |
+| `src/database/seeders/` | `admin.seeder.ts` | Reference data and demo exchange rates |
+| `src/providers/` | `admin.module.ts` | Nest wiring: `AdminModule` |
 
-Only through their `index.ts`:
+## What it calls in other areas
 
-| Module     | Service             | Why                                                        |
+Only through their public `services/<area>/index.ts`:
+
+| Area       | Service             | Why                                                        |
 | ---------- | ------------------- | ---------------------------------------------------------- |
 | `agency`   | `AgencyService`     | Lists, creates, changes, suspends and reactivates agencies |
-| `identity` | `UserDirectory`     | Staff accounts and an agency's open invitations            |
-| `identity` | `InvitationService` | Invites staff and Agency Admins, resends and cancels       |
+| `auth`     | `UserDirectory`     | Staff accounts and an agency's open invitations            |
+| `auth`     | `InvitationService` | Invites staff and Agency Admins, resends and cancels       |
 
-Its own readers are used by `content`, `explore` and `project-query`, and by `identity` through the
-ports bound in `src/identity-ports.module.ts`. `SettingsReader` and `RatesReader` must therefore never
-depend on an `identity` service.
+Its own readers are used by `content`, `explore` and `projects`, and by `auth` through the
+ports bound in `src/providers/identity-ports.module.ts`. `SettingsReader` and `RatesReader` must therefore never
+depend on an `auth` service.
 
 ## One request through the files
 
 The Platform Admin adds today's USD rate: `POST /api/v1/admin/currencies/USD/rates`.
 
-1. `identity`'s global guards check the session, the CSRF token and the role.
-2. `controllers/admin-currencies.controller.ts` validates the code and the body.
-3. `services/currency.service.ts` (`addRate`) finds the currency and refuses AED, whose rate is fixed,
+1. The global guards in `middleware/guards.ts` check the session, the CSRF token and the role.
+2. `controllers/admin/admin-currencies.controller.ts` validates the code and the body.
+3. `services/admin/currency.service.ts` (`addRate`) finds the currency and refuses AED, whose rate is fixed,
    and a future date.
-4. `models/rules/rates.rules.ts` checks the rate with decimal.js, never a float, and gives the start of
+4. `policies/admin/rates.policy.ts` checks the rate with decimal.js, never a float, and gives the start of
    its UAE day.
-5. `models/repositories/currency.repository.ts` adds the row to `exchange_rates`
-   (`models/schema/admin.schema.ts`). Earlier rates stay as history.
-6. The next price conversion reads it through `services/rates-reader.service.ts`.
+5. `repositories/admin/currency.repository.ts` adds the row to `exchange_rates`
+   (`models/admin/admin.model.ts`). Earlier rates stay as history.
+6. The next price conversion reads it through `services/admin/rates-reader.service.ts`.
 
 ## Tests
 
-- `models/rules/*.rules.test.ts`: the rules, without a database.
-- `apps/api/test/admin-*.e2e.test.ts`: the endpoints, their roles and answers.
+- `tests/unit/admin/*.policy.test.ts`: the rules, without a database.
+- `tests/feature/admin/admin-*.e2e.test.ts`: the endpoints, their roles and answers.

@@ -39,7 +39,7 @@ There is no `dto/` folder: the request and response shapes are zod schemas in
 
 ## What it calls in other areas
 
-Only through their public `index.ts` (until they move: `src/modules/<module>/index.ts`):
+Only through their public `services/<area>/index.ts`:
 
 | Area      | Service              | Method                                 | Why                                                                                  |
 | --------- | -------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |

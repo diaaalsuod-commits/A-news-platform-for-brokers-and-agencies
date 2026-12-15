@@ -4,6 +4,8 @@ Status: approved by the project owner on 2026-12-15 with the recommended answers
 Q3 (below). Branch `mvc-structure`, starting from part A
 (HEAD 1737a2b). Part B of docs/plans/mvc-structure.md is cancelled. Nothing is ticked in
 docs/progress.md, nothing is pushed.
+Carried out on 2026-12-15 in commits 2 to 21 on `mvc-structure`; the decisions are in docs/decisions.md
+(2026-12-15). The later step (files over 8 KB) is still open.
 
 ## Rules
 

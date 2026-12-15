@@ -20,49 +20,59 @@ Never invent requirements. If the SRS is silent or ambiguous, stop and ask me.
 Ask me before adding any other runtime dependency.
 
 ## Repository layout
-apps/api/src/modules/<module>/   controllers/ services/ models/ README.md index.ts <module>.module.ts
-  controllers/                   *.controller.ts, guards and HTTP helpers (no dto/: shapes are zod in packages/contracts)
-  services/                      *.service.ts, ports.ts; event listeners in services/listeners/
-  models/                        rules/ (*.rules.ts, *.policy.ts), schema/ (*.schema.ts), repositories/ (*.repository.ts),
-                                 seeds/ (*.seed.ts), security/ (identity's password hasher)
-apps/api/src/shared/             database, config, events, queue, files, mail, localization, http, audit
-packages/contracts | packages/ui | packages/i18n | packages/config
-docs/srs.md | docs/design/ | docs/progress.md | docs/decisions.md
+apps/api/src/                    layers, Laravel style, one folder per area inside a layer (docs/plans/laravel-mvc.md)
+  controllers/<area>/            *.controller.ts, HTTP only (no dto/: shapes are zod in packages/contracts)
+  middleware/                    guards, auth cookies, rate limits, own-agency, exception filter, @Public, @Roles
+  services/<area>/               *.service.ts, ports.ts; index.ts is the area's public API
+  repositories/<area>/           *.repository.ts, the SQL
+  models/<area>/                 *.model.ts, the Drizzle tables the area owns
+  policies/<area>/               *.policy.ts, pure business rules
+  events/ listeners/ mail/ config/
+  providers/                     every Nest *.module.ts, app.module.ts and the ports modules
+  support/                       database, files, localization, queue, http, security (password hasher)
+  console/                       command-line entry points (seed, e2e commands)
+  database/                      migrations/ (drizzle-kit), seeders/ (<area>.seeder.ts)
+apps/api/tests/                  feature/<area>/ (Testcontainers), unit/<area>/, support/
+packages/ui/src/                 views/<area>/, components/, hooks/, view-models/ (*-model.ts), api/, map/, utils/, styles/
+packages/contracts | packages/i18n | packages/config
+docs/srs.md | docs/design/ | docs/progress.md | docs/decisions.md | docs/areas/<area>.md
 
-## Architecture: modular monolith (NFR-13)
-Modules and the tables they OWN. Only the owner writes its tables.
+## Architecture: modular monolith in layers (NFR-13)
+Areas and the tables they OWN, in models/<area>/. Only the owner writes its tables.
 
-| module        | SRS      | owns |
+| area          | SRS      | owns |
 |---------------|----------|------|
-| identity      | ACC      | users, sessions, invitations, password_reset_tokens |
+| auth          | ACC      | users, sessions, invitations, password_reset_tokens |
 | agency        | AGY      | agencies, agency_branding |
 | admin         | ADM      | currencies, exchange_rates, settings, property_types, layouts, unit_levels, furnishing_types, unit_tags, amenity_categories, amenities, catalog_themes |
 | content       | DAT      | developers, sales_contacts, areas, projects, project_verifications, media_files, payment_plans, payment_plan_milestones, units, unit_history, project_sales_contacts, project_amenities, unit_tag_links |
 | explore       | MAP, FLT | none — reads through content's ProjectReadModel |
-| project-query | PRJ, UNT | none — reads through content's ProjectReadModel |
-| contact       | CNT      | contact_reveals |
+| projects      | PRJ, UNT | none — reads through content's ProjectReadModel |
+| contacts      | CNT      | contact_reveals |
 | catalog       | CAT      | catalogs, catalog_items, catalog_versions |
 | favorites     | FAV      | favorites |
-| shared/audit  | ADM-08   | audit_logs |
+| audit         | ADM-08   | audit_logs |
 
 Rules:
-1. A module's public API is ONLY its index.ts. Never import another module's internal files.
-2. Never read or write another module's tables; call its exported service
+1. An area's public API is ONLY services/<area>/index.ts. Never import another area's other files.
+2. Never read or write another area's tables; call its exported service
    (e.g. AgencyService, InvitationService, RatesReader, SettingsReader, SalesContactReader, ProjectReadModel).
-3. Inside a module (MVC folders): controllers/ (HTTP only) -> services/ (use cases, transactions) -> models/.
-   models/rules/ is pure TypeScript: no Nest, no Drizzle, none of the other models/ folders. models/schema/ has the
-   Drizzle tables and models/repositories/ the SQL. A layer never imports the one above it, and of models/ a controller
-   may use only models/rules/.
-4. Cross-module side effects use in-process events on shared/events:
+3. Layers: controllers/ (HTTP only) -> services/ (use cases, transactions) -> repositories/ (SQL) -> models/ (tables).
+   A layer never imports the one above it. Only repositories/<area>/ and the <area> seeder import models/<area>/.
+   policies/ is pure TypeScript: no Nest, no Drizzle, no other layer. middleware/ reaches a service only through
+   services/<area>/index.ts.
+4. Cross-area side effects use in-process events in src/events, handled in src/listeners:
    AgencySuspended, MemberDeactivated, ProjectPublished, ProjectUnpublished.
-5. shared/ is infrastructure only and never imports a module. Localization helpers there are pure functions;
-   the latest exchange rate comes from admin's RatesReader.
-6. eslint-plugin-boundaries enforces rules 1, 3 and 5 in CI. A violation fails the build.
+5. support/ and config/ are infrastructure only and never import an area, middleware/ or providers/. Localization
+   helpers there are pure functions; the latest exchange rate comes from admin's RatesReader.
+6. eslint-plugin-boundaries enforces rules 1, 3 and 5 in CI, and tests/unit/architecture/area-graph.test.ts the
+   one-way area graph (auth imports no other area; admin -> agency -> auth; content imports only admin).
+   A violation fails the build.
 
 ## Data rules
 - Reference design: docs/design/schema.sql (36 tables). The Drizzle schema must produce the same database.
 - After pnpm db:generate, check that geography(...) types are not quoted in the new migration; drizzle-kit quotes them,
-  so remove the quotes before it is applied. apps/api/test/migrations.test.ts fails if any remain.
+  so remove the quotes before it is applied. apps/api/tests/feature/database/migrations.test.ts fails if any remain.
 - Money: AED in numeric(14,2); in TypeScript use decimal strings or decimal.js, never float math.
   Converted prices are display only; the AED price is always shown next to them (BR-03).
 - Areas in m²; ft² = m² × 10.7639 for display only (BR-04).
@@ -100,7 +110,8 @@ SVG logos sanitized; files served by short-lived signed links; no secrets in the
 - Every endpoint: a test for an allowed role, a forbidden role (403), and another agency/owner.
 - Every acceptance criterion and business rule has a test named with its ID,
   e.g. it('FR-CNT-01 no phone number before a reveal').
-- models/rules/ code: unit tests without a database. Repositories and API: integration tests on Testcontainers.
+- policies/ code: unit tests (tests/unit/<area>/) without a database. Repositories and API: feature tests
+  (tests/feature/<area>/) on Testcontainers.
 
 ## How to work in this repo
 1. Read this file and the SRS sections named in the task before writing code.
@@ -108,7 +119,7 @@ SVG logos sanitized; files served by short-lived signed links; no secrets in the
 3. Implement in small steps; run pnpm lint, pnpm typecheck and pnpm test until all pass.
 4. Tick the finished IDs in docs/progress.md; record any decision in docs/decisions.md.
 5. End with: what changed, how I can try it, what is left. Do not commit unless I ask.
-- Touch only the modules named in the task.
+- Touch only the areas named in the task.
 - Should requirements wait until every Must passes (D-01), unless the task says otherwise.
 - Demo data is fictional and self-made (D-02); never use GenieMap data or assets (BR-15).
 

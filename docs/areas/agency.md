@@ -10,7 +10,7 @@
 | `agencies`        | One agency: names, trade license number, contact details and status |
 | `agency_branding` | Its branding: marketing name, colors, contact details and logo      |
 
-Users and invitations are `identity`'s tables, so the team screens go through `identity`'s services.
+Users and invitations are `auth`'s tables, so the team screens go through `auth`'s services.
 
 ## Endpoints
 
@@ -29,53 +29,57 @@ The agency always comes from the session, never from the request (NFR-09).
 | `GET`, `POST /api/v1/agency/invitations`                 | `agency_admin`           | Pending invitations; invite a member  |
 | `POST /api/v1/agency/invitations/:id/resend`, `…/cancel` | `agency_admin`           | Resend or cancel one                  |
 
-The Platform Admin's endpoints for agencies are in `admin` (`/admin/agencies`) and call this module's
+The Platform Admin's endpoints for agencies are in `admin` (`/admin/agencies`) and call this area's
 `AgencyService`.
 
-## Folders
+## Files
 
-| Folder                 | Files                                                                        | Role                                                             |
-| ---------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `controllers/`         | `agency-branding`, `agency-members`, `agency-invitations` (`.controller.ts`) | HTTP only                                                        |
-|                        | `own-agency.ts`                                                              | The caller's agency id, from the session                         |
-| `services/`            | `agency.service.ts`                                                          | Agencies, their status and branding: the module's public service |
-|                        | `agency-members.service.ts`                                                  | The team, through `identity`                                     |
-| `models/rules/`        | `agency-status.rules.ts`, `branding.rules.ts`                                | Status changes; default colors and the logo's URL                |
-| `models/schema/`       | `agency.schema.ts`                                                           | The two tables in Drizzle                                        |
-| `models/repositories/` | `agency.repository.ts`, `branding.repository.ts`                             | The SQL of the two tables                                        |
-| `models/seeds/`        | `agency.seed.ts`                                                             | Fictional demo agencies (D-02)                                   |
+All paths are under `apps/api/`.
 
-## What it calls in other modules
+| Folder | Files | Role |
+| --- | --- | --- |
+| `src/controllers/agency/` | `agency-branding`, `agency-members`, `agency-invitations` (`.controller.ts`) | HTTP only |
+| `src/middleware/` | `own-agency.ts` | The caller's agency id, from the session |
+| `src/services/agency/` | `agency.service.ts` | Agencies, their status and branding: the area's public service |
+|  | `agency-members.service.ts` | The team, through `auth` |
+|  | `index.ts` | The area's public API |
+| `src/policies/agency/` | `agency-status.policy.ts`, `branding.policy.ts` | Status changes; default colors and the logo's URL |
+| `src/repositories/agency/` | `agency.repository.ts`, `branding.repository.ts` | The SQL of the two tables |
+| `src/models/agency/` | `agency.model.ts` | The two tables in Drizzle |
+| `src/database/seeders/` | `agency.seeder.ts` | Fictional demo agencies (D-02) |
+| `src/providers/` | `agency.module.ts` | Nest wiring: `AgencyModule` |
 
-Only through their `index.ts`:
+## What it calls in other areas
 
-| Module     | Service             | Why                                                                          |
+Only through their public `services/<area>/index.ts`:
+
+| Area       | Service             | Why                                                                          |
 | ---------- | ------------------- | ---------------------------------------------------------------------------- |
-| `identity` | `UserDirectory`     | Lists members, changes a role or a status, always inside the caller's agency |
-| `identity` | `InvitationService` | Invites a member, resends and cancels                                        |
+| `auth`     | `UserDirectory`     | Lists members, changes a role or a status, always inside the caller's agency |
+| `auth`     | `InvitationService` | Invites a member, resends and cancels                                        |
 
-Only `AgencyMembersService` uses them. `AgencyService` must not, because `identity` itself needs it: it
-is bound to `identity`'s `AgencyStatusPort` in `src/identity-ports.module.ts`.
+Only `AgencyMembersService` uses them. `AgencyService` must not, because `auth` itself needs it: it
+is bound to `auth`'s `AgencyStatusPort` in `src/providers/identity-ports.module.ts`.
 
-`AgencyService` is used by `admin` (agency records), `contact` (BR-10) and, through that port,
-`identity` (BR-13). Suspending an agency publishes the event `AgencySuspended`, and `identity` ends its
+`AgencyService` is used by `admin` (agency records), `contacts` (BR-10) and, through that port,
+`auth` (BR-13). Suspending an agency publishes the event `AgencySuspended`, and `auth`'s listener ends its
 members' sessions.
 
 ## One request through the files
 
 An Agency Admin saves new colors: `PUT /api/v1/agency/branding`.
 
-1. `identity`'s global guards check the session, the CSRF token and the role.
-2. `controllers/agency-branding.controller.ts` validates the body, and `controllers/own-agency.ts`
+1. The global guards in `middleware/guards.ts` check the session, the CSRF token and the role.
+2. `controllers/agency/agency-branding.controller.ts` validates the body, and `middleware/own-agency.ts`
    takes the agency id from the session.
-3. `services/agency.service.ts` (`updateBranding`) has `models/rules/branding.rules.ts` write the
+3. `services/agency/agency.service.ts` (`updateBranding`) has `policies/agency/branding.policy.ts` write the
    colors in upper case.
-4. `models/repositories/branding.repository.ts` saves the row of `agency_branding`
-   (`models/schema/agency.schema.ts`).
+4. `repositories/agency/branding.repository.ts` saves the row of `agency_branding`
+   (`models/agency/agency.model.ts`).
 5. The service reads the branding again and returns it.
 
 ## Tests
 
-- `models/rules/*.rules.test.ts` and `services/agency.service.test.ts`: without a database.
-- `apps/api/test/agency-access.e2e.test.ts`, `agency-branding.e2e.test.ts`,
+- `tests/unit/agency/*.policy.test.ts` and `tests/unit/agency/agency.service.test.ts`: without a database.
+- `tests/feature/agency/agency-access.e2e.test.ts`, `agency-branding.e2e.test.ts`,
   `agency-members.e2e.test.ts`: the endpoints, roles and the limits between agencies.

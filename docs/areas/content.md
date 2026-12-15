@@ -2,7 +2,7 @@
 
 **Purpose.** Everything the Data Operator records about projects: developers, sales contacts, areas,
 projects, units, payment plans and media, with publishing and verification (SRS 4.11: FR-DAT-01 to
-FR-DAT-10, UC-05). Other modules read published projects through it.
+FR-DAT-10, UC-05). Other areas read published projects through it.
 
 ## Tables it owns
 
@@ -37,54 +37,58 @@ All are for `data_operator` only. Content is global: it belongs to no agency.
 | `/projects/:projectId/media/:mediaId/file`                               | GET                      | The file itself                        |
 | `/reference/:kind`                                                       | GET                      | The options of the forms, from `admin` |
 
-## Folders
+## Files
 
-| Folder                 | Files                                                                                                                                       | Role                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `controllers/`         | 8 `*.controller.ts` files, one per resource                                                                                                 | HTTP only                                                                 |
-| `services/`            | `area`, `developer`, `sales-contact`, `project`, `project-publishing`, `unit`, `payment-plan`, `media`, `reference-options` (`.service.ts`) | The use cases                                                             |
-|                        | `publish-gate.service.ts`                                                                                                                   | Collects what is missing before publishing (FR-DAT-05)                    |
-|                        | `project-read-model.service.ts`, `sales-contact-reader.service.ts`                                                                          | The public services for other modules                                     |
-|                        | `ports.ts`, `errors.ts`                                                                                                                     | What content needs from `identity`; shared errors                         |
-| `models/rules/`        | `area`, `developer`, `floor`, `media`, `payment-plan`, `project`, `sales-contact`, `uae-bounds`, `unit` (`.rules.ts`), `issues.ts`          | The rules, in pure TypeScript; `issues.ts` is the type of a refused field |
-| `models/schema/`       | `content.schema.ts`                                                                                                                         | The tables in Drizzle                                                     |
-| `models/repositories/` | `area`, `developer`, `sales-contact`, `project`, `unit`, `payment-plan`, `media` (`.repository.ts`)                                         | The SQL of each resource                                                  |
-|                        | `project-read.repository.ts`                                                                                                                | The SQL of `ProjectReadModel`: published projects only                    |
-| `models/seeds/`        | `content.seed.ts`                                                                                                                           | Areas, demo content and load content (D-02)                               |
+All paths are under `apps/api/`.
 
-## What it calls in other modules
+| Folder | Files | Role |
+| --- | --- | --- |
+| `src/controllers/content/` | 8 `*.controller.ts` files, one per resource | HTTP only |
+| `src/services/content/` | `area`, `developer`, `sales-contact`, `project`, `project-publishing`, `unit`, `payment-plan`, `media`, `reference-options` (`.service.ts`) | The use cases |
+|  | `publish-gate.service.ts` | Collects what is missing before publishing (FR-DAT-05) |
+|  | `project-read-model.service.ts`, `sales-contact-reader.service.ts` | The public services for other areas |
+|  | `ports.ts`, `errors.ts` | What content needs from `auth`; shared errors |
+|  | `index.ts` | The area's public API |
+| `src/policies/content/` | `area`, `developer`, `floor`, `media`, `payment-plan`, `project`, `sales-contact`, `uae-bounds`, `unit` (`.policy.ts`), `issues.ts` | The rules, in pure TypeScript; `issues.ts` is the type of a refused field |
+| `src/repositories/content/` | `area`, `developer`, `sales-contact`, `project`, `unit`, `payment-plan`, `media` (`.repository.ts`) | The SQL of each resource |
+|  | `project-read.repository.ts` | The SQL of `ProjectReadModel`: published projects only |
+| `src/models/content/` | `content.model.ts` | The tables in Drizzle |
+| `src/database/seeders/` | `content.seeder.ts` | Areas, demo content and load content (D-02) |
+| `src/providers/` | `content.module.ts`, `content-ports.module.ts` | Nest wiring: `ContentModule`; the binding of content's ports |
 
-Only through their `index.ts`:
+## What it calls in other areas
 
-| Module  | Service               | Why                                                                     |
+Only through their public `services/<area>/index.ts`:
+
+| Area    | Service               | Why                                                                     |
 | ------- | --------------------- | ----------------------------------------------------------------------- |
 | `admin` | `ReferenceDataReader` | Options of the forms; whether a chosen amenity, layout or tag is active |
 | `admin` | `SettingsReader`      | The stale-data threshold                                                |
 
-It may import only `admin`. The names of operators in the unit history come from `identity` through
-`OperatorNamesPort` (`services/ports.ts`), bound in `src/content-ports.module.ts`.
+It may import only `admin`. The names of operators in the unit history come from `auth` through
+`OperatorNamesPort` (`services/content/ports.ts`), bound in `src/providers/content-ports.module.ts`.
 
-`ProjectReadModel` is used by `explore` and `project-query`, and `SalesContactReader` by
-`project-query` (no numbers) and `contact` (the reveal).
+`ProjectReadModel` is used by `explore` and `projects`, and `SalesContactReader` by
+`projects` (no numbers) and `contacts` (the reveal).
 
 ## One request through the files
 
 A Data Operator publishes a project: `POST /api/v1/content/projects/:id/publish`.
 
-1. `identity`'s global guards check the session, the CSRF token and the role.
-2. `controllers/projects.controller.ts` validates the id and calls the service.
-3. `services/project-publishing.service.ts` opens a transaction and locks the project through
-   `models/repositories/project.repository.ts`. `models/rules/project.rules.ts` says whether its status
+1. The global guards in `middleware/guards.ts` check the session, the CSRF token and the role.
+2. `controllers/content/projects.controller.ts` validates the id and calls the service.
+3. `services/content/project-publishing.service.ts` opens a transaction and locks the project through
+   `repositories/content/project.repository.ts`. `policies/content/project.policy.ts` says whether its status
    allows publishing.
-4. `services/publish-gate.service.ts` reads the developer's status and the number of licensed images,
-   and `models/rules/project.rules.ts` (`publishBlockers`) lists what is missing. If anything is, the
+4. `services/content/publish-gate.service.ts` reads the developer's status and the number of licensed images,
+   and `policies/content/project.policy.ts` (`publishBlockers`) lists what is missing. If anything is, the
    answer is 422 `PUBLISH_BLOCKED` with the list, and nothing changes.
-5. The repository sets the status to published in `projects` (`models/schema/content.schema.ts`).
+5. The repository sets the status to published in `projects` (`models/content/content.model.ts`).
 6. After the commit, the service publishes the event `ProjectPublished`.
 7. The controller returns the project. Brokers now see it through `ProjectReadModel` (BR-08).
 
 ## Tests
 
-- `models/rules/*.rules.test.ts` and `services/media.service.test.ts`: without a database.
-- `apps/api/test/content-*.e2e.test.ts`: the endpoints, publishing, restoring and races.
-- `apps/api/test/project-read-model*.e2e.test.ts`: what other modules may read.
+- `tests/unit/content/*.policy.test.ts` and `tests/unit/content/media.service.test.ts`: without a database.
+- `tests/feature/content/content-*.e2e.test.ts`: the endpoints, publishing, restoring and races.
+- `tests/feature/content/project-read-model*.e2e.test.ts`: what other areas may read.
