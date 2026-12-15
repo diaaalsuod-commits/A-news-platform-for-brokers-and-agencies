@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DATABASE } from '../../support/database/index.js';
-import { settings } from '../../models/admin/admin.model.js';
+import { settings } from '../../models/admin/settings.model.js';
 
 export interface SettingsChanges {
   staleThresholdDays?: number;

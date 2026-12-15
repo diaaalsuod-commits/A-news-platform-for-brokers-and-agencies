@@ -3,18 +3,16 @@ import { recordSeedAudit } from './audit.seeder.js';
 import { seedId, type SeedDb } from './seed-helpers.js';
 import { uaeDate } from '../../support/localization/index.js';
 import { effectiveAtOf } from '../../policies/admin/rates.policy.js';
-import {
-  amenities,
-  amenityCategories,
-  currencies,
-  exchangeRates,
-  furnishingTypes,
-  layouts,
-  propertyTypes,
-  settings,
-  unitLevels,
-  unitTags,
-} from '../../models/admin/admin.model.js';
+import { amenityCategories } from '../../models/admin/amenity-category.model.js';
+import { amenities } from '../../models/admin/amenity.model.js';
+import { currencies } from '../../models/admin/currency.model.js';
+import { exchangeRates } from '../../models/admin/exchange-rate.model.js';
+import { furnishingTypes } from '../../models/admin/furnishing-type.model.js';
+import { layouts } from '../../models/admin/layout.model.js';
+import { propertyTypes } from '../../models/admin/property-type.model.js';
+import { settings } from '../../models/admin/settings.model.js';
+import { unitLevels } from '../../models/admin/unit-level.model.js';
+import { unitTags } from '../../models/admin/unit-tag.model.js';
 
 type Lookup = readonly [code: string, nameEn: string, nameAr: string];
 

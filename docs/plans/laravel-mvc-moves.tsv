@@ -553,3 +553,18 @@ add	-	apps/api/src/models/content/unit-history.model.ts
 add	-	apps/api/src/models/content/unit-tag-link.model.ts
 add	-	apps/api/src/models/content/unit.model.ts
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 24: admin.model.ts one file per table
+delete	apps/api/src/models/admin/admin.model.ts	-
+add	-	apps/api/src/models/admin/amenity-category.model.ts
+add	-	apps/api/src/models/admin/amenity.model.ts
+add	-	apps/api/src/models/admin/catalog-theme.model.ts
+add	-	apps/api/src/models/admin/currency.model.ts
+add	-	apps/api/src/models/admin/exchange-rate.model.ts
+add	-	apps/api/src/models/admin/furnishing-type.model.ts
+add	-	apps/api/src/models/admin/layout.model.ts
+add	-	apps/api/src/models/admin/lookup-columns.ts
+add	-	apps/api/src/models/admin/property-type.model.ts
+add	-	apps/api/src/models/admin/settings.model.ts
+add	-	apps/api/src/models/admin/unit-level.model.ts
+add	-	apps/api/src/models/admin/unit-tag.model.ts
+doc	-	docs/plans/laravel-mvc-moves.tsv

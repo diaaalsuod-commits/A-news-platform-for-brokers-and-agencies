@@ -5,15 +5,13 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { containsPattern, DATABASE, type DatabaseReader } from '../../support/database/index.js';
 import { isSelectable, REFERENCE_KINDS } from '../../policies/admin/reference-kinds.policy.js';
-import {
-  amenities,
-  amenityCategories,
-  furnishingTypes,
-  layouts,
-  propertyTypes,
-  unitLevels,
-  unitTags,
-} from '../../models/admin/admin.model.js';
+import { amenityCategories } from '../../models/admin/amenity-category.model.js';
+import { amenities } from '../../models/admin/amenity.model.js';
+import { furnishingTypes } from '../../models/admin/furnishing-type.model.js';
+import { layouts } from '../../models/admin/layout.model.js';
+import { propertyTypes } from '../../models/admin/property-type.model.js';
+import { unitLevels } from '../../models/admin/unit-level.model.js';
+import { unitTags } from '../../models/admin/unit-tag.model.js';
 
 export interface ReferenceRow {
   id: string;

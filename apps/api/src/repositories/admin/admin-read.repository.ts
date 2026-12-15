@@ -3,7 +3,8 @@ import type { Currency } from '@reih/contracts';
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DATABASE, type DatabaseReader } from '../../support/database/index.js';
-import { currencies, settings } from '../../models/admin/admin.model.js';
+import { currencies } from '../../models/admin/currency.model.js';
+import { settings } from '../../models/admin/settings.model.js';
 
 export interface SettingsRow {
   staleThresholdDays: number;
