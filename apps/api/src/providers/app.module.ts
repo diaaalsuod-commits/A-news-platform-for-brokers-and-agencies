@@ -10,7 +10,7 @@ import { ContentModule } from '../modules/content/index.js';
 import { ExploreModule } from './explore.module.js';
 import { FavoritesModule } from '../modules/favorites/index.js';
 import { IdentityModule } from '../modules/identity/index.js';
-import { ProjectQueryModule } from '../modules/project-query/index.js';
+import { ProjectQueryModule } from './project-query.module.js';
 import { AuditModule } from './audit.module.js';
 import { ConfigModule } from './config.module.js';
 import { ENV, type Env } from '../config/index.js';

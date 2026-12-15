@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { area, type Display, money, moneyPerArea, moneyRange } from './display.rules.js';
+import {
+  area,
+  type Display,
+  money,
+  moneyPerArea,
+  moneyRange,
+} from '../../../src/policies/projects/display.policy.js';
 
 const usd = { code: 'USD', aedPerUnit: '3.6725' };
 const aedSqm: Display = { areaUnit: 'sqm', rate: null };

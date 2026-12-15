@@ -20,7 +20,7 @@ import {
   RatesReader,
   ReferenceDataReader,
   SettingsReader,
-} from '../../admin/index.js';
+} from '../../modules/admin/index.js';
 import {
   isStale,
   ProjectReadModel,
@@ -29,19 +29,19 @@ import {
   type PublishedUnit,
   type PublishedUnitSummary,
   SalesContactReader,
-} from '../../content/index.js';
-import { type DatabaseReader, DatabaseService } from '../../../support/database/index.js';
-import { SignedUrls } from '../../../support/files/index.js';
-import { AppError } from '../../../support/http/index.js';
-import { pickDescription, pickName, uaeDate } from '../../../support/localization/index.js';
+} from '../../modules/content/index.js';
+import { type DatabaseReader, DatabaseService } from '../../support/database/index.js';
+import { SignedUrls } from '../../support/files/index.js';
+import { AppError } from '../../support/http/index.js';
+import { pickDescription, pickName, uaeDate } from '../../support/localization/index.js';
 import {
   area,
   type Display,
   money,
   moneyPerArea,
   moneyRange,
-} from '../models/rules/display.rules.js';
-import { byListOrder } from '../models/rules/order.rules.js';
+} from '../../policies/projects/display.policy.js';
+import { byListOrder } from '../../policies/projects/order.policy.js';
 
 /** Admin's items by id: what names and orders the ids content stores. */
 type Items = ReadonlyMap<string, ReferenceItem>;

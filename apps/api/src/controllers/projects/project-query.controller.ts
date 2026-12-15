@@ -9,10 +9,10 @@ import {
   type ProjectUnitsQuery,
   projectUnitsQuerySchema,
 } from '@reih/contracts';
-import { Roles } from '../../../middleware/roles.decorator.js';
-import { ZodValidationPipe } from '../../../support/http/index.js';
-import { localeFromAcceptLanguage } from '../../../support/localization/index.js';
-import { ProjectQueryService } from '../services/project-query.service.js';
+import { Roles } from '../../middleware/roles.decorator.js';
+import { ZodValidationPipe } from '../../support/http/index.js';
+import { localeFromAcceptLanguage } from '../../support/localization/index.js';
+import { ProjectQueryService } from '../../services/projects/project-query.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);
 const display = new ZodValidationPipe(projectDisplayQuerySchema);

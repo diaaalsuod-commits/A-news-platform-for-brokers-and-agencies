@@ -12,9 +12,9 @@ import {
 } from '@reih/contracts';
 import pg from 'pg';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { uaeDate } from '../src/support/localization/index.js';
-import { contentFixtures } from './support/content-fixtures.js';
-import { useIdentityApp } from './support/identity-app.js';
+import { uaeDate } from '../../../src/support/localization/index.js';
+import { contentFixtures } from '../../../test/support/content-fixtures.js';
+import { useIdentityApp } from '../../../test/support/identity-app.js';
 
 const DAY = 24 * 60 * 60_000;
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY);

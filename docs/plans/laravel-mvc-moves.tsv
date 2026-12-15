@@ -152,3 +152,15 @@ delete	apps/api/src/modules/explore/index.ts	-
 barrel	apps/api/src/modules/explore/index.ts	apps/api/src/modules/explore/index.ts
 doc	apps/api/src/modules/explore/README.md	docs/areas/explore.md
 doc	-	docs/plans/laravel-mvc-moves.tsv
+# Commit 8: the projects area (module project-query)
+move	apps/api/src/modules/project-query/controllers/project-query.controller.ts	apps/api/src/controllers/projects/project-query.controller.ts
+move	apps/api/src/modules/project-query/models/rules/display.rules.test.ts	apps/api/tests/unit/projects/display.policy.test.ts
+move	apps/api/src/modules/project-query/models/rules/display.rules.ts	apps/api/src/policies/projects/display.policy.ts
+move	apps/api/src/modules/project-query/models/rules/order.rules.ts	apps/api/src/policies/projects/order.policy.ts
+move	apps/api/src/modules/project-query/project-query.module.ts	apps/api/src/providers/project-query.module.ts
+move	apps/api/src/modules/project-query/services/project-query.service.ts	apps/api/src/services/projects/project-query.service.ts
+move	apps/api/test/project-query.e2e.test.ts	apps/api/tests/feature/projects/project-query.e2e.test.ts
+delete	apps/api/src/modules/project-query/index.ts	-
+barrel	apps/api/src/modules/project-query/index.ts	apps/api/src/modules/project-query/index.ts
+doc	apps/api/src/modules/project-query/README.md	docs/areas/projects.md
+doc	-	docs/plans/laravel-mvc-moves.tsv
