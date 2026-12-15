@@ -1,0 +1,110 @@
+import type { AreaUnit, LangCode, Money } from '@reih/contracts';
+
+// NFR-06: numbers, amounts and dates of a catalog in its language. Digits are 0-9 in both languages
+// (decision of 2026-12-05), times are shown in UAE time (UTC+4). The API has already done the money
+// math (exact decimal strings); these functions only lay the strings out.
+
+const locales: Record<LangCode, string> = { ar: 'ar-AE-u-nu-latn', en: 'en-AE' };
+
+/** Escapes text for HTML. Every value from a snapshot goes through it (or through ltr()). */
+export function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+/** A Latin token inside Arabic text, isolated left to right (CLAUDE.md, web and PDF). */
+export function ltr(value: string): string {
+  return `<bdi dir="ltr">${escapeHtml(value)}</bdi>`;
+}
+
+/**
+ * A decimal string with group separators, without float math: the integer part is grouped as a
+ * string, and the fraction is kept when it is not zero.
+ */
+export function formatDecimal(value: string, language: LangCode, fractionDigits = 2): string {
+  const negative = value.startsWith('-');
+  const [whole = '0', fraction = ''] = (negative ? value.slice(1) : value).split('.');
+  const separator =
+    new Intl.NumberFormat(locales[language])
+      .formatToParts(1000)
+      .find((part) => part.type === 'group')?.value ?? ',';
+  const decimal =
+    new Intl.NumberFormat(locales[language])
+      .formatToParts(1.5)
+      .find((part) => part.type === 'decimal')?.value ?? '.';
+  const grouped = whole.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+  const shown = fraction.slice(0, fractionDigits).replace(/0+$/, '');
+  return `${negative ? '-' : ''}${grouped}${shown ? `${decimal}${shown}` : ''}`;
+}
+
+/** An amount with its currency: "AED 2,180,000" in English, "2,180,000 درهم" in Arabic. */
+export function formatAmount(
+  amount: string,
+  currency: string,
+  language: LangCode,
+  aedLabel: string,
+): string {
+  const number = formatDecimal(amount, language);
+  if (language === 'en') return escapeHtml(`${currency} ${number}`);
+  return currency === 'AED'
+    ? `${ltr(number)} ${escapeHtml(aedLabel)}`
+    : ltr(`${currency} ${number}`);
+}
+
+/** BR-03: the AED amount, with the converted one beside it. */
+export function formatMoney(money: Money, language: LangCode, aedLabel: string): string {
+  const aed = formatAmount(money.aed, 'AED', language, aedLabel);
+  if (!money.converted) return aed;
+  const converted = formatAmount(
+    money.converted.amount,
+    money.converted.currency,
+    language,
+    aedLabel,
+  );
+  return `${aed} <span class="converted">≈ ${converted}</span>`;
+}
+
+/** An area already in the catalog's unit (BR-04), with the unit's label. */
+export function formatArea(
+  value: string,
+  unit: AreaUnit,
+  language: LangCode,
+  label: string,
+): string {
+  const number = formatDecimal(value, language, unit === 'sqft' ? 0 : 2);
+  return language === 'ar'
+    ? `${ltr(number)} ${escapeHtml(label)}`
+    : escapeHtml(`${number} ${label}`);
+}
+
+/** A calendar day (YYYY-MM-DD) as "21 October 2026" / "21 أكتوبر 2026". */
+export function formatDay(day: string, language: LangCode): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  return new Intl.DateTimeFormat(locales[language], {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Dubai',
+  }).format(date);
+}
+
+/** An instant as its UAE day. */
+export function formatInstantDay(iso: string, language: LangCode): string {
+  return new Intl.DateTimeFormat(locales[language], {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Dubai',
+  }).format(new Date(iso));
+}
+
+/** {name}-style placeholders of packages/i18n, with the values already safe for HTML. */
+export function fill(template: string, values: Record<string, string | number>): string {
+  return escapeHtml(template).replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in values ? String(values[name]) : match,
+  );
+}

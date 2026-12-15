@@ -20,27 +20,28 @@ You need Node 24, pnpm (`corepack enable`), and Docker Desktop.
    cp .env.example .env
    ```
 
-   | Variable               | Local value                                                       |
-   | ---------------------- | ----------------------------------------------------------------- |
-   | `NODE_ENV`             | `development`                                                     |
-   | `API_PORT`             | `4000` (Caddy expects this port)                                  |
-   | `LOG_LEVEL`            | `info`                                                            |
-   | `POSTGRES_USER`        | any name, for example `reih`                                      |
-   | `POSTGRES_PASSWORD`    | any local password                                                |
-   | `POSTGRES_DB`          | any name, for example `reih`                                      |
-   | `DATABASE_URL`         | `postgres://<user>:<password>@localhost:5432/<db>`, same as above |
-   | `REDIS_URL`            | `redis://localhost:6379`                                          |
-   | `SMTP_HOST`            | `127.0.0.1` (not `localhost`, see below)                          |
-   | `SMTP_PORT`            | `1025` (Mailpit)                                                  |
-   | `SMTP_FROM`            | `REIH <no-reply@reih.localhost>`                                  |
-   | `SMTP_USER`            | leave blank (Mailpit needs no login)                              |
-   | `SMTP_PASSWORD`        | leave blank                                                       |
-   | `FILES_DIR`            | `./.data/files` (relative to `apps/api`)                          |
-   | `URL_SIGNING_SECRET`   | at least 32 characters, generated as below                        |
-   | `APP_URL`              | `https://app.localhost`                                           |
-   | `OPS_URL`              | `https://ops.localhost`                                           |
-   | `FIRST_ADMIN_EMAIL`    | optional; only the first-admin seed needs it                      |
-   | `FIRST_ADMIN_PASSWORD` | optional; only the first-admin seed needs it                      |
+   | Variable               | Local value                                                        |
+   | ---------------------- | ------------------------------------------------------------------ |
+   | `NODE_ENV`             | `development`                                                      |
+   | `API_PORT`             | `4000` (Caddy expects this port)                                   |
+   | `LOG_LEVEL`            | `info`                                                             |
+   | `POSTGRES_USER`        | any name, for example `reih`                                       |
+   | `POSTGRES_PASSWORD`    | any local password                                                 |
+   | `POSTGRES_DB`          | any name, for example `reih`                                       |
+   | `DATABASE_URL`         | `postgres://<user>:<password>@localhost:5432/<db>`, same as above  |
+   | `REDIS_URL`            | `redis://localhost:6379`                                           |
+   | `SMTP_HOST`            | `127.0.0.1` (not `localhost`, see below)                           |
+   | `SMTP_PORT`            | `1025` (Mailpit)                                                   |
+   | `SMTP_FROM`            | `REIH <no-reply@reih.localhost>`                                   |
+   | `SMTP_USER`            | leave blank (Mailpit needs no login)                               |
+   | `SMTP_PASSWORD`        | leave blank                                                        |
+   | `FILES_DIR`            | `./.data/files` (relative to `apps/api`, for the PDF worker too)   |
+   | `URL_SIGNING_SECRET`   | at least 32 characters, generated as below                         |
+   | `APP_URL`              | `https://app.localhost`                                            |
+   | `OPS_URL`              | `https://ops.localhost`                                            |
+   | `FIRST_ADMIN_EMAIL`    | optional; only the first-admin seed needs it                       |
+   | `FIRST_ADMIN_PASSWORD` | optional; only the first-admin seed needs it                       |
+   | `MAP_STYLE_URL`        | optional; the PDF worker's map style, OpenFreeMap Liberty if blank |
 
    Generate `URL_SIGNING_SECRET` with:
 

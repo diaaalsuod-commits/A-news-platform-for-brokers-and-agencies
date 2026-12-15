@@ -1351,5 +1351,73 @@
       "copied": "تم نسخ الرقم.",
       "copyFailed": "تعذّر نسخ الرقم. حدّده وانسخه بنفسك."
     }
+  },
+  "catalogPdf": {
+    "coverTitle": "كتالوج مشاريع",
+    "preparedFor": "مُعَدّ لـ {name}",
+    "projectOf": "المشروع {n} من {total}",
+    "preliminary": "مبدئي",
+    "expectedLaunch": "الإطلاق المتوقع",
+    "location": "خريطة الموقع",
+    "stage": "المرحلة",
+    "stages": {
+      "upcoming": "قادم",
+      "under_construction": "قيد الإنشاء",
+      "ready": "جاهز"
+    },
+    "expectedHandover": "التسليم المتوقع",
+    "quarter": "الربع {quarter} من {year}",
+    "ownership": "نوع التملك",
+    "ownershipTypes": {
+      "freehold": "تملّك حر",
+      "leasehold": "إيجار طويل الأمد"
+    },
+    "leasehold": "إيجار طويل الأمد، {years} سنة",
+    "serviceCharge": "رسوم الخدمة",
+    "lastVerified": "آخر تحقق",
+    "selectedUnits": "الوحدات المختارة",
+    "columns": {
+      "unit": "الوحدة",
+      "type": "النوع",
+      "size": "المساحة",
+      "floorView": "الطابق والإطلالة",
+      "status": "الحالة",
+      "price": "السعر"
+    },
+    "unitStatus": {
+      "available": "متاحة",
+      "reserved": "محجوزة",
+      "sold": "مباعة",
+      "on_request": "عند الطلب"
+    },
+    "onRequest": "السعر عند الطلب",
+    "paymentPlan": "خطة الدفع",
+    "forUnit": "للوحدة {unit}",
+    "total": "المجموع",
+    "timing": {
+      "on_booking": "عند الحجز",
+      "on_date": "في {date}",
+      "construction_stage": "عند إنجاز {pct}% من البناء",
+      "on_handover": "عند التسليم",
+      "after_handover": "بعد {months} شهرًا من التسليم"
+    },
+    "amenities": "المرافق",
+    "note": "ملاحظة",
+    "contact": "للتواصل",
+    "whatsapp": "واتساب",
+    "brn": "رقم تسجيل الوسيط",
+    "orn": "رقم تسجيل المكتب",
+    "aed": "درهم",
+    "areaUnits": {
+      "sqm": "م²",
+      "sqft": "قدم²"
+    },
+    "disclaimerTitle": "إخلاء مسؤولية",
+    "disclaimerPrices": "الأسعار والتوفر استرشادية وقد تتغير.",
+    "disclaimerVerified": "تاريخ آخر تحقق من بيانات كل مشروع:",
+    "disclaimerAed": "الأسعار بالدرهم الإماراتي.",
+    "disclaimerRate": "تستخدم المبالغ المحوّلة سعر صرف {rate} درهم لكل {currency} بتاريخ {date}.",
+    "disclaimerFrozen": "أُنشئ هذا الكتالوج في {date} ولا يتغير بعد إنشائه.",
+    "disclaimerPreliminary": "المشاريع القادمة تحمل وسم «مبدئي»: تفاصيلها غير نهائية."
   }
 }

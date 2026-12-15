@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import {
+  escapeHtml,
+  fill,
+  formatArea,
+  formatDay,
+  formatDecimal,
+  formatInstantDay,
+  formatMoney,
+} from '../src/render/format.js';
+
+describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
+  it('NFR-06 numbers are grouped with Latin digits in both languages, without float math', () => {
+    expect(formatDecimal('2180000.00', 'en')).toBe('2,180,000');
+    expect(formatDecimal('2180000.00', 'ar')).toBe('2,180,000');
+    expect(formatDecimal('593601.09', 'en')).toBe('593,601.09');
+    expect(formatDecimal('12345678901234.5', 'en')).toBe('12,345,678,901,234.5');
+    expect(formatDecimal('0.10', 'en')).toBe('0.1');
+    expect(formatDecimal('1012', 'en', 0)).toBe('1,012');
+  });
+
+  it('BR-03 the AED amount always comes first, the converted one beside it', () => {
+    const money = { aed: '2180000.00', converted: { currency: 'USD', amount: '593601.09' } };
+    expect(formatMoney(money, 'en', 'AED')).toBe(
+      'AED 2,180,000 <span class="converted">≈ USD 593,601.09</span>',
+    );
+    expect(formatMoney(money, 'ar', 'درهم')).toBe(
+      '<bdi dir="ltr">2,180,000</bdi> درهم <span class="converted">≈ <bdi dir="ltr">USD 593,601.09</bdi></span>',
+    );
+    expect(formatMoney({ aed: '5', converted: null }, 'en', 'AED')).toBe('AED 5');
+  });
+
+  it('BR-04 areas show in the catalog unit: m² with decimals when needed, ft² whole', () => {
+    expect(formatArea('94.00', 'sqm', 'en', 'm²')).toBe('94 m²');
+    expect(formatArea('94.50', 'sqm', 'ar', 'م²')).toBe('<bdi dir="ltr">94.5</bdi> م²');
+    expect(formatArea('1012', 'sqft', 'en', 'ft²')).toBe('1,012 ft²');
+  });
+
+  it('NFR-06 dates are UAE days in the catalog language, with Latin digits', () => {
+    expect(formatDay('2026-10-21', 'en')).toBe('21 October 2026');
+    expect(formatDay('2026-10-21', 'ar')).toBe('21 أكتوبر 2026');
+    // 21:30 UTC is already the next day in Dubai (UTC+4).
+    expect(formatInstantDay('2026-10-21T21:30:00.000Z', 'en')).toBe('22 October 2026');
+  });
+
+  it('NFR-08 text is escaped; placeholders take values already safe for HTML', () => {
+    expect(escapeHtml(`<a href="x">'&'</a>`)).toBe(
+      '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;',
+    );
+    expect(fill('Prepared for {name} <b>', { name: '<bdi>Sami</bdi>' })).toBe(
+      'Prepared for <bdi>Sami</bdi> &lt;b&gt;',
+    );
+  });
+});

@@ -1351,5 +1351,73 @@
       "copied": "Number copied.",
       "copyFailed": "The number could not be copied. Select it and copy it yourself."
     }
+  },
+  "catalogPdf": {
+    "coverTitle": "Property catalog",
+    "preparedFor": "Prepared for {name}",
+    "projectOf": "Project {n} of {total}",
+    "preliminary": "Preliminary",
+    "expectedLaunch": "Expected launch",
+    "location": "Location map",
+    "stage": "Stage",
+    "stages": {
+      "upcoming": "Upcoming",
+      "under_construction": "Under construction",
+      "ready": "Ready"
+    },
+    "expectedHandover": "Expected handover",
+    "quarter": "Q{quarter} {year}",
+    "ownership": "Ownership",
+    "ownershipTypes": {
+      "freehold": "Freehold",
+      "leasehold": "Leasehold"
+    },
+    "leasehold": "Leasehold, {years} years",
+    "serviceCharge": "Service charge",
+    "lastVerified": "Last verified",
+    "selectedUnits": "Selected units",
+    "columns": {
+      "unit": "Unit",
+      "type": "Type",
+      "size": "Size",
+      "floorView": "Floor and view",
+      "status": "Status",
+      "price": "Price"
+    },
+    "unitStatus": {
+      "available": "Available",
+      "reserved": "Reserved",
+      "sold": "Sold",
+      "on_request": "On request"
+    },
+    "onRequest": "Price on request",
+    "paymentPlan": "Payment plan",
+    "forUnit": "for unit {unit}",
+    "total": "Total",
+    "timing": {
+      "on_booking": "On booking",
+      "on_date": "On {date}",
+      "construction_stage": "At {pct}% construction",
+      "on_handover": "On handover",
+      "after_handover": "{months} months after handover"
+    },
+    "amenities": "Amenities",
+    "note": "Note",
+    "contact": "Contact",
+    "whatsapp": "WhatsApp",
+    "brn": "BRN",
+    "orn": "ORN",
+    "aed": "AED",
+    "areaUnits": {
+      "sqm": "m²",
+      "sqft": "ft²"
+    },
+    "disclaimerTitle": "Disclaimer",
+    "disclaimerPrices": "Prices and availability are indicative and may change.",
+    "disclaimerVerified": "Last verification of each project's data:",
+    "disclaimerAed": "Prices are in UAE dirhams (AED).",
+    "disclaimerRate": "Converted amounts use {rate} AED per {currency}, the rate of {date}.",
+    "disclaimerFrozen": "This catalog was generated on {date} and does not change after generation.",
+    "disclaimerPreliminary": "Upcoming projects are marked Preliminary: their details are not final."
   }
 }

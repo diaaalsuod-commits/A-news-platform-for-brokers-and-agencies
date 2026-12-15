@@ -1,0 +1,165 @@
+import { messages } from '@reih/i18n';
+import { describe, expect, it } from 'vitest';
+import { catalogHtml, MAP_ATTRIBUTION, type PageAssets } from '../src/render/templates.js';
+import { arabicSnapshot, englishSnapshot, snapshotProject } from './fixtures.js';
+
+const assets: PageAssets = {
+  file: (key) => `/files/${key}`,
+  fontFaces: '@font-face { font-family: "IBM Plex Sans Arabic"; }',
+  maps: {
+    moduleUrl: '/vendor/maplibre-gl.mjs',
+    cssUrl: '/vendor/maplibre-gl.css',
+    style: 'https://tiles.example/style',
+  },
+};
+const ar = messages.ar.catalogPdf;
+const en = messages.en.catalogPdf;
+
+/** The visible text of the page: tags, the style and the scripts removed. */
+function textOf(html: string): string {
+  return html
+    .replace(/<style>[\s\S]*?<\/style>/g, ' ')
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
+describe('catalog page (FR-CAT-04)', () => {
+  it('FR-CAT-04 NFR-06 an Arabic catalog is right to left with the Arabic font; an English one left to right', () => {
+    const arabic = catalogHtml(arabicSnapshot(), assets);
+    expect(arabic).toContain('<html lang="ar" dir="rtl">');
+    expect(arabic).toContain("html[lang='ar'] { font-family: 'IBM Plex Sans Arabic'");
+    expect(arabic).toContain(assets.fontFaces);
+    expect(catalogHtml(englishSnapshot(), assets)).toContain('<html lang="en" dir="ltr">');
+  });
+
+  it('FR-CAT-04 a cover, one section per project and a contact page with the disclaimer', () => {
+    const html = catalogHtml(arabicSnapshot(), assets);
+    expect(html.match(/<section class="page cover">/g)).toHaveLength(1);
+    expect(html.match(/<section class="page project"/g)).toHaveLength(2);
+    expect(html.match(/<section class="page contact">/g)).toHaveLength(1);
+    const text = textOf(html);
+    for (const shown of [
+      'خيارات المارينا والخور',
+      'خالد منصور',
+      'Golden Key Realty',
+      'عمر حداد',
+      'مارينا فيستا ريزيدنسز',
+      'كريكلاين غاردنز',
+      ar.selectedUnits,
+      ar.paymentPlan,
+      ar.amenities,
+      ar.disclaimerTitle,
+      MAP_ATTRIBUTION,
+    ]) {
+      expect(text, shown).toContain(shown);
+    }
+  });
+
+  it('NFR-06 numbers, amounts and Latin tokens inside Arabic text are isolated left to right', () => {
+    const html = catalogHtml(arabicSnapshot(), assets);
+    expect(html).toContain('<bdi dir="ltr">2,180,000</bdi> درهم');
+    expect(html).toContain('<bdi dir="ltr">1407</bdi>');
+    expect(html).toContain('<bdi dir="ltr">omar@goldenkey.example</bdi>');
+    expect(html).toContain('<bdi dir="ltr">94</bdi> م²');
+    expect(textOf(html)).toContain('17 أكتوبر 2026');
+  });
+
+  it('BR-06 FR-PRJ-09 an upcoming project carries Preliminary and its expected launch date', () => {
+    const html = catalogHtml(arabicSnapshot(), assets);
+    const sections = html.split('<section class="page project"');
+    expect(sections[1]).not.toContain(ar.preliminary);
+    expect(sections[2]).toContain(`<span class="badge preliminary">${ar.preliminary}</span>`);
+    expect(textOf(sections[2] ?? '')).toContain(`${ar.expectedLaunch}: 1 مارس 2027`);
+    expect(textOf(html)).toContain(ar.disclaimerPreliminary);
+    const english = textOf(catalogHtml(englishSnapshot(), assets));
+    expect(english).toContain(`Creekline Gardens ${en.preliminary}`);
+  });
+
+  it('FR-CAT-03 hidden sections are absent: prices, plans, amenities, developer, broker contact', () => {
+    const full = arabicSnapshot();
+    const hidden = arabicSnapshot({
+      show: {
+        prices: false,
+        paymentPlans: false,
+        amenities: false,
+        developer: false,
+        brokerContact: false,
+      },
+      broker: null,
+      projects: full.projects.map((project) => ({
+        ...project,
+        developer: null,
+        serviceCharge: null,
+        paymentPlan: null,
+        amenities: null,
+        units: project.units.map((unit) => ({ ...unit, price: null, pricePerArea: null })),
+      })),
+    });
+    const text = textOf(catalogHtml(hidden, assets));
+    for (const absent of [
+      ar.paymentPlan,
+      ar.amenities,
+      'مسبح',
+      'ساحل للتطوير',
+      'عمر حداد',
+      'omar@goldenkey.example',
+      '+971550000000',
+      ar.columns.price,
+      '2,180,000',
+      ar.serviceCharge,
+    ]) {
+      expect(text, absent).not.toContain(absent);
+    }
+  });
+
+  it('FR-CAT-02 a client note is printed; an internal note cannot be, the snapshot has no place for it', () => {
+    const snapshot = arabicSnapshot();
+    const withInternal = {
+      ...snapshot,
+      projects: snapshot.projects.map((project) => ({ ...project, internalNote: 'سرّي للوسيط' })),
+    };
+    const html = catalogHtml(withInternal, assets);
+    expect(textOf(html)).toContain('الوحدتان تطلّان على المارينا');
+    expect(html).not.toContain('سرّي للوسيط');
+  });
+
+  it('FR-ADM-05 the disclaimer names the rate used and its date; an AED catalog names none', () => {
+    expect(textOf(catalogHtml(arabicSnapshot(), assets))).not.toContain('3.6725');
+    const usd = englishSnapshot();
+    usd.rate = { currency: 'USD', aedPerUnit: '3.6725', effectiveDate: '2026-10-21' };
+    const text = textOf(catalogHtml(usd, assets));
+    expect(text).toMatch(/3\.6725 AED per USD\s*, the rate of 21 October 2026/);
+    expect(text).toContain(
+      'Marina Vista Residences 17 October 2026, Creekline Gardens 14 October 2026',
+    );
+  });
+
+  it('NFR-08 every value from the snapshot is escaped, so a name cannot add markup or script', () => {
+    const snapshot = englishSnapshot();
+    snapshot.catalog.title = '<script>alert(1)</script>';
+    snapshot.projects[0] = snapshotProject({
+      name: '<img src=x onerror=alert(1)>',
+      note: '"><b>x</b>',
+    });
+    snapshot.agency.primaryColor = 'red;}body{display:none';
+    const html = catalogHtml(snapshot, assets);
+    expect(html).not.toContain('<script>alert(1)</script>');
+    expect(html).not.toContain('<img src=x');
+    expect(html).not.toContain('<b>x</b>');
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(html).not.toContain('display:none');
+  });
+
+  it('FR-CAT-04 each project has a location map, and the map data cannot close its script', () => {
+    const snapshot = englishSnapshot();
+    const html = catalogHtml(snapshot, {
+      ...assets,
+      maps: { ...assets.maps, style: { name: '</script><b>' } },
+    });
+    expect(html).toContain('id="map-0"');
+    expect(html).toContain('id="map-1"');
+    expect(html).toContain('[55.1403,25.0805]');
+    expect(html).not.toContain('</script><b>');
+  });
+});
