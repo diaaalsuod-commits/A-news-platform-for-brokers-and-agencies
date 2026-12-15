@@ -1,5 +1,7 @@
 <!-- Converted from docs/srs/REIH_SRS_v3.1.pdf (48 pages). Page headers and footers are omitted. -->
 
+> **Change note.** v3.2 (2026-12-15): NFR-13 reworded for the layered MVC layout; no FR, BR or acceptance criterion changed.
+
 # REIH SRS v3.1
 
 Oct 27, 2026 · Deaa Al-Deen Al-Soud
@@ -492,7 +494,7 @@ v1.0 has 17 non-functional requirements, each with the way it will be checked. T
 | NFR-10 | Configuration | No secrets shall be stored in the source code or the repository; configuration comes from environment variables, and the .env.example file lists names without values. | Secret scan of the repository |
 | NFR-11 | Privacy | Personal data shall be limited to account and profile fields; reveal logs and audit records are kept for 12 months, and removing older records is an operations task. | Review of the data model and the operations guide |
 | NFR-12 | Reliability | The database and files shall be backed up daily by a server-level job outside the application and kept for 7 days, and one restore shall be tested before delivery. The map, data, and images shall show clear error states with a retry. | Backup log and a restore test |
-| NFR-13 | Maintainability | The backend shall be a modular monolith whose modules follow Section 4, with versioned database migrations, automated unit and API tests for the business rules and permissions, and consistent linting and formatting. | Code review and continuous integration results |
+| NFR-13 | Maintainability | The backend shall be a modular monolith in layers. Each area of Section 4 owns its tables in `models/<area>/` and reaches other areas only through `services/<area>/index.ts`. Its controllers, services, repositories, models and pure policies sit in the matching layer folders, with versioned database migrations, automated unit and API tests for the business rules and permissions, and consistent linting and formatting that check the layer direction, table ownership and area boundaries. | Code review and continuous integration results |
 | NFR-14 | Accessibility | Login, search, filters, the project card, and the catalog builder shall be usable by keyboard, with visible focus and WCAG 2.1 AA color contrast. | Keyboard walkthrough and contrast check |
 | NFR-15 | Content licensing | Only licensed or self-produced data and media shall be used, with the source of every file and price recorded; nothing is copied from GenieMap or other platforms. | Review of data and media sources before the demonstration |
 | NFR-16 | Deployment | The whole system shall run with Docker Compose on one Linux server (4 vCPU, 8 GB RAM) behind HTTPS. | Fresh installation from the repository instructions |

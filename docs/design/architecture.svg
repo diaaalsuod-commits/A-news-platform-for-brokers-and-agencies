@@ -12,18 +12,18 @@
 <path d="M600,118 L600,156" fill="none" stroke="#000" stroke-width="1.3" marker-end="url(#a)"/>
 <text x="612" y="142" font-size="10.5" font-weight="400" text-anchor="start" fill="#000">HTTPS · REST /api/v1 (JSON)</text>
 <rect x="30" y="158" width="1140" height="870" fill="#fff" stroke="#000" stroke-width="1.3"/>
-<rect x="30" y="158" width="430" height="24" fill="#fff" stroke="#000" stroke-width="1.3"/>
-<text x="37" y="175" font-size="12.5" font-weight="700" text-anchor="start" fill="#000">Server Side  —  one deployable application (Modular Monolith)</text>
+<rect x="30" y="158" width="512" height="24" fill="#fff" stroke="#000" stroke-width="1.3"/>
+<text x="37" y="175" font-size="12.5" font-weight="700" text-anchor="start" fill="#000">Server Side  —  one deployable application (Modular Monolith in layers)</text>
 <rect x="50" y="192" width="1100" height="86" fill="#fff" stroke="#000" stroke-width="1.3"/>
 <rect x="50" y="192" width="140" height="24" fill="#fff" stroke="#000" stroke-width="1.3"/>
 <text x="57" y="209" font-size="12.5" font-weight="700" text-anchor="start" fill="#000">Presentation layer</text>
 <rect x="400" y="205" width="400" height="62" rx="10" fill="#fff" stroke="#000" stroke-width="1.3"/>
 <text x="600.0" y="226.0" font-size="13" font-weight="700" text-anchor="middle" fill="#000">API Gateway</text>
-<text x="600.0" y="241.0" font-size="10.5" font-weight="400" text-anchor="middle" fill="#000">Caddy (HTTPS) · Auth &amp; Role Guards · CSRF · Validation</text>
-<text x="600.0" y="255.0" font-size="10.5" font-weight="400" text-anchor="middle" fill="#000">routes each request to the controller of its module</text>
+<text x="600.0" y="241.0" font-size="10.5" font-weight="400" text-anchor="middle" fill="#000">Caddy (HTTPS) · middleware/: Auth &amp; Role Guards · CSRF · rate limits</text>
+<text x="600.0" y="255.0" font-size="10.5" font-weight="400" text-anchor="middle" fill="#000">routes each request to the controller of its area</text>
 <rect x="50" y="296" width="1100" height="512" fill="#fff" stroke="#000" stroke-width="1.3"/>
-<rect x="50" y="296" width="455" height="24" fill="#fff" stroke="#000" stroke-width="1.3"/>
-<text x="57" y="313" font-size="12.5" font-weight="700" text-anchor="start" fill="#000">Business Modules  —  each module is a vertical slice that owns its data</text>
+<rect x="50" y="296" width="318" height="24" fill="#fff" stroke="#000" stroke-width="1.3"/>
+<text x="57" y="313" font-size="12.5" font-weight="700" text-anchor="start" fill="#000">Business areas  —  each area owns its data</text>
 <path d="M600,267 L600,318" fill="none" stroke="#000" stroke-width="1.3" marker-end="url(#a)"/>
 <text x="612" y="312" font-size="10" font-weight="400" text-anchor="start" fill="#000">route by URL: /auth, /agencies, /map, /projects, /contacts, /catalogs …</text>
 <rect x="64" y="330" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
@@ -41,7 +41,7 @@
 <text x="72" y="422" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">users · sessions</text>
 <text x="72" y="435" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">invitations · reset tokens</text>
 <line x1="64" y1="454" x2="268" y2="454" stroke="#000" stroke-width="0.8"/>
-<text x="72" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="72" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="72" y="484" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">AuthService</text>
 <text x="72" y="497" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">InvitationService</text>
 <rect x="282" y="330" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
@@ -59,7 +59,7 @@
 <text x="290" y="422" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">agencies</text>
 <text x="290" y="435" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">agency_branding</text>
 <line x1="282" y1="454" x2="486" y2="454" stroke="#000" stroke-width="0.8"/>
-<text x="290" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="290" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="290" y="484" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">AgencyService</text>
 <text x="290" y="497" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">(status · branding)</text>
 <rect x="500" y="330" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
@@ -77,7 +77,7 @@
 <text x="508" y="422" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">currencies · exchange_rates</text>
 <text x="508" y="435" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">settings · reference data</text>
 <line x1="500" y1="454" x2="704" y2="454" stroke="#000" stroke-width="0.8"/>
-<text x="508" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="508" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="508" y="484" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">SettingsReader</text>
 <text x="508" y="497" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">ReferenceData · Rates</text>
 <rect x="718" y="330" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
@@ -95,7 +95,7 @@
 <text x="726" y="422" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">developers · areas · projects</text>
 <text x="726" y="435" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">units · plans · media · contacts</text>
 <line x1="718" y1="454" x2="922" y2="454" stroke="#000" stroke-width="0.8"/>
-<text x="726" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="726" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="726" y="484" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">ProjectReadModel</text>
 <text x="726" y="497" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">SalesContactReader</text>
 <rect x="936" y="330" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
@@ -112,8 +112,18 @@
 <text x="944" y="408" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Owns (data):</text>
 <text x="944" y="422" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">contact_reveals</text>
 <line x1="936" y1="454" x2="1140" y2="454" stroke="#000" stroke-width="0.8"/>
-<text x="944" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="944" y="470" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="944" y="484" font-size="9.6" font-weight="400" text-anchor="start" fill="#000" font-style="italic">—</text>
+<text x="58" y="636" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Layers:</text>
+<text x="58" y="650" font-size="9.3" font-weight="400" text-anchor="start" fill="#000">Controller → Service</text>
+<text x="58" y="663" font-size="9.3" font-weight="400" text-anchor="start" fill="#000">→ Repository → Model;</text>
+<text x="58" y="676" font-size="9.3" font-weight="400" text-anchor="start" fill="#000">rules in policies/</text>
+<text x="58" y="698" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Files of each area:</text>
+<text x="58" y="712" font-size="9.3" font-weight="400" text-anchor="start" fill="#000">controllers/&lt;area&gt;/</text>
+<text x="58" y="725" font-size="9.3" font-weight="400" text-anchor="start" fill="#000">services/&lt;area&gt;/</text>
+<text x="58" y="738" font-size="9.3" font-weight="400" text-anchor="start" fill="#000">repositories/&lt;area&gt;/</text>
+<text x="58" y="751" font-size="9.3" font-weight="400" text-anchor="start" fill="#000">models/&lt;area&gt;/</text>
+<text x="58" y="764" font-size="9.3" font-weight="400" text-anchor="start" fill="#000">policies/&lt;area&gt;/</text>
 <rect x="173.0" y="618" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="275.0" y="637" font-size="12.5" font-weight="700" text-anchor="middle" fill="#000">Map &amp; Search</text>
 <rect x="182.0" y="648" width="58" height="22" rx="4" fill="#fff" stroke="#000" stroke-width="1"/>
@@ -129,7 +139,7 @@
 <text x="181.0" y="710" font-size="9.6" font-weight="400" text-anchor="start" fill="#000" font-style="italic">none — reads through</text>
 <text x="181.0" y="723" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">ProjectReadModel</text>
 <line x1="173.0" y1="742" x2="377.0" y2="742" stroke="#000" stroke-width="0.8"/>
-<text x="181.0" y="758" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="181.0" y="758" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="181.0" y="772" font-size="9.6" font-weight="400" text-anchor="start" fill="#000" font-style="italic">—</text>
 <rect x="391.0" y="618" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="493.0" y="637" font-size="12.5" font-weight="700" text-anchor="middle" fill="#000">Projects &amp; Units</text>
@@ -146,7 +156,7 @@
 <text x="399.0" y="710" font-size="9.6" font-weight="400" text-anchor="start" fill="#000" font-style="italic">none — reads through</text>
 <text x="399.0" y="723" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">ProjectReadModel</text>
 <line x1="391.0" y1="742" x2="595.0" y2="742" stroke="#000" stroke-width="0.8"/>
-<text x="399.0" y="758" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="399.0" y="758" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="399.0" y="772" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">ProjectSnapshot</text>
 <rect x="609.0" y="618" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="711.0" y="637" font-size="12.5" font-weight="700" text-anchor="middle" fill="#000">Catalog Management</text>
@@ -163,7 +173,7 @@
 <text x="617.0" y="710" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">catalogs · catalog_items</text>
 <text x="617.0" y="723" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">catalog_versions</text>
 <line x1="609.0" y1="742" x2="813.0" y2="742" stroke="#000" stroke-width="0.8"/>
-<text x="617.0" y="758" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="617.0" y="758" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="617.0" y="772" font-size="9.6" font-weight="400" text-anchor="start" fill="#000" font-style="italic">—</text>
 <rect x="827.0" y="618" width="204" height="172" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="929.0" y="637" font-size="12.5" font-weight="700" text-anchor="middle" fill="#000">Favorites  (Should)</text>
@@ -179,7 +189,7 @@
 <text x="835.0" y="696" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Owns (data):</text>
 <text x="835.0" y="710" font-size="9.6" font-weight="400" text-anchor="start" fill="#000">favorites</text>
 <line x1="827.0" y1="742" x2="1031.0" y2="742" stroke="#000" stroke-width="0.8"/>
-<text x="835.0" y="758" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (public API):</text>
+<text x="835.0" y="758" font-size="9.8" font-weight="700" text-anchor="start" fill="#000">Exposes (services/&lt;area&gt;/index.ts):</text>
 <text x="835.0" y="772" font-size="9.6" font-weight="400" text-anchor="start" fill="#000" font-style="italic">—</text>
 <rect x="64" y="520" width="1072" height="80" rx="8" fill="#fff" stroke="#000" stroke-width="1.3" stroke-dasharray="7 4"/>
 <text x="600" y="539" font-size="12.5" font-weight="700" text-anchor="middle" fill="#000">Module communication  —  modules never touch each other's tables</text>
