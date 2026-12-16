@@ -169,7 +169,8 @@
     "areas": "Areas",
     "projects": "Projects",
     "needsVerification": "Needs verification",
-    "map": "Map"
+    "map": "Map",
+    "catalogs": "Catalogs"
   },
   "roles": {
     "broker": "Broker",
@@ -1350,6 +1351,178 @@
       "copy": "Copy",
       "copied": "Number copied.",
       "copyFailed": "The number could not be copied. Select it and copy it yourself."
+    }
+  },
+  "catalogs": {
+    "title": "Catalogs",
+    "private": "Only you can see your catalogs.",
+    "new": "New catalog",
+    "counts": "{projects, plural, one {<ltr>{projects}</ltr> project} other {<ltr>{projects}</ltr> projects}}{units, plural, =0 {} one {, <ltr>{units}</ltr> unit} other {, <ltr>{units}</ltr> units}}",
+    "fields": {
+      "title": "Title",
+      "titleHint": "For example: Family homes near schools",
+      "clientName": "Client name (optional)"
+    },
+    "status": {
+      "draft": "Draft",
+      "queued": "Queued",
+      "generating": "Generating",
+      "generatingProgress": "Generating <ltr>{progress}%</ltr>",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "add": {
+      "titleProject": "Add <name>{name}</name> to a catalog",
+      "titleUnit": "Add unit <ltr>{number}</ltr> to a catalog",
+      "yours": "Your catalogs",
+      "newCatalog": "New catalog",
+      "noClient": "No client",
+      "submit": "Add to catalog",
+      "adding": "Adding…",
+      "added": "Added to <name>{title}</name> · {count, plural, one {<ltr>{count}</ltr> item} other {<ltr>{count}</ltr> items}}",
+      "open": "Open catalog",
+      "dismiss": "Close the message",
+      "already": "This is already in <name>{title}</name>."
+    },
+    "library": {
+      "search": "Search catalogs",
+      "searchHint": "Search by title or client",
+      "searchButton": "Search",
+      "columns": {
+        "catalog": "Catalog",
+        "items": "Items",
+        "lastGenerated": "Last generated",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "never": "Never generated",
+      "download": "Download",
+      "downloadLabel": "Download the PDF of {title}",
+      "generate": "Generate PDF",
+      "generateLabel": "Generate a PDF of {title}",
+      "generateAgain": "Generate again",
+      "generateAgainLabel": "Generate {title} again",
+      "more": "More actions",
+      "moreLabel": "More actions for {title}",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "empty": "No catalogs yet",
+      "emptyBody": "Add a project or unit from the map to start your first catalog.",
+      "goToMap": "Go to the map",
+      "noMatch": "No catalog matches your search.",
+      "started": "Generation of <name>{title}</name> has started. It continues if you leave this page.",
+      "duplicated": "<name>{title}</name> was created.",
+      "deleted": "<name>{title}</name> was deleted.",
+      "renamed": "The catalog is now called <name>{title}</name>."
+    },
+    "create": {
+      "title": "New catalog",
+      "submit": "Create catalog",
+      "working": "Creating…"
+    },
+    "rename": {
+      "title": "Rename catalog",
+      "submit": "Save",
+      "working": "Saving…"
+    },
+    "duplicate": {
+      "title": "Duplicate catalog",
+      "body": "The copy has the same items and settings, and no PDF versions.",
+      "defaultTitle": "{title} (copy)",
+      "submit": "Duplicate",
+      "working": "Duplicating…"
+    },
+    "delete": {
+      "title": "Delete catalog",
+      "body": "Delete <name>{title}</name>? It leaves your library, and nobody can open, edit or generate it again. Its PDF versions stay unchanged on the server, but they can no longer be downloaded. This cannot be undone.",
+      "confirm": "Delete catalog"
+    },
+    "builder": {
+      "back": "All catalogs",
+      "client": "Client: <name>{name}</name>",
+      "noClient": "No client name",
+      "rename": "Rename",
+      "notFound": "This catalog does not exist, or it is not yours.",
+      "backToLibrary": "Back to your catalogs",
+      "items": "Projects and units",
+      "empty": "This catalog is empty.",
+      "addMore": "Add projects or units from the map",
+      "position": "<ltr>{position}</ltr> · <name>{name}</name>",
+      "handover": "Handover <ltr>{quarter}</ltr>",
+      "dragHandle": "Drag to reorder",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "moveUnitUp": "Move unit {number} up",
+      "moveUnitDown": "Move unit {number} down",
+      "remove": "Remove {name}",
+      "removeUnit": "Remove unit {number}",
+      "removeText": "Remove",
+      "moved": "<name>{name}</name> is now number <ltr>{position}</ltr> of <ltr>{count}</ltr>.",
+      "removed": "<name>{name}</name> was removed from the catalog.",
+      "orphaned": "This project is no longer published. It is left out of new PDF versions.",
+      "unit": "Unit <ltr>{number}</ltr>",
+      "unitName": "unit {number}",
+      "plan": "Payment plan shown",
+      "planDefault": "{name} (default)",
+      "planProjectDefault": "The project's default plan",
+      "noPlans": "This project has no payment plan.",
+      "planSaved": "The payment plan was saved.",
+      "note": {
+        "label": "Note on {name}",
+        "for": "Who it is for",
+        "client": "For the client",
+        "internal": "Internal, never in the PDF",
+        "internalTag": "Internal",
+        "save": "Save note",
+        "working": "Saving…",
+        "saved": "The note was saved.",
+        "add": "Add a note",
+        "addLabel": "Add a note to unit {number}"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "language": "Language",
+      "currency": "Currency",
+      "areaUnit": "Area unit",
+      "show": "Show in the PDF",
+      "prices": "Prices",
+      "paymentPlans": "Payment plans",
+      "amenities": "Amenities",
+      "developer": "Developer name",
+      "brokerContact": "My contact details",
+      "saved": "Settings saved. They apply to the next PDF version."
+    },
+    "versions": {
+      "title": "PDF versions",
+      "none": "No PDF yet.",
+      "generate": "Generate PDF",
+      "starting": "Starting…",
+      "heading": "Version <ltr>{number}</ltr> · {status}",
+      "progressLabel": "Version {number}",
+      "percent": "<ltr>{progress}%</ltr>",
+      "leave": "You can leave this page; generation continues.",
+      "requested": "Requested <ltr>{date}</ltr>",
+      "generated": "<ltr>{date}</ltr> · prices frozen at generation",
+      "language": "{language, select, ar {Arabic} other {English}}",
+      "retry": "Retry",
+      "retryLabel": "Retry version {number}",
+      "download": "Download",
+      "downloadLabel": "Download version {number}",
+      "downloadFailed": "The PDF could not be downloaded. Try again.",
+      "lost": "This generation stopped responding. You can retry it.",
+      "announce": "Version <ltr>{number}</ltr>: {status}.",
+      "errors": {
+        "QUEUE_UNAVAILABLE": "The generation service was not available. Retry in a moment.",
+        "SNAPSHOT_INVALID": "The catalog's data could not be read. Generate a new version.",
+        "MAP_UNAVAILABLE": "A location map could not be drawn.",
+        "FILE_MISSING": "An image or logo file was missing.",
+        "RENDER_TIMEOUT": "The PDF took too long to make.",
+        "RENDER_FAILED": "The PDF could not be made.",
+        "STALLED": "The generation stopped before it finished.",
+        "unknown": "The PDF could not be generated."
+      }
     }
   },
   "catalogPdf": {

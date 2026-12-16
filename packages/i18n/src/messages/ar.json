@@ -169,7 +169,8 @@
     "areas": "المناطق",
     "projects": "المشاريع",
     "needsVerification": "بحاجة إلى تحقق",
-    "map": "الخريطة"
+    "map": "الخريطة",
+    "catalogs": "الكتالوجات"
   },
   "roles": {
     "broker": "وسيط",
@@ -1350,6 +1351,178 @@
       "copy": "نسخ",
       "copied": "تم نسخ الرقم.",
       "copyFailed": "تعذّر نسخ الرقم. حدّده وانسخه بنفسك."
+    }
+  },
+  "catalogs": {
+    "title": "الكتالوجات",
+    "private": "كتالوجاتك لا يراها أحد غيرك.",
+    "new": "كتالوج جديد",
+    "counts": "{projects, plural, zero {لا مشاريع} one {مشروع واحد} two {مشروعان} few {<ltr>{projects}</ltr> مشاريع} many {<ltr>{projects}</ltr> مشروعًا} other {<ltr>{projects}</ltr> مشروع}}{units, plural, =0 {} one {، وحدة واحدة} two {، وحدتان} few {، <ltr>{units}</ltr> وحدات} many {، <ltr>{units}</ltr> وحدة} other {، <ltr>{units}</ltr> وحدة}}",
+    "fields": {
+      "title": "العنوان",
+      "titleHint": "مثال: منازل عائلية قرب المدارس",
+      "clientName": "اسم العميل (اختياري)"
+    },
+    "status": {
+      "draft": "مسودة",
+      "queued": "في الانتظار",
+      "generating": "قيد الإنشاء",
+      "generatingProgress": "قيد الإنشاء <ltr>{progress}%</ltr>",
+      "ready": "جاهز",
+      "failed": "فشل"
+    },
+    "add": {
+      "titleProject": "إضافة <name>{name}</name> إلى كتالوج",
+      "titleUnit": "إضافة الوحدة <ltr>{number}</ltr> إلى كتالوج",
+      "yours": "كتالوجاتك",
+      "newCatalog": "كتالوج جديد",
+      "noClient": "بلا عميل",
+      "submit": "إضافة إلى الكتالوج",
+      "adding": "جارٍ الإضافة…",
+      "added": "أُضيف إلى <name>{title}</name> · {count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {<ltr>{count}</ltr> عناصر} many {<ltr>{count}</ltr> عنصرًا} other {<ltr>{count}</ltr> عنصر}}",
+      "open": "فتح الكتالوج",
+      "dismiss": "إغلاق الرسالة",
+      "already": "هذا موجود في <name>{title}</name> من قبل."
+    },
+    "library": {
+      "search": "البحث في الكتالوجات",
+      "searchHint": "ابحث بالعنوان أو اسم العميل",
+      "searchButton": "بحث",
+      "columns": {
+        "catalog": "الكتالوج",
+        "items": "العناصر",
+        "lastGenerated": "آخر إنشاء",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "never": "لم يُنشأ بعد",
+      "download": "تنزيل",
+      "downloadLabel": "تنزيل ملف PDF الخاص بـ {title}",
+      "generate": "إنشاء PDF",
+      "generateLabel": "إنشاء ملف PDF لـ {title}",
+      "generateAgain": "إنشاء مرة أخرى",
+      "generateAgainLabel": "إنشاء {title} مرة أخرى",
+      "more": "إجراءات أخرى",
+      "moreLabel": "إجراءات أخرى لـ {title}",
+      "rename": "إعادة التسمية",
+      "duplicate": "نسخ",
+      "delete": "حذف",
+      "empty": "لا توجد كتالوجات بعد",
+      "emptyBody": "أضف مشروعًا أو وحدة من الخريطة لتبدأ كتالوجك الأول.",
+      "goToMap": "الذهاب إلى الخريطة",
+      "noMatch": "لا يوجد كتالوج يطابق بحثك.",
+      "started": "بدأ إنشاء <name>{title}</name>. يستمر الإنشاء حتى لو غادرت هذه الصفحة.",
+      "duplicated": "تم إنشاء <name>{title}</name>.",
+      "deleted": "تم حذف <name>{title}</name>.",
+      "renamed": "أصبح اسم الكتالوج <name>{title}</name>."
+    },
+    "create": {
+      "title": "كتالوج جديد",
+      "submit": "إنشاء الكتالوج",
+      "working": "جارٍ الإنشاء…"
+    },
+    "rename": {
+      "title": "إعادة تسمية الكتالوج",
+      "submit": "حفظ",
+      "working": "جارٍ الحفظ…"
+    },
+    "duplicate": {
+      "title": "نسخ الكتالوج",
+      "body": "تحمل النسخة العناصر والإعدادات نفسها، من دون نسخ PDF.",
+      "defaultTitle": "{title} (نسخة)",
+      "submit": "نسخ",
+      "working": "جارٍ النسخ…"
+    },
+    "delete": {
+      "title": "حذف الكتالوج",
+      "body": "هل تريد حذف <name>{title}</name>؟ سيختفي من مكتبتك، ولن يتمكن أحد من فتحه أو تعديله أو إنشائه مرة أخرى. تبقى نسخ PDF الخاصة به كما هي على الخادم، لكن لا يمكن تنزيلها بعد الآن. لا يمكن التراجع عن ذلك.",
+      "confirm": "حذف الكتالوج"
+    },
+    "builder": {
+      "back": "كل الكتالوجات",
+      "client": "العميل: <name>{name}</name>",
+      "noClient": "بلا اسم عميل",
+      "rename": "إعادة التسمية",
+      "notFound": "هذا الكتالوج غير موجود، أو أنه ليس لك.",
+      "backToLibrary": "العودة إلى كتالوجاتك",
+      "items": "المشاريع والوحدات",
+      "empty": "هذا الكتالوج فارغ.",
+      "addMore": "إضافة مشاريع أو وحدات من الخريطة",
+      "position": "<ltr>{position}</ltr> · <name>{name}</name>",
+      "handover": "التسليم <ltr>{quarter}</ltr>",
+      "dragHandle": "اسحب لتغيير الترتيب",
+      "moveUp": "نقل {name} إلى الأعلى",
+      "moveDown": "نقل {name} إلى الأسفل",
+      "moveUnitUp": "نقل الوحدة {number} إلى الأعلى",
+      "moveUnitDown": "نقل الوحدة {number} إلى الأسفل",
+      "remove": "إزالة {name}",
+      "removeUnit": "إزالة الوحدة {number}",
+      "removeText": "إزالة",
+      "moved": "أصبح <name>{name}</name> في الترتيب <ltr>{position}</ltr> من <ltr>{count}</ltr>.",
+      "removed": "أُزيل <name>{name}</name> من الكتالوج.",
+      "orphaned": "لم يعد هذا المشروع منشورًا، لذلك لا يدخل في نسخ PDF الجديدة.",
+      "unit": "الوحدة <ltr>{number}</ltr>",
+      "unitName": "الوحدة {number}",
+      "plan": "خطة الدفع المعروضة",
+      "planDefault": "{name} (الافتراضية)",
+      "planProjectDefault": "الخطة الافتراضية للمشروع",
+      "noPlans": "لا توجد خطة دفع لهذا المشروع.",
+      "planSaved": "حُفظت خطة الدفع.",
+      "note": {
+        "label": "ملاحظة على {name}",
+        "for": "لمن الملاحظة",
+        "client": "للعميل",
+        "internal": "داخلية، لا تظهر في PDF أبدًا",
+        "internalTag": "داخلية",
+        "save": "حفظ الملاحظة",
+        "working": "جارٍ الحفظ…",
+        "saved": "حُفظت الملاحظة.",
+        "add": "إضافة ملاحظة",
+        "addLabel": "إضافة ملاحظة إلى الوحدة {number}"
+      }
+    },
+    "settings": {
+      "title": "الإعدادات",
+      "language": "اللغة",
+      "currency": "العملة",
+      "areaUnit": "وحدة المساحة",
+      "show": "إظهار في PDF",
+      "prices": "الأسعار",
+      "paymentPlans": "خطط الدفع",
+      "amenities": "المرافق",
+      "developer": "اسم المطوّر",
+      "brokerContact": "بيانات الاتصال الخاصة بي",
+      "saved": "حُفظت الإعدادات. تُطبَّق على نسخة PDF التالية."
+    },
+    "versions": {
+      "title": "نسخ PDF",
+      "none": "لا توجد نسخة PDF بعد.",
+      "generate": "إنشاء PDF",
+      "starting": "جارٍ البدء…",
+      "heading": "النسخة <ltr>{number}</ltr> · {status}",
+      "progressLabel": "النسخة {number}",
+      "percent": "<ltr>{progress}%</ltr>",
+      "leave": "يمكنك مغادرة هذه الصفحة؛ يستمر الإنشاء.",
+      "requested": "طُلبت في <ltr>{date}</ltr>",
+      "generated": "<ltr>{date}</ltr> · الأسعار مثبتة كما كانت عند الإنشاء",
+      "language": "{language, select, ar {عربي} other {إنجليزي}}",
+      "retry": "إعادة المحاولة",
+      "retryLabel": "إعادة محاولة النسخة {number}",
+      "download": "تنزيل",
+      "downloadLabel": "تنزيل النسخة {number}",
+      "downloadFailed": "تعذّر تنزيل ملف PDF. حاول مرة أخرى.",
+      "lost": "توقف هذا الإنشاء عن الاستجابة. يمكنك إعادة المحاولة.",
+      "announce": "النسخة <ltr>{number}</ltr>: {status}.",
+      "errors": {
+        "QUEUE_UNAVAILABLE": "خدمة الإنشاء لم تكن متاحة. أعد المحاولة بعد قليل.",
+        "SNAPSHOT_INVALID": "تعذّرت قراءة بيانات الكتالوج. أنشئ نسخة جديدة.",
+        "MAP_UNAVAILABLE": "تعذّر رسم خريطة الموقع.",
+        "FILE_MISSING": "ملف صورة أو شعار مفقود.",
+        "RENDER_TIMEOUT": "استغرق إنشاء ملف PDF وقتًا أطول من المسموح.",
+        "RENDER_FAILED": "تعذّر إنشاء ملف PDF.",
+        "STALLED": "توقف الإنشاء قبل أن يكتمل.",
+        "unknown": "تعذّر إنشاء ملف PDF."
+      }
     }
   },
   "catalogPdf": {
