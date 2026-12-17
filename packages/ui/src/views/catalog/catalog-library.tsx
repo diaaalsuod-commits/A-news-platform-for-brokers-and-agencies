@@ -87,10 +87,19 @@ export function CatalogLibrary() {
     if (page > last) setPage(last);
   }, [total, page, list.isPlaceholderData]);
 
-  // A deleted row takes its buttons with it: the focus moves to the message about it.
+  // A deleted row takes its buttons with it: the focus moves to the message about it. It moves in
+  // an effect of this list, which runs after the confirmation's own effects: closing a modal
+  // <dialog> gives the focus back to its opener (the deleted row's button), and would take it
+  // from the message if the message took it first.
+  const [focusNotice, setFocusNotice] = useState(false);
+  useEffect(() => {
+    if (!focusNotice || deleting) return;
+    noticeRef.current?.focus();
+    setFocusNotice(false);
+  }, [focusNotice, deleting]);
   const announce = (next: Notice, focus = false) => {
     setNotice(next);
-    if (focus) requestAnimationFrame(() => noticeRef.current?.focus());
+    if (focus) setFocusNotice(true);
   };
 
   const search = (event: FormEvent) => {
