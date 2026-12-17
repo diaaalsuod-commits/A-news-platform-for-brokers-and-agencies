@@ -82,7 +82,13 @@ Places where the built screen differs from these files on purpose.
 | Full units list by layout | 07 | One flat table with a Layout column, status, sort and order controls and pages of 20, instead of one table per layout: FR-UNT-03 asks for one list sorted by floor, price, size or layout, and a sort across layouts needs one list. The groups by layout of FR-UNT-01 are the Units tab of the project panel | Approved (P6.3, question 5) |
 | Exchange rate in a list of units | 07 | The rate and its date are shown once above the rows; every row still has the converted price with the AED price beside it (BR-03) | Approved (P6.3, question 3) |
 | Unit card picture | 07 | The project's first image with a "Floor plan (PDF)" button when one is linked: floor plans are PDF files, so there is no picture of one to show | Approved (Phase 6, answer 10) |
-| "Add to catalog" | 05, 06, 07 | Shown but not active, with a note, until catalogs exist (Phase 7) | Approved (Phase 6, answer 9) |
+| "Add to catalog" | 05, 06, 07 | Shown but not active, with a note, until catalogs exist (Phase 7) | Done in P7.3: the buttons of the project card and the unit card are active |
+| Project picture in the catalog builder | 10 | No picture beside a project: the catalog's API gives none, and phase P7.3 adds no API field | Approved (P7.3, owner's answer 2) |
+| Notes in the catalog builder | 10 | Every item has a note marked for the client or internal, as FR-CAT-02 says ("a note to each item"): a unit's note opens from a ✎ button on its row. The reference showed a note per project only; file 10 now shows a unit's note too | SRS wins (P7.3) |
+| "⋯" in the catalog library | 09 | Rename, Duplicate and Delete open in a small dialog, not a menu under the button: the table scrolls inside its box, which would cut a menu off | P7.3 |
+| Download in the catalog library | 09 | Active only when the newest version is ready; an older ready PDF is downloaded from the builder's versions | Approved (P7.3, owner's answer 1) |
+| Catalogs in the broker top bar | 08 to 10 | A plain "Catalogs" link, with no count, as Needs verification has none | Approved (P7.3, owner's answer 4) |
+| Dates in the catalog screens | 09, 10 | "2026-10-21 14:10" (UAE time) as on every other screen, not "21 Oct 2026, 14:10" | Open item for P8.3 (NFR-06) |
 | Price history of a unit, "Reveals today: 4 of 30" | 07 | Should items, not built | Phase 9 (FR-UNT-05, FR-CNT-02) |
 | Dates | 05–07 | ISO dates ("2026-10-17") as on every other screen, not "17 Oct 2026" | Open item for P8.3 (NFR-06) |
 | Masked phone number | 06 | Dots only, without "+971": no digit of a number is sent before a reveal, so the real country code is not known to the page (FR-CNT-01) | Built in P6.3d |
@@ -94,7 +100,7 @@ Reference elements of the screens restyled in design phase D (files 01–04, 14�
 
 | Element | File | Why it is not there | Phase |
 |---|---|---|---|
-| Map, Catalogs (with its count) and Favorites in the broker top bar | 04, 14 | The screens do not exist yet | P5.2 map, P7 catalogs, Phase 9 favorites (Should) |
+| Favorites in the broker top bar | 04, 14 | The screen does not exist yet (Map came in P5.2, Catalogs in P7.3, without a count) | Phase 9 (Should) |
 | The Needs verification count in the ops sidebar | 15–20 | One more request on every page | No phase yet |
 | Log in subtitle ("Use the email … invited") and the "logged out after 8 hours" line | 01 | New texts, not approved (D2a) | No phase yet |
 | Counts: Projects on Developers and Areas, the emirate and community counts on the Areas tabs, Units on Projects, the Media / Payment plans / Units counters on the editor tabs, Members on Agencies, "N members, 1 invitation" and "N staff, 1 invitation" headings | 14, 15, 17, 18, 19, 22, 23 | The list responses carry no such counts; phase D changes no API or contract | No phase yet (needs API fields) |

@@ -106,6 +106,27 @@ browser), `render.e2e.test.ts` (real Chromium, a local map style), `worker.e2e.t
 API's migrations, Redis, Chromium), and `nfr-04.timing.ts` (`pnpm --filter @reih/pdf-worker time:ten`).
 `apps/e2e/tests/catalog-pdf.spec.ts` runs the API and the worker together on the local stack.
 
+## The screens (broker-web, P7.3)
+
+Routes: `/catalogs` (library, reference 09) and `/catalogs/[id]` (builder, reference 10), in
+`apps/broker-web/src/app/[locale]/catalogs/`. The views are in `packages/ui/src/views/catalog/`:
+
+| File                    | What it shows                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `add-to-catalog.tsx`    | "Add to catalog" with its dialog and the polite message after an add (reference 08) |
+| `catalog-library.tsx`   | search, table, Generate / Generate again, Download, the More actions dialog       |
+| `catalog-dialogs.tsx`   | new catalog, rename, duplicate, delete (soft delete: the PDFs stay, unreachable)  |
+| `catalog-builder.tsx`   | title row, items by project, settings and versions; reorder and notices           |
+| `catalog-items.tsx`     | one project and its units: drag handle, up and down buttons, plan, notes          |
+| `catalog-settings.tsx`  | language, currency, area unit and the five sections of the PDF (FR-CAT-03)        |
+| `catalog-versions.tsx`  | Generate, the versions with progress, Retry and Download (FR-CAT-05, FR-CAT-06)   |
+| `parts.tsx`             | the roles, the `<user>` rich-text tag, the status badge                           |
+
+Pure screen logic is in `packages/ui/src/view-models/` (`catalog-order-model.ts`,
+`catalog-versions-model.ts`, `catalog-library-model.ts`, `add-to-catalog-model.ts`), and every API call
+in `packages/ui/src/hooks/use-catalogs.ts`. A running version is read every 2 s and no more once it is
+ready or failed, or once the builder is closed; the library reads its page every 2 s while a row runs.
+
 ## Tests
 
 - `tests/unit/catalog/item.policy.test.ts`, `snapshot.policy.test.ts`, `version.policy.test.ts`: the
@@ -114,3 +135,9 @@ API's migrations, Redis, Chromium), and `nfr-04.timing.ts` (`pnpm --filter @reih
   library, orphans, generation, retry, download and the frozen snapshot (FR-CAT-06).
 - `tests/feature/catalog/catalog-foreign-keys.e2e.test.ts`: the rules of migration 0004.
 - `packages/contracts/src/catalog.test.ts`: the request schemas and the snapshot's version.
+- `packages/ui/src/view-models/*catalog*.test.ts` and `packages/ui/src/views/catalog/*.test.tsx`: the
+  screen logic, and each view rendered to HTML in English and Arabic (`react-dom/server`, no new
+  dependency).
+- `apps/e2e/tests/catalog-builder.spec.ts` and `catalog-library.spec.ts`: the broker flow and the
+  acceptance criteria through the screens; `apps/e2e/screens/keyboard.spec.ts` walks the library and
+  the builder by keyboard (NFR-14), and `capture.spec.ts` takes them for comparison with 08 to 10.
