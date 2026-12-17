@@ -3152,6 +3152,12 @@ button.reih-reveal:not([aria-disabled='true']):hover {
   margin: 0;
 }
 
+/* A button link keeps to the start of its row elsewhere (justify-self: start); here it is centred
+   with the text above it (reference 09). */
+.reih-catalog-empty .reih-button-link {
+  justify-self: center;
+}
+
 /* The "More actions" dialog of a library row: one button per line. */
 .reih-menu-list {
   display: grid;
@@ -3332,6 +3338,17 @@ button.reih-icon-button {
 
 .reih-form-grid[data-columns='3'] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+
+/* The settings and versions panels are stacks: the stack's gap is the only space under their
+   heading, and a paragraph adds no margin of its own (no large gap above "No PDF yet."). */
+.reih-catalog-settings > h2,
+.reih-catalog-versions > h2 {
+  margin-block-end: 0;
+}
+
+.reih-catalog-versions > p {
+  margin: 0;
 }
 
 /* PDF versions (reference 10): newest first, the running one with its progress bar. */

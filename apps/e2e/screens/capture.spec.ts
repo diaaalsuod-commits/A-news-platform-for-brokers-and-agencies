@@ -334,23 +334,24 @@ test.describe.serial('design review screens', () => {
     }
     expect(found, 'a published project with two units').toBeTruthy();
     const { projectId, units } = found!;
-    let catalogId = '';
+    // The empty library in both languages, before any catalog exists.
+    for (const lang of LANGS) {
+      await setLanguage(broker, lang);
+      await broker.goto(`${BROKER}/${lang}/catalogs`);
+      await shot(broker, 'catalog-library-empty', lang);
+    }
+    const created = await create(broker, '/catalogs', {
+      title: 'Marina and Creek options',
+      clientName: 'Khalid Mansour',
+    });
+    const catalogId = created.id as string;
+    for (const unit of units) {
+      await create(broker, `/catalogs/${catalogId}/items`, { projectId, unitId: unit.id });
+    }
+    await create(broker, '/catalogs', { title: 'Ready units under 2M' });
     for (const lang of LANGS) {
       const copy = messages[lang];
       await setLanguage(broker, lang);
-      if (!catalogId) {
-        await broker.goto(`${BROKER}/${lang}/catalogs`);
-        await shot(broker, 'catalog-library-empty', lang);
-        const created = await create(broker, '/catalogs', {
-          title: 'Marina and Creek options',
-          clientName: 'Khalid Mansour',
-        });
-        catalogId = created.id as string;
-        for (const unit of units) {
-          await create(broker, `/catalogs/${catalogId}/items`, { projectId, unitId: unit.id });
-        }
-        await create(broker, '/catalogs', { title: 'Ready units under 2M' });
-      }
       await broker.goto(`${BROKER}/${lang}/projects/${projectId}/units`);
       await expect(broker.locator('tbody tr').first()).toBeVisible();
       await broker.locator('tbody tr').first().getByRole('button').first().click();
