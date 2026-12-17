@@ -3132,3 +3132,32 @@ button.reih-reveal:not([aria-disabled='true']):hover {
 .reih-toast .reih-toast-close:hover {
   background: var(--navy-2);
 }
+
+/* Catalog library (reference 09): the title with its client under it; the empty state's card. */
+.reih-catalog-cell {
+  display: grid;
+  gap: 2px;
+}
+
+.reih-catalog-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-block: 32px;
+  text-align: center;
+}
+
+.reih-catalog-empty h2,
+.reih-catalog-empty p {
+  margin: 0;
+}
+
+/* The "More actions" dialog of a library row: one button per line. */
+.reih-menu-list {
+  display: grid;
+  gap: 8px;
+}
+
+.reih-menu-list button {
+  justify-content: flex-start;
+}
