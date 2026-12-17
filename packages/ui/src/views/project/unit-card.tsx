@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { LoadState } from '../../components/shell';
 import { Ltr, richTags } from '../../components/text';
 import type { DisplayPrefs } from '../../view-models/explore-model';
@@ -11,6 +11,7 @@ import { SignedImage } from './signed-image';
 import { UnitArea, UnitPrice, UnitStatusBadge } from './unit-parts';
 import { isGone, useUnitCard } from '../../hooks/use-project-card';
 import { useSignedFiles } from '../../hooks/use-signed-files';
+import { AddToCatalogButton } from '../catalog/add-to-catalog';
 
 /**
  * FR-UNT-02, FR-UNT-04 (reference 07): one unit, in the Units tab of the panel and beside the full
@@ -37,7 +38,6 @@ export function UnitCard({
   const tProject = useTranslations('project');
   const tUnits = useTranslations('units');
   const locale = useLocale();
-  const soonId = useId();
   const article = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { unit, pending, error, reload, arrivedAt } = useUnitCard(projectId, unitId, prefs);
@@ -185,23 +185,24 @@ export function UnitCard({
                 </p>
               )}
               <div className="reih-unit-actions">
-                <button
-                  type="button"
-                  className="reih-primary"
-                  aria-disabled="true"
-                  aria-describedby={soonId}
-                >
-                  {tProject('addToCatalog')}
-                </button>
+                {/* FR-UNT-04: the unit appears under its project in the chosen catalog. */}
+                <AddToCatalogButton
+                  projectId={projectId}
+                  unitId={shown.id}
+                  label={{ kind: 'unit', number: shown.unitNumber }}
+                  detail={
+                    <>
+                      <bdi>{shown.project.name}</bdi> · <bdi>{shown.layout.name}</bdi> ·{' '}
+                      <UnitPrice price={shown.price} />
+                    </>
+                  }
+                />
                 {onContact && (
                   <button type="button" onClick={onContact}>
                     {t('contact')}
                   </button>
                 )}
               </div>
-              <p id={soonId} className="reih-hint">
-                {tProject('catalogsSoon')}
-              </p>
             </>
           )}
         </LoadState>

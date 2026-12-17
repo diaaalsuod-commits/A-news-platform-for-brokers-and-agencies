@@ -3038,3 +3038,97 @@ button.reih-reveal:not([aria-disabled='true']):hover {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------- catalogs (P7.3) */
+
+/* Add to catalog (reference 08): the broker's catalogs as cards with a radio, then "New catalog". */
+.reih-add-detail {
+  margin: 0;
+}
+
+.reih-catalog-choices {
+  display: grid;
+  gap: 8px;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reih-catalog-choices legend {
+  margin-block-end: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reih-catalog-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.reih-catalog-choice:has(input:checked) {
+  border-color: var(--teal);
+  background: var(--teal-row);
+}
+
+.reih-catalog-choice input {
+  margin-block-start: 3px;
+}
+
+.reih-catalog-choice > span {
+  display: grid;
+  gap: 2px;
+}
+
+/* The message after an add (reference 08): over the page near its bottom, never taking the focus.
+   The status region stays in the page while empty, so its next message is read out. */
+.reih-toast {
+  position: fixed;
+  z-index: 30;
+  inset-block-end: 24px;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  max-width: min(560px, calc(100vw - 32px));
+}
+
+[dir='rtl'] .reih-toast {
+  translate: 50% 0;
+}
+
+.reih-toast[data-open='true'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-block: 12px;
+  padding-inline: 16px 8px;
+  border-radius: var(--r-ctl);
+  background: var(--navy);
+  box-shadow: var(--shadow-float);
+  color: #ffffff;
+}
+
+.reih-toast a {
+  color: #9fe1d9;
+  font-weight: 600;
+}
+
+.reih-toast .reih-toast-close {
+  min-height: 32px;
+  padding-inline: 8px;
+  border-color: transparent;
+  background: transparent;
+  color: #ffffff;
+}
+
+.reih-toast .reih-toast-close:hover {
+  background: var(--navy-2);
+}

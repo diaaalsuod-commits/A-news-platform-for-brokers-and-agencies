@@ -1224,7 +1224,6 @@
     "stale": "Stale data · last verified <ltr>{date}</ltr> · <name>{source}</name>",
     "launch": "Launch expected <ltr>{date}</ltr>",
     "addToCatalog": "Add to catalog",
-    "catalogsSoon": "Catalogs are coming soon.",
     "gallery": {
       "label": "Project images",
       "previous": "Previous image",
@@ -1372,17 +1371,17 @@
       "failed": "Failed"
     },
     "add": {
-      "titleProject": "Add <name>{name}</name> to a catalog",
+      "titleProject": "Add <user>{name}</user> to a catalog",
       "titleUnit": "Add unit <ltr>{number}</ltr> to a catalog",
       "yours": "Your catalogs",
       "newCatalog": "New catalog",
       "noClient": "No client",
       "submit": "Add to catalog",
       "adding": "Adding…",
-      "added": "Added to <name>{title}</name> · {count, plural, one {<ltr>{count}</ltr> item} other {<ltr>{count}</ltr> items}}",
+      "added": "Added to <user>{title}</user> · {count, plural, one {<ltr>{count}</ltr> item} other {<ltr>{count}</ltr> items}}",
       "open": "Open catalog",
       "dismiss": "Close the message",
-      "already": "This is already in <name>{title}</name>."
+      "already": "This is already in <user>{title}</user>."
     },
     "library": {
       "search": "Search catalogs",
@@ -1411,10 +1410,10 @@
       "emptyBody": "Add a project or unit from the map to start your first catalog.",
       "goToMap": "Go to the map",
       "noMatch": "No catalog matches your search.",
-      "started": "Generation of <name>{title}</name> has started. It continues if you leave this page.",
-      "duplicated": "<name>{title}</name> was created.",
-      "deleted": "<name>{title}</name> was deleted.",
-      "renamed": "The catalog is now called <name>{title}</name>."
+      "started": "Generation of <user>{title}</user> has started. It continues if you leave this page.",
+      "duplicated": "<user>{title}</user> was created.",
+      "deleted": "<user>{title}</user> was deleted.",
+      "renamed": "The catalog is now called <user>{title}</user>."
     },
     "create": {
       "title": "New catalog",
@@ -1435,12 +1434,12 @@
     },
     "delete": {
       "title": "Delete catalog",
-      "body": "Delete <name>{title}</name>? It leaves your library, and nobody can open, edit or generate it again. Its PDF versions stay unchanged on the server, but they can no longer be downloaded. This cannot be undone.",
+      "body": "Delete <user>{title}</user>? It leaves your library, and nobody can open, edit or generate it again. Its PDF versions stay unchanged on the server, but they can no longer be downloaded. This cannot be undone.",
       "confirm": "Delete catalog"
     },
     "builder": {
       "back": "All catalogs",
-      "client": "Client: <name>{name}</name>",
+      "client": "Client: <user>{name}</user>",
       "noClient": "No client name",
       "rename": "Rename",
       "notFound": "This catalog does not exist, or it is not yours.",
@@ -1448,7 +1447,7 @@
       "items": "Projects and units",
       "empty": "This catalog is empty.",
       "addMore": "Add projects or units from the map",
-      "position": "<ltr>{position}</ltr> · <name>{name}</name>",
+      "position": "<ltr>{position}</ltr> · <user>{name}</user>",
       "handover": "Handover <ltr>{quarter}</ltr>",
       "dragHandle": "Drag to reorder",
       "moveUp": "Move {name} up",
@@ -1458,8 +1457,8 @@
       "remove": "Remove {name}",
       "removeUnit": "Remove unit {number}",
       "removeText": "Remove",
-      "moved": "<name>{name}</name> is now number <ltr>{position}</ltr> of <ltr>{count}</ltr>.",
-      "removed": "<name>{name}</name> was removed from the catalog.",
+      "moved": "<user>{name}</user> is now number <ltr>{position}</ltr> of <ltr>{count}</ltr>.",
+      "removed": "<user>{name}</user> was removed from the catalog.",
       "orphaned": "This project is no longer published. It is left out of new PDF versions.",
       "unit": "Unit <ltr>{number}</ltr>",
       "unitName": "unit {number}",

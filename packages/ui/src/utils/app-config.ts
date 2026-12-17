@@ -29,6 +29,8 @@ const NAV_ITEMS: Record<AppKind, readonly NavItem[]> = {
   broker: [
     // FR-MAP-01: the map explorer is the Broker's and the Agency Admin's home (P5.2).
     { href: '/map', label: 'map', roles: ['broker', 'agency_admin'] },
+    // FR-CAT-07: the broker's own catalogs (P7.3). No count beside it (owner's answer 4 of P7.3).
+    { href: '/catalogs', label: 'catalogs', roles: ['broker', 'agency_admin'] },
     // FR-AGY-01 to FR-AGY-04: the Agency Admin's own agency.
     { href: '/agency-settings', label: 'agencySettings', roles: ['agency_admin'] },
     { href: '/profile', label: 'profile', roles: ['broker', 'agency_admin'] },

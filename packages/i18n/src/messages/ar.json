@@ -1224,7 +1224,6 @@
     "stale": "بيانات قديمة · آخر تحقق في <ltr>{date}</ltr> · <name>{source}</name>",
     "launch": "الإطلاق المتوقّع في <ltr>{date}</ltr>",
     "addToCatalog": "أضف إلى الكتالوج",
-    "catalogsSoon": "الكتالوجات قادمة قريبًا.",
     "gallery": {
       "label": "صور المشروع",
       "previous": "الصورة السابقة",
@@ -1372,17 +1371,17 @@
       "failed": "فشل"
     },
     "add": {
-      "titleProject": "إضافة <name>{name}</name> إلى كتالوج",
+      "titleProject": "إضافة <user>{name}</user> إلى كتالوج",
       "titleUnit": "إضافة الوحدة <ltr>{number}</ltr> إلى كتالوج",
       "yours": "كتالوجاتك",
       "newCatalog": "كتالوج جديد",
       "noClient": "بلا عميل",
       "submit": "إضافة إلى الكتالوج",
       "adding": "جارٍ الإضافة…",
-      "added": "أُضيف إلى <name>{title}</name> · {count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {<ltr>{count}</ltr> عناصر} many {<ltr>{count}</ltr> عنصرًا} other {<ltr>{count}</ltr> عنصر}}",
+      "added": "أُضيف إلى <user>{title}</user> · {count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {<ltr>{count}</ltr> عناصر} many {<ltr>{count}</ltr> عنصرًا} other {<ltr>{count}</ltr> عنصر}}",
       "open": "فتح الكتالوج",
       "dismiss": "إغلاق الرسالة",
-      "already": "هذا موجود في <name>{title}</name> من قبل."
+      "already": "هذا موجود في <user>{title}</user> من قبل."
     },
     "library": {
       "search": "البحث في الكتالوجات",
@@ -1411,10 +1410,10 @@
       "emptyBody": "أضف مشروعًا أو وحدة من الخريطة لتبدأ كتالوجك الأول.",
       "goToMap": "الذهاب إلى الخريطة",
       "noMatch": "لا يوجد كتالوج يطابق بحثك.",
-      "started": "بدأ إنشاء <name>{title}</name>. يستمر الإنشاء حتى لو غادرت هذه الصفحة.",
-      "duplicated": "تم إنشاء <name>{title}</name>.",
-      "deleted": "تم حذف <name>{title}</name>.",
-      "renamed": "أصبح اسم الكتالوج <name>{title}</name>."
+      "started": "بدأ إنشاء <user>{title}</user>. يستمر الإنشاء حتى لو غادرت هذه الصفحة.",
+      "duplicated": "تم إنشاء <user>{title}</user>.",
+      "deleted": "تم حذف <user>{title}</user>.",
+      "renamed": "أصبح اسم الكتالوج <user>{title}</user>."
     },
     "create": {
       "title": "كتالوج جديد",
@@ -1435,12 +1434,12 @@
     },
     "delete": {
       "title": "حذف الكتالوج",
-      "body": "هل تريد حذف <name>{title}</name>؟ سيختفي من مكتبتك، ولن يتمكن أحد من فتحه أو تعديله أو إنشائه مرة أخرى. تبقى نسخ PDF الخاصة به كما هي على الخادم، لكن لا يمكن تنزيلها بعد الآن. لا يمكن التراجع عن ذلك.",
+      "body": "هل تريد حذف <user>{title}</user>؟ سيختفي من مكتبتك، ولن يتمكن أحد من فتحه أو تعديله أو إنشائه مرة أخرى. تبقى نسخ PDF الخاصة به كما هي على الخادم، لكن لا يمكن تنزيلها بعد الآن. لا يمكن التراجع عن ذلك.",
       "confirm": "حذف الكتالوج"
     },
     "builder": {
       "back": "كل الكتالوجات",
-      "client": "العميل: <name>{name}</name>",
+      "client": "العميل: <user>{name}</user>",
       "noClient": "بلا اسم عميل",
       "rename": "إعادة التسمية",
       "notFound": "هذا الكتالوج غير موجود، أو أنه ليس لك.",
@@ -1448,7 +1447,7 @@
       "items": "المشاريع والوحدات",
       "empty": "هذا الكتالوج فارغ.",
       "addMore": "إضافة مشاريع أو وحدات من الخريطة",
-      "position": "<ltr>{position}</ltr> · <name>{name}</name>",
+      "position": "<ltr>{position}</ltr> · <user>{name}</user>",
       "handover": "التسليم <ltr>{quarter}</ltr>",
       "dragHandle": "اسحب لتغيير الترتيب",
       "moveUp": "نقل {name} إلى الأعلى",
@@ -1458,8 +1457,8 @@
       "remove": "إزالة {name}",
       "removeUnit": "إزالة الوحدة {number}",
       "removeText": "إزالة",
-      "moved": "أصبح <name>{name}</name> في الترتيب <ltr>{position}</ltr> من <ltr>{count}</ltr>.",
-      "removed": "أُزيل <name>{name}</name> من الكتالوج.",
+      "moved": "أصبح <user>{name}</user> في الترتيب <ltr>{position}</ltr> من <ltr>{count}</ltr>.",
+      "removed": "أُزيل <user>{name}</user> من الكتالوج.",
       "orphaned": "لم يعد هذا المشروع منشورًا، لذلك لا يدخل في نسخ PDF الجديدة.",
       "unit": "الوحدة <ltr>{number}</ltr>",
       "unitName": "الوحدة {number}",

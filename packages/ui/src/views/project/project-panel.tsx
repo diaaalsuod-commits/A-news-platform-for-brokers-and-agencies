@@ -32,6 +32,7 @@ import {
 import { SellerSection } from './seller-section';
 import { SignedImage } from './signed-image';
 import { UnitsTab } from './units-tab';
+import { AddToCatalogButton } from '../catalog/add-to-catalog';
 import { useReveals } from '../../hooks/use-reveals';
 import { useIsPhone } from '../../hooks/use-is-phone';
 import { isGone, useProjectCard } from '../../hooks/use-project-card';
@@ -239,7 +240,6 @@ function CardView({
 }: CardViewProps) {
   const t = useTranslations('project');
   const locale = useLocale();
-  const soonId = useId();
   const body = useRef<HTMLDivElement>(null);
   const freshImage = useCallback(
     async (id: string) => (await reload())?.gallery.find((image) => image.id === id)?.url ?? null,
@@ -369,16 +369,17 @@ function CardView({
       </div>
       {card && (
         <footer className="reih-card-foot">
-          {/* aria-disabled, so the button keeps its place in the Tab order and its reason is read. */}
           <div className="reih-card-actions">
-            <button
-              type="button"
-              className="reih-primary"
-              aria-disabled="true"
-              aria-describedby={soonId}
-            >
-              {t('addToCatalog')}
-            </button>
+            {/* FR-PRJ-08: adds the project to the catalog the broker chooses. */}
+            <AddToCatalogButton
+              projectId={card.id}
+              label={{ kind: 'project', name: card.name }}
+              detail={
+                <>
+                  <bdi>{card.developer.name}</bdi> · <bdi>{card.community.name}</bdi>
+                </>
+              }
+            />
             <Link
               href={`/projects/${card.id}/units`}
               className="reih-button-link"
@@ -387,9 +388,6 @@ function CardView({
               {t('units.fullList')}
             </Link>
           </div>
-          <p id={soonId} className="reih-hint">
-            {t('catalogsSoon')}
-          </p>
         </footer>
       )}
     </>

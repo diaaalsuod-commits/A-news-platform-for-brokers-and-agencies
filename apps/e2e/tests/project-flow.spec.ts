@@ -338,9 +338,10 @@ test.describe.serial('project card, full flow', () => {
       await expect(unit.locator('.reih-unit-tags li')).toHaveCount(2);
       await expect(unit.getByRole('img')).toBeVisible();
       await expect(unit.getByRole('button', { name: shown(t.units.floorPlan) })).toBeVisible();
-      await expect(unit.getByRole('button', { name: t.addToCatalog })).toHaveAttribute(
+      // FR-UNT-04: the catalog button is live since P7.3 (catalog-builder.spec.ts adds with it).
+      await expect(unit.getByRole('button', { name: t.addToCatalog })).toBeEnabled();
+      await expect(unit.getByRole('button', { name: t.addToCatalog })).not.toHaveAttribute(
         'aria-disabled',
-        'true',
       );
       await panel().getByRole('button', { name: t.units.backToUnits }).click();
       await expect(rows.filter({ hasText: '0101' })).toBeFocused();
