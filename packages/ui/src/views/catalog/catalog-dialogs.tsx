@@ -234,16 +234,18 @@ export function DeleteCatalogDialog({
   onClose: () => void;
   onDeleted: (title: string) => void;
 }) {
-  const t = useTranslations('catalogs.delete');
+  const tDelete = useTranslations('catalogs.delete');
   const actions = useCatalogActions();
-  const body: ReactNode = catalog ? t.rich('body', { title: catalog.title, ...userTags }) : null;
+  const body: ReactNode = catalog
+    ? tDelete.rich('body', { title: catalog.title, ...userTags })
+    : null;
   return (
     <ConfirmDialog
       open={catalog !== null}
       onClose={onClose}
-      title={t('title')}
+      title={tDelete('title')}
       body={body}
-      confirmLabel={t('confirm')}
+      confirmLabel={tDelete('confirm')}
       danger
       onConfirm={async () => {
         if (!catalog) return;
