@@ -7,6 +7,7 @@ import {
   formatDecimal,
   formatInstantDay,
   formatMoney,
+  formatPercent,
 } from '../src/render/format.js';
 
 describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
@@ -50,5 +51,15 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
     expect(fill('Prepared for {name} <b>', { name: '<bdi>Sami</bdi>' })).toBe(
       'Prepared for <bdi>Sami</bdi> &lt;b&gt;',
     );
+  });
+
+  it('NFR-06 percentages print without trailing zeros, the same in Arabic and English', () => {
+    for (const language of ['en', 'ar'] as const) {
+      expect(formatPercent('60.00', language)).toBe('60%');
+      expect(formatPercent('12.50', language)).toBe('12.5%');
+      expect(formatPercent('33.33', language)).toBe('33.33%');
+      expect(formatPercent('100', language)).toBe('100%');
+      expect(formatPercent('5.0', language)).toBe('5%');
+    }
   });
 });

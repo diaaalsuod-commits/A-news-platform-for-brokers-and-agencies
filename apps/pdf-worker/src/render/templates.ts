@@ -7,6 +7,7 @@ import {
   formatDay,
   formatInstantDay,
   formatMoney,
+  formatPercent,
   ltr,
 } from './format.js';
 
@@ -291,12 +292,12 @@ function paymentPlan(snapshot: CatalogSnapshot, project: Project, t: Texts): str
     const label = escapeHtml(milestone.label);
     const timing = timingText(milestone, language, t);
     const when = plainText(timing) === plainText(label) ? '' : `<div class="muted">${timing}</div>`;
-    return `<tr><td>${label}${when}</td><td>${ltr(`${milestone.percentage}%`)}</td>${
+    return `<tr><td>${label}${when}</td><td>${ltr(formatPercent(milestone.percentage, language))}</td>${
       forUnit ? `<td>${amount ? formatMoney(amount, language, t.aed) : ''}</td>` : ''
     }</tr>`;
   });
   const totalRow = forUnit
-    ? `<tr class="total"><td>${escapeHtml(t.total)}</td><td>${ltr('100%')}</td><td>${formatMoney(forUnit.total, language, t.aed)}</td></tr>`
+    ? `<tr class="total"><td>${escapeHtml(t.total)}</td><td>${ltr(formatPercent('100', language))}</td><td>${formatMoney(forUnit.total, language, t.aed)}</td></tr>`
     : '';
   return `<h3>${escapeHtml(t.paymentPlan)} · ${escapeHtml(plan.name)}${
     forUnit ? ` · ${fill(t.forUnit, { unit: ltr(forUnit.unitNumber) })}` : ''

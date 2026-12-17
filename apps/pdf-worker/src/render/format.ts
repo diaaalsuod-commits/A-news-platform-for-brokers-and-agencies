@@ -41,6 +41,14 @@ export function formatDecimal(value: string, language: LangCode, fractionDigits 
   return `${negative ? '-' : ''}${grouped}${shown ? `${decimal}${shown}` : ''}`;
 }
 
+/**
+ * NFR-06: a percentage as people write it, without trailing zeros and the same in both languages
+ * (Latin digits, "." decimal): "60.00" -> "60%", "12.50" -> "12.5%", "33.33" -> "33.33%".
+ */
+export function formatPercent(value: string, language: LangCode): string {
+  return `${formatDecimal(value, language, 2)}%`;
+}
+
 /** An amount with its currency: "AED 2,180,000" in English, "2,180,000 درهم" in Arabic. */
 export function formatAmount(
   amount: string,

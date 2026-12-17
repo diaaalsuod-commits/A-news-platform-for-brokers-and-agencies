@@ -246,3 +246,24 @@ describe('agency name on the cover (P7.3h)', () => {
     expect(count(text, 'غولدن كي العقارية')).toBe(1);
   });
 });
+
+describe('percentages in the payment plan (P7.3h)', () => {
+  it('NFR-06 FR-CAT-04 a plan stored as "60.00" and "12.50" prints 60% and 12.5%, in Arabic and English', () => {
+    for (const base of [arabicSnapshot(), englishSnapshot()]) {
+      const project = base.projects[0]!;
+      const plan = project.paymentPlan!;
+      project.paymentPlan = {
+        ...plan,
+        milestones: [
+          { ...plan.milestones[0]!, percentage: '60.00' },
+          { ...plan.milestones[1]!, percentage: '12.50' },
+        ],
+      };
+      const table = catalogHtml(base, assets).split('<table class="plan">')[1] ?? '';
+      expect(table).toContain('<bdi dir="ltr">60%</bdi>');
+      expect(table).toContain('<bdi dir="ltr">12.5%</bdi>');
+      expect(table).toContain('<bdi dir="ltr">100%</bdi>');
+      expect(table).not.toMatch(/\d\.\d*0%/);
+    }
+  });
+});
