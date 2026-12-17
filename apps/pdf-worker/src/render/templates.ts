@@ -67,12 +67,18 @@ ${contactPage(snapshot, t, assets)}
 
 function coverPage(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): string {
   const { agency, catalog, broker, language } = snapshot;
+  // The agency's name once: the marketing name (beside the logo when there is one), and the
+  // legal name under it only when it is not the same words.
   const logo = agency.logoKey
     ? `<img class="logo" src="${escapeHtml(assets.file(agency.logoKey))}" alt="${escapeHtml(agency.marketingName)}" />`
-    : `<div class="logo-text">${escapeHtml(agency.marketingName)}</div>`;
+    : '';
+  const legalName =
+    plainText(escapeHtml(agency.name)) === plainText(escapeHtml(agency.marketingName))
+      ? ''
+      : `<div class="muted">${escapeHtml(agency.name)}</div>`;
   const cover = snapshot.projects[0]?.images[0];
   return `<section class="page cover">
-  <header class="brand">${logo}<div><div class="agency">${escapeHtml(agency.marketingName)}</div>${
+  <header class="brand">${logo}<div><div class="agency">${escapeHtml(agency.marketingName)}</div>${legalName}${
     agency.orn ? `<div class="muted">${escapeHtml(t.orn)} ${ltr(agency.orn)}</div>` : ''
   }</div></header>
   <div class="cover-body">
@@ -346,7 +352,7 @@ h3 { font-size: 11.5pt; margin: 5mm 0 2mm; color: var(--primary); }
 .muted { color: #4b5563; }
 .brand { display: flex; align-items: center; gap: 4mm; border-bottom: 2px solid var(--primary); padding-bottom: 3mm; }
 .logo { height: 16mm; max-width: 50mm; object-fit: contain; }
-.logo-text, .agency { font-weight: 700; font-size: 13pt; color: var(--secondary); }
+.agency { font-weight: 700; font-size: 13pt; color: var(--secondary); }
 .cover-body { margin-top: 18mm; }
 .client { font-size: 13pt; }
 .cover-image { width: 100%; height: 95mm; object-fit: cover; border-radius: 3mm; margin-top: 6mm; }

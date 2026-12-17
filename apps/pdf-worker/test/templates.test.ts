@@ -221,3 +221,28 @@ describe('payment plan table (P7.3h)', () => {
     expect(text).toContain(en.timing.on_date.replace('{date}', '30 June 2027'));
   });
 });
+
+describe('agency name on the cover (P7.3h)', () => {
+  const coverText = (html: string) =>
+    textOf(html.split('<section class="page cover">')[1]?.split('</section>')[0] ?? '');
+  const count = (text: string, part: string) => text.split(part).length - 1;
+
+  it('FR-AGY-01 FR-CAT-04 the same legal and marketing name is printed once, with or without a logo', () => {
+    const withLogo = englishSnapshot();
+    expect(withLogo.agency.name).toBe(withLogo.agency.marketingName);
+    expect(count(coverText(catalogHtml(withLogo, assets)), 'Golden Key Realty')).toBe(1);
+    const noLogo = { ...withLogo, agency: { ...withLogo.agency, logoKey: null } };
+    const html = catalogHtml(noLogo, assets);
+    expect(count(coverText(html), 'Golden Key Realty')).toBe(1);
+    expect(html).not.toContain('logo-text');
+  });
+
+  it('FR-AGY-01 FR-CAT-04 a different legal name is printed once under the marketing name', () => {
+    const snapshot = arabicSnapshot({
+      agency: { ...arabicSnapshot().agency, logoKey: null },
+    });
+    const text = coverText(catalogHtml(snapshot, assets));
+    expect(count(text, 'Golden Key Realty')).toBe(1);
+    expect(count(text, 'غولدن كي العقارية')).toBe(1);
+  });
+});
