@@ -220,7 +220,7 @@ test.describe.serial('catalog builder through the screens', () => {
     mainCatalog = broker.url().split('/').pop()!;
     await expect(broker.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(broker.locator('[data-counter="items"]')).toHaveText('مشروع واحد، وحدتان');
-    expect(await unitOrder(names.ar)).toEqual(['B-101', 'B-102']);
+    await expect.poll(() => unitOrder(names.ar)).toEqual(['B-101', 'B-102']);
 
     // An Arabic catalog: the setting follows the broker's language, and is shown as such.
     await expect(broker.getByLabel(t.settings.language, { exact: true })).toHaveValue('ar');
@@ -360,7 +360,8 @@ test.describe.serial('catalog builder through the screens', () => {
     await toast().getByRole('link', { name: t.add.open }).click();
     await expect(broker).toHaveURL(/\/en\/catalogs\/[0-9a-f-]{36}$/);
     const catalogId = broker.url().split('/').pop()!;
-    expect(await unitOrder(names.en)).toEqual(['B-101', 'B-103']);
+    // The catalog loads after the URL changes: wait for its units, as the order checks below do.
+    await expect.poll(() => unitOrder(names.en)).toEqual(['B-101', 'B-103']);
 
     // FR-CAT-02: drag B-103 above B-101.
     await unitRow('B-103')
