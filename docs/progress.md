@@ -2,7 +2,7 @@
 
 One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update its module counter and the total.
 
-**Total: 51 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
+**Total: 60 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
 
 ## ACC: Accounts and access
 
@@ -51,7 +51,7 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## PRJ: Project card
 
-**7 / 9 done** (9 Must, 0 Should)
+**9 / 9 done** (9 Must, 0 Should)
 
 - [x] FR-PRJ-01 (Must) Project card: gallery, header, description, close
 - [x] FR-PRJ-02 (Must) Information tab
@@ -60,17 +60,17 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 - [x] FR-PRJ-05 (Must) Payment Plans tab
 - [x] FR-PRJ-06 (Must) Documents & Videos tab
 - [x] FR-PRJ-07 (Must) Seller tab with numbers hidden
-- [ ] FR-PRJ-08 (Must) "Add to catalog" and "Full units list" actions — card done; catalog part in Phase 7
-- [ ] FR-PRJ-09 (Must) Expected launch date and "Preliminary" label — card done; catalog part in Phase 7
+- [x] FR-PRJ-08 (Must) "Add to catalog" and "Full units list" actions
+- [x] FR-PRJ-09 (Must) Expected launch date and "Preliminary" label
 
 ## UNT: Units
 
-**3 / 5 done** (4 Must, 1 Should)
+**4 / 5 done** (4 Must, 1 Should)
 
 - [x] FR-UNT-01 (Must) Units tab grouped by layout
 - [x] FR-UNT-02 (Must) Unit card
 - [x] FR-UNT-03 (Must) Full units list: sort, filter, floor order
-- [ ] FR-UNT-04 (Must) Unit card actions: "Add to catalog" and "Contact" — card done; catalog part in Phase 7
+- [x] FR-UNT-04 (Must) Unit card actions: "Add to catalog" and "Contact"
 - [ ] FR-UNT-05 (Should) Unit price history
 
 ## CNT: Sales contacts
@@ -83,15 +83,15 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## CAT: Catalogs and presentation
 
-**0 / 9 done** (7 Must, 2 Should)
+**6 / 9 done** (7 Must, 2 Should)
 
-- [ ] FR-CAT-01 (Must) Create catalog, add projects and units
-- [ ] FR-CAT-02 (Must) Edit catalog items: remove, reorder, payment plan, notes
-- [ ] FR-CAT-03 (Must) Catalog settings
+- [x] FR-CAT-01 (Must) Create catalog, add projects and units
+- [x] FR-CAT-02 (Must) Edit catalog items: remove, reorder, payment plan, notes
+- [x] FR-CAT-03 (Must) Catalog settings
 - [ ] FR-CAT-04 (Must) Generate branded A4 PDF
-- [ ] FR-CAT-05 (Must) Background generation with status and retry
-- [ ] FR-CAT-06 (Must) Frozen catalog versions
-- [ ] FR-CAT-07 (Must) Catalog library
+- [x] FR-CAT-05 (Must) Background generation with status and retry
+- [x] FR-CAT-06 (Must) Frozen catalog versions
+- [x] FR-CAT-07 (Must) Catalog library
 - [ ] FR-CAT-08 (Should) Presentation mode
 - [ ] FR-CAT-09 (Should) Catalog color themes
 
