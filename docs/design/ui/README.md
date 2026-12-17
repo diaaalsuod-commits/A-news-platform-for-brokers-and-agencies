@@ -89,6 +89,7 @@ Places where the built screen differs from these files on purpose.
 | Download in the catalog library | 09 | Active only when the newest version is ready; an older ready PDF is downloaded from the builder's versions | Approved (P7.3, owner's answer 1) |
 | Catalogs in the broker top bar | 08 to 10 | A plain "Catalogs" link, with no count, as Needs verification has none | Approved (P7.3, owner's answer 4) |
 | Dates in the catalog screens | 09, 10 | "2026-10-21 14:10" (UAE time) as on every other screen, not "21 Oct 2026, 14:10" | Open item for P8.3 (NFR-06) |
+| Units table of the PDF | 11 | A Status column (Available, Reserved, Sold, On request) beside Unit, Type, Size, Floor and view and Price: a client sees at once which units are still free | Approved (owner, after the P7.3 report) |
 | Price history of a unit, "Reveals today: 4 of 30" | 07 | Should items, not built | Phase 9 (FR-UNT-05, FR-CNT-02) |
 | Dates | 05–07 | ISO dates ("2026-10-17") as on every other screen, not "17 Oct 2026" | Open item for P8.3 (NFR-06) |
 | Masked phone number | 06 | Dots only, without "+971": no digit of a number is sent before a reveal, so the real country code is not known to the page (FR-CNT-01) | Built in P6.3d |
