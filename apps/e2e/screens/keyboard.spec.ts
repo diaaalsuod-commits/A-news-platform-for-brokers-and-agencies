@@ -449,6 +449,69 @@ test.describe.serial('keyboard review', () => {
     }
   });
 
+  test('broker: catalog library and builder (P7.3)', async () => {
+    // A catalog with a demo project and one of its units (NFR-14 names the catalog builder).
+    const origin = new URL(broker.url()).origin;
+    const answer = (await (
+      await broker.request.get(`${origin}/api/v1/map/projects?bbox=51,22.5,56.5,26.5`)
+    ).json()) as { features: { properties: { id: string; name: string } }[] };
+    let unit: { projectId: string; unitId: string } | null = null;
+    for (const { properties } of answer.features.filter(
+      (item) => !item.properties.name.startsWith('E2E'),
+    )) {
+      const units = (await (
+        await broker.request.get(`${origin}/api/v1/projects/${properties.id}/units?pageSize=1`)
+      ).json()) as { items?: { id: string }[] };
+      if (units.items?.[0]) {
+        unit = { projectId: properties.id, unitId: units.items[0].id };
+        break;
+      }
+    }
+    expect(unit, 'a published project with units').toBeTruthy();
+    const created = await apiCall(broker, 'post', '/catalogs', { title: 'Keyboard review' });
+    expect(created.status).toBe(201);
+    const catalogId = created.body.id as string;
+    expect((await apiCall(broker, 'post', `/catalogs/${catalogId}/items`, unit!)).status).toBe(201);
+    for (const lang of LANGS) {
+      const copy = messages[lang].catalogs;
+      await setLanguage(broker, lang);
+      await broker.goto(`${BROKER}/${lang}/catalogs`);
+      await settle(broker, lang);
+      await walk(broker, `catalog library ${lang}`);
+      await dialog(
+        broker,
+        broker.getByRole('button', { name: copy.new }),
+        `catalog library ${lang}, New catalog dialog`,
+      );
+      await dialog(
+        broker,
+        broker
+          .getByRole('button', {
+            name: copy.library.moreLabel.replace('{title}', 'Keyboard review'),
+          })
+          .first(),
+        `catalog library ${lang}, More actions dialog`,
+      );
+      await broker.goto(`${BROKER}/${lang}/catalogs/${catalogId}`);
+      await settle(broker, lang);
+      await walk(broker, `catalog builder ${lang}`);
+      await dialog(
+        broker,
+        broker.getByRole('button', { name: copy.builder.rename, exact: true }),
+        `catalog builder ${lang}, Rename dialog`,
+      );
+    }
+    await broker.request.delete(`${origin}/api/v1/catalogs/${catalogId}`, {
+      headers: {
+        'x-csrf-token': (
+          (await (await broker.request.get(`${origin}/api/v1/auth/csrf`)).json()) as {
+            token: string;
+          }
+        ).token,
+      },
+    });
+  });
+
   test('platform admin: staff', async () => {
     for (const lang of LANGS) {
       await setLanguage(admin, lang);

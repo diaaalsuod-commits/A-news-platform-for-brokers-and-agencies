@@ -313,6 +313,61 @@ test.describe.serial('design review screens', () => {
     }
   });
 
+  test('broker web app: catalogs (P7.3, references 08 to 10)', async () => {
+    // A demo project with units (D-02), from the map's own answer for the whole UAE.
+    const answer = await getJson<{ features: { properties: { id: string; name: string } }[] }>(
+      broker,
+      '/map/projects?bbox=51,22.5,56.5,26.5',
+    );
+    let found: { projectId: string; units: { id: string }[] } | null = null;
+    for (const { properties } of answer.features.filter(
+      (item) => !item.properties.name.startsWith('E2E'),
+    )) {
+      const units = await getJson<{ items: { id: string }[] }>(
+        broker,
+        `/projects/${properties.id}/units?pageSize=2`,
+      );
+      if (units.items.length >= 2) {
+        found = { projectId: properties.id, units: units.items };
+        break;
+      }
+    }
+    expect(found, 'a published project with two units').toBeTruthy();
+    const { projectId, units } = found!;
+    let catalogId = '';
+    for (const lang of LANGS) {
+      const copy = messages[lang];
+      await setLanguage(broker, lang);
+      if (!catalogId) {
+        await broker.goto(`${BROKER}/${lang}/catalogs`);
+        await shot(broker, 'catalog-library-empty', lang);
+        const created = await create(broker, '/catalogs', {
+          title: 'Marina and Creek options',
+          clientName: 'Khalid Mansour',
+        });
+        catalogId = created.id as string;
+        for (const unit of units) {
+          await create(broker, `/catalogs/${catalogId}/items`, { projectId, unitId: unit.id });
+        }
+        await create(broker, '/catalogs', { title: 'Ready units under 2M' });
+      }
+      await broker.goto(`${BROKER}/${lang}/projects/${projectId}/units`);
+      await expect(broker.locator('tbody tr').first()).toBeVisible();
+      await broker.locator('tbody tr').first().getByRole('button').first().click();
+      await broker
+        .getByRole('article')
+        .getByRole('button', { name: copy.project.addToCatalog })
+        .click();
+      await expect(broker.getByRole('dialog').getByRole('radio').first()).toBeVisible();
+      await shot(broker, 'catalog-add-dialog', lang, { settle: false });
+      await broker.keyboard.press('Escape');
+      await broker.goto(`${BROKER}/${lang}/catalogs`);
+      await shot(broker, 'catalog-library', lang);
+      await broker.goto(`${BROKER}/${lang}/catalogs/${catalogId}`);
+      await shot(broker, 'catalog-builder', lang);
+    }
+  });
+
   test('operations dashboard (Data Operator)', async () => {
     await useLocalMapStyle(operator);
     for (const lang of LANGS) {
