@@ -280,17 +280,31 @@ function paymentPlan(snapshot: CatalogSnapshot, project: Project, t: Texts): str
   const forUnit = plan.forUnit;
   const rows = plan.milestones.map((milestone, index) => {
     const amount = forUnit?.amounts[index];
-    return `<tr><td>${escapeHtml(milestone.label)}</td><td>${timingText(milestone, language, t)}</td><td>${ltr(`${milestone.percentage}%`)}</td>${
+    // The label says when, and the timing says it again when they are the same words ("On
+    // booking"): the timing is printed under the label only when it adds something (a date).
+    const label = escapeHtml(milestone.label);
+    const timing = timingText(milestone, language, t);
+    const when = plainText(timing) === plainText(label) ? '' : `<div class="muted">${timing}</div>`;
+    return `<tr><td>${label}${when}</td><td>${ltr(`${milestone.percentage}%`)}</td>${
       forUnit ? `<td>${amount ? formatMoney(amount, language, t.aed) : ''}</td>` : ''
     }</tr>`;
   });
   const totalRow = forUnit
-    ? `<tr class="total"><td colspan="2">${escapeHtml(t.total)}</td><td>${ltr('100%')}</td><td>${formatMoney(forUnit.total, language, t.aed)}</td></tr>`
+    ? `<tr class="total"><td>${escapeHtml(t.total)}</td><td>${ltr('100%')}</td><td>${formatMoney(forUnit.total, language, t.aed)}</td></tr>`
     : '';
   return `<h3>${escapeHtml(t.paymentPlan)} · ${escapeHtml(plan.name)}${
     forUnit ? ` · ${fill(t.forUnit, { unit: ltr(forUnit.unitNumber) })}` : ''
   }</h3>
   <table class="plan"><tbody>${rows.join('')}${totalRow}</tbody></table>`;
+}
+
+/** The words of an HTML fragment made here (escaped text and <bdi> isolates), to compare two. */
+function plainText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLocaleLowerCase();
 }
 
 function listSeparator(language: LangCode): string {

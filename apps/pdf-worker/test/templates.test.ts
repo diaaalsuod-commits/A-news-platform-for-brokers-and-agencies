@@ -183,3 +183,41 @@ describe('catalog page (FR-CAT-04)', () => {
     expect(html).not.toContain('</script><b>');
   });
 });
+
+describe('payment plan table (P7.3h)', () => {
+  /** The plan table of the first project, and its rows. */
+  const planOf = (html: string) => {
+    const table = html.split('<table class="plan">')[1]?.split('</table>')[0] ?? '';
+    return { table, rows: table.split('<tr').slice(1) };
+  };
+
+  it('FR-CAT-04 a milestone whose label already says when is printed once, not again as its timing', () => {
+    const { table, rows } = planOf(catalogHtml(arabicSnapshot(), assets));
+    // "عند الحجز" is both the label and the on_booking timing: one cell, once.
+    expect(textOf(table).split(ar.timing.on_booking).length - 1).toBe(1);
+    expect(textOf(table).split(ar.timing.on_handover).length - 1).toBe(1);
+    // Label, percentage and amount: three cells a row, the total row too.
+    for (const row of rows) expect(row.match(/<td/g)).toHaveLength(3);
+  });
+
+  it('FR-CAT-04 a timing that adds something (a date) stays, under its label', () => {
+    const snapshot = englishSnapshot();
+    const project = snapshot.projects[0]!;
+    project.paymentPlan = {
+      ...project.paymentPlan!,
+      milestones: [
+        { ...project.paymentPlan!.milestones[0]!, label: 'On booking' },
+        {
+          ...project.paymentPlan!.milestones[1]!,
+          label: 'Second payment',
+          timing: 'on_date',
+          dueDate: '2027-06-30',
+        },
+      ],
+    };
+    const text = textOf(planOf(catalogHtml(snapshot, assets)).table);
+    expect(text.split('On booking').length - 1).toBe(1);
+    expect(text).toContain('Second payment');
+    expect(text).toContain(en.timing.on_date.replace('{date}', '30 June 2027'));
+  });
+});
