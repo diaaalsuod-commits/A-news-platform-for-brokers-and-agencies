@@ -3161,3 +3161,175 @@ button.reih-reveal:not([aria-disabled='true']):hover {
 .reih-menu-list button {
   justify-content: flex-start;
 }
+
+/* Catalog builder (reference 10): one panel per project, its units on tinted rows, then the plan
+   and the note; the settings and the versions in the narrow column. */
+.reih-catalog-builder .reih-back {
+  margin-block-end: 4px;
+}
+
+.reih-catalog-item {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.reih-catalog-item[data-orphaned='true'] {
+  border-color: var(--note-line);
+}
+
+.reih-catalog-item[data-orphaned='true'] > .reih-alert {
+  margin: 0 18px 14px;
+}
+
+.reih-catalog-item[data-dragging='true'],
+.reih-catalog-unit[data-dragging='true'] {
+  opacity: 0.5;
+}
+
+.reih-catalog-item-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-block-end: 1px solid var(--line);
+}
+
+.reih-catalog-item[data-orphaned='true'] .reih-catalog-item-head {
+  border-block-end: 0;
+}
+
+.reih-catalog-item-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.reih-catalog-item-title h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.reih-catalog-item-title p {
+  margin: 4px 0 0;
+}
+
+.reih-catalog-item-body {
+  display: grid;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.reih-move {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.reih-drag-handle {
+  padding-inline: 4px;
+  color: var(--mute);
+  cursor: grab;
+  user-select: none;
+}
+
+button.reih-icon-button {
+  min-width: 34px;
+  min-height: 34px;
+  padding-inline: 8px;
+  font-size: 13px;
+}
+
+.reih-catalog-units {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reih-catalog-unit {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-ctl);
+  background: var(--subtle);
+}
+
+.reih-catalog-unit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.reih-catalog-unit-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.reih-catalog-unit-price {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A note: an internal one in the note colours, never printed (FR-CAT-02). */
+.reih-note {
+  display: grid;
+  gap: 8px;
+}
+
+.reih-note textarea {
+  width: 100%;
+}
+
+.reih-note[data-internal='true'] label {
+  color: var(--amber-ink);
+}
+
+.reih-note[data-internal='true'] textarea {
+  border-color: var(--note-line);
+  background: var(--note-tint);
+}
+
+.reih-note-for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reih-note-for button {
+  min-height: 34px;
+  margin-inline-start: auto;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+.reih-catalog-add-more {
+  display: block;
+  padding: 22px;
+  border: 1px dashed var(--field);
+  border-radius: var(--r-panel);
+  color: var(--teal);
+  font-weight: 600;
+  text-align: center;
+}
+
+.reih-catalog-shown {
+  display: grid;
+  gap: 6px;
+}
+
+.reih-catalog-shown legend {
+  margin-block-end: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reih-form-grid[data-columns='3'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}

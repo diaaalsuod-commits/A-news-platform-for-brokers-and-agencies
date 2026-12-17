@@ -10,6 +10,7 @@ export { ReferenceDataScreen } from './admin/reference-data';
 export { StaffScreen } from './admin/staff';
 export { AgencySettingsScreen } from './agency/agency-settings';
 export { AreasScreen } from './content/areas';
+export { CatalogBuilderScreen } from './catalog/catalog-builder';
 export { CatalogLibraryScreen } from './catalog/catalog-library';
 export { MapExplorerScreen } from './explore/map-explorer';
 export { ProjectUnitsScreen } from './project/units-screen';
