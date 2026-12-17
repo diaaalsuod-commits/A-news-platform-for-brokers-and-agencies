@@ -30,6 +30,7 @@ import {
   ProjectItem,
 } from './catalog-items';
 import { CatalogSettingsPanel } from './catalog-settings';
+import { GenerateButton, useGeneration, VersionsPanel } from './catalog-versions';
 import { CATALOG_ROLES, userTags } from './parts';
 
 /**
@@ -62,8 +63,20 @@ export function CatalogBuilder({ catalogId }: { catalogId: string }) {
       error={catalog.data ? null : catalog.error}
       onRetry={() => void catalog.refetch()}
     >
-      {catalog.data && <BuilderView catalog={catalog.data} />}
+      {catalog.data && <LoadedBuilder catalog={catalog.data} />}
     </LoadState>
+  );
+}
+
+/** The builder with Generate and the versions panel, which share one generation state. */
+function LoadedBuilder({ catalog }: { catalog: CatalogDetail }) {
+  const generation = useGeneration(catalog);
+  return (
+    <BuilderView
+      catalog={catalog}
+      generate={<GenerateButton generation={generation} />}
+      versions={<VersionsPanel generation={generation} />}
+    />
   );
 }
 

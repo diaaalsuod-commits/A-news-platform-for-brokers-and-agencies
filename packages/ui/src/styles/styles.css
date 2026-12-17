@@ -3333,3 +3333,68 @@ button.reih-icon-button {
 .reih-form-grid[data-columns='3'] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
 }
+
+/* PDF versions (reference 10): newest first, the running one with its progress bar. */
+.reih-version-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reih-version {
+  display: grid;
+  gap: 6px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--line);
+}
+
+.reih-version:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.reih-version-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.reih-version-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+}
+
+.reih-version-head button {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+.reih-version-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.reih-progress {
+  overflow: hidden;
+  block-size: 8px;
+  border-radius: var(--r-pill);
+  background: var(--chip);
+}
+
+.reih-progress > span {
+  display: block;
+  block-size: 100%;
+  background: var(--teal);
+  transition: inline-size 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reih-progress > span {
+    transition: none;
+  }
+}
