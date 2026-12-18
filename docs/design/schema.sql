@@ -249,12 +249,12 @@ CREATE TABLE currencies (
 CREATE TABLE exchange_rates (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   currency_id uuid NOT NULL,
-  aed_per_unit numeric(18,8) NOT NULL,
+  syp_per_unit numeric(18,8) NOT NULL,
   effective_at timestamptz NOT NULL,
   entered_by uuid NOT NULL,
   PRIMARY KEY (id),
   created_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (aed_per_unit > 0)
+  CHECK (syp_per_unit > 0)
 );
 
 CREATE TABLE catalog_themes ( -- Should
@@ -329,7 +329,7 @@ CREATE TABLE projects (
   actual_handover_date date,
   ownership_type ownership_type NOT NULL,
   lease_term_years smallint,
-  service_charge_aed_sqm numeric(10,2),
+  service_charge_syp_sqm numeric(10,2),
   status publish_status NOT NULL DEFAULT 'draft',
   published_at timestamptz,
   last_verified_at timestamptz,
@@ -412,15 +412,15 @@ CREATE TABLE units (
   floor_label varchar(10),
   floor_sort_key smallint,
   view varchar(100),
-  price_aed numeric(14,2),
+  price_syp numeric(14,2),
   status unit_status NOT NULL DEFAULT 'available',
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (id),
   UNIQUE (project_id, unit_number),
-  CHECK (price_aed IS NULL OR price_aed > 0),
+  CHECK (price_syp IS NULL OR price_syp > 0),
   CHECK (internal_area_sqm > 0),
-  CHECK (status = 'on_request' OR price_aed IS NOT NULL)
+  CHECK (status = 'on_request' OR price_syp IS NOT NULL)
 );
 
 CREATE TABLE unit_history ( -- append-only (BR-16)
@@ -480,7 +480,7 @@ CREATE TABLE catalog_versions (
   snapshot jsonb NOT NULL,
   pdf_path text,
   exchange_rate_id uuid,
-  aed_per_unit_used numeric(18,8),
+  syp_per_unit_used numeric(18,8),
   error_message text,
   requested_by uuid NOT NULL,
   generated_at timestamptz,
@@ -615,7 +615,7 @@ CREATE INDEX projects_name_trgm ON projects USING gin ((name_en || ' ' || name_a
 CREATE INDEX developers_name_trgm ON developers USING gin ((name_en || ' ' || name_ar) gin_trgm_ops);
 CREATE INDEX areas_name_trgm ON areas USING gin ((name_en || ' ' || name_ar) gin_trgm_ops);
 CREATE INDEX areas_boundary_gix ON areas USING gist (boundary);
-CREATE INDEX units_filter_idx ON units (project_id, status, price_aed, layout_id, property_type_id);
+CREATE INDEX units_filter_idx ON units (project_id, status, price_syp, layout_id, property_type_id);
 CREATE INDEX unit_history_unit_idx ON unit_history (unit_id, changed_at DESC);
 CREATE INDEX contact_reveals_user_day_idx ON contact_reveals (user_id, revealed_at);
 CREATE INDEX exchange_rates_latest_idx ON exchange_rates (currency_id, effective_at DESC);
@@ -647,9 +647,9 @@ CREATE TRIGGER unit_history_append_only BEFORE UPDATE OR DELETE ON unit_history
 -- FR-DAT-09: every change of price or status adds exactly one history row
 CREATE OR REPLACE FUNCTION log_unit_change() RETURNS trigger AS $$
 BEGIN
-  IF NEW.price_aed IS DISTINCT FROM OLD.price_aed THEN
+  IF NEW.price_syp IS DISTINCT FROM OLD.price_syp THEN
     INSERT INTO unit_history (unit_id, field, old_value, new_value, changed_by)
-    VALUES (NEW.id, 'price', OLD.price_aed::text, NEW.price_aed::text, current_setting('reih.user_id')::uuid);
+    VALUES (NEW.id, 'price', OLD.price_syp::text, NEW.price_syp::text, current_setting('reih.user_id')::uuid);
   END IF;
   IF NEW.status IS DISTINCT FROM OLD.status THEN
     INSERT INTO unit_history (unit_id, field, old_value, new_value, changed_by)

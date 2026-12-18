@@ -75,14 +75,14 @@ describe('Unit writes while the project is archived (FR-DAT-08, FR-DAT-04)', () 
   }
   async function state() {
     const project = await h.db.query('SELECT status FROM projects WHERE id = $1', [projectId]);
-    const unit = await h.db.query('SELECT price_aed FROM units WHERE id = $1', [unitId]);
+    const unit = await h.db.query('SELECT price_syp FROM units WHERE id = $1', [unitId]);
     const history = await h.db.query(
       'SELECT count(*)::int AS n FROM unit_history WHERE unit_id = $1',
       [unitId],
     );
     return {
       project: project.rows[0].status as string,
-      price: unit.rows[0].price_aed as string,
+      price: unit.rows[0].price_syp as string,
       history: history.rows[0].n as number,
     };
   }
@@ -107,7 +107,7 @@ describe('Unit writes while the project is archived (FR-DAT-08, FR-DAT-04)', () 
     await writing.query("SELECT set_config('reih.user_id', $1, true)", [operator.id]);
     await writing.query('SELECT id FROM projects WHERE id = $1 FOR SHARE', [projectId]);
     await writing.query('SELECT id FROM units WHERE id = $1 FOR UPDATE', [unitId]);
-    await writing.query('UPDATE units SET price_aed = 1200000 WHERE id = $1', [unitId]);
+    await writing.query('UPDATE units SET price_syp = 1200000 WHERE id = $1', [unitId]);
 
     const archived = archive();
     expect(await answerWithin(archived, 1000)).toBe('pending');

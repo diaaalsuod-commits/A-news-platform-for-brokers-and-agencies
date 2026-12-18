@@ -133,7 +133,7 @@ export const catalogVersions = pgTable(
     snapshot: jsonb('snapshot').notNull(),
     pdfPath: text('pdf_path'),
     exchangeRateId: uuid('exchange_rate_id'),
-    aedPerUnitUsed: numeric('aed_per_unit_used', { precision: 18, scale: 8 }),
+    sypPerUnitUsed: numeric('syp_per_unit_used', { precision: 18, scale: 8 }),
     errorMessage: text('error_message'),
     requestedBy: uuid('requested_by').notNull(),
     generatedAt: timestamptz('generated_at'),

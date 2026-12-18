@@ -247,9 +247,9 @@ function unitConditions(unit: PublishedProjectFilter['unit']): SQL[] {
   ];
   if (!unit) return conditions;
   if (unit.priceMinAed !== null)
-    conditions.push(sql`${units.priceAed} >= ${unit.priceMinAed}::numeric`);
+    conditions.push(sql`${units.priceSyp} >= ${unit.priceMinAed}::numeric`);
   if (unit.priceMaxAed !== null)
-    conditions.push(sql`${units.priceAed} <= ${unit.priceMaxAed}::numeric`);
+    conditions.push(sql`${units.priceSyp} <= ${unit.priceMaxAed}::numeric`);
   if (unit.propertyTypeIds.length) {
     conditions.push(inArray(units.propertyTypeId, [...unit.propertyTypeIds]));
   }
@@ -268,7 +268,7 @@ function unitConditions(unit: PublishedProjectFilter['unit']): SQL[] {
  * 2026-11-14): not in an answer, and not as its place in the price sort.
  */
 const shownPrice = sql<string | null>`CASE WHEN ${units.status} = 'on_request' THEN NULL
-  ELSE ${units.priceAed} END`;
+  ELSE ${units.priceSyp} END`;
 
 const unitColumns = {
   id: units.id,
@@ -381,7 +381,7 @@ export class ProjectReadRepository {
         actualHandoverDate: projects.actualHandoverDate,
         ownershipType: projects.ownershipType,
         leaseTermYears: projects.leaseTermYears,
-        serviceChargeAedSqm: projects.serviceChargeAedSqm,
+        serviceChargeAedSqm: projects.serviceChargeSypSqm,
         publishedAt: projects.publishedAt,
         lastVerifiedAt: projects.lastVerifiedAt,
         lastVerificationSource: projects.lastVerificationSource,
@@ -463,17 +463,17 @@ export class ProjectReadRepository {
   ): Promise<PublishedUnitSummary> {
     const available = sql`FILTER (WHERE ${units.status} = 'available')`;
     const perSqmEnd = (direction: SQL) => sql<PriceAndArea | null>`(array_agg(
-      json_build_object('priceAed', ${units.priceAed}::text,
+      json_build_object('priceAed', ${units.priceSyp}::text,
         'internalAreaSqm', ${units.internalAreaSqm}::text)
-      ORDER BY ${units.priceAed} / ${units.internalAreaSqm} ${direction}, ${units.id})
+      ORDER BY ${units.priceSyp} / ${units.internalAreaSqm} ${direction}, ${units.id})
       ${available})[1]`;
     const rows = await reader
       .select({
         layoutId: sql<string | null>`${units.layoutId}`,
         total: count(),
         available: sql<number>`count(*) ${available}`.mapWith(Number),
-        minPrice: sql<string | null>`min(${units.priceAed}) ${available}`,
-        maxPrice: sql<string | null>`max(${units.priceAed}) ${available}`,
+        minPrice: sql<string | null>`min(${units.priceSyp}) ${available}`,
+        maxPrice: sql<string | null>`max(${units.priceSyp}) ${available}`,
         minPerSqm: perSqmEnd(sql`ASC`),
         maxPerSqm: perSqmEnd(sql`DESC`),
         propertyTypeIds: sql<string[] | null>`array_agg(DISTINCT ${units.propertyTypeId}::text)`,
@@ -592,7 +592,7 @@ export class ProjectReadRepository {
         stage: projects.stage,
         lng: lng(projects.location),
         lat: lat(projects.location),
-        minPriceAed: sql<string | null>`(SELECT min(${units.priceAed}) FROM ${units}
+        minPriceAed: sql<string | null>`(SELECT min(${units.priceSyp}) FROM ${units}
           WHERE ${and(...unitConditions(filter.unit))})`,
       })
       .from(projects)

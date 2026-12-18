@@ -65,7 +65,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
          ('EUR', '€', 'يورو', 'Euro', false)`,
     );
     await h.db.query(
-      `INSERT INTO exchange_rates (currency_id, aed_per_unit, effective_at, entered_by)
+      `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
        SELECT id, 3.6725, $2, $1 FROM currencies WHERE code IN ('USD', 'EUR')`,
       [operatorId, daysAgo(10)],
     );
@@ -676,7 +676,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       ] as const) {
         await h.db.query(
           `INSERT INTO units (project_id, unit_number, property_type_id, layout_id,
-             internal_area_sqm, price_aed)
+             internal_area_sqm, price_syp)
            SELECT $1, 'N' || i, $2, $3, 50 + i, 1000000 + i FROM generate_series(1, $4::int) AS i`,
           [id, apartment, oneBed, n],
         );

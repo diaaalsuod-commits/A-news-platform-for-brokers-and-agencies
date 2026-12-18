@@ -212,7 +212,7 @@ export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Pro
         .values({
           id: seedId('demo-exchange-rate', code),
           currencyId,
-          aedPerUnit,
+          sypPerUnit: aedPerUnit,
           // From 00:00 UAE time, like an entered rate: one entered later the same day replaces it.
           effectiveAt: effectiveAtOf(marketDate(new Date())),
           enteredBy: operatorId,

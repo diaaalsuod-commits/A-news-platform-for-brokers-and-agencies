@@ -349,7 +349,11 @@ export class CatalogRepository {
       requestedBy: string;
     },
   ): Promise<VersionSummaryRow> {
-    const [row] = await tx.insert(catalogVersions).values(values).returning(versionSummaryColumns);
+    const { aedPerUnitUsed, ...rest } = values;
+    const [row] = await tx
+      .insert(catalogVersions)
+      .values({ ...rest, sypPerUnitUsed: aedPerUnitUsed })
+      .returning(versionSummaryColumns);
     return row as VersionSummaryRow;
   }
 

@@ -52,7 +52,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
          ('EUR', '€', 'يورو', 'Euro', false)`,
     );
     await h.db.query(
-      `INSERT INTO exchange_rates (currency_id, aed_per_unit, effective_at, entered_by)
+      `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
        SELECT id, 3.6725, now() - interval '2 days', $1 FROM currencies WHERE code = 'USD'`,
       [operator.id],
     );
@@ -98,7 +98,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
         attempts: number;
         snapshot: CatalogSnapshot;
         exchange_rate_id: string | null;
-        aed_per_unit_used: string | null;
+        syp_per_unit_used: string | null;
         error_message: string | null;
         requested_by: string;
       }>('SELECT * FROM catalog_versions WHERE catalog_id = $1 AND version_no = $2', [
@@ -624,7 +624,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       });
       expect(priced.status, JSON.stringify(priced.body)).toBe(200);
       await h.db.query(
-        `INSERT INTO exchange_rates (currency_id, aed_per_unit, effective_at, entered_by)
+        `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
          SELECT id, 3.70, now() - interval '1 minute', $1 FROM currencies WHERE code = 'USD'`,
         [operator.id],
       );
@@ -639,9 +639,9 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
 
       const after = await versionRow(catalog.id);
       expect(after?.snapshot).toEqual(before?.snapshot);
-      expect([after?.exchange_rate_id, after?.aed_per_unit_used]).toEqual([
+      expect([after?.exchange_rate_id, after?.syp_per_unit_used]).toEqual([
         before?.exchange_rate_id,
-        before?.aed_per_unit_used,
+        before?.syp_per_unit_used,
       ]);
       // A new version takes the new price, rate and branding.
       await h.db.query("UPDATE catalog_versions SET status = 'ready' WHERE id = $1", [before?.id]);
@@ -658,21 +658,21 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       await generate(session, catalog.id);
       expect(await versionRow(catalog.id)).toMatchObject({
         exchange_rate_id: null,
-        aed_per_unit_used: null,
+        syp_per_unit_used: null,
       });
 
       const usd = await filled(session);
       await h.send('patch', `/catalogs/${usd.catalog.id}`, { session, body: { currency: 'USD' } });
       const version = catalogVersionSchema.parse((await generate(session, usd.catalog.id)).body);
       const latest = (
-        await h.db.query<{ id: string; aed_per_unit: string }>(
-          `SELECT r.id, r.aed_per_unit FROM exchange_rates r JOIN currencies c ON c.id = r.currency_id
+        await h.db.query<{ id: string; syp_per_unit: string }>(
+          `SELECT r.id, r.syp_per_unit FROM exchange_rates r JOIN currencies c ON c.id = r.currency_id
            WHERE c.code = 'USD' ORDER BY r.effective_at DESC LIMIT 1`,
         )
       ).rows[0];
       const row = await versionRow(usd.catalog.id);
       expect(row?.exchange_rate_id).toBe(latest?.id);
-      expect(Number(row?.aed_per_unit_used)).toBe(Number(latest?.aed_per_unit));
+      expect(Number(row?.syp_per_unit_used)).toBe(Number(latest?.syp_per_unit));
       expect(version.rate).toEqual(row?.snapshot.rate);
       expect(version.rate?.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });

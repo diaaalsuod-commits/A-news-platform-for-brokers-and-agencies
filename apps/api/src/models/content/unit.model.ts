@@ -36,16 +36,16 @@ export const units = pgTable(
     floorLabel: varchar('floor_label', { length: 10 }),
     floorSortKey: smallint('floor_sort_key'),
     view: varchar('view', { length: 100 }),
-    priceAed: numeric('price_aed', { precision: 14, scale: 2 }),
+    priceSyp: numeric('price_syp', { precision: 14, scale: 2 }),
     status: unitStatusEnum('status').notNull().default('available'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     unique('units_project_id_unit_number_key').on(t.projectId, t.unitNumber),
-    check('units_price_aed_check', sql`price_aed IS NULL OR price_aed > 0`),
+    check('units_price_syp_check', sql`price_syp IS NULL OR price_syp > 0`),
     check('units_internal_area_sqm_check', sql`internal_area_sqm > 0`),
-    check('units_check', sql`status = 'on_request' OR price_aed IS NOT NULL`),
+    check('units_check', sql`status = 'on_request' OR price_syp IS NOT NULL`),
     foreignKey({
       name: 'units_project_id_fk',
       columns: [t.projectId],
@@ -71,6 +71,6 @@ export const units = pgTable(
       columns: [t.furnishingTypeId],
       foreignColumns: [furnishingTypesTarget.id],
     }),
-    index('units_filter_idx').on(t.projectId, t.status, t.priceAed, t.layoutId, t.propertyTypeId),
+    index('units_filter_idx').on(t.projectId, t.status, t.priceSyp, t.layoutId, t.propertyTypeId),
   ],
 );

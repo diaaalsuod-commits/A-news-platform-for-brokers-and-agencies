@@ -845,7 +845,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
         const bigProject = await newProject();
         await h.db.query(
           `INSERT INTO units (project_id, unit_number, property_type_id, layout_id,
-             internal_area_sqm, floor_label, floor_sort_key, price_aed)
+             internal_area_sqm, floor_label, floor_sort_key, price_syp)
            SELECT $1, 'N' || g, $2, $3, 80, (g % 40 + 1)::text, g % 40 + 2, 1000000 + g
            FROM generate_series(1, 500) g`,
           [bigProject, ref.propertyType, ref.layout],

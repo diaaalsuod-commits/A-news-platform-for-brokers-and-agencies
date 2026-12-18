@@ -97,7 +97,7 @@ describe('database schema', () => {
 
   const createUnit = (unitNumber: string) =>
     insert(
-      `INSERT INTO units (project_id, unit_number, property_type_id, layout_id, internal_area_sqm, price_aed)
+      `INSERT INTO units (project_id, unit_number, property_type_id, layout_id, internal_area_sqm, price_syp)
        VALUES ($1, $2, $3, $4, 80, 1000000)`,
       [fixture.projectId, unitNumber, fixture.propertyTypeId, fixture.layoutId],
     );
@@ -219,7 +219,7 @@ describe('database schema', () => {
   it('BR-16 rejects updating or deleting unit history', async () => {
     const unitId = await createUnit('BR-16');
     await database.withUser(fixture.userId, (tx) =>
-      tx.execute(sql`UPDATE units SET price_aed = 1100000 WHERE id = ${unitId}`),
+      tx.execute(sql`UPDATE units SET price_syp = 1100000 WHERE id = ${unitId}`),
     );
     expect(await historyOf(unitId)).toHaveLength(1);
 
@@ -235,7 +235,7 @@ describe('database schema', () => {
   it('FR-DAT-09 one price change adds exactly one history row', async () => {
     const unitId = await createUnit('FR-DAT-09-price');
     await database.withUser(fixture.userId, (tx) =>
-      tx.execute(sql`UPDATE units SET price_aed = 1250000 WHERE id = ${unitId}`),
+      tx.execute(sql`UPDATE units SET price_syp = 1250000 WHERE id = ${unitId}`),
     );
     expect(await historyOf(unitId)).toEqual([
       {
@@ -268,7 +268,7 @@ describe('database schema', () => {
   it('FR-DAT-09 a price change without an acting user fails', async () => {
     const unitId = await createUnit('FR-DAT-09-anonymous');
     await expect(
-      migrated.query('UPDATE units SET price_aed = 1 WHERE id = $1', [unitId]),
+      migrated.query('UPDATE units SET price_syp = 1 WHERE id = $1', [unitId]),
     ).rejects.toThrow();
     expect(await historyOf(unitId)).toEqual([]);
   });
@@ -281,7 +281,7 @@ describe('database schema', () => {
         [`${name}@example.test`],
       );
       const rateId = await insert(
-        `INSERT INTO exchange_rates (currency_id, aed_per_unit, effective_at, entered_by)
+        `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
          VALUES ((SELECT id FROM currencies WHERE code = 'AED'), 1, now(), $1)`,
         [fixture.userId],
       );
@@ -331,13 +331,13 @@ describe('database schema', () => {
     const unitId = await createUnit('with-user-rollback');
     await expect(
       database.withUser(fixture.userId, async (tx) => {
-        await tx.execute(sql`UPDATE units SET price_aed = 2 WHERE id = ${unitId}`);
+        await tx.execute(sql`UPDATE units SET price_syp = 2 WHERE id = ${unitId}`);
         throw new Error('stop');
       }),
     ).rejects.toThrow('stop');
 
-    const { rows } = await migrated.query('SELECT price_aed FROM units WHERE id = $1', [unitId]);
-    expect(rows).toEqual([{ price_aed: '1000000.00' }]);
+    const { rows } = await migrated.query('SELECT price_syp FROM units WHERE id = $1', [unitId]);
+    expect(rows).toEqual([{ price_syp: '1000000.00' }]);
     expect(await historyOf(unitId)).toEqual([]);
   });
 

@@ -13,7 +13,7 @@ describe('exchange rates', () => {
     expect(isFutureMarketDate('2026-11-09', now)).toBe(false);
   });
 
-  it('FR-ADM-05 aed_per_unit must be greater than 0', () => {
+  it('FR-ADM-05 syp_per_unit must be greater than 0', () => {
     expect(normaliseRate('0')).toBeNull();
     expect(normaliseRate('0.00000000')).toBeNull();
     expect(normaliseRate('-1')).toBeNull();

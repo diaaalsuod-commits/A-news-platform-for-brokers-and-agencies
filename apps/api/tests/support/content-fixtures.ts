@@ -65,7 +65,7 @@ export function contentFixtures(h: App) {
       `INSERT INTO projects (id, developer_id, community_id, name_ar, name_en, location, stage,
          ownership_type, status, created_by, updated_by, handover_quarter, handover_year,
          actual_handover_date, expected_launch_date, last_verified_at, last_verification_source,
-         description_ar, description_en, service_charge_aed_sqm)
+         description_ar, description_en, service_charge_syp_sqm)
        VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($8, $9), 4326)::geography, $10,
          'freehold', $6, $7, $7, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
       [
@@ -121,7 +121,7 @@ export function contentFixtures(h: App) {
     const id = randomUUID();
     await h.db.query(
       `INSERT INTO units (id, project_id, unit_number, property_type_id, layout_id,
-         internal_area_sqm, price_aed, status, total_area_sqm, floor_label, floor_sort_key, view,
+         internal_area_sqm, price_syp, status, total_area_sqm, floor_label, floor_sort_key, view,
          bathrooms, unit_level_id, furnishing_type_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
       [

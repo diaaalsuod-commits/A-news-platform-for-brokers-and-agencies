@@ -35,7 +35,7 @@ const currencyColumns = {
 const rateColumns = {
   id: exchangeRates.id,
   currencyCode: currencies.code,
-  aedPerUnit: exchangeRates.aedPerUnit,
+  aedPerUnit: exchangeRates.sypPerUnit,
   effectiveAt: exchangeRates.effectiveAt,
   enteredBy: exchangeRates.enteredBy,
   createdAt: exchangeRates.createdAt,
@@ -94,7 +94,7 @@ export class CurrencyRepository {
         .insert(exchangeRates)
         .values({
           currencyId: input.currencyId,
-          aedPerUnit: input.aedPerUnit,
+          sypPerUnit: input.aedPerUnit,
           effectiveAt: input.effectiveAt,
           enteredBy: input.enteredBy,
         })

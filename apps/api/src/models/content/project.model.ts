@@ -45,7 +45,7 @@ export const projects = pgTable(
     actualHandoverDate: date('actual_handover_date'),
     ownershipType: ownershipTypeEnum('ownership_type').notNull(),
     leaseTermYears: smallint('lease_term_years'),
-    serviceChargeAedSqm: numeric('service_charge_aed_sqm', { precision: 10, scale: 2 }),
+    serviceChargeSypSqm: numeric('service_charge_syp_sqm', { precision: 10, scale: 2 }),
     status: publishStatusEnum('status').notNull().default('draft'),
     publishedAt: timestamptz('published_at'),
     lastVerifiedAt: timestamptz('last_verified_at'),

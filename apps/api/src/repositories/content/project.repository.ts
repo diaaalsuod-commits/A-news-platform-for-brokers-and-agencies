@@ -117,7 +117,7 @@ function toColumns(values: ProjectValues) {
         }
       : {}),
     ...(serviceChargeAedPerSqm !== undefined
-      ? { serviceChargeAedSqm: serviceChargeAedPerSqm }
+      ? { serviceChargeSypSqm: serviceChargeAedPerSqm }
       : {}),
   };
 }
@@ -153,7 +153,7 @@ const detailColumns = {
   actualHandoverDate: projects.actualHandoverDate,
   ownershipType: projects.ownershipType,
   leaseTermYears: projects.leaseTermYears,
-  serviceChargeAedSqm: projects.serviceChargeAedSqm,
+  serviceChargeAedSqm: projects.serviceChargeSypSqm,
   publishedAt: projects.publishedAt,
   createdAt: projects.createdAt,
 };

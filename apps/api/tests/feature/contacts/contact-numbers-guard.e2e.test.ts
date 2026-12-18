@@ -109,7 +109,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
        VALUES ('USD', '$', 'دولار أمريكي', 'US Dollar', true)`,
     );
     await h.db.query(
-      `INSERT INTO exchange_rates (currency_id, aed_per_unit, effective_at, entered_by)
+      `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
        SELECT id, 3.6725, now() - interval '1 day', $1 FROM currencies WHERE code = 'USD'`,
       [operatorId],
     );

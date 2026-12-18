@@ -9,13 +9,13 @@ export const exchangeRates = pgTable(
   {
     id: primaryId(),
     currencyId: uuid('currency_id').notNull(),
-    aedPerUnit: numeric('aed_per_unit', { precision: 18, scale: 8 }).notNull(),
+    sypPerUnit: numeric('syp_per_unit', { precision: 18, scale: 8 }).notNull(),
     effectiveAt: timestamptz('effective_at').notNull(),
     enteredBy: uuid('entered_by').notNull(),
     createdAt: createdAt(),
   },
   (t) => [
-    check('exchange_rates_aed_per_unit_check', sql`aed_per_unit > 0`),
+    check('exchange_rates_syp_per_unit_check', sql`syp_per_unit > 0`),
     foreignKey({
       name: 'exchange_rates_currency_id_fk',
       columns: [t.currencyId],

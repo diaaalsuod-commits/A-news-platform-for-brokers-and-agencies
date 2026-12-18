@@ -352,7 +352,7 @@ function buildUnits(
       totalAreaSqm: `${internalArea + random.int(0, 25)}.00`,
       ...buildFloor(random),
       view: random.pick(VIEWS),
-      priceAed: status === 'on_request' ? null : `${price}.00`,
+      priceSyp: status === 'on_request' ? null : `${price}.00`,
       status,
     };
   });
@@ -574,7 +574,7 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
       location: fixed ? point(fixed.lng, fixed.lat) : scattered,
       ...buildLifecycle(random, index),
       ...buildOwnership(random),
-      serviceChargeAedSqm: `${random.int(10, 30)}.00`,
+      serviceChargeSypSqm: `${random.int(10, 30)}.00`,
       status: 'published',
       publishedAt: verifiedAt,
       lastVerifiedAt: verifiedAt,

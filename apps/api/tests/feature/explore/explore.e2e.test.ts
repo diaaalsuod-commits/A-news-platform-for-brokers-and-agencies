@@ -53,7 +53,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
          ('EUR', '€', 'يورو', 'Euro', false)`,
     );
     await h.db.query(
-      `INSERT INTO exchange_rates (currency_id, aed_per_unit, effective_at, entered_by)
+      `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
        SELECT id, rate, effective_at, $1 FROM currencies,
          (VALUES (3.6000::numeric, now() - interval '30 days'),
                  (3.6725::numeric, now() - interval '1 day')) AS r(rate, effective_at)

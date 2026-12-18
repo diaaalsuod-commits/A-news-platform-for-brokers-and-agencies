@@ -68,7 +68,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
   });
 
   describe('FR-ADM-05 dated exchange rates', () => {
-    it('FR-ADM-05 aed_per_unit must be a decimal string greater than 0', async () => {
+    it('FR-ADM-05 syp_per_unit must be a decimal string greater than 0', async () => {
       for (const aedPerUnit of ['0', '0.00', '-1', '1e3', 3.6725, '12345678901', '1.123456789']) {
         const response = await addRate('SAR', { aedPerUnit, effectiveDate: uaeDay() });
         expect(response.status, String(aedPerUnit)).toBe(400);

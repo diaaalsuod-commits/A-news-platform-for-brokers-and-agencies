@@ -65,6 +65,12 @@ export interface UnitValues {
   status?: UnitStatus;
 }
 
+/** Field names to column names; a field left out stays out. */
+function toColumns<T extends UnitValues>(values: T) {
+  const { priceAed, ...rest } = values;
+  return { ...rest, ...(priceAed !== undefined ? { priceSyp: priceAed } : {}) };
+}
+
 /** A media row a floor-plan link touches, locked FOR UPDATE. */
 export interface FloorPlanCandidate {
   id: string;
@@ -88,7 +94,7 @@ const unitColumns = {
   floorLabel: units.floorLabel,
   floorSortKey: units.floorSortKey,
   view: units.view,
-  priceAed: units.priceAed,
+  priceAed: units.priceSyp,
   status: units.status,
   createdAt: units.createdAt,
   updatedAt: units.updatedAt,
@@ -218,7 +224,7 @@ export class UnitRepository {
       internalAreaSqm: string;
     },
   ): Promise<string> {
-    const [row] = await tx.insert(units).values(values).returning({ id: units.id });
+    const [row] = await tx.insert(units).values(toColumns(values)).returning({ id: units.id });
     return (row as { id: string }).id;
   }
 
@@ -231,7 +237,7 @@ export class UnitRepository {
   ): Promise<void> {
     await tx
       .update(units)
-      .set({ ...values, updatedAt: now })
+      .set({ ...toColumns(values), updatedAt: now })
       .where(eq(units.id, unitId));
   }
 
@@ -298,7 +304,7 @@ function orderOf(query: UnitListQuery): SQL[] {
   const byId = asc(units.id);
   switch (query.sort) {
     case 'price':
-      return [sql`${units.priceAed} ${direction} NULLS LAST`, byNumber, byId];
+      return [sql`${units.priceSyp} ${direction} NULLS LAST`, byNumber, byId];
     case 'unitNumber':
       return [byNumber, byId];
     case 'floor':
