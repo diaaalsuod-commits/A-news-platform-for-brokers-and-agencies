@@ -1054,7 +1054,8 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
             .getByRole('table', { name: units.title })
             .locator('tbody tr')
             .filter({ hasText: 'E2E-101' });
-          await expect(unitRow).toContainText('SYP 1,300,000');
+          // "SYP 1,300,000" in English, "1,300,000 ل.س" in Arabic, from the screen's own message.
+          await expect(unitRow).toContainText(shown(units.syp, { price: '1,300,000' }));
           await unitRow.getByRole('button', { name: units.history.open }).click();
           const dialog = operator.getByRole('dialog');
           await expect(
