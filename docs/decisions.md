@@ -3,11 +3,15 @@
 One entry per decision taken during the build. Newest at the bottom.
 Format: date — decision — reason — SRS IDs affected.
 
+## First item right after Phase S, before the rest of Phase 8 (owner decision 2026-12-18)
+
+0. The e2e tests leave their data behind (root cause of item 1 below). Each spec must delete what it creates, or use data that cannot collide with earlier runs. Evidence: on 2026-12-18 the S1 e2e failed in the beforeAll of map-explorer.spec.ts because 258 published "E2E Map" projects of earlier runs covered the whole area it searches (entry of 2026-12-18 below). The development database is reset before S2 to clear them; this item stops them from coming back.
+
 ## Open items for P8, in order (owner decision 2026-12-17)
 
 The dated entries below stay as they were; this list only orders them.
 
-1. Clean the test data left in the development database (entry of 2026-12-14): 273 "E2E" projects were still published on 2026-12-17, and they caused a real e2e failure that day: project-flow.spec.ts:559 put its upcoming project 172 m from "E2E Map …" projects of 2026-12-06, so its pin was inside a cluster and the test timed out.
+1. Clean the test data left in the development database (entry of 2026-12-14): 273 "E2E" projects were still published on 2026-12-17, and they caused a real e2e failure that day: project-flow.spec.ts:559 put its upcoming project 172 m from "E2E Map …" projects of 2026-12-06, so its pin was inside a cluster and the test timed out. Done by the reset before S2 (owner decision 2026-12-18); item 0 above removes the cause.
 2. Find why Playwright's reuseExistingServer did not reuse a healthy hand-started pnpm dev, and why a turbo cache entry could hold an empty packages/contracts/dist/index.d.ts (entries of 2026-12-17). Until then: never start Playwright while your own pnpm dev runs unless you have confirmed it will be reused; run the final lint and typecheck with --force.
 3. The e2e log-in helpers wait for the page to be ready before clicking (2026-12-15).
 4. A downloaded catalog PDF named "<title> v<N>.pdf" with an RFC 5987 filename* (2026-12-17).
@@ -447,3 +451,4 @@ The dated entries below stay as they were; this list only orders them.
   12. Full pnpm e2e at the end of S1, S2, S6 and S9; docs-only commits need no full suite.
   — Reason: owner review of S0 — BR-03, BR-04, NFR-06, FR-ACC-06, FR-LOC-01, FR-DAT-04, FR-CAT-06.
 - 2026-12-18 — S1 full e2e (on d7936cc): 80 passed, 1 failed, 11 did not run. The failure is the beforeAll of map-explorer.spec.ts ("a free spot in the Empty Quarter", 40 attempts, map-explorer.spec.ts:154); the other 11 tests of that serial block did not run. Cause: the leftover test data of P8 item 1 — the development database holds 258 published "E2E Map" projects inside the area the spot search draws from (lng 53.2–54.8, lat 22.85–23.95; created 2026-12-06 to 2026-12-18), so no spot with an empty 0.1° box remains (read-only query; 295 published "E2E" projects in all). S1 did not touch the spot search or the count endpoint it calls (the only change in that spec renames a local helper). Not fixed: no direct dev-DB writes; the reseed of S7 removes the data, and the map-explorer block runs again in the e2e of S2 only if the data is gone by then — NFR-13, FR-MAP-01.
+- 2026-12-18 — Owner decisions after the S1 report: the development database and Redis are reset by the owner before S2 (commands given in the session; reih_load is not touched), so S2 starts from a clean S1 proved by a full e2e; "e2e tests leave their data behind" becomes the first item right after Phase S (list at the top). For S6: a bounding box cannot catch every swapped longitude/latitude pair inside Syria (the ranges 35.5–42.5 and 32.2–37.4 overlap), so the test "no pair can be inside both ways round" is replaced by honest tests (a point outside the box is refused; a swapped pair that falls outside is refused) and the limit is recorded then: locations are picked on the map (FR-DAT-04) and the operator sees the marker before saving; no border polygon. The PDF page locale (ar-AE) moves to the market locale with the other values in S6 — FR-LOC-04, FR-DAT-03, FR-DAT-05, NFR-06, NFR-13.
