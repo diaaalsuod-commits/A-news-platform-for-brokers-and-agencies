@@ -77,14 +77,13 @@ describe('map query (FR-MAP-04)', () => {
     expect(parse({ ready: 'yes' }).success).toBe(false);
   });
 
-  it('FR-FLT-06 FR-FLT-07 stages, sizes and the area unit', () => {
+  it('FR-FLT-06 FR-FLT-07 stages and sizes; BR-04 a size is in m² and no unit is read', () => {
     const data = parse({ stages: 'upcoming,ready', sizeMin: '80.5', areaUnit: 'sqft' }).data;
     expect(data).toMatchObject({
       stages: ['upcoming', 'ready'],
       sizeMin: '80.5',
-      areaUnit: 'sqft',
     });
-    expect(parse({}).data?.areaUnit).toBe('sqm');
+    expect(data).not.toHaveProperty('areaUnit');
     expect(parse({ stages: 'launched' }).success).toBe(false);
   });
 

@@ -41,10 +41,10 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
     );
   });
 
-  it('BR-04 areas show in the catalog unit: m² with decimals when needed, ft² whole', () => {
-    expect(formatArea('94.00', 'sqm', 'en', 'm²')).toBe('94 m²');
-    expect(formatArea('94.50', 'sqm', 'ar', 'م²')).toBe('<bdi dir="ltr">94.5</bdi> م²');
-    expect(formatArea('1012', 'sqft', 'en', 'ft²')).toBe('1,012 ft²');
+  it('BR-04 areas are always in m², with decimals when needed', () => {
+    expect(formatArea('94.00', 'en', 'm²')).toBe('94 m²');
+    expect(formatArea('94.50', 'ar', 'م²')).toBe('<bdi dir="ltr">94.5</bdi> م²');
+    expect(formatArea('1012.00', 'en', 'm²')).toBe('1,012 m²');
   });
 
   it('NFR-06 dates are UAE days in the catalog language, with Latin digits', () => {

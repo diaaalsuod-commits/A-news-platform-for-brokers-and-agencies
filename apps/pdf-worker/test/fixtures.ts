@@ -86,7 +86,6 @@ export function arabicSnapshot(overrides: Partial<CatalogSnapshot> = {}): Catalo
     },
     requestedAt: '2026-10-21T10:10:00.000Z',
     language: 'ar',
-    areaUnit: 'sqm',
     rate: null,
     show: {
       prices: true,

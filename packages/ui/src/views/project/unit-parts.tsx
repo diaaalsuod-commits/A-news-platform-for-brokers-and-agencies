@@ -1,6 +1,6 @@
 'use client';
 
-import type { AreaUnit, DisplayRate, Money, ProjectUnit, UnitStatus } from '@reih/contracts';
+import type { DisplayRate, Money, ProjectUnit, UnitStatus } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { richTags } from '../../components/text';
 import { Price, RateNote } from './price';
@@ -22,14 +22,14 @@ export function UnitStatusBadge({ status }: { status: UnitStatus }) {
   );
 }
 
-/** FR-LOC-02: an area in the user's unit, as the API sent it. */
-export function UnitArea({ size, areaUnit }: { size: string; areaUnit: AreaUnit }) {
+/** FR-LOC-02: an area in m², as the API sent it. */
+export function UnitArea({ size }: { size: string }) {
   const t = useTranslations('project.units');
   const tUnits = useTranslations('units');
   const locale = useLocale();
   return t.rich('size', {
     size: formatAmount(size, locale),
-    unit: tUnits(areaUnit),
+    unit: tUnits('sqm'),
     ...richTags,
   });
 }
@@ -51,7 +51,7 @@ export function ListRate({ rate }: { rate: DisplayRate | null }) {
 }
 
 /** Floor, size and view of a unit on one line, under its number. */
-export function UnitSummary({ unit, areaUnit }: { unit: ProjectUnit; areaUnit: AreaUnit }) {
+export function UnitSummary({ unit }: { unit: ProjectUnit }) {
   const t = useTranslations('project.units');
   return (
     <>
@@ -61,7 +61,7 @@ export function UnitSummary({ unit, areaUnit }: { unit: ProjectUnit; areaUnit: A
           {' · '}
         </>
       )}
-      <UnitArea size={unit.size} areaUnit={areaUnit} />
+      <UnitArea size={unit.size} />
       {unit.view && (
         <>
           {' · '}

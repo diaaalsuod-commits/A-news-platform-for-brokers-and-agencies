@@ -1,8 +1,6 @@
 'use client';
 
 import {
-  type AreaUnit,
-  areaUnitValues,
   type CatalogSettings,
   currencyListResponseSchema,
   type LangCode,
@@ -24,7 +22,7 @@ const SHOWN = [
 ] as const;
 
 /**
- * FR-CAT-03 (reference 10): the language, currency and area unit of the PDF and the sections it
+ * FR-CAT-03 (reference 10): the language and currency of the PDF and the sections it
  * shows. Each change is saved at once; it applies to the next version, never to a PDF already made
  * (BR-11). The theme (FR-CAT-09) is a Should item of Phase 9.
  */
@@ -38,7 +36,6 @@ export function CatalogSettingsPanel({
 }) {
   const t = useTranslations('catalogs.settings');
   const tCommon = useTranslations('common');
-  const tUnits = useTranslations('units');
   const api = useApi();
   const [draft, setDraft] = useState(settings);
   const [pending, setPending] = useState(false);
@@ -63,7 +60,7 @@ export function CatalogSettingsPanel({
   return (
     <section className="reih-card reih-stack reih-catalog-settings" aria-busy={pending}>
       <h2>{t('title')}</h2>
-      <div className="reih-form-grid" data-columns="3">
+      <div className="reih-form-grid" data-columns="2">
         <SelectField
           label={t('language')}
           value={draft.language}
@@ -85,18 +82,6 @@ export function CatalogSettingsPanel({
           {codes.map((code) => (
             <option key={code} value={code}>
               {code}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label={t('areaUnit')}
-          value={draft.areaUnit}
-          disabled={pending}
-          onChange={(event) => save({ areaUnit: event.target.value as AreaUnit })}
-        >
-          {areaUnitValues.map((unit) => (
-            <option key={unit} value={unit}>
-              {tUnits(unit)}
             </option>
           ))}
         </SelectField>

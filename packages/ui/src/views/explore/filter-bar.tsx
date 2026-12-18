@@ -397,15 +397,7 @@ function GroupEditor({
     case 'stage':
       return <StageEditor draft={draft} onDraft={onDraft} />;
     case 'unit':
-      return (
-        <UnitEditor
-          draft={draft}
-          onDraft={onDraft}
-          issues={issues}
-          prefs={prefs}
-          options={options!}
-        />
-      );
+      return <UnitEditor draft={draft} onDraft={onDraft} issues={issues} options={options!} />;
   }
 }
 
@@ -749,19 +741,17 @@ function UnitEditor({
   draft,
   onDraft,
   issues,
-  prefs,
   options,
 }: {
   draft: ExploreFilters;
   onDraft: (f: ExploreFilters) => void;
   issues: FilterIssues;
-  prefs: DisplayPrefs;
   options: Options;
 }) {
   const t = useTranslations('explore.filters');
   const tUnits = useTranslations('units');
   const locale = useLocale();
-  const unit = tUnits(prefs.areaUnit);
+  const unit = tUnits('sqm');
   const layouts = [...options.layouts].sort((a, b) => a.bedrooms - b.bedrooms);
   return (
     <div className="reih-filter-fields">
@@ -885,7 +875,7 @@ function TagButton({
       const values = {
         min: groupAmount(filters.sizeMin),
         max: groupAmount(filters.sizeMax),
-        unit: tUnits(prefs.areaUnit),
+        unit: tUnits('sqm'),
       };
       const key =
         filters.sizeMin.trim() && filters.sizeMax.trim()

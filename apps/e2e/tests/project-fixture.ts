@@ -399,7 +399,6 @@ export async function openMapAt(
         sizeMax: '',
       },
       currency: 'SYP',
-      areaUnit: 'sqm',
       view,
     }),
   ] as const);

@@ -1,7 +1,6 @@
 import {
   agencyStatusValues,
   areaLevelValues,
-  areaUnitValues,
   favoriteTargetValues,
   generationStatusValues,
   historyFieldValues,
@@ -23,7 +22,6 @@ export const userRoleEnum = pgEnum('user_role', userRoleValues);
 export const userStatusEnum = pgEnum('user_status', userStatusValues);
 export const agencyStatusEnum = pgEnum('agency_status', agencyStatusValues);
 export const langCodeEnum = pgEnum('lang_code', langCodeValues);
-export const areaUnitEnum = pgEnum('area_unit', areaUnitValues);
 export const areaLevelEnum = pgEnum('area_level', areaLevelValues);
 export const recordStatusEnum = pgEnum('record_status', recordStatusValues);
 export const projectStageEnum = pgEnum('project_stage', projectStageValues);

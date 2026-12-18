@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  areaUnitSchema,
   mediaTypeSchema,
   milestoneTimingSchema,
   ownershipTypeSchema,
@@ -18,8 +17,8 @@ import { MARKET } from './market.js';
 const named = { id: z.uuid(), name: z.string() };
 
 /**
- * FR-LOC-01, FR-LOC-02: the display currency and area unit. A currency that is not enabled, or has
- * no rate, gives SYP prices only.
+ * FR-LOC-01: the display currency. One that is not enabled, or has no rate, gives SYP prices only.
+ * There is no area unit to choose: areas are always in m² (FR-LOC-02, BR-04).
  */
 const displayFields = {
   currency: z
@@ -28,7 +27,6 @@ const displayFields = {
     .regex(/^[A-Za-z]{3}$/)
     .transform((value) => value.toUpperCase())
     .default(MARKET.baseCurrency),
-  areaUnit: areaUnitSchema.default('sqm'),
 };
 
 /** GET /projects/:id and GET /projects/:id/units/:unitId. */
@@ -56,8 +54,8 @@ export const displayRateSchema = z.object({
 });
 export type DisplayRate = z.infer<typeof displayRateSchema>;
 
-/** How the amounts of a response are shown: areas are in areaUnit, per-area prices per areaUnit. */
-const displayed = { areaUnit: areaUnitSchema, rate: displayRateSchema.nullable() };
+/** The rate of the converted amounts of a response. Areas are in m², per-area prices per m² (BR-04). */
+const displayed = { rate: displayRateSchema.nullable() };
 
 /** FR-PRJ-09, BR-06: an upcoming project is preliminary, with its expected launch date. */
 const stageFields = {
@@ -154,7 +152,7 @@ export const projectCardSchema = z.object({
     pricePerAreaRange: moneyRangeSchema.nullable(),
     availableUnits: z.number().int().min(0),
     totalUnits: z.number().int().min(0),
-    /** Per areaUnit; null when it is not known. */
+    /** Per m²; null when it is not known. */
     serviceCharge: moneySchema.nullable(),
   }),
   gallery: z.array(cardImageSchema),

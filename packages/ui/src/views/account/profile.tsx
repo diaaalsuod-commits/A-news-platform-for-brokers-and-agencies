@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  areaUnitValues,
   changePasswordRequestSchema,
   currencyListResponseSchema,
   langCodeValues,
@@ -281,7 +280,6 @@ const preferencesShape = updatePreferencesRequestSchema.shape;
 const preferencesFormSchema = z.object({
   language: preferencesShape.language.unwrap(),
   currency: preferencesShape.currency.unwrap(),
-  areaUnit: preferencesShape.areaUnit.unwrap(),
 });
 
 function PreferencesSection({ me }: { me: MeResponse }) {
@@ -301,7 +299,6 @@ function PreferencesSection({ me }: { me: MeResponse }) {
   const form = useZodForm(preferencesFormSchema, {
     language: me.preferences.language,
     currency: me.preferences.currency,
-    areaUnit: me.preferences.areaUnit,
   });
   const { errors, isSubmitting, submitCount } = form.formState;
 
@@ -323,7 +320,7 @@ function PreferencesSection({ me }: { me: MeResponse }) {
       }
       setResult({ ok: true });
     } catch (error) {
-      if (!applyServerFieldErrors(form, error, ['language', 'currency', 'areaUnit'])) {
+      if (!applyServerFieldErrors(form, error, ['language', 'currency'])) {
         setResult({ error });
       }
     }
@@ -375,17 +372,6 @@ function PreferencesSection({ me }: { me: MeResponse }) {
             </SelectField>
           )}
         </LoadState>
-        <SelectField
-          label={t('areaUnit')}
-          error={fieldError(errors.areaUnit?.message)}
-          {...form.register('areaUnit')}
-        >
-          {areaUnitValues.map((unit) => (
-            <option key={unit} value={unit}>
-              {t(`areaUnits.${unit}`)}
-            </option>
-          ))}
-        </SelectField>
         <SubmitButton pending={isSubmitting} label={t('submit')} pendingLabel={t('submitting')} />
       </form>
     </section>

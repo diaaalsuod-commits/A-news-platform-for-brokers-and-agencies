@@ -204,7 +204,7 @@ function GroupUnits({
                       <span>
                         <b>{t.rich('unit', { number: unit.unitNumber, ...richTags })}</b>
                         <span className="reih-unit-row-note">
-                          <UnitSummary unit={unit} areaUnit={data.areaUnit} />
+                          <UnitSummary unit={unit} />
                         </span>
                       </span>
                       <span className="reih-unit-row-price">

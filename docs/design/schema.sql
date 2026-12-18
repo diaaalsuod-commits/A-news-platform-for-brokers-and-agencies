@@ -11,7 +11,6 @@ CREATE TYPE user_role AS ENUM ('broker', 'agency_admin', 'data_operator', 'platf
 CREATE TYPE user_status AS ENUM ('invited', 'active', 'deactivated');
 CREATE TYPE agency_status AS ENUM ('active', 'suspended');
 CREATE TYPE lang_code AS ENUM ('ar', 'en');
-CREATE TYPE area_unit AS ENUM ('sqm', 'sqft');
 CREATE TYPE area_level AS ENUM ('governorate', 'district');
 CREATE TYPE record_status AS ENUM ('active', 'archived');
 CREATE TYPE project_stage AS ENUM ('upcoming', 'under_construction', 'ready');
@@ -41,7 +40,6 @@ CREATE TABLE users (
   brn varchar(30),
   pref_language lang_code NOT NULL DEFAULT 'en',
   pref_currency char(3) NOT NULL DEFAULT 'SYP',
-  pref_area_unit area_unit NOT NULL DEFAULT 'sqm',
   terms_version varchar(20),
   terms_accepted_at timestamptz,
   failed_login_count smallint NOT NULL DEFAULT 0,
@@ -442,7 +440,6 @@ CREATE TABLE catalogs (
   client_name varchar(150),
   language lang_code NOT NULL DEFAULT 'en',
   currency_code char(3) NOT NULL DEFAULT 'SYP',
-  area_unit area_unit NOT NULL DEFAULT 'sqm',
   show_prices boolean NOT NULL DEFAULT true,
   show_payment_plans boolean NOT NULL DEFAULT true,
   show_amenities boolean NOT NULL DEFAULT true,

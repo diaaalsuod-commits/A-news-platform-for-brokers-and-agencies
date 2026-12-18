@@ -1,5 +1,4 @@
 import type {
-  AreaUnit,
   CatalogSnapshot,
   LangCode,
   MilestoneTiming,
@@ -40,7 +39,6 @@ export interface ListedItem extends Names {
 export interface SnapshotSettings {
   language: LangCode;
   currencyCode: string;
-  areaUnit: AreaUnit;
   showPrices: boolean;
   showPaymentPlans: boolean;
   showAmenities: boolean;
@@ -185,7 +183,6 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
   const { settings, rate } = input;
   const language = settings.language;
   const display: Display = {
-    areaUnit: settings.areaUnit,
     rate: rate && { code: rate.code, sypPerUnit: rate.sypPerUnit },
   };
   const name = (row: Names) => pickName(row, language);
@@ -205,7 +202,7 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
         propertyType: name(item.propertyType),
         layout: name(item.layout),
         bedrooms: item.layout.bedrooms ?? 0,
-        size: area(item.unit.internalAreaSqm, settings.areaUnit),
+        size: area(item.unit.internalAreaSqm),
         floorLabel: item.unit.floorLabel,
         view: item.unit.view,
         status: item.unit.status,
@@ -291,7 +288,6 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
     catalog: input.catalog,
     requestedAt: input.requestedAt.toISOString(),
     language,
-    areaUnit: settings.areaUnit,
     rate: rate && {
       currency: rate.code,
       sypPerUnit: rate.sypPerUnit,

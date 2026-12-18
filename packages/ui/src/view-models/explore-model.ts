@@ -1,10 +1,4 @@
-import {
-  type AreaUnit,
-  MARKET,
-  mapFiltersSchema,
-  type ProjectStage,
-  projectStageValues,
-} from '@reih/contracts';
+import { MARKET, mapFiltersSchema, type ProjectStage, projectStageValues } from '@reih/contracts';
 import { z } from 'zod';
 import { type OpenProject, openProjectSchema } from './project-model';
 
@@ -34,7 +28,7 @@ export interface ExploreFilters {
   stages: ProjectStage[];
   propertyTypeIds: string[];
   layoutIds: string[];
-  /** FR-FLT-07: the internal area, in the area unit (BR-04). */
+  /** FR-FLT-07: the internal area, in m² (BR-04). */
   sizeMin: string;
   sizeMax: string;
 }
@@ -54,10 +48,9 @@ export const EMPTY_FILTERS: ExploreFilters = {
   sizeMax: '',
 };
 
-/** The display preferences a filter is typed in (FR-ACC-06). */
+/** The display preference a price filter is typed in (FR-ACC-06). */
 export interface DisplayPrefs {
   currency: string;
-  areaUnit: AreaUnit;
 }
 
 /** The six Must filter groups (FR-FLT-02 to FR-FLT-07), in the order of the chips. */
@@ -74,7 +67,7 @@ export type FilterGroup = (typeof FILTER_GROUPS)[number];
 /**
  * The query the API gets for the filters (GET /map/projects, /count), key by key, lists joined by
  * commas. FR-FLT-02: a governorate is sent only when none of its districts is ticked. The currency
- * goes with a price and the area unit with a size, as nothing else uses them.
+ * goes with a price, as nothing else uses it; sizes are in m² (BR-04).
  */
 export function filterQuery(filters: ExploreFilters, prefs: DisplayPrefs): Record<string, string> {
   const query: Record<string, string> = {};
@@ -107,7 +100,6 @@ export function filterQuery(filters: ExploreFilters, prefs: DisplayPrefs): Recor
   const sizeMax = filters.sizeMax.trim();
   if (sizeMin) query.sizeMin = sizeMin;
   if (sizeMax) query.sizeMax = sizeMax;
-  if (sizeMin || sizeMax) query.areaUnit = prefs.areaUnit;
   return query;
 }
 
@@ -387,7 +379,6 @@ const savedSchema = z.object({
     sizeMax: amountText,
   }),
   currency: z.string().length(3),
-  areaUnit: z.enum(['sqm', 'sqft']),
   view: z
     .object({
       lng: z.number().min(-180).max(180),
@@ -407,12 +398,14 @@ export interface ExploreState {
   project: OpenProject | null;
 }
 
-/** What is kept for the tab: the filters, the units they were typed in, the view and the open card. */
+/**
+ * What is kept for the tab: the filters, the currency a price was typed in, the view and the open
+ * card.
+ */
 export function serializeState(state: ExploreState, prefs: DisplayPrefs): string {
   return JSON.stringify({
     filters: state.filters,
     currency: prefs.currency,
-    areaUnit: prefs.areaUnit,
     view: state.view,
     project: state.project,
   });
@@ -420,8 +413,8 @@ export function serializeState(state: ExploreState, prefs: DisplayPrefs): string
 
 /**
  * The kept state, or the start (no filter, no view) when there is none or it is not valid. The
- * filters must pass the contracts' schema too. A price typed in another currency is dropped, and a
- * size typed in the other area unit, as changing the preference clears them (answer 8).
+ * filters must pass the contracts' schema too. A price typed in another currency is dropped, as
+ * changing the preference clears it (answer 8).
  */
 export function parseState(text: string | null, prefs: DisplayPrefs): ExploreState {
   const start: ExploreState = { filters: EMPTY_FILTERS, view: null, project: null };
@@ -437,7 +430,6 @@ export function parseState(text: string | null, prefs: DisplayPrefs): ExploreSta
   const { view, project } = parsed.data;
   let filters: ExploreFilters = parsed.data.filters;
   if (parsed.data.currency !== prefs.currency) filters = clearPrice(filters);
-  if (parsed.data.areaUnit !== prefs.areaUnit) filters = clearSize(filters);
   if (Object.keys(filterIssues(filters, prefs)).length > 0) {
     return { filters: EMPTY_FILTERS, view, project };
   }
@@ -448,11 +440,6 @@ export const clearPrice = (filters: ExploreFilters): ExploreFilters => ({
   ...filters,
   priceMin: '',
   priceMax: '',
-});
-export const clearSize = (filters: ExploreFilters): ExploreFilters => ({
-  ...filters,
-  sizeMin: '',
-  sizeMax: '',
 });
 
 /* ------------------------------------------------------------------ prices on the pins (answer 2) */

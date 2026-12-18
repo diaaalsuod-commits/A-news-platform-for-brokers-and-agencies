@@ -21,14 +21,14 @@ export const isGone = (error: unknown): boolean =>
 
 /**
  * GET /projects/:id, the whole card in one answer (FR-PRJ-01 to FR-PRJ-07, FR-PRJ-09, FR-UNT-01).
- * The language, the currency and the area unit are in the key, so changing one loads the card again
- * (FR-LOC-01 to FR-LOC-03) while the card on screen stays until the new one arrives.
+ * The language and the currency are in the key, so changing one loads the card again (FR-LOC-01,
+ * FR-LOC-03) while the card on screen stays until the new one arrives.
  */
 export function useProjectCard(id: string, prefs: DisplayPrefs) {
   const api = useApi();
   const locale = useLocale();
   const query = useQuery({
-    queryKey: ['project-card', id, locale, prefs.currency, prefs.areaUnit],
+    queryKey: ['project-card', id, locale, prefs.currency],
     queryFn: ({ signal }) =>
       api.get(`/projects/${id}?${displaySearch(prefs)}`, { schema: projectCardSchema, signal }),
     placeholderData: (previous) => (previous?.id === id ? previous : undefined),
@@ -54,7 +54,7 @@ export function useProjectUnits(projectId: string, search: string, prefs: Displa
   const api = useApi();
   const locale = useLocale();
   return useQuery({
-    queryKey: ['project-units', projectId, locale, prefs.currency, prefs.areaUnit, search],
+    queryKey: ['project-units', projectId, locale, prefs.currency, search],
     queryFn: ({ signal }) =>
       api.get(`/projects/${projectId}/units?${search}&${displaySearch(prefs)}`, {
         schema: projectUnitListResponseSchema,
@@ -70,7 +70,7 @@ export function useUnitCard(projectId: string, unitId: string, prefs: DisplayPre
   const api = useApi();
   const locale = useLocale();
   const query = useQuery({
-    queryKey: ['project-unit', unitId, locale, prefs.currency, prefs.areaUnit],
+    queryKey: ['project-unit', unitId, locale, prefs.currency],
     queryFn: ({ signal }) =>
       api.get(`/projects/${projectId}/units/${unitId}?${displaySearch(prefs)}`, {
         schema: projectUnitCardSchema,

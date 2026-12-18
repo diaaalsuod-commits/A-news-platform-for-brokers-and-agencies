@@ -653,20 +653,15 @@ test.describe.serial('project card, full flow', () => {
     expect((await latestRate())?.sypPerUnit).toBe(rate.sypPerUnit);
   });
 
-  test('FR-LOC-02 100 m² is shown as 1,076 ft², in the unit card and the list', async () => {
-    try {
-      await prefer({ areaUnit: 'sqft' });
-      await openUnits();
-      const row = broker.locator('tbody tr').filter({ hasText: '0101' });
-      await expect(row).toContainText('1,076 ft²');
-      await row.getByRole('button').click();
-      await expect(broker.locator('article [data-fact="size"] dd')).toHaveText('1,076 ft²');
-      await expect(broker.locator('article [data-fact="pricePerArea"] dt')).toHaveText(
-        'Price per ft²',
-      );
-    } finally {
-      await prefer({ areaUnit: 'sqm' });
-    }
+  test('FR-LOC-02 BR-04 areas are in m², in the unit card and the list', async () => {
+    await openUnits();
+    const row = broker.locator('tbody tr').filter({ hasText: '0101' });
+    await expect(row).toContainText('100 m²');
+    await row.getByRole('button').click();
+    await expect(broker.locator('article [data-fact="size"] dd')).toHaveText('100 m²');
+    await expect(broker.locator('article [data-fact="pricePerArea"] dt')).toHaveText(
+      'Price per m²',
+    );
   });
 
   // ---------------------------------------------------------------- refused reveals

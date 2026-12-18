@@ -11,7 +11,7 @@ const MONEY_FACTS = new Set(['priceRange', 'pricePerArea', 'serviceCharge']);
 
 /**
  * FR-PRJ-02: the project's facts. Prices are of the available units, in the display currency with
- * the SYP price beside them; areas are in the user's unit (FR-LOC-01, FR-LOC-02). The expected and
+ * the SYP price beside them; areas are in m² (FR-LOC-01, FR-LOC-02). The expected and
  * the actual handover are two facts (BR-05); the actual one shows once it is recorded.
  */
 export function InformationTab({ card }: { card: ProjectCard }) {
@@ -22,7 +22,7 @@ export function InformationTab({ card }: { card: ProjectCard }) {
   const tUnits = useTranslations('units');
   const locale = useLocale();
   const { information: info, rate } = card;
-  const unit = tUnits(card.areaUnit);
+  const unit = tUnits('sqm');
 
   const facts: [key: string, label: string, value: ReactNode][] = [
     ['developer', t('developer'), <bdi key="v">{card.developer.name}</bdi>],

@@ -45,7 +45,6 @@ export class MeService {
       preferences: {
         language: profile.prefLanguage,
         currency,
-        areaUnit: profile.prefAreaUnit,
       },
     };
   }

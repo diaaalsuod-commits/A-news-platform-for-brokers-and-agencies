@@ -757,12 +757,11 @@ describe('identity: invitations, activation, password, profile and preferences',
     it('FR-ACC-06 the choices are saved and survive logout', async () => {
       const user = await createUser();
       const session = await sessionFor(user.email);
-      const response = await patch(session, { language: 'ar', currency: 'usd', areaUnit: 'sqft' });
+      const response = await patch(session, { language: 'ar', currency: 'usd' });
       expect(response.status).toBe(200);
       expect(response.body.preferences).toEqual({
         language: 'ar',
         currency: 'USD',
-        areaUnit: 'sqft',
       });
 
       expect((await post('/auth/logout', { session })).status).toBe(204);
@@ -771,19 +770,29 @@ describe('identity: invitations, activation, password, profile and preferences',
       expect(meResponseSchema.parse(again.body).preferences).toEqual({
         language: 'ar',
         currency: 'USD',
-        areaUnit: 'sqft',
       });
     });
 
     it('FR-ACC-06 one choice can change alone', async () => {
       const user = await createUser();
       const session = await sessionFor(user.email);
-      const response = await patch(session, { areaUnit: 'sqft' });
+      const response = await patch(session, { currency: 'USD' });
       expect(response.body.preferences).toEqual({
         language: 'en',
-        currency: 'SYP',
-        areaUnit: 'sqft',
+        currency: 'USD',
       });
+    });
+
+    it('BR-04 there is no area unit to choose: a preference for one is refused', async () => {
+      const user = await createUser();
+      const session = await sessionFor(user.email);
+      const response = await patch(session, { areaUnit: 'sqm' });
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('VALIDATION_FAILED');
+      expect(Object.keys((await get('/me', session)).body.preferences).sort()).toEqual([
+        'currency',
+        'language',
+      ]);
     });
 
     it('FR-ACC-06 GET /currencies lists the enabled currencies, SYP first, for every role', async () => {

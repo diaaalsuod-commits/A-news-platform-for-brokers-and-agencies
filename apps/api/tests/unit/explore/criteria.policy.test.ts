@@ -39,11 +39,9 @@ describe('toCriteria', () => {
     expect(criteria.unit).toMatchObject({ priceMinSyp: '367.286725', priceMaxSyp: '3672500' });
   });
 
-  it('FR-FLT-07 BR-04 a size in ft² becomes m²; in m² it is kept', () => {
-    expect(toCriteria(query({ sizeMin: '1076.39', areaUnit: 'sqft' }), null).unit?.sizeMinSqm).toBe(
-      '100.0000000000',
-    );
-    expect(toCriteria(query({ sizeMax: '85.5' }), null).unit?.sizeMaxSqm).toBe('85.5');
+  it('FR-FLT-07 BR-04 a size is in m² and kept as typed', () => {
+    const criteria = toCriteria(query({ sizeMin: '80', sizeMax: '85.5' }), null);
+    expect(criteria.unit).toMatchObject({ sizeMinSqm: '80', sizeMaxSqm: '85.5' });
   });
 
   it('BR-09 any unit field makes one unit filter group', () => {

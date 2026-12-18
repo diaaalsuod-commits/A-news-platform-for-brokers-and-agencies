@@ -31,7 +31,6 @@ import {
   type MapView,
   parseState,
   clearPrice,
-  clearSize,
   serializeState,
   toggled,
 } from '../../view-models/explore-model';
@@ -60,8 +59,8 @@ function MapExplorer({ me }: { me: MeResponse }) {
   const locale = useLocale();
   const api = useApi();
   const prefs: DisplayPrefs = useMemo(
-    () => ({ currency: me.preferences.currency, areaUnit: me.preferences.areaUnit }),
-    [me.preferences.currency, me.preferences.areaUnit],
+    () => ({ currency: me.preferences.currency }),
+    [me.preferences.currency],
   );
   const [initial] = useState(() => parseState(readTab(EXPLORE_STORAGE_KEY), prefs));
   const [filters, setFilters] = useState<ExploreFilters>(initial.filters);
@@ -197,9 +196,8 @@ function MapExplorer({ me }: { me: MeResponse }) {
         />
         <PreferenceButtons
           me={me}
-          // Answer 8: a price or a size typed in the old unit no longer means the same.
+          // Answer 8: a price typed in the old currency no longer means the same.
           onCurrencyChanged={() => setFilters(clearPrice)}
-          onAreaUnitChanged={() => setFilters(clearSize)}
         />
       </TopbarControls>
       <h1 className="reih-visually-hidden">{t('title')}</h1>

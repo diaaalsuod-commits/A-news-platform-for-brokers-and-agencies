@@ -62,11 +62,11 @@ export function UnitCard({
 
   const facts: [key: string, label: string, value: ReactNode][] = [];
   if (shown) {
-    const area = tUnits(shown.areaUnit);
+    const area = tUnits('sqm');
     facts.push(
       ['propertyType', t('facts.propertyType'), <bdi key="v">{shown.propertyType.name}</bdi>],
       ['layout', t('facts.layout'), <bdi key="v">{shown.layout.name}</bdi>],
-      ['size', t('facts.size'), <UnitArea key="v" size={shown.size} areaUnit={shown.areaUnit} />],
+      ['size', t('facts.size'), <UnitArea key="v" size={shown.size} />],
     );
     if (shown.pricePerArea) {
       facts.push([
@@ -80,11 +80,7 @@ export function UnitCard({
     }
     if (shown.view) facts.push(['view', t('facts.view'), <bdi key="v">{shown.view}</bdi>]);
     if (shown.totalArea) {
-      facts.push([
-        'totalArea',
-        t('facts.totalArea'),
-        <UnitArea key="v" size={shown.totalArea} areaUnit={shown.areaUnit} />,
-      ]);
+      facts.push(['totalArea', t('facts.totalArea'), <UnitArea key="v" size={shown.totalArea} />]);
     }
     if (shown.bathrooms !== null) {
       facts.push([

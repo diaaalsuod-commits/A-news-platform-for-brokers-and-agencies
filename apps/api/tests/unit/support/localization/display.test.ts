@@ -8,41 +8,37 @@ import {
 } from '../../../../src/support/localization/display.js';
 
 const usd = { code: 'USD', sypPerUnit: '3.6725' };
-const sypSqm: Display = { areaUnit: 'sqm', rate: null };
-const usdSqm: Display = { areaUnit: 'sqm', rate: usd };
-const usdSqft: Display = { areaUnit: 'sqft', rate: usd };
+const inSyp: Display = { rate: null };
+const inUsd: Display = { rate: usd };
 
 describe('how amounts and areas are shown', () => {
   it('BR-03 FR-LOC-01 a converted price always comes with its SYP price', () => {
-    expect(money('1500000.00', usdSqm)).toEqual({
+    expect(money('1500000.00', inUsd)).toEqual({
       syp: '1500000.00',
       converted: { currency: 'USD', amount: '408441.12' },
     });
-    expect(money('1500000.00', sypSqm)).toEqual({ syp: '1500000.00', converted: null });
+    expect(money('1500000.00', inSyp)).toEqual({ syp: '1500000.00', converted: null });
   });
 
   it('FR-PRJ-02 a range converts both ends, and no price stays no price', () => {
-    expect(moneyRange({ min: '3672.50', max: '7345.00' }, usdSqm)).toEqual({
+    expect(moneyRange({ min: '3672.50', max: '7345.00' }, inUsd)).toEqual({
       min: { syp: '3672.50', converted: { currency: 'USD', amount: '1000.00' } },
       max: { syp: '7345.00', converted: { currency: 'USD', amount: '2000.00' } },
     });
-    expect(moneyRange(null, usdSqm)).toBeNull();
+    expect(moneyRange(null, inUsd)).toBeNull();
   });
 
-  it('FR-LOC-02 BR-04 100 m² is shown as 1076 ft², and m² keep two decimals', () => {
-    expect(area('100.00', 'sqft')).toBe('1076');
-    expect(area('100.00', 'sqm')).toBe('100.00');
-    expect(area('85.5', 'sqm')).toBe('85.50');
-    expect(area('46.45', 'sqft')).toBe('500');
+  it('FR-LOC-02 BR-04 areas are always m², with two decimals', () => {
+    expect(area('100.00')).toBe('100.00');
+    expect(area('85.5')).toBe('85.50');
   });
 
-  it('FR-LOC-02 the price per area follows the chosen unit', () => {
+  it('FR-LOC-02 BR-04 the price per area is always per m²', () => {
     const unit = { amountSyp: '1500000.00', areaSqm: '100.00' };
-    expect(moneyPerArea(unit, sypSqm)).toEqual({ syp: '15000.00', converted: null });
-    expect(moneyPerArea(unit, usdSqft)).toEqual({
-      // 1,500,000 ÷ 1,076.39 ft², from the exact area and not from the whole ft² shown.
-      syp: '1393.55',
-      converted: { currency: 'USD', amount: '379.45' },
+    expect(moneyPerArea(unit, inSyp)).toEqual({ syp: '15000.00', converted: null });
+    expect(moneyPerArea(unit, inUsd)).toEqual({
+      syp: '15000.00',
+      converted: { currency: 'USD', amount: '4084.41' },
     });
   });
 
@@ -51,14 +47,12 @@ describe('how amounts and areas are shown', () => {
     expect(
       moneyPerArea(
         { amountSyp: '100.00', areaSqm: '3.00' },
-        { areaUnit: 'sqm', rate: { code: 'XXX', sypPerUnit: '0.01' } },
+        { rate: { code: 'XXX', sypPerUnit: '0.01' } },
       ),
     ).toEqual({ syp: '33.33', converted: { currency: 'XXX', amount: '3333.33' } });
   });
 
-  it('FR-PRJ-02 a service charge per m² is shown per ft² too', () => {
-    const charge = { amountSyp: '161.46', areaSqm: '1' };
-    expect(moneyPerArea(charge, sypSqm).syp).toBe('161.46');
-    expect(moneyPerArea(charge, { areaUnit: 'sqft', rate: null }).syp).toBe('15.00');
+  it('FR-PRJ-02 a service charge is per m²', () => {
+    expect(moneyPerArea({ amountSyp: '161.46', areaSqm: '1' }, inSyp).syp).toBe('161.46');
   });
 });

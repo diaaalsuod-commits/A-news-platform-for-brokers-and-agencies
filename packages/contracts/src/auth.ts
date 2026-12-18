@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { areaUnitSchema, langCodeSchema, userRoleSchema } from './enums.js';
+import { langCodeSchema, userRoleSchema } from './enums.js';
 import { MAX_PASSWORD_LENGTH } from './password.js';
 
 /** FR-ACC-02: POST /api/v1/auth/login. */
@@ -39,7 +39,6 @@ export const meResponseSchema = z.object({
   preferences: z.object({
     language: langCodeSchema,
     currency: z.string().length(3),
-    areaUnit: areaUnitSchema,
   }),
 });
 export type MeResponse = z.infer<typeof meResponseSchema>;

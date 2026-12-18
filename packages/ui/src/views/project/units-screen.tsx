@@ -74,8 +74,8 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
   const cardTitleId = useId();
   const table = useRef<HTMLDivElement>(null);
   const prefs: DisplayPrefs = useMemo(
-    () => ({ currency: me.preferences.currency, areaUnit: me.preferences.areaUnit }),
-    [me.preferences.currency, me.preferences.areaUnit],
+    () => ({ currency: me.preferences.currency }),
+    [me.preferences.currency],
   );
   const [list, setList] = useState<UnitsListState>(() =>
     parseUnitsList(readTab(UNITS_STORAGE_KEY), projectId),
@@ -101,7 +101,6 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
   if (isGone(project.error) || isGone(units.error)) return <Gone />;
 
   const header = project.card ?? data?.project;
-  const areaUnit = tUnits(data?.areaUnit ?? prefs.areaUnit);
   const select = (unit: ProjectUnit) => {
     setChosen(true);
     setList((current) => ({ ...current, unitId: unit.id }));
@@ -124,7 +123,7 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
           <span className="reih-unit-row-note">
             <bdi>{unit.layout.name}</bdi>
             {' · '}
-            <UnitSummary unit={unit} areaUnit={data!.areaUnit} />
+            <UnitSummary unit={unit} />
           </span>
         )}
       </>
@@ -158,7 +157,7 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
         {
           key: 'size',
           header: t('facts.size'),
-          cell: (unit) => <UnitArea size={unit.size} areaUnit={data!.areaUnit} />,
+          cell: (unit) => <UnitArea size={unit.size} />,
         },
         {
           key: 'view',
@@ -168,7 +167,7 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
         priceColumn,
         {
           key: 'pricePerArea',
-          header: t('facts.pricePerArea', { unit: areaUnit }),
+          header: t('facts.pricePerArea', { unit: tUnits('sqm') }),
           cell: (unit) => (unit.pricePerArea ? <UnitPrice price={unit.pricePerArea} /> : '—'),
         },
         statusColumn,

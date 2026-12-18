@@ -1,7 +1,6 @@
 {
   "units": {
-    "sqm": "m²",
-    "sqft": "ft²"
+    "sqm": "m²"
   },
   "errors": {
     "VALIDATION_FAILED": "Some of the submitted data is not valid.",
@@ -283,11 +282,6 @@
       "currencyHint": "Prices are always shown in SYP as well.",
       "currenciesEmpty": "No display currencies are available yet.",
       "currenciesError": "The currencies could not be loaded.",
-      "areaUnit": "Area unit",
-      "areaUnits": {
-        "sqm": "Square metres (m²)",
-        "sqft": "Square feet (ft²)"
-      },
       "submit": "Save preferences",
       "submitting": "Saving…",
       "saved": "Your preferences were saved."
@@ -1201,10 +1195,9 @@
       "sizeTagMaxPlain": "Internal area up to {max} {unit}"
     },
     "prefs": {
-      "label": "Display units",
+      "label": "Display preferences",
       "currencyButton": "Display currency: {currency}. Change",
       "currencyTitle": "Display currency",
-      "areaButton": "Area unit: {unit}. Switch to {other}",
       "loading": "Loading currencies…",
       "retry": "Try again"
     },
@@ -1484,7 +1477,6 @@
       "title": "Settings",
       "language": "Language",
       "currency": "Currency",
-      "areaUnit": "Area unit",
       "show": "Show in the PDF",
       "prices": "Prices",
       "paymentPlans": "Payment plans",
@@ -1580,10 +1572,7 @@
     "brn": "BRN",
     "orn": "ORN",
     "syp": "SYP",
-    "areaUnits": {
-      "sqm": "m²",
-      "sqft": "ft²"
-    },
+    "areaUnit": "m²",
     "disclaimerTitle": "Disclaimer",
     "disclaimerPrices": "Prices and availability are indicative and may change.",
     "disclaimerVerified": "Last verification of each project's data:",

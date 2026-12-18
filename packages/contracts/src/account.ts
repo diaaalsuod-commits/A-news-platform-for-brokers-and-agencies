@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { areaUnitSchema, langCodeSchema, userRoleSchema } from './enums.js';
+import { langCodeSchema, userRoleSchema } from './enums.js';
 import { MAX_PASSWORD_LENGTH, passwordSchema } from './password.js';
 
 export const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
@@ -80,7 +80,6 @@ export const updatePreferencesRequestSchema = z
       .trim()
       .toUpperCase()
       .regex(/^[A-Z]{3}$/),
-    areaUnit: areaUnitSchema,
   })
   .partial()
   .strict();

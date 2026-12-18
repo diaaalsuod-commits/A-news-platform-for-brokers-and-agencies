@@ -1,7 +1,6 @@
 {
   "units": {
-    "sqm": "م²",
-    "sqft": "قدم²"
+    "sqm": "م²"
   },
   "errors": {
     "VALIDATION_FAILED": "بعض البيانات المرسلة غير صالحة.",
@@ -283,11 +282,6 @@
       "currencyHint": "تُعرض الأسعار بالليرة السورية دائمًا أيضًا.",
       "currenciesEmpty": "لا توجد عملات عرض متاحة بعد.",
       "currenciesError": "تعذّر تحميل العملات.",
-      "areaUnit": "وحدة المساحة",
-      "areaUnits": {
-        "sqm": "متر مربع (م²)",
-        "sqft": "قدم مربع (قدم²)"
-      },
       "submit": "احفظ التفضيلات",
       "submitting": "جارٍ الحفظ…",
       "saved": "تم حفظ تفضيلاتك."
@@ -1201,10 +1195,9 @@
       "sizeTagMaxPlain": "المساحة الداخلية حتى {max} {unit}"
     },
     "prefs": {
-      "label": "وحدات العرض",
+      "label": "تفضيلات العرض",
       "currencyButton": "عملة العرض: {currency}. تغيير",
       "currencyTitle": "عملة العرض",
-      "areaButton": "وحدة المساحة: {unit}. التبديل إلى {other}",
       "loading": "جارٍ تحميل العملات…",
       "retry": "حاول مرة أخرى"
     },
@@ -1484,7 +1477,6 @@
       "title": "الإعدادات",
       "language": "اللغة",
       "currency": "العملة",
-      "areaUnit": "وحدة المساحة",
       "show": "إظهار في PDF",
       "prices": "الأسعار",
       "paymentPlans": "خطط الدفع",
@@ -1580,10 +1572,7 @@
     "brn": "رقم تسجيل الوسيط",
     "orn": "رقم تسجيل المكتب",
     "syp": "ل.س",
-    "areaUnits": {
-      "sqm": "م²",
-      "sqft": "قدم²"
-    },
+    "areaUnit": "م²",
     "disclaimerTitle": "إخلاء مسؤولية",
     "disclaimerPrices": "الأسعار والتوفر استرشادية وقد تتغير.",
     "disclaimerVerified": "تاريخ آخر تحقق من بيانات كل مشروع:",

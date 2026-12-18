@@ -9,7 +9,7 @@ import { API, logIn, params } from './lib.js';
 const ITERATIONS = Number(__ENV.ITERATIONS || 400);
 const CASES = [
   'card',
-  'card_usd_sqft',
+  'card_usd',
   'units_floor',
   'units_price',
   'units_size',
@@ -59,7 +59,7 @@ export default function (data) {
   const page = `pageSize=100&page=${(round % 5) + 1}`;
   const path = {
     card: '',
-    card_usd_sqft: '?currency=USD&areaUnit=sqft',
+    card_usd: '?currency=USD',
     units_floor: `/units?sort=floor&${page}`,
     units_price: `/units?sort=price&order=desc&${page}`,
     units_size: `/units?sort=size&${page}`,

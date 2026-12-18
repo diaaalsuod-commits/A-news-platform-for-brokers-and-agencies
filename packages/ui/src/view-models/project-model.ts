@@ -76,11 +76,10 @@ export function rangeEnds(range: MoneyRange): Money | MoneyRange {
 }
 
 /**
- * The query of GET /projects/:id and of its units: the display currency and area unit (FR-LOC-01,
- * FR-LOC-02). The numbers come back converted, so the browser computes nothing.
+ * The query of GET /projects/:id and of its units: the display currency (FR-LOC-01). The numbers come back converted, so the browser computes nothing.
  */
-export const displaySearch = (prefs: { currency: string; areaUnit: string }): string =>
-  `currency=${encodeURIComponent(prefs.currency)}&areaUnit=${encodeURIComponent(prefs.areaUnit)}`;
+export const displaySearch = (prefs: { currency: string }): string =>
+  `currency=${encodeURIComponent(prefs.currency)}`;
 
 /* ------------------------------------------------------------------ signed links (SRS 3.2) */
 

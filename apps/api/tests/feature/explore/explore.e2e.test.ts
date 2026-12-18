@@ -251,13 +251,15 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
       expect((await get(`/map/projects?bbox=${FAR_BBOX}&currency=EUR`)).status).toBe(200);
     });
 
-    it('FR-FLT-07 BR-04 a size in ft² is compared in m²', async () => {
+    it('FR-FLT-07 BR-04 a size is in m², whatever unit the query names', async () => {
       const at = spot();
       const id = await project(at);
       await unit(id, { internalAreaSqm: '100.00' });
-      expect(await ids(at.bbox, '&areaUnit=sqft&sizeMin=1076.39')).toEqual([id]);
-      expect(await ids(at.bbox, '&areaUnit=sqft&sizeMin=1076.40')).toEqual([]);
-      expect(await ids(at.bbox, '&areaUnit=sqft&sizeMax=1076.39')).toEqual([id]);
+      expect(await ids(at.bbox, '&sizeMin=100')).toEqual([id]);
+      expect(await ids(at.bbox, '&sizeMin=100.01')).toEqual([]);
+      expect(await ids(at.bbox, '&sizeMax=100')).toEqual([id]);
+      expect(await ids(at.bbox, '&areaUnit=sqft&sizeMin=100')).toEqual([id]);
+      expect(await ids(at.bbox, '&areaUnit=sqft&sizeMin=1000')).toEqual([]);
     });
 
     it.each([

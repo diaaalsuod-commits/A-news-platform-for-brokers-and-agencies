@@ -61,7 +61,6 @@ function settingsOf(row: CatalogRow): CatalogSettings {
   return {
     language: row.language,
     currency: row.currencyCode,
-    areaUnit: row.areaUnit,
     showPrices: row.showPrices,
     showPaymentPlans: row.showPaymentPlans,
     showAmenities: row.showAmenities,
@@ -97,7 +96,7 @@ export class CatalogService {
 
   // ---------------------------------------------------------------- catalogs (FR-CAT-01, FR-CAT-07)
 
-  /** FR-CAT-01: a new catalog. Its language, currency and area unit start from the broker's own. */
+  /** FR-CAT-01: a new catalog. Its language and currency start from the broker's own. */
   async create(user: RequestUser, body: CreateCatalogRequest): Promise<CatalogSummary> {
     const profile = await this.users.catalogProfile(user.id);
     const currency =
@@ -110,7 +109,6 @@ export class CatalogService {
       clientName: body.clientName ?? null,
       language: profile?.preferences.language ?? MARKET.defaultLanguage,
       currencyCode: currency,
-      areaUnit: profile?.preferences.areaUnit ?? 'sqm',
       showPrices: true,
       showPaymentPlans: true,
       showAmenities: true,
@@ -145,7 +143,6 @@ export class CatalogService {
       const groups = groupItems(items);
       const rate = await this.rates.latest(catalog.currencyCode, tx);
       const display: Display = {
-        areaUnit: catalog.areaUnit,
         rate: rate && { code: rate.code, sypPerUnit: rate.sypPerUnit },
       };
       const labels = await this.readModel.projectNames(
@@ -176,7 +173,7 @@ export class CatalogService {
             unitNumber: unitNumbers.get(unitItem.unitId as string) ?? '',
             details: unit && {
               layout: layouts[0] ? pickName(layouts[0], language) : '',
-              size: area(unit.internalAreaSqm, catalog.areaUnit),
+              size: area(unit.internalAreaSqm),
               view: unit.view,
               status: unit.status,
               price: unit.priceSyp === null ? null : money(unit.priceSyp, display),
@@ -215,7 +212,6 @@ export class CatalogService {
         projectCount: groups.length,
         unitCount: groups.reduce((sum, group) => sum + group.units.length, 0),
         projects,
-        areaUnit: catalog.areaUnit,
         rate: shownRate(rate),
         versions: versions.map((version) => this.versionOf(version, now)),
         createdAt: catalog.createdAt.toISOString(),
@@ -630,7 +626,6 @@ function snapshotSettings(row: CatalogRow) {
   return {
     language: row.language,
     currencyCode: row.currencyCode,
-    areaUnit: row.areaUnit,
     showPrices: row.showPrices,
     showPaymentPlans: row.showPaymentPlans,
     showAmenities: row.showAmenities,

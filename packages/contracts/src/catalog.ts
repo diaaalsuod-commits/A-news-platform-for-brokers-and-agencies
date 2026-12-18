@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  areaUnitSchema,
   generationStatusSchema,
   langCodeSchema,
   milestoneTimingSchema,
@@ -30,7 +29,6 @@ const currencyCode = z
 export const catalogSettingsSchema = z.object({
   language: langCodeSchema,
   currency: z.string().length(3),
-  areaUnit: areaUnitSchema,
   showPrices: z.boolean(),
   showPaymentPlans: z.boolean(),
   showAmenities: z.boolean(),
@@ -54,7 +52,6 @@ export const updateCatalogRequestSchema = z
     clientName: clientName.nullable().optional(),
     language: langCodeSchema.optional(),
     currency: currencyCode.optional(),
-    areaUnit: areaUnitSchema.optional(),
     showPrices: z.boolean().optional(),
     showPaymentPlans: z.boolean().optional(),
     showAmenities: z.boolean().optional(),
@@ -208,7 +205,7 @@ export const catalogProjectItemSchema = z.object({
 });
 export type CatalogProjectItem = z.infer<typeof catalogProjectItemSchema>;
 
-/** GET /catalogs/:id. Prices follow the catalog's currency and area unit (BR-03, BR-04). */
+/** GET /catalogs/:id. Prices follow the catalog's currency (BR-03); areas are in m² (BR-04). */
 export const catalogDetailSchema = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -217,7 +214,6 @@ export const catalogDetailSchema = z.object({
   projectCount: z.number().int().min(0),
   unitCount: z.number().int().min(0),
   projects: z.array(catalogProjectItemSchema),
-  areaUnit: areaUnitSchema,
   rate: displayRateSchema.nullable(),
   /** Newest first. */
   versions: z.array(catalogVersionSchema),
@@ -243,7 +239,8 @@ export type CatalogItemAdded = z.infer<typeof catalogItemAddedSchema>;
  * (FR-CAT-03) and a project that is no longer published (FR-CAT-04) never enter it. Texts are in
  * the catalog's language (FR-LOC-03); amounts are exact decimal strings worked out by the API, so
  * the worker only formats them. Keys name stored files (FILES_DIR). Version 2 (Phase S, D-04): the
- * money keys are named after the base currency (syp, sypPerUnit); a version 1 snapshot is refused.
+ * money keys are named after the base currency (syp, sypPerUnit), areas are always in m² and no unit
+ * is kept; a version 1 snapshot is refused.
  */
 export const catalogSnapshotSchema = z.object({
   schemaVersion: z.literal(2),
@@ -255,7 +252,6 @@ export const catalogSnapshotSchema = z.object({
   }),
   requestedAt: isoDateTime,
   language: langCodeSchema,
-  areaUnit: areaUnitSchema,
   /** FR-ADM-05: the rate used, with its UAE day; null for SYP. */
   rate: displayRateSchema.nullable(),
   show: z.object({
@@ -307,7 +303,7 @@ export const catalogSnapshotSchema = z.object({
         .nullable(),
       ownershipType: ownershipTypeSchema,
       leaseTermYears: z.number().int().nullable(),
-      /** Per areaUnit; null when unknown or when prices are hidden. */
+      /** Per m²; null when unknown or when prices are hidden. */
       serviceCharge: moneySchema.nullable(),
       /** BR-07: the UAE day and source of the last verification, for the disclaimer. */
       verification: z.object({ date: z.iso.date(), source: z.string() }),

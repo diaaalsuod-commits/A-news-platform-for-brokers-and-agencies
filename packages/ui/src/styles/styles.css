@@ -2187,7 +2187,7 @@ button.reih-link-button:hover {
   background: var(--surface);
 }
 
-/* Display currency and area unit in the top bar (reference 05: two small buttons). */
+/* Display currency in the top bar (reference 05: a small button). */
 .reih-prefs {
   display: inline-flex;
   flex-wrap: wrap;
@@ -3334,10 +3334,6 @@ button.reih-icon-button {
   margin-block-end: 6px;
   font-size: 13px;
   font-weight: 600;
-}
-
-.reih-form-grid[data-columns='3'] {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
 }
 
 /* The settings and versions panels are stacks: the stack's gap is the only space under their

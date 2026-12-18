@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
-  AreaUnit,
   CatalogGenerationError,
   DisplayRate,
   CatalogSnapshot,
@@ -25,7 +24,6 @@ export interface CatalogRow {
   clientName: string | null;
   language: LangCode;
   currencyCode: string;
-  areaUnit: AreaUnit;
   showPrices: boolean;
   showPaymentPlans: boolean;
   showAmenities: boolean;
@@ -85,7 +83,6 @@ const catalogColumns = {
   clientName: catalogs.clientName,
   language: catalogs.language,
   currencyCode: catalogs.currencyCode,
-  areaUnit: catalogs.areaUnit,
   showPrices: catalogs.showPrices,
   showPaymentPlans: catalogs.showPaymentPlans,
   showAmenities: catalogs.showAmenities,

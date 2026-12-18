@@ -57,6 +57,13 @@
       "when": 1797608656586,
       "tag": "0007_governorates_districts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797609213517,
+      "tag": "0008_square_metres_only",
+      "breakpoints": true
     }
   ]
 }

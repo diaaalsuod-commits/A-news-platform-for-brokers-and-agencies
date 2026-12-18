@@ -31,7 +31,6 @@ const catalog: CatalogDetail = {
   settings: {
     language: 'ar',
     currency: 'SYP',
-    areaUnit: 'sqft',
     showPrices: false,
     showPaymentPlans: true,
     showAmenities: true,
@@ -40,7 +39,6 @@ const catalog: CatalogDetail = {
   },
   projectCount: 3,
   unitCount: 2,
-  areaUnit: 'sqft',
   rate: null,
   projects: [
     {
@@ -143,7 +141,7 @@ describe('Catalog builder (FR-CAT-01 to FR-CAT-04, reference 10)', () => {
     expect(textOf(html)).toContain('All catalogs · 3 projects, 2 units');
     const marina = textOf(panelOf(html, 'Marina Vista Residences'));
     expect(marina).toContain('1 · Marina Vista Residences');
-    expect(marina).toContain('Unit 1407 · 1 bedroom · 1,012 ft² · Sea view');
+    expect(marina).toContain('Unit 1407 · 1 bedroom · 1,012 m² · Sea view');
     expect(marina).toContain('SYP 2,180,000');
     expect(marina).toContain('Unit 0812');
     expect(marina).toContain('Price on request');
@@ -200,10 +198,9 @@ describe('Catalog builder (FR-CAT-01 to FR-CAT-04, reference 10)', () => {
     expect(ar).toContain('<bdi dir="ltr">2027-03-01</bdi>');
   });
 
-  it('FR-CAT-03 the settings show the language, currency, area unit and each section of the PDF', () => {
+  it('FR-CAT-03 the settings show the language, currency and each section of the PDF', () => {
     const html = render('en');
     expect(html).toMatch(/<option value="ar" lang="ar" selected="">العربية<\/option>/);
-    expect(html).toMatch(/<option value="sqft" selected="">ft²<\/option>/);
     expect(html).toContain('<option value="USD">USD</option>');
     const box = (label: string) =>
       new RegExp(`<input([^>]*)/><label[^>]*>${label}</label>`).exec(html)?.[1] ?? '';

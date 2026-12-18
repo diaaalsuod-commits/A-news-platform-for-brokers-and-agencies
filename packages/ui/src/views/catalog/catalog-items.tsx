@@ -1,7 +1,6 @@
 'use client';
 
 import type {
-  AreaUnit,
   CatalogProjectItem,
   CatalogUnitItem,
   NoteVisibility,
@@ -139,7 +138,6 @@ export function ProjectItem({
   catalogId,
   item,
   position,
-  areaUnit,
   order,
   unitOrder,
   units,
@@ -148,7 +146,6 @@ export function ProjectItem({
   catalogId: string;
   item: CatalogProjectItem;
   position: number;
-  areaUnit: AreaUnit;
   order: LevelOrder;
   unitOrder: LevelOrder;
   /** The units in the order shown. */
@@ -227,7 +224,6 @@ export function ProjectItem({
                   key={unit.itemId}
                   catalogId={catalogId}
                   unit={unit}
-                  areaUnit={areaUnit}
                   order={unitOrder}
                   callbacks={callbacks}
                 />
@@ -253,13 +249,11 @@ export function ProjectItem({
 function UnitItem({
   catalogId,
   unit,
-  areaUnit,
   order,
   callbacks,
 }: {
   catalogId: string;
   unit: CatalogUnitItem;
-  areaUnit: AreaUnit;
   order: LevelOrder;
   callbacks: ItemCallbacks;
 }) {
@@ -290,7 +284,7 @@ function UnitItem({
               {' · '}
               <bdi>{details.layout}</bdi>
               {' · '}
-              <UnitArea size={details.size} areaUnit={areaUnit} />
+              <UnitArea size={details.size} />
               {details.view && (
                 <>
                   {' · '}

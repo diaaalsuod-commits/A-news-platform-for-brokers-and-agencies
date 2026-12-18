@@ -1,11 +1,10 @@
 import { z } from 'zod';
-import { areaUnitSchema, projectStageSchema } from './enums.js';
+import { projectStageSchema } from './enums.js';
 import { MARKET } from './market.js';
 
 // Map and search (SRS 4.3, 4.4): what the Broker and the Agency Admin read to explore published
 // projects, under /api/v1/map and /api/v1/search. Prices are SYP decimal strings (BR-03), areas m²
-// (BR-04); a filter amount may be entered in the display currency or in ft² and is converted on the
-// server.
+// (BR-04); a filter amount may be entered in the display currency and is converted on the server.
 
 /** FR-FLT-01: suggestions start after 2 characters. */
 export const SEARCH_MIN_LENGTH = 2;
@@ -39,7 +38,7 @@ export const filterAmountSchema = z
   .trim()
   .regex(/^\d{1,12}(\.\d{1,2})?$/);
 
-/** An area typed in a filter, in m² or ft²: up to 8 digits, then up to 2 decimals. */
+/** An area typed in a filter, in m²: up to 8 digits, then up to 2 decimals. */
 export const filterAreaSchema = z
   .string()
   .trim()
@@ -124,10 +123,9 @@ const filterFields = {
   /** FR-FLT-07, BR-09: matched by one available unit together with the price. */
   propertyTypeIds: idList,
   layoutIds: idList,
-  /** FR-FLT-07: the internal area, in areaUnit (BR-04). */
+  /** FR-FLT-07: the internal area, in m² (BR-04). */
   sizeMin: filterAreaSchema.optional(),
   sizeMax: filterAreaSchema.optional(),
-  areaUnit: areaUnitSchema.default('sqm'),
 };
 
 function checkRanges(

@@ -191,7 +191,7 @@ function brokerBlock(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): s
 }
 
 function keyFacts(snapshot: CatalogSnapshot, project: Project, t: Texts): string {
-  const { language, areaUnit } = snapshot;
+  const { language } = snapshot;
   const rows: [string, string][] = [[t.stage, escapeHtml(t.stages[project.stage])]];
   if (project.expectedHandover) {
     rows.push([
@@ -211,7 +211,7 @@ function keyFacts(snapshot: CatalogSnapshot, project: Project, t: Texts): string
   if (project.serviceCharge) {
     rows.push([
       t.serviceCharge,
-      `${formatMoney(project.serviceCharge, language, t.syp)} / ${escapeHtml(t.areaUnits[areaUnit])}`,
+      `${formatMoney(project.serviceCharge, language, t.syp)} / ${escapeHtml(t.areaUnit)}`,
     ]);
   }
   rows.push([t.lastVerified, escapeHtml(formatDay(project.verification.date, language))]);
@@ -222,7 +222,7 @@ function keyFacts(snapshot: CatalogSnapshot, project: Project, t: Texts): string
 
 function unitsTable(snapshot: CatalogSnapshot, project: Project, t: Texts): string {
   if (project.units.length === 0) return '';
-  const { language, areaUnit, show } = snapshot;
+  const { language, show } = snapshot;
   const head = [
     t.columns.unit,
     t.columns.type,
@@ -241,7 +241,7 @@ function unitsTable(snapshot: CatalogSnapshot, project: Project, t: Texts): stri
     const cells = [
       ltr(unit.unitNumber),
       `${escapeHtml(unit.layout)} · ${escapeHtml(unit.propertyType)}`,
-      formatArea(unit.size, areaUnit, language, t.areaUnits[areaUnit]),
+      formatArea(unit.size, language, t.areaUnit),
       floorView || '—',
       escapeHtml(t.unitStatus[unit.status]),
       ...(show.prices

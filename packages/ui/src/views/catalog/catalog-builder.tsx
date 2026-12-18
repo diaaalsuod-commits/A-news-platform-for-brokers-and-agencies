@@ -275,7 +275,6 @@ export function BuilderView({
                 catalogId={catalog.id}
                 item={project}
                 position={index + 1}
-                areaUnit={catalog.areaUnit}
                 order={levelOrder(null, projectIds)}
                 unitOrder={levelOrder(project.itemId, unitIds)}
                 units={inOrder(project.units, unitIds, (unit) => unit.itemId)}

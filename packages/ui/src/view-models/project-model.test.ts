@@ -81,8 +81,8 @@ describe('amounts on the project card (FR-LOC-01, BR-03)', () => {
 });
 
 describe('the card query and its links', () => {
-  it('FR-LOC-01 FR-LOC-02 asks for the display currency and the area unit', () => {
-    expect(displaySearch({ currency: 'USD', areaUnit: 'sqft' })).toBe('currency=USD&areaUnit=sqft');
+  it('FR-LOC-01 asks for the display currency', () => {
+    expect(displaySearch({ currency: 'USD' })).toBe('currency=USD');
   });
 
   it('FR-PRJ-02 a handover is its quarter and year', () => {

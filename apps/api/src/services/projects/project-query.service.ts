@@ -104,7 +104,7 @@ export class ProjectQueryService {
         tx,
       );
 
-      const display: Display = { areaUnit: query.areaUnit, rate };
+      const display: Display = { rate };
       const name = (item: Named) => ({ id: item.id, name: pickName(item, language) });
       const perArea = (unit: { priceSyp: string; internalAreaSqm: string }) =>
         moneyPerArea({ amountSyp: unit.priceSyp, areaSqm: unit.internalAreaSqm }, display);
@@ -160,7 +160,6 @@ export class ProjectQueryService {
             languages,
           })),
         },
-        areaUnit: query.areaUnit,
         rate: shownRate(rate),
       };
     });
@@ -182,14 +181,13 @@ export class ProjectQueryService {
       );
       const references = await this.unitReferences(items, tx);
       const rate = await this.rates.latest(query.currency, tx);
-      const display: Display = { areaUnit: query.areaUnit, rate };
+      const display: Display = { rate };
       return {
         items: items.map((unit) => shownUnit(unit, references, display, language)),
         total,
         page,
         pageSize,
         project: projectHeader(project, language),
-        areaUnit: query.areaUnit,
         rate: shownRate(rate),
       };
     });
@@ -215,8 +213,8 @@ export class ProjectQueryService {
       const floorPlan = media.find((file) => file.type === 'floor_plan' && file.unitId === unitId);
       const image = media.find(isImage);
       return {
-        ...shownUnit(unit, references, { areaUnit: query.areaUnit, rate }, language),
-        totalArea: unit.totalAreaSqm === null ? null : area(unit.totalAreaSqm, query.areaUnit),
+        ...shownUnit(unit, references, { rate }, language),
+        totalArea: unit.totalAreaSqm === null ? null : area(unit.totalAreaSqm),
         bathrooms: unit.bathrooms,
         unitLevel: unit.unitLevelId === null ? null : named(levels, unit.unitLevelId, language),
         furnishingType:
@@ -226,7 +224,6 @@ export class ProjectQueryService {
         floorPlan: floorPlan ? this.document(floorPlan) : null,
         image: image ? this.image(image) : null,
         project: projectHeader(project, language),
-        areaUnit: query.areaUnit,
         rate: shownRate(rate),
       };
     });
@@ -382,7 +379,7 @@ function shownUnit(
     unitNumber: unit.unitNumber,
     propertyType: named(propertyTypes, unit.propertyTypeId, language),
     layout: layoutOf(layouts, unit.layoutId, language),
-    size: area(internalAreaSqm, display.areaUnit),
+    size: area(internalAreaSqm),
     floorLabel: unit.floorLabel,
     view: unit.view,
     price: priceSyp === null ? null : money(priceSyp, display),

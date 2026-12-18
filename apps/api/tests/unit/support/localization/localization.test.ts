@@ -10,27 +10,16 @@ import {
   localeFromAcceptLanguage,
   pickDescription,
   pickName,
-  sqftToSqm,
-  sqmToSqft,
 } from '../../../../src/support/localization/index.js';
 
 describe('areas', () => {
-  it('FR-LOC-02 100 m² shows as 1,076 ft²', () => {
-    expect(formatArea('100', 'sqft', 'en')).toBe('1,076 ft²');
+  it('FR-LOC-02 BR-04 an area is shown in m², with its decimals', () => {
+    expect(formatArea('85.50', 'en')).toBe('85.5 m²');
+    expect(formatArea('1076', 'en')).toBe('1,076 m²');
   });
 
   it('FR-LOC-02 the Arabic display uses the same number with an Arabic unit', () => {
-    expect(formatArea('100', 'sqft', 'ar')).toBe('1,076 قدم²');
-  });
-
-  it('FR-LOC-02 an area in m² keeps its decimals', () => {
-    expect(formatArea('85.50', 'sqm', 'en')).toBe('85.5 m²');
-  });
-
-  it('BR-04 converts with 1 m² = 10.7639 ft² and without float errors', () => {
-    expect(sqmToSqft('1')).toBe('10.7639');
-    expect(sqmToSqft('100')).toBe('1076.39');
-    expect(sqmToSqft('0.1')).toBe('1.07639');
+    expect(formatArea('1076', 'ar')).toBe('1,076 م²');
   });
 });
 
@@ -64,13 +53,6 @@ describe('convertToSyp', () => {
 
   it('refuses a rate of zero or below', () => {
     expect(() => convertToSyp('100', '0')).toThrow(RangeError);
-  });
-});
-
-describe('sqftToSqm', () => {
-  it('BR-04 FR-FLT-07 converts back with 1 m² = 10.7639 ft²', () => {
-    expect(sqftToSqm('1076.39')).toBe('100.0000000000');
-    expect(sqftToSqm('1000')).toBe('92.9031299064');
   });
 });
 

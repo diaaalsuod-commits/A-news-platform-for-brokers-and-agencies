@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { AreaUnit, LangCode, UserRole, UserStatus } from '@reih/contracts';
+import type { LangCode, UserRole, UserStatus } from '@reih/contracts';
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DATABASE } from '../../support/database/index.js';
@@ -28,7 +28,6 @@ export interface UserProfile {
   brn: string | null;
   prefLanguage: LangCode;
   prefCurrency: string;
-  prefAreaUnit: AreaUnit;
   photoPath: string | null;
 }
 
@@ -43,7 +42,6 @@ export interface ProfileChanges {
 export interface PreferenceChanges {
   prefLanguage?: LangCode;
   prefCurrency?: string;
-  prefAreaUnit?: AreaUnit;
 }
 
 @Injectable()
@@ -108,7 +106,6 @@ export class UserRepository {
         brn: users.brn,
         prefLanguage: users.prefLanguage,
         prefCurrency: users.prefCurrency,
-        prefAreaUnit: users.prefAreaUnit,
         photoPath: users.photoPath,
       })
       .from(users)

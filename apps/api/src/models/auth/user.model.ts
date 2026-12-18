@@ -19,12 +19,7 @@ import {
   timestamptz,
   updatedAt,
 } from '../../support/database/column-types.js';
-import {
-  areaUnitEnum,
-  langCodeEnum,
-  userRoleEnum,
-  userStatusEnum,
-} from '../../support/database/enums.js';
+import { langCodeEnum, userRoleEnum, userStatusEnum } from '../../support/database/enums.js';
 import { agenciesTarget, currenciesTarget } from '../../support/database/fk-targets.js';
 
 export const users = pgTable(
@@ -44,7 +39,6 @@ export const users = pgTable(
     brn: varchar('brn', { length: 30 }),
     prefLanguage: langCodeEnum('pref_language').notNull().default(MARKET.defaultLanguage),
     prefCurrency: char('pref_currency', { length: 3 }).notNull().default(MARKET.baseCurrency),
-    prefAreaUnit: areaUnitEnum('pref_area_unit').notNull().default('sqm'),
     termsVersion: varchar('terms_version', { length: 20 }),
     termsAcceptedAt: timestamptz('terms_accepted_at'),
     failedLoginCount: smallint('failed_login_count').notNull().default(0),

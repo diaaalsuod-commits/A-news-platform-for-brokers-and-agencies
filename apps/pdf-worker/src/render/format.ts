@@ -1,11 +1,4 @@
-import {
-  type AreaUnit,
-  BASE_CURRENCY,
-  type LangCode,
-  MARKET,
-  type Money,
-  wholeBaseAmount,
-} from '@reih/contracts';
+import { BASE_CURRENCY, type LangCode, MARKET, type Money, wholeBaseAmount } from '@reih/contracts';
 
 // NFR-06: numbers, amounts and dates of a catalog in its language. Digits are 0-9 in both languages
 // (decision of 2026-12-05), times are shown in the market's time (MARKET.timeZone). The API has already done the money
@@ -90,14 +83,9 @@ export function formatMoney(money: Money, language: LangCode, sypLabel: string):
   return `${syp} <span class="converted">≈ ${converted}</span>`;
 }
 
-/** An area already in the catalog's unit (BR-04), with the unit's label. */
-export function formatArea(
-  value: string,
-  unit: AreaUnit,
-  language: LangCode,
-  label: string,
-): string {
-  const number = formatDecimal(value, language, unit === 'sqft' ? 0 : 2);
+/** An area in m² (BR-04), with the unit's label. */
+export function formatArea(value: string, language: LangCode, label: string): string {
+  const number = formatDecimal(value, language, 2);
   return language === 'ar'
     ? `${ltr(number)} ${escapeHtml(label)}`
     : escapeHtml(`${number} ${label}`);

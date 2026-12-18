@@ -1,6 +1,5 @@
-import { type AreaUnit, MARKET } from '@reih/contracts';
+import { MARKET } from '@reih/contracts';
 import { type Locale, messages } from '@reih/i18n';
-import { sqmToSqft } from './conversions.js';
 
 const INTL_LOCALE: Record<Locale, string> = MARKET.intlLocales;
 const TIME_ZONE = MARKET.timeZone; // NFR-06
@@ -19,11 +18,9 @@ export function formatCurrency(amount: string, currencyCode: string, lang: Local
   }).format(decimal(amount));
 }
 
-/** An area stored in m², in the user's unit. ft² shows whole numbers (FR-LOC-02: 1,076 ft²). */
-export function formatArea(sqm: string, unit: AreaUnit, lang: Locale): string {
-  const number =
-    unit === 'sqft' ? formatNumber(sqmToSqft(sqm), lang, 0) : formatNumber(sqm, lang, 2);
-  return `${number} ${messages[lang].units[unit]}`;
+/** An area in m², the only area unit (FR-LOC-02, BR-04). */
+export function formatArea(sqm: string, lang: Locale): string {
+  return `${formatNumber(sqm, lang)} ${messages[lang].units.sqm}`;
 }
 
 export function formatDate(date: Date, lang: Locale): string {

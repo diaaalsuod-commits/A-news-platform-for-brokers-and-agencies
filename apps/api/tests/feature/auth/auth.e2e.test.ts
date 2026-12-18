@@ -546,7 +546,7 @@ describe('identity: login, sessions, CSRF and roles', () => {
       const broker = await createUser({ role: 'broker' });
       const other = await createUser({ role: 'broker', agencyId: h.agencies.other });
       await h.db.query(
-        `UPDATE users SET pref_language = 'ar', pref_area_unit = 'sqft', mobile = '+971501234567'
+        `UPDATE users SET pref_language = 'ar', mobile = '+971501234567'
           WHERE id = $1`,
         [broker.id],
       );
@@ -571,7 +571,7 @@ describe('identity: login, sessions, CSRF and roles', () => {
           nameAr: `وكالة ${h.agencies.active.slice(0, 8)}`,
           nameEn: `Agency ${h.agencies.active.slice(0, 8)}`,
         },
-        preferences: { language: 'ar', currency: 'SYP', areaUnit: 'sqft' },
+        preferences: { language: 'ar', currency: 'SYP' },
       });
 
       const theirs = (await get('/me', await sessionFor(other.email)).expect(200)).body;

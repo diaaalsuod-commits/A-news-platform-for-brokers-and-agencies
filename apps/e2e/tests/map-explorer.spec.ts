@@ -309,7 +309,7 @@ test.describe.serial('map explorer', () => {
     await page.goto(`${origin}/${lang}/profile`);
     await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [
       STORAGE_KEY,
-      JSON.stringify({ filters: emptyFilters(), currency: 'SYP', areaUnit: 'sqm', view }),
+      JSON.stringify({ filters: emptyFilters(), currency: 'SYP', view }),
     ] as const);
     await page.goto(`${origin}/${lang}/map`);
     await expect(region(page)).toHaveAttribute('aria-busy', 'false');
@@ -795,24 +795,17 @@ test.describe.serial('map explorer', () => {
       await expect(priceTag).toContainText(`rate of ${other!.latestRate!.effectiveDate}`);
       await expect(priceTag).toContainText('SYP');
 
-      // FR-LOC-02: internal area in ft² (110 m² is 1,184 ft², 70 m² is 753 ft²).
+      // FR-LOC-02, BR-04: the internal area is in m² (110 m² and 70 m² units), with no unit to choose.
       await tags.getByRole('button', { name: new RegExp(`Price up to ${other!.code}`) }).click();
-      await prefs
-        .getByRole('button', { name: shown(p.areaButton, { unit: 'm²', other: 'ft²' }) })
-        .click();
-      const toSqm = prefs.getByRole('button', {
-        name: shown(p.areaButton, { unit: 'ft²', other: 'm²' }),
-      });
-      await expect(toSqm).toHaveText('ft²');
+      await expect(prefs.getByRole('button')).toHaveCount(1);
       await chip('unit').click();
       await popover('unit')
-        .getByLabel(shown(f.sizeMin, { unit: 'ft²' }))
-        .fill('1000');
+        .getByLabel(shown(f.sizeMin, { unit: 'm²' }))
+        .fill('100');
       await show('unit').click();
       await expect.poll(() => matchCount()).toBe(2);
-      await expect(tags).toContainText('Internal area from 1,000 ft²');
-      // Back to m²: the size typed in ft² is cleared.
-      await toSqm.click();
+      await expect(tags).toContainText('Internal area from 100 m²');
+      await tags.getByRole('button', { name: /Internal area from 100 m²/ }).click();
       await expect(tags).toBeHidden();
       await expect.poll(() => matchCount()).toBe(6);
 

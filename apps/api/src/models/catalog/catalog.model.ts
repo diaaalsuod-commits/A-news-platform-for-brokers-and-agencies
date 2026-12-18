@@ -23,7 +23,6 @@ import {
   updatedAt,
 } from '../../support/database/column-types.js';
 import {
-  areaUnitEnum,
   generationStatusEnum,
   langCodeEnum,
   noteVisibilityEnum,
@@ -47,7 +46,6 @@ export const catalogs = pgTable(
     clientName: varchar('client_name', { length: 150 }),
     language: langCodeEnum('language').notNull().default(MARKET.defaultLanguage),
     currencyCode: char('currency_code', { length: 3 }).notNull().default(MARKET.baseCurrency),
-    areaUnit: areaUnitEnum('area_unit').notNull().default('sqm'),
     showPrices: boolean('show_prices').notNull().default(true),
     showPaymentPlans: boolean('show_payment_plans').notNull().default(true),
     showAmenities: boolean('show_amenities').notNull().default(true),

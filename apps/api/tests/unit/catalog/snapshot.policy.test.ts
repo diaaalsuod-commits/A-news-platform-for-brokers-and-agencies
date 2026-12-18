@@ -16,7 +16,6 @@ const ID = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')
 const settings: SnapshotSettings = {
   language: 'ar',
   currencyCode: 'USD',
-  areaUnit: 'sqm',
   showPrices: true,
   showPaymentPlans: true,
   showAmenities: true,
@@ -255,7 +254,6 @@ describe('catalog snapshot policy (FR-CAT-04, FR-CAT-06, BR-11)', () => {
 
   it('BR-02 milestone amounts are for display, each rounded, with the price as the total', () => {
     const { amounts, total } = milestoneAmounts('1000000.01', ['33.33', '66.67'], {
-      areaUnit: 'sqm',
       rate: null,
     });
     expect(amounts.map((amount) => amount.syp)).toEqual(['333300.00', '666700.01']);

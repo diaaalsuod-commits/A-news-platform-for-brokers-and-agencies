@@ -155,12 +155,11 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       expect((await h.get(path, sessions.broker)).status).toBe(404);
     });
 
-    it('a malformed id, currency, unit, sort, status or page answers 400 VALIDATION_FAILED', async () => {
+    it('a malformed id, currency, sort, status or page answers 400 VALIDATION_FAILED', async () => {
       const id = await project();
       for (const path of [
         '/projects/not-an-id',
         `/projects/${id}?currency=US`,
-        `/projects/${id}?areaUnit=acre`,
         `/projects/${id}/units?currency=DOLLAR`,
         `/projects/${id}/units?sort=view`,
         `/projects/${id}/units?order=up`,
@@ -210,7 +209,6 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
           totalUnits: 4,
           serviceCharge: { syp: '161.46' },
         },
-        areaUnit: 'sqm',
         rate: null,
       });
       expect(found.information.propertyTypes.map((type) => type.id).sort()).toEqual(
@@ -532,19 +530,17 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
 
       const answers: unknown[] = [];
       for (const currency of ['SYP', 'USD']) {
-        for (const areaUnit of ['sqm', 'sqft']) {
-          const query = `currency=${currency}&areaUnit=${areaUnit}`;
-          answers.push(await card(id, `?${query}`), await unitCard(id, hidden, `?${query}`));
-          for (const sort of ['floor', 'price', 'size', 'layout']) {
-            for (const order of ['asc', 'desc']) {
-              answers.push(await units(id, `?${query}&sort=${sort}&order=${order}`));
-            }
+        const query = `currency=${currency}`;
+        answers.push(await card(id, `?${query}`), await unitCard(id, hidden, `?${query}`));
+        for (const sort of ['floor', 'price', 'size', 'layout']) {
+          for (const order of ['asc', 'desc']) {
+            answers.push(await units(id, `?${query}&sort=${sort}&order=${order}`));
           }
         }
       }
       const text = JSON.stringify(answers);
-      // The price, the same in USD, and per m² and ft² of its 50 m².
-      for (const amount of ['1765432', '480716', '35308.64', '3280.28']) {
+      // The price, the same in USD, and per m² of its 50 m².
+      for (const amount of ['1765432', '480716', '35308.64', '9614.33']) {
         expect(text).not.toContain(amount);
       }
       const shown = answers[0] as ProjectCard;
@@ -556,7 +552,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
     });
   });
 
-  describe('currency, area unit and language', () => {
+  describe('currency, areas and language', () => {
     it('FR-LOC-01 BR-03 a USD user sees the latest rate with its date, next to the SYP price', async () => {
       const id = await project();
       const unitId = await unit(id, { priceSyp: '3672500', internalAreaSqm: '100' });
@@ -612,24 +608,27 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       }
     });
 
-    it('FR-LOC-02 BR-04 100 m² is 1076 ft², and prices per area and the service charge follow', async () => {
+    it('FR-LOC-02 BR-04 areas are always m², and prices per area per m², whatever unit the query names', async () => {
       const id = await project({ serviceChargeSypSqm: '161.46' });
       const unitId = await unit(id, {
         priceSyp: '1500000',
         internalAreaSqm: '100',
-        totalAreaSqm: '200',
+        totalAreaSqm: '200.5',
       });
-      const shown = await unitCard(id, unitId, '?areaUnit=sqft');
-      expect(shown).toMatchObject({
-        size: '1076',
-        totalArea: '2153',
-        pricePerArea: { syp: '1393.55' },
-        areaUnit: 'sqft',
-      });
-      const found = await card(id, '?areaUnit=sqft');
-      expect(found.information.pricePerAreaRange?.min).toEqual(shown.pricePerArea);
-      expect(found.information.serviceCharge?.syp).toBe('15.00');
-      expect((await units(id, '?areaUnit=sqft')).items[0]?.size).toBe('1076');
+      for (const query of ['', '?areaUnit=sqft']) {
+        const shown = await unitCard(id, unitId, query);
+        expect(shown).toMatchObject({
+          size: '100.00',
+          totalArea: '200.50',
+          pricePerArea: { syp: '15000.00' },
+        });
+        const found = await card(id, query);
+        expect(found.information.pricePerAreaRange?.min).toEqual(shown.pricePerArea);
+        expect(found.information.serviceCharge?.syp).toBe('161.46');
+        const list = await units(id, query);
+        expect(list.items[0]?.size).toBe('100.00');
+        for (const answer of [shown, found, list]) expect(answer).not.toHaveProperty('areaUnit');
+      }
     });
 
     it('FR-LOC-03 names follow the language, and a missing one falls back to the other', async () => {

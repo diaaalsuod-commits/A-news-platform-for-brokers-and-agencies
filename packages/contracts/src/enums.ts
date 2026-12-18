@@ -23,10 +23,6 @@ export const langCodeValues = ['ar', 'en'] as const;
 export const langCodeSchema = z.enum(langCodeValues);
 export type LangCode = z.infer<typeof langCodeSchema>;
 
-export const areaUnitValues = ['sqm', 'sqft'] as const;
-export const areaUnitSchema = z.enum(areaUnitValues);
-export type AreaUnit = z.infer<typeof areaUnitSchema>;
-
 export const areaLevelValues = ['governorate', 'district'] as const;
 export const areaLevelSchema = z.enum(areaLevelValues);
 export type AreaLevel = z.infer<typeof areaLevelSchema>;

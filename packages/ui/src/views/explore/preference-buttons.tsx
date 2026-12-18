@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  type AreaUnit,
-  currencyListResponseSchema,
-  type MeResponse,
-  meResponseSchema,
-} from '@reih/contracts';
+import { currencyListResponseSchema, type MeResponse, meResponseSchema } from '@reih/contracts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -15,22 +10,19 @@ import { Popover } from '../../components/popover';
 import { useCurrencyLabel } from './filter-bar';
 
 /**
- * FR-ACC-06, FR-LOC-01, FR-LOC-02: the display currency and the area unit in the top bar
- * (reference 05), saved with PATCH /me/preferences. A changed currency clears the price filter and
- * a changed unit the size filter, as their values were typed in the old one (answer 8).
+ * FR-ACC-06, FR-LOC-01: the display currency in the top bar (reference 05), saved with PATCH
+ * /me/preferences. A changed currency clears the price filter, as its value was typed in the old one
+ * (answer 8).
  */
 export function PreferenceButtons({
   me,
   onCurrencyChanged,
-  onAreaUnitChanged,
 }: {
   me: MeResponse;
-  /** The map clears the filter typed in the old currency or unit; the units list has none. */
+  /** The map clears the filter typed in the old currency; the units list has none. */
   onCurrencyChanged?: () => void;
-  onAreaUnitChanged?: () => void;
 }) {
   const t = useTranslations('explore.prefs');
-  const tUnits = useTranslations('units');
   const locale = useLocale();
   const api = useApi();
   const queryClient = useQueryClient();
@@ -39,7 +31,7 @@ export function PreferenceButtons({
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const { currency, areaUnit } = me.preferences;
+  const { currency } = me.preferences;
   const currencyLabel = useCurrencyLabel(currency);
   const currencies = useQuery({
     // The same key as the profile screen, so the two share the list.
@@ -52,7 +44,7 @@ export function PreferenceButtons({
    * Saves one preference. `before` runs once the server has accepted it and before the new value
    * reaches the page, so no request goes out with a price typed in the old currency.
    */
-  const save = async (body: { currency: string } | { areaUnit: AreaUnit }, before?: () => void) => {
+  const save = async (body: { currency: string }, before?: () => void) => {
     setPending(true);
     setError(null);
     try {
@@ -70,8 +62,6 @@ export function PreferenceButtons({
       setPending(false);
     }
   };
-
-  const otherUnit: AreaUnit = areaUnit === 'sqm' ? 'sqft' : 'sqm';
 
   return (
     <div className="reih-prefs" role="group" aria-label={t('label')}>
@@ -134,17 +124,6 @@ export function PreferenceButtons({
           )}
         </Popover>
       </span>
-      <button
-        type="button"
-        className="reih-pref-button"
-        aria-label={t('areaButton', { unit: tUnits(areaUnit), other: tUnits(otherUnit) })}
-        disabled={pending}
-        onClick={() => {
-          void save({ areaUnit: otherUnit }, onAreaUnitChanged);
-        }}
-      >
-        {tUnits(areaUnit)}
-      </button>
       {error !== null && (
         <span role="alert" className="reih-inline-error">
           {errorText(error)}

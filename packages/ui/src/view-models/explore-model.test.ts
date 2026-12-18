@@ -28,8 +28,8 @@ const CREEK = '00000000-0000-4000-8000-000000000012';
 const DEV = '00000000-0000-4000-8000-000000000021';
 const STUDIO = '00000000-0000-4000-8000-000000000031';
 const APARTMENT = '00000000-0000-4000-8000-000000000041';
-const SYP = { currency: 'SYP', areaUnit: 'sqm' as const };
-const USD_FT = { currency: 'USD', areaUnit: 'sqft' as const };
+const SYP = { currency: 'SYP' };
+const USD = { currency: 'USD' };
 
 const filters = (patch: Partial<ExploreFilters>): ExploreFilters => ({
   ...EMPTY_FILTERS,
@@ -55,14 +55,13 @@ describe('explore filters → API query (FR-FLT-02 to FR-FLT-07)', () => {
     expect(query).toEqual({ governorateIds: SHARJAH, districtIds: `${MARINA},${CREEK}` });
   });
 
-  it('FR-FLT-04 BR-03 a price goes with the display currency; FR-FLT-07 BR-04 a size with the area unit', () => {
-    expect(filterQuery(filters({ priceMax: '800000' }), USD_FT)).toEqual({
+  it('FR-FLT-04 BR-03 a price goes with the display currency; FR-FLT-07 BR-04 a size is in m², with no unit', () => {
+    expect(filterQuery(filters({ priceMax: '800000' }), USD)).toEqual({
       priceMax: '800000',
       currency: 'USD',
     });
-    expect(filterQuery(filters({ sizeMin: '900' }), USD_FT)).toEqual({
+    expect(filterQuery(filters({ sizeMin: '900' }), USD)).toEqual({
       sizeMin: '900',
-      areaUnit: 'sqft',
     });
   });
 
@@ -192,15 +191,15 @@ describe('kept for the tab (answer 9)', () => {
   };
 
   it('SRS 3.1 the open card comes back too; a state saved before it existed still works', () => {
-    const before = JSON.parse(serializeState(state, USD_FT)) as Record<string, unknown>;
+    const before = JSON.parse(serializeState(state, USD)) as Record<string, unknown>;
     delete before.project;
-    expect(parseState(JSON.stringify(before), USD_FT)).toEqual({ ...state, project: null });
+    expect(parseState(JSON.stringify(before), USD)).toEqual({ ...state, project: null });
     const badTab = { ...before, project: { ...state.project, tab: 'history' } };
-    expect(parseState(JSON.stringify(badTab), USD_FT)).toEqual({ ...state, project: null });
+    expect(parseState(JSON.stringify(badTab), USD)).toEqual({ ...state, project: null });
   });
 
   it('answer 9 the filters and the view come back as they were saved', () => {
-    expect(parseState(serializeState(state, USD_FT), USD_FT)).toEqual(state);
+    expect(parseState(serializeState(state, USD), USD)).toEqual(state);
   });
 
   it('answer 9 nothing saved, broken JSON or invalid data starts with no filter and no view', () => {
@@ -208,9 +207,9 @@ describe('kept for the tab (answer 9)', () => {
     expect(parseState(null, SYP)).toEqual(start);
     expect(parseState('{not json', SYP)).toEqual(start);
     expect(parseState(JSON.stringify({ filters: { location: 'Dubai' } }), SYP)).toEqual(start);
-    const badView = JSON.parse(serializeState(state, USD_FT)) as Record<string, unknown>;
+    const badView = JSON.parse(serializeState(state, USD)) as Record<string, unknown>;
     badView.view = { lng: 55, lat: 25, zoom: 99 };
-    expect(parseState(JSON.stringify(badView), USD_FT)).toEqual(start);
+    expect(parseState(JSON.stringify(badView), USD)).toEqual(start);
   });
 
   it('FR-FLT-02 a location saved before the governorates (reih.explore.v1) is not read', () => {
@@ -228,9 +227,9 @@ describe('kept for the tab (answer 9)', () => {
     expect(parseState(reversed, SYP)).toEqual({ ...state, filters: EMPTY_FILTERS });
   });
 
-  it('answer 8 a price saved in another currency and a size in the other unit are dropped', () => {
-    const restored = parseState(serializeState(state, USD_FT), SYP);
-    expect(restored.filters).toEqual({ ...state.filters, priceMax: '', sizeMin: '' });
+  it('answer 8 a price saved in another currency is dropped; a size, always in m², is kept', () => {
+    const restored = parseState(serializeState(state, USD), SYP);
+    expect(restored.filters).toEqual({ ...state.filters, priceMax: '' });
   });
 });
 

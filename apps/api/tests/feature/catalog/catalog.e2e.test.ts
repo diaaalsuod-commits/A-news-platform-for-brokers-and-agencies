@@ -178,7 +178,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       const broker = await signedIn();
       await h.send('patch', '/me/preferences', {
         session: broker.session,
-        body: { language: 'ar', currency: 'USD', areaUnit: 'sqft' },
+        body: { language: 'ar', currency: 'USD' },
       });
       const catalog = await create(broker.session, { title: 'Palm villas', clientName: 'Sami' });
       expect(catalog).toMatchObject({
@@ -191,7 +191,6 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       expect((await detail(broker.session, catalog.id)).settings).toEqual({
         language: 'ar',
         currency: 'USD',
-        areaUnit: 'sqft',
         showPrices: true,
         showPaymentPlans: true,
         showAmenities: true,
@@ -373,7 +372,6 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       const changed = await patch({
         language: 'ar',
         currency: 'usd',
-        areaUnit: 'sqft',
         showPrices: false,
         showPaymentPlans: false,
         showAmenities: false,
@@ -384,13 +382,14 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       expect((await detail(session, catalog.id)).settings).toEqual({
         language: 'ar',
         currency: 'USD',
-        areaUnit: 'sqft',
         showPrices: false,
         showPaymentPlans: false,
         showAmenities: false,
         showDeveloper: false,
         showBrokerContact: false,
       });
+      // BR-04: areas are always in m², so there is no area unit to set.
+      expect((await patch({ areaUnit: 'sqm' })).status).toBe(400);
       for (const currency of ['EUR', 'XYZ']) {
         const refused = await patch({ currency });
         expect(refused.status).toBe(400);

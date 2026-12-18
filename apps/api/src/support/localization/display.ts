@@ -1,13 +1,12 @@
-import type { AreaUnit, Money, MoneyRange } from '@reih/contracts';
+import type { Money, MoneyRange } from '@reih/contracts';
 import { Decimal } from 'decimal.js';
-import { convertFromSyp, sqmToSqft } from './conversions.js';
+import { convertFromSyp } from './conversions.js';
 
 // FR-LOC-01, FR-LOC-02, BR-03, BR-04: how stored SYP amounts and m² are shown. Amounts are decimal
 // strings; every result is computed from the stored values and rounded once, at the end.
 
 /** The user's display choice, with the rate to convert with (null: SYP only). */
 export interface Display {
-  areaUnit: AreaUnit;
   rate: { code: string; sypPerUnit: string } | null;
 }
 
@@ -30,22 +29,20 @@ export function moneyRange(
   return range && { min: money(range.min, display), max: money(range.max, display) };
 }
 
-/** FR-LOC-02, BR-04: a stored area in the chosen unit: m² with two decimals, ft² whole. */
-export function area(sqm: string, unit: AreaUnit): string {
-  return unit === 'sqft'
-    ? new Precise(sqmToSqft(sqm)).toFixed(0, Decimal.ROUND_HALF_UP)
-    : new Precise(sqm).toFixed(2, Decimal.ROUND_HALF_UP);
+/** FR-LOC-02, BR-04: a stored area as it is shown, always in m², with two decimals. */
+export function area(sqm: string): string {
+  return new Precise(sqm).toFixed(2, Decimal.ROUND_HALF_UP);
 }
 
 /**
- * FR-LOC-02: an SYP amount per m² or per ft². amountSyp is for the whole of areaSqm: a unit's price
+ * FR-LOC-02: an SYP amount per m². amountSyp is for the whole of areaSqm: a unit's price
  * and its internal area, or a service charge and 1 m².
  */
 export function moneyPerArea(
   { amountSyp, areaSqm }: { amountSyp: string; areaSqm: string },
-  { areaUnit, rate }: Display,
+  { rate }: Display,
 ): Money {
-  const size = new Precise(areaUnit === 'sqft' ? sqmToSqft(areaSqm) : areaSqm);
+  const size = new Precise(areaSqm);
   const per = (divisor: Decimal) =>
     new Precise(amountSyp).dividedBy(divisor).toFixed(2, Decimal.ROUND_HALF_UP);
   return {

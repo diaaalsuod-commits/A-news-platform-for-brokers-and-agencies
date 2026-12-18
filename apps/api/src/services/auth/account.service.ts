@@ -36,7 +36,6 @@ export class AccountService {
       {
         prefLanguage: changes.language,
         prefCurrency: changes.currency,
-        prefAreaUnit: changes.areaUnit,
       },
       new Date(),
     );

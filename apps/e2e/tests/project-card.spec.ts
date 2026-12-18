@@ -172,9 +172,9 @@ test.describe.serial('project card', () => {
     });
   }
 
-  test('FR-LOC-01 FR-LOC-02 BR-03 USD and ft²: the SYP price beside each converted one, with the rate and its date', async () => {
+  test('FR-LOC-01 FR-LOC-02 BR-03 USD: the SYP price beside each converted one, with the rate and its date', async () => {
     try {
-      await prefer({ currency: 'USD', areaUnit: 'sqft' });
+      await prefer({ currency: 'USD' });
       await openMapAt(broker, { ...spot, zoom: 13 });
       const answer = broker.waitForResponse((r) => r.url().includes(`/projects/${mainId}?`));
       await pin(mainId).click();
@@ -197,11 +197,11 @@ test.describe.serial('project card', () => {
       const usd = Number(card.information.priceRange.min.converted.amount);
       expect(Math.abs(usd * Number(card.rate.sypPerUnit) - 1_450_000)).toBeLessThan(1);
       await expect(fact('priceRange')).toContainText('SYP 1,450,000 – 3,200,001');
-      // BR-04: 193.75 per m² ÷ 10.7639 = 18.00 per ft².
-      await expect(fact('serviceCharge').locator('.reih-price-syp')).toContainText('SYP 18 ·');
-      await expect(panel()).toContainText('Price per ft²');
+      // BR-04: per m². 193.75 shows as whole pounds.
+      await expect(fact('serviceCharge').locator('.reih-price-syp')).toContainText('SYP 194 ·');
+      await expect(panel()).toContainText('Price per m²');
     } finally {
-      await prefer({ currency: 'SYP', areaUnit: 'sqm' });
+      await prefer({ currency: 'SYP' });
     }
   });
 

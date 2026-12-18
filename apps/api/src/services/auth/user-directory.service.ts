@@ -1,6 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type {
-  AreaUnit,
   InvitationListResponse,
   LangCode,
   InvitationSummary,
@@ -42,7 +41,7 @@ export interface CatalogProfile {
   email: string;
   brn: string | null;
   photoKey: string | null;
-  preferences: { language: LangCode; currency: string; areaUnit: AreaUnit };
+  preferences: { language: LangCode; currency: string };
 }
 
 function summary(row: OpenInvitationRow, now: Date): InvitationSummary {
@@ -199,7 +198,6 @@ export class UserDirectory {
       preferences: {
         language: row.prefLanguage,
         currency: row.prefCurrency,
-        areaUnit: row.prefAreaUnit,
       },
     };
   }

@@ -58,7 +58,7 @@ export class MeController {
     return this.me.get(user.id);
   }
 
-  /** FR-ACC-06: language, display currency and area unit, applied at every login. */
+  /** FR-ACC-06: language and display currency, applied at every login. */
   @Patch('preferences')
   async updatePreferences(
     @CurrentUser() user: RequestUser,
