@@ -34,8 +34,11 @@ const CATALOG_QUERIES: Record<string, string> = {
       JOIN pg_namespace n ON n.oid = t.typnamespace
     WHERE n.nspname = 'public'
     ORDER BY 1, 2`,
+  // The order of the columns, not their attnum: a dropped column leaves a gap in the attnums that a
+  // database made from schema.sql does not have (Phase S, S4).
   columns: `
-    SELECT c.relname, a.attnum, a.attname, format_type(a.atttypid, a.atttypmod) AS type,
+    SELECT c.relname, row_number() OVER (PARTITION BY c.oid ORDER BY a.attnum) AS position,
+      a.attname, format_type(a.atttypid, a.atttypmod) AS type,
       a.attnotnull, pg_get_expr(ad.adbin, ad.adrelid) AS default_value
     FROM pg_attribute a
       JOIN pg_class c ON c.oid = a.attrelid
