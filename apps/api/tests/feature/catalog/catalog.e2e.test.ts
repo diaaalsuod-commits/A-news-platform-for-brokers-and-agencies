@@ -48,12 +48,12 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
     oneBed = await fixtures.reference('layouts');
     await h.db.query(
       `INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled) VALUES
-         ('USD', '$', 'دولار أمريكي', 'US Dollar', true),
-         ('EUR', '€', 'يورو', 'Euro', false)`,
+         ('EUR', '€', 'يورو', 'Euro', true),
+         ('TRY', '₺', 'ليرة تركية', 'Turkish Lira', false)`,
     );
     await h.db.query(
       `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
-       SELECT id, 3.6725, now() - interval '2 days', $1 FROM currencies WHERE code = 'USD'`,
+       SELECT id, 3.6725, now() - interval '2 days', $1 FROM currencies WHERE code = 'EUR'`,
       [operator.id],
     );
     queue = new Queue(catalogPdfQueueName, { connection: { url: process.env.REDIS_URL } });
@@ -178,7 +178,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       const broker = await signedIn();
       await h.send('patch', '/me/preferences', {
         session: broker.session,
-        body: { language: 'ar', currency: 'USD' },
+        body: { language: 'ar', currency: 'EUR' },
       });
       const catalog = await create(broker.session, { title: 'Palm villas', clientName: 'Sami' });
       expect(catalog).toMatchObject({
@@ -190,7 +190,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       });
       expect((await detail(broker.session, catalog.id)).settings).toEqual({
         language: 'ar',
-        currency: 'USD',
+        currency: 'EUR',
         showPrices: true,
         showPaymentPlans: true,
         showAmenities: true,
@@ -371,7 +371,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       const patch = (body: Body) => h.send('patch', `/catalogs/${catalog.id}`, { session, body });
       const changed = await patch({
         language: 'ar',
-        currency: 'usd',
+        currency: 'eur',
         showPrices: false,
         showPaymentPlans: false,
         showAmenities: false,
@@ -381,7 +381,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       expect(changed.status).toBe(200);
       expect((await detail(session, catalog.id)).settings).toEqual({
         language: 'ar',
-        currency: 'USD',
+        currency: 'EUR',
         showPrices: false,
         showPaymentPlans: false,
         showAmenities: false,
@@ -390,7 +390,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       });
       // BR-04: areas are always in m², so there is no area unit to set.
       expect((await patch({ areaUnit: 'sqm' })).status).toBe(400);
-      for (const currency of ['EUR', 'XYZ']) {
+      for (const currency of ['TRY', 'XYZ']) {
         const refused = await patch({ currency });
         expect(refused.status).toBe(400);
         expect(refused.body.error.code).toBe('CURRENCY_NOT_ENABLED');
@@ -611,7 +611,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       const { catalog, projectId, unitId } = await filled(broker.session);
       await h.send('patch', `/catalogs/${catalog.id}`, {
         session: broker.session,
-        body: { currency: 'USD' },
+        body: { currency: 'EUR' },
       });
       await generate(broker.session, catalog.id);
       const before = await versionRow(catalog.id);
@@ -624,7 +624,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       expect(priced.status, JSON.stringify(priced.body)).toBe(200);
       await h.db.query(
         `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
-         SELECT id, 3.70, now() - interval '1 minute', $1 FROM currencies WHERE code = 'USD'`,
+         SELECT id, 3.70, now() - interval '1 minute', $1 FROM currencies WHERE code = 'EUR'`,
         [operator.id],
       );
       await h.send('put', '/agency/branding', {
@@ -660,16 +660,16 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
         syp_per_unit_used: null,
       });
 
-      const usd = await filled(session);
-      await h.send('patch', `/catalogs/${usd.catalog.id}`, { session, body: { currency: 'USD' } });
-      const version = catalogVersionSchema.parse((await generate(session, usd.catalog.id)).body);
+      const eur = await filled(session);
+      await h.send('patch', `/catalogs/${eur.catalog.id}`, { session, body: { currency: 'EUR' } });
+      const version = catalogVersionSchema.parse((await generate(session, eur.catalog.id)).body);
       const latest = (
         await h.db.query<{ id: string; syp_per_unit: string }>(
           `SELECT r.id, r.syp_per_unit FROM exchange_rates r JOIN currencies c ON c.id = r.currency_id
-           WHERE c.code = 'USD' ORDER BY r.effective_at DESC LIMIT 1`,
+           WHERE c.code = 'EUR' ORDER BY r.effective_at DESC LIMIT 1`,
         )
       ).rows[0];
-      const row = await versionRow(usd.catalog.id);
+      const row = await versionRow(eur.catalog.id);
       expect(row?.exchange_rate_id).toBe(latest?.id);
       expect(Number(row?.syp_per_unit_used)).toBe(Number(latest?.syp_per_unit));
       expect(version.rate).toEqual(row?.snapshot.rate);
@@ -719,14 +719,14 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       const broker = await signedIn();
       await h.send('patch', '/me', {
         session: broker.session,
-        body: { fullName: 'Omar Haddad', mobile: '+971550000001', brokerLicenseNo: 'BL-7' },
+        body: { fullName: 'Omar Haddad', mobile: '+963950000001', brokerLicenseNo: 'BL-7' },
       });
       const { catalog } = await filled(broker.session);
       await generate(broker.session, catalog.id);
       const snapshot = (await versionRow(catalog.id))?.snapshot;
       expect(snapshot?.broker).toMatchObject({
         fullName: 'Omar Haddad',
-        mobile: '+971550000001',
+        mobile: '+963950000001',
         email: broker.email,
         brokerLicenseNo: 'BL-7',
       });

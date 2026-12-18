@@ -602,23 +602,23 @@ describe('identity: invitations, activation, password, profile and preferences',
       const session = await sessionFor(user.email);
       const response = await patch(session, {
         fullName: '  Layla Haddad  ',
-        mobile: '+971501112233',
-        whatsapp: '+971502223344',
+        mobile: '+963901112233',
+        whatsapp: '+963902223344',
         jobTitle: 'Senior Broker',
         brokerLicenseNo: 'BL-12345',
       });
       expect(response.status).toBe(200);
       expect(meResponseSchema.parse(response.body).user).toMatchObject({
         fullName: 'Layla Haddad',
-        mobile: '+971501112233',
-        whatsapp: '+971502223344',
+        mobile: '+963901112233',
+        whatsapp: '+963902223344',
         jobTitle: 'Senior Broker',
         brokerLicenseNo: 'BL-12345',
       });
 
-      expect((await patch(session, { mobile: '+971509998877' })).status).toBe(200);
+      expect((await patch(session, { mobile: '+963909998877' })).status).toBe(200);
       const me = (await get('/me', session).expect(200)).body;
-      expect(me.user.mobile).toBe('+971509998877');
+      expect(me.user.mobile).toBe('+963909998877');
       expect(me.user.fullName).toBe('Layla Haddad');
     });
 
@@ -748,8 +748,8 @@ describe('identity: invitations, activation, password, profile and preferences',
     beforeAll(async () => {
       await h.db.query(
         `INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled) VALUES
-           ('USD', '$', 'دولار أمريكي', 'US Dollar', true),
-           ('EUR', '€', 'يورو', 'Euro', false)`,
+           ('EUR', '€', 'يورو', 'Euro', true),
+           ('TRY', '₺', 'ليرة تركية', 'Turkish Lira', false)`,
       );
     });
     const patch = (session: string, body: object) =>
@@ -758,11 +758,11 @@ describe('identity: invitations, activation, password, profile and preferences',
     it('FR-ACC-06 the choices are saved and survive logout', async () => {
       const user = await createUser();
       const session = await sessionFor(user.email);
-      const response = await patch(session, { language: 'ar', currency: 'usd' });
+      const response = await patch(session, { language: 'ar', currency: 'eur' });
       expect(response.status).toBe(200);
       expect(response.body.preferences).toEqual({
         language: 'ar',
-        currency: 'USD',
+        currency: 'EUR',
       });
 
       expect((await post('/auth/logout', { session })).status).toBe(204);
@@ -770,17 +770,17 @@ describe('identity: invitations, activation, password, profile and preferences',
       expect(again.status).toBe(200);
       expect(meResponseSchema.parse(again.body).preferences).toEqual({
         language: 'ar',
-        currency: 'USD',
+        currency: 'EUR',
       });
     });
 
     it('FR-ACC-06 one choice can change alone', async () => {
       const user = await createUser();
       const session = await sessionFor(user.email);
-      const response = await patch(session, { currency: 'USD' });
+      const response = await patch(session, { currency: 'EUR' });
       expect(response.body.preferences).toEqual({
         language: 'en',
-        currency: 'USD',
+        currency: 'EUR',
       });
     });
 
@@ -804,7 +804,7 @@ describe('identity: invitations, activation, password, profile and preferences',
         expect(currencyListResponseSchema.parse(response.body)).toEqual({
           items: [
             { code: 'SYP', symbol: 'ل.س', nameAr: 'ليرة سورية', nameEn: 'Syrian Pound' },
-            { code: 'USD', symbol: '$', nameAr: 'دولار أمريكي', nameEn: 'US Dollar' },
+            { code: 'EUR', symbol: '€', nameAr: 'يورو', nameEn: 'Euro' },
           ],
           total: 2,
           page: 1,
@@ -817,7 +817,7 @@ describe('identity: invitations, activation, password, profile and preferences',
       const session = await sessionFor((await createUser()).email);
       const second = await get('/currencies?page=2&pageSize=1', session).expect(200);
       expect(second.body).toEqual({
-        items: [{ code: 'USD', symbol: '$', nameAr: 'دولار أمريكي', nameEn: 'US Dollar' }],
+        items: [{ code: 'EUR', symbol: '€', nameAr: 'يورو', nameEn: 'Euro' }],
         total: 2,
         page: 2,
         pageSize: 1,
@@ -834,7 +834,7 @@ describe('identity: invitations, activation, password, profile and preferences',
     it('FR-ACC-06 a currency that is not enabled is refused', async () => {
       const user = await createUser();
       const session = await sessionFor(user.email);
-      for (const currency of ['EUR', 'XYZ']) {
+      for (const currency of ['TRY', 'XYZ']) {
         const response = await patch(session, { currency });
         expect(response.status).toBe(400);
         expect(errorOf(response)).toBe('CURRENCY_NOT_ENABLED');

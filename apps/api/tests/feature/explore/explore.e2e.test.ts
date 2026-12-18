@@ -46,18 +46,18 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
     apartment = await fixtures.reference('property_types');
     oneBed = await fixtures.reference('layouts');
 
-    // FR-LOC-01: USD is enabled with two rates, the later one applies; EUR is not enabled.
+    // FR-LOC-01: EUR is enabled with two rates, the later one applies; TRY is not enabled.
     await h.db.query(
       `INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled) VALUES
-         ('USD', '$', 'دولار أمريكي', 'US Dollar', true),
-         ('EUR', '€', 'يورو', 'Euro', false)`,
+         ('EUR', '€', 'يورو', 'Euro', true),
+         ('TRY', '₺', 'ليرة تركية', 'Turkish Lira', false)`,
     );
     await h.db.query(
       `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
        SELECT id, rate, effective_at, $1 FROM currencies,
          (VALUES (3.6000::numeric, now() - interval '30 days'),
                  (3.6725::numeric, now() - interval '1 day')) AS r(rate, effective_at)
-       WHERE code = 'USD'`,
+       WHERE code = 'EUR'`,
       [operatorId],
     );
   });
@@ -219,20 +219,20 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
       expect(await ids(at.bbox, `&layoutIds=${twoBed}&priceMax=1000000`)).toEqual([]);
     });
 
-    it('FR-FLT-04 BR-03 a price in USD is converted with the latest rate, exactly, and echoed', async () => {
+    it('FR-FLT-04 BR-03 a price in EUR is converted with the latest rate, exactly, and echoed', async () => {
       const at = spot();
       const id = await project(at);
       await unit(id, { priceSyp: '367.29' });
-      // 100.01 USD × 3.6725 = 367.286725 SYP. Rounded to 367.29 first, the unit would match.
-      expect(await ids(at.bbox, '&currency=USD&priceMax=100.01')).toEqual([]);
-      expect(await ids(at.bbox, '&currency=USD&priceMax=100.02')).toEqual([id]);
-      expect(await ids(at.bbox, '&currency=USD&priceMin=100.01')).toEqual([id]);
-      // At the older rate of 3.60, 102 USD would be 367.20 SYP and leave the unit out.
-      expect(await ids(at.bbox, '&currency=usd&priceMin=100&priceMax=102')).toEqual([id]);
+      // 100.01 EUR × 3.6725 = 367.286725 SYP. Rounded to 367.29 first, the unit would match.
+      expect(await ids(at.bbox, '&currency=EUR&priceMax=100.01')).toEqual([]);
+      expect(await ids(at.bbox, '&currency=EUR&priceMax=100.02')).toEqual([id]);
+      expect(await ids(at.bbox, '&currency=EUR&priceMin=100.01')).toEqual([id]);
+      // At the older rate of 3.60, 102 EUR would be 367.20 SYP and leave the unit out.
+      expect(await ids(at.bbox, '&currency=eur&priceMin=100&priceMax=102')).toEqual([id]);
 
-      const response = await get(`/map/projects?bbox=${at.bbox}&currency=USD&priceMax=100.02`);
+      const response = await get(`/map/projects?bbox=${at.bbox}&currency=EUR&priceMax=100.02`);
       expect(response.body.priceFilter).toEqual({
-        currency: 'USD',
+        currency: 'EUR',
         sypPerUnit: '3.6725',
         effectiveDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
         minSyp: null,
@@ -241,7 +241,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
     });
 
     it('FR-FLT-04 a price in a currency that is not enabled answers 400 CURRENCY_NOT_ENABLED', async () => {
-      for (const currency of ['EUR', 'GBP']) {
+      for (const currency of ['TRY', 'XYZ']) {
         const response = await get(
           `/map/projects?bbox=${FAR_BBOX}&currency=${currency}&priceMin=1`,
         );
@@ -249,7 +249,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
         expect(response.body.error.code).toBe('CURRENCY_NOT_ENABLED');
       }
       // Without a price the currency is not used.
-      expect((await get(`/map/projects?bbox=${FAR_BBOX}&currency=EUR`)).status).toBe(200);
+      expect((await get(`/map/projects?bbox=${FAR_BBOX}&currency=TRY`)).status).toBe(200);
     });
 
     it('FR-FLT-07 BR-04 a size is in m², whatever unit the query names', async () => {

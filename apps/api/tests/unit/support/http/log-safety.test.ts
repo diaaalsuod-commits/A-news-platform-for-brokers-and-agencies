@@ -9,8 +9,8 @@ import {
   withSafeMessage,
 } from '../../../../src/support/http/log-safety.js';
 
-const PHONE = '+971501234567';
-const WHATSAPP = '+971509876543';
+const PHONE = '+963901234567';
+const WHATSAPP = '+963909876543';
 const EMAIL = 'sales.manager@developer.example';
 const HASH = '$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHQ$aGFzaGVkLXBhc3N3b3Jk';
 const SECRETS = [PHONE, WHATSAPP, EMAIL, HASH];

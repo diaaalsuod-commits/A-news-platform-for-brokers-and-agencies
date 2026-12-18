@@ -148,7 +148,7 @@ export function useIdentityApp(
     await db.query(
       `INSERT INTO agencies (id, name_ar, name_en, commercial_registration_no, contact_email, contact_phone,
          status, status_reason)
-       VALUES ($1, $2, $3, $4, $5, '+971500000000', $6, $7)`,
+       VALUES ($1, $2, $3, $4, $5, '+963900000000', $6, $7)`,
       [
         id,
         `وكالة ${id.slice(0, 8)}`,

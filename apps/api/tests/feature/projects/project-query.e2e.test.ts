@@ -57,16 +57,16 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
     studio = await fixtures.reference('layouts');
     await h.db.query('UPDATE layouts SET bedrooms = 0 WHERE id = $1', [studio]);
 
-    // FR-LOC-01: USD is enabled with a rate, SAR is enabled without one, EUR is not enabled.
+    // FR-LOC-01: EUR is enabled with a rate, SAR is enabled without one, TRY is not enabled.
     await h.db.query(
       `INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled) VALUES
-         ('USD', '$', 'دولار أمريكي', 'US Dollar', true),
+         ('EUR', '€', 'يورو', 'Euro', true),
          ('SAR', 'SR', 'ريال سعودي', 'Saudi Riyal', true),
-         ('EUR', '€', 'يورو', 'Euro', false)`,
+         ('TRY', '₺', 'ليرة تركية', 'Turkish Lira', false)`,
     );
     await h.db.query(
       `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
-       SELECT id, 3.6725, $2, $1 FROM currencies WHERE code IN ('USD', 'EUR')`,
+       SELECT id, 3.6725, $2, $1 FROM currencies WHERE code IN ('EUR', 'TRY')`,
       [operatorId, daysAgo(10)],
     );
   });
@@ -160,7 +160,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       for (const path of [
         '/projects/not-an-id',
         `/projects/${id}?currency=US`,
-        `/projects/${id}/units?currency=DOLLAR`,
+        `/projects/${id}/units?currency=EURO`,
         `/projects/${id}/units?sort=view`,
         `/projects/${id}/units?order=up`,
         `/projects/${id}/units?status=gone`,
@@ -327,7 +327,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
     it('FR-PRJ-07 FR-DAT-02 the seller is the developer and the active assigned contacts, with no number', async () => {
       const id = await project();
       const otherProject = await project();
-      const seller = { phone: '+971501230001', whatsapp: '+971501230002', email: 'a@seller.test' };
+      const seller = { phone: '+963901230001', whatsapp: '+963901230002', email: 'a@seller.test' };
       const active = await fixtures.salesContact(developerId, {
         ...seller,
         fullName: 'Amal Active',
@@ -432,7 +432,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       const plan = await fixtures.media(id, operatorId, { type: 'floor_plan', unitId });
       await fixtures.media(id, operatorId, { type: 'floor_plan' });
 
-      expect(await unitCard(id, unitId, '?currency=USD')).toMatchObject({
+      expect(await unitCard(id, unitId, '?currency=EUR')).toMatchObject({
         id: unitId,
         unitNumber: '1204',
         propertyType: { id: apartment },
@@ -441,8 +441,8 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         totalArea: '112.50',
         floorLabel: '12',
         view: 'Marina',
-        price: { syp: '1500000.00', converted: { currency: 'USD', amount: '408441.12' } },
-        pricePerArea: { syp: '15000.00', converted: { currency: 'USD', amount: '4084.41' } },
+        price: { syp: '1500000.00', converted: { currency: 'EUR', amount: '408441.12' } },
+        pricePerArea: { syp: '15000.00', converted: { currency: 'EUR', amount: '4084.41' } },
         status: 'available',
         tags: [{ id: tag }],
         bathrooms: 2,
@@ -529,7 +529,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       await unit(id, { layoutId: studio, priceSyp: '1765432.10', status: 'on_request' });
 
       const answers: unknown[] = [];
-      for (const currency of ['SYP', 'USD']) {
+      for (const currency of ['SYP', 'EUR']) {
         const query = `currency=${currency}`;
         answers.push(await card(id, `?${query}`), await unitCard(id, hidden, `?${query}`));
         for (const sort of ['floor', 'price', 'size', 'layout']) {
@@ -539,7 +539,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         }
       }
       const text = JSON.stringify(answers);
-      // The price, the same in USD, and per m² of its 50 m².
+      // The price, the same in EUR, and per m² of its 50 m².
       for (const amount of ['1765432', '480716', '35308.64', '9614.33']) {
         expect(text).not.toContain(amount);
       }
@@ -553,29 +553,29 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
   });
 
   describe('currency, areas and language', () => {
-    it('FR-LOC-01 BR-03 a USD user sees the latest rate with its date, next to the SYP price', async () => {
+    it('FR-LOC-01 BR-03 a EUR user sees the latest rate with its date, next to the SYP price', async () => {
       const id = await project();
       const unitId = await unit(id, { priceSyp: '3672500', internalAreaSqm: '100' });
       const rate = {
-        currency: 'USD',
+        currency: 'EUR',
         sypPerUnit: expect.stringMatching(/^3\.6725/),
         effectiveDate: marketDate(daysAgo(10)),
       };
-      const price = { syp: '3672500.00', converted: { currency: 'USD', amount: '1000000.00' } };
-      const found = await card(id, '?currency=usd');
+      const price = { syp: '3672500.00', converted: { currency: 'EUR', amount: '1000000.00' } };
+      const found = await card(id, '?currency=eur');
       expect(found.rate).toEqual(rate);
       expect(found.information.priceRange).toEqual({ min: price, max: price });
       expect(found.unitGroups[0]?.lowestPrice).toEqual(price);
-      const list = await units(id, '?currency=USD');
+      const list = await units(id, '?currency=EUR');
       expect(list.rate).toEqual(rate);
       expect(list.items[0]?.price).toEqual(price);
-      expect((await unitCard(id, unitId, '?currency=USD')).price).toEqual(price);
+      expect((await unitCard(id, unitId, '?currency=EUR')).price).toEqual(price);
     });
 
     it('FR-LOC-01 a currency that is disabled, unknown or without a rate shows SYP only, with no error', async () => {
       const id = await project();
       await unit(id, { priceSyp: '3672500' });
-      for (const currency of ['SYP', 'EUR', 'SAR', 'XXX']) {
+      for (const currency of ['SYP', 'TRY', 'SAR', 'XXX']) {
         const found = await card(id, `?currency=${currency}`);
         expect(found.rate, currency).toBeNull();
         expect(found.information.priceRange?.min, currency).toEqual({
@@ -590,21 +590,21 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       await unit(id, { priceSyp: '4000000' });
       await h.db.query(
         `INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled)
-         VALUES ('GBP', '£', 'جنيه إسترليني', 'Pound Sterling', true)`,
+         VALUES ('AED', 'د.إ', 'درهم إماراتي', 'UAE Dirham', true)`,
       );
       const today = marketDate(new Date());
       for (const [sypPerUnit, amount] of [
         ['5', '800000.00'],
         ['4', '1000000.00'],
       ] as const) {
-        const entered = await h.post('/admin/currencies/GBP/rates', {
+        const entered = await h.post('/admin/currencies/AED/rates', {
           session: sessions.platform_admin,
           body: { sypPerUnit, effectiveDate: today },
         });
         expect(entered.status).toBe(201);
-        const found = await card(id, '?currency=GBP');
-        expect(found.rate).toMatchObject({ currency: 'GBP', effectiveDate: today });
-        expect(found.information.priceRange?.min.converted).toEqual({ currency: 'GBP', amount });
+        const found = await card(id, '?currency=AED');
+        expect(found.rate).toMatchObject({ currency: 'AED', effectiveDate: today });
+        expect(found.information.priceRange?.min.converted).toEqual({ currency: 'AED', amount });
       }
     });
 
@@ -681,7 +681,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         );
       }
       await read(`/projects/${ids[0]}`); // The session's own bookkeeping is done once.
-      for (const suffix of ['?currency=USD', '/units?pageSize=100&currency=USD']) {
+      for (const suffix of ['?currency=EUR', '/units?pageSize=100&currency=EUR']) {
         const few = await statements(`/projects/${ids[0]}${suffix}`);
         const many = await statements(`/projects/${ids[1]}${suffix}`);
         expect(few.length).toBeGreaterThan(5);
@@ -694,7 +694,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       const id = await project({ amenityIds: [await fixtures.amenity()] });
       await unit(id);
       await fixtures.paymentPlan(id, { name: 'Standard', isDefault: true });
-      const seen = await statements(`/projects/${id}?currency=USD`);
+      const seen = await statements(`/projects/${id}?currency=EUR`);
       const begin = seen.findIndex(({ text }) => /^begin/i.test(text));
       expect(seen[begin]?.text).toMatch(/isolation level repeatable read read only/i);
       const commit = seen.findIndex(({ text }) => /^commit/i.test(text));

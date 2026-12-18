@@ -4,7 +4,7 @@ k6 scripts for NFR-01 (the map query for the visible area under 1 s at p95 with 
 projects), NFR-02 (search suggestions under 500 ms at p95) and NFR-03 (opening a project with 500
 units under 1.5 s). P8.2 reuses them.
 
-- `map.js`: the whole UAE, Dubai, Dubai with every filter, 1280 × 800 px views at zoom 10 to 14
+- `map.js`: the whole of Syria, Damascus, Damascus with every filter, 1280 × 800 px views at zoom 10 to 14
   around district centres, and the two count queries. Fails if any case has p95 ≥ 1000 ms.
 - `search.js`: 2- and 3-character queries in English and Arabic, digits and longer queries.
   Fails if any case has p95 ≥ 500 ms.
@@ -65,6 +65,11 @@ The seed uses ON CONFLICT DO NOTHING, so the password of users who already exist
 pnpm db:seed:demo
 ```
 
+A load database seeded before 2026-12-18 holds the areas, prices and currencies of the old market, and
+the seeds do not change rows that exist: create and seed a new one before running these scripts. The
+demo seed leaves the display currencies disabled, so for the `card_eur` case the Platform Admin
+enables EUR first (Operations Dashboard, Currencies).
+
 To give the broker of the k6 scripts (broker1@sandline.reih-demo.test) another password later, set
 `DEMO_USER_PASSWORD` as above and run this in the same terminal, with `DATABASE_URL` on the load
 database. The password is read from the environment only and is not printed; the command refuses a
@@ -118,11 +123,11 @@ certificate is not checked.
 copy the `reih_session` cookie from the browser's developer tools into this terminal only:
 
 ```powershell
-curl.exe -sk -o NUL -w "%{size_download}`n" -H "Cookie: reih_session=$env:REIH_SESSION" "https://app.localhost/api/v1/map/projects?bbox=51.4,22.4,56.6,26.5"
+curl.exe -sk -o NUL -w "%{size_download}`n" -H "Cookie: reih_session=$env:REIH_SESSION" "https://app.localhost/api/v1/map/projects?bbox=35.5,32.2,42.5,37.4"
 ```
 
 ```powershell
-curl.exe -sk --compressed -o NUL -w "%{size_download}`n" -H "Cookie: reih_session=$env:REIH_SESSION" "https://app.localhost/api/v1/map/projects?bbox=51.4,22.4,56.6,26.5"
+curl.exe -sk --compressed -o NUL -w "%{size_download}`n" -H "Cookie: reih_session=$env:REIH_SESSION" "https://app.localhost/api/v1/map/projects?bbox=35.5,32.2,42.5,37.4"
 ```
 
 The first prints the uncompressed size, the second the compressed size Caddy sends.

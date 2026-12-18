@@ -7,8 +7,8 @@ import { RateLimiter } from '../../../src/middleware/rate-limit.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
-const PHONE = '+971502223344';
-const WHATSAPP = '+971505556677';
+const PHONE = '+963902223344';
+const WHATSAPP = '+963905556677';
 const EMAIL = 'layla.reveal@seller.test';
 
 interface RevealRow {

@@ -4,8 +4,8 @@ import { marketDate, marketDayStart } from '../../../src/support/localization/in
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
-const CONTACT_PHONE = '+971509876543';
-const CONTACT_WHATSAPP = '+971501112233';
+const CONTACT_PHONE = '+963909876543';
+const CONTACT_WHATSAPP = '+963901112233';
 const CONTACT_EMAIL = 'sales.read-model@developer.test';
 
 /** content's read side for explore, project-query and catalog (BR-08, BR-14, FR-CNT-01). */

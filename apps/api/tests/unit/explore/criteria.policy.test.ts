@@ -8,7 +8,7 @@ import {
 } from '../../../src/policies/explore/criteria.policy.js';
 
 const A = '0b0f6f0e-3c58-4a8e-9d2b-0c7a6f3f1a11';
-const USD = { code: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-12-01' };
+const EUR = { code: 'EUR', sypPerUnit: '3.6725', effectiveDate: '2026-12-01' };
 
 const query = (more: Record<string, unknown> = {}) =>
   mapProjectsQuerySchema.parse({ bbox: '36,33,36.5,33.5', ...more });
@@ -33,8 +33,8 @@ describe('toCriteria', () => {
 
   it('FR-FLT-04 BR-03 a price in another currency is converted exactly with the rate', () => {
     const criteria = toCriteria(
-      query({ priceMin: '100.01', priceMax: '1000000', currency: 'USD' }),
-      USD,
+      query({ priceMin: '100.01', priceMax: '1000000', currency: 'EUR' }),
+      EUR,
     );
     expect(criteria.unit).toMatchObject({ priceMinSyp: '367.286725', priceMaxSyp: '3672500' });
   });
@@ -92,15 +92,15 @@ describe('price filter helpers', () => {
   });
 
   it('FR-LOC-01 the applied filter is echoed only for another currency with a price', () => {
-    const priced = toCriteria(query({ priceMax: '1000000', currency: 'USD' }), USD);
-    expect(appliedPriceFilter(priced, USD)).toEqual({
-      currency: 'USD',
+    const priced = toCriteria(query({ priceMax: '1000000', currency: 'EUR' }), EUR);
+    expect(appliedPriceFilter(priced, EUR)).toEqual({
+      currency: 'EUR',
       sypPerUnit: '3.6725',
       effectiveDate: '2026-12-01',
       minSyp: null,
       maxSyp: '3672500',
     });
     expect(appliedPriceFilter(toCriteria(query({ priceMax: '1' }), null), null)).toBeNull();
-    expect(appliedPriceFilter(toCriteria(query({ layoutIds: A }), USD), USD)).toBeNull();
+    expect(appliedPriceFilter(toCriteria(query({ layoutIds: A }), EUR), EUR)).toBeNull();
   });
 });

@@ -18,7 +18,7 @@ vi.mock('../../navigation', () => ({
 
 const uuid = (n: number) => `3b6f3a7e-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const currencies = {
-  items: [{ code: 'USD', symbol: '$', nameAr: 'دولار', nameEn: 'US dollar' }],
+  items: [{ code: 'EUR', symbol: '€', nameAr: 'يورو', nameEn: 'Euro' }],
   total: 1,
   page: 1,
   pageSize: 100,
@@ -48,7 +48,7 @@ const catalog: CatalogDetail = {
       orphaned: false,
       details: {
         developer: 'Sahil Developments',
-        district: 'Dubai Marina',
+        district: 'Mezzeh',
         stage: 'under_construction',
         isPreliminary: false,
         expectedLaunchDate: null,
@@ -99,7 +99,7 @@ const catalog: CatalogDetail = {
       orphaned: false,
       details: {
         developer: 'Noor Crest Properties',
-        district: 'Dubai Creek Harbour',
+        district: 'Dummar',
         stage: 'upcoming',
         isPreliminary: true,
         expectedLaunchDate: '2027-03-01',
@@ -201,7 +201,7 @@ describe('Catalog builder (FR-CAT-01 to FR-CAT-04, reference 10)', () => {
   it('FR-CAT-03 the settings show the language, currency and each section of the PDF', () => {
     const html = render('en');
     expect(html).toMatch(/<option value="ar" lang="ar" selected="">العربية<\/option>/);
-    expect(html).toContain('<option value="USD">USD</option>');
+    expect(html).toContain('<option value="EUR">EUR</option>');
     const box = (label: string) =>
       new RegExp(`<input([^>]*)/><label[^>]*>${label}</label>`).exec(html)?.[1] ?? '';
     expect(box('Prices')).not.toContain('checked');

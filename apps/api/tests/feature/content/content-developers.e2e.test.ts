@@ -186,7 +186,7 @@ describe('Developers (FR-DAT-01)', () => {
     const id = await createId();
     const contact = await h.post('/content/sales-contacts', {
       session,
-      body: { developerId: id, fullName: 'Sara Haddad', phone: '+971501234567' },
+      body: { developerId: id, fullName: 'Sara Haddad', phone: '+963901234567' },
     });
     expect(contact.status).toBe(201);
 

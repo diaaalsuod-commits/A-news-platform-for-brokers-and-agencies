@@ -31,9 +31,9 @@ const ENDPOINTS: [Method, string][] = [
   ['patch', `/admin/reference/amenities/${ID}`],
   ['delete', `/admin/reference/amenities/${ID}`],
   ['get', '/admin/currencies'],
-  ['patch', '/admin/currencies/USD'],
-  ['get', '/admin/currencies/USD/rates'],
-  ['post', '/admin/currencies/USD/rates'],
+  ['patch', '/admin/currencies/EUR'],
+  ['get', '/admin/currencies/EUR/rates'],
+  ['post', '/admin/currencies/EUR/rates'],
   ['get', '/admin/settings'],
   ['patch', '/admin/settings'],
 ];

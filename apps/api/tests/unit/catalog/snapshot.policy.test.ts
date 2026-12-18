@@ -15,7 +15,7 @@ const ID = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')
 
 const settings: SnapshotSettings = {
   language: 'ar',
-  currencyCode: 'USD',
+  currencyCode: 'EUR',
   showPrices: true,
   showPaymentPlans: true,
   showAmenities: true,
@@ -35,7 +35,7 @@ function project(overrides: Partial<SnapshotProject['project']> = {}): SnapshotP
       descriptionAr: null,
       descriptionEn: 'Waterfront towers',
       developer: { nameAr: 'ساحل', nameEn: 'Sahil', logoKey: 'developer-logos/dev.png' },
-      district: { nameAr: 'دبي مارينا', nameEn: 'Dubai Marina' },
+      district: { nameAr: 'المزة', nameEn: 'Mezzeh' },
       location: { lng: 36.25, lat: 33.5 },
       stage: 'under_construction',
       expectedLaunchDate: null,
@@ -121,14 +121,14 @@ function input(overrides: Partial<SnapshotInput> = {}): SnapshotInput {
     catalog: { id: ID(1), title: 'Marina options', clientName: 'Khalid', versionNo: 2 },
     settings,
     requestedAt: new Date('2026-10-21T10:10:00Z'),
-    rate: { code: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' },
+    rate: { code: 'EUR', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' },
     agency: {
       nameAr: 'غولدن كي',
       nameEn: 'Golden Key',
       marketingName: 'Golden Key Realty',
       primaryColor: '#0F766E',
       secondaryColor: '#134E4A',
-      phone: '+97140000000',
+      phone: '+963110000000',
       email: 'office@goldenkey.example',
       website: 'https://goldenkey.example',
       address: null,
@@ -138,7 +138,7 @@ function input(overrides: Partial<SnapshotInput> = {}): SnapshotInput {
     broker: {
       fullName: 'Omar Haddad',
       jobTitle: 'Broker',
-      mobile: '+971550000000',
+      mobile: '+963950000000',
       whatsapp: null,
       email: 'omar@goldenkey.example',
       brokerLicenseNo: '00000',
@@ -177,13 +177,13 @@ describe('catalog snapshot policy (FR-CAT-04, FR-CAT-06, BR-11)', () => {
   it('FR-LOC-01 BR-03 prices carry the SYP amount and the converted one, from the frozen rate', () => {
     const snapshot = buildSnapshot(input());
     expect(snapshot.rate).toEqual({
-      currency: 'USD',
+      currency: 'EUR',
       sypPerUnit: '3.6725',
       effectiveDate: '2026-10-21',
     });
     expect(snapshot.projects[0]?.units[0]?.price).toEqual({
       syp: '2180000.00',
-      converted: { currency: 'USD', amount: '593601.09' },
+      converted: { currency: 'EUR', amount: '593601.09' },
     });
   });
 
@@ -221,7 +221,7 @@ describe('catalog snapshot policy (FR-CAT-04, FR-CAT-06, BR-11)', () => {
     expect(first?.developer).toBeNull();
     expect(snapshot.broker).toBeNull();
     const text = JSON.stringify(snapshot);
-    for (const absent of ['Sahil', 'ساحل', 'مسبح', 'Omar Haddad', '+971550000000']) {
+    for (const absent of ['Sahil', 'ساحل', 'مسبح', 'Omar Haddad', '+963950000000']) {
       expect(text).not.toContain(absent);
     }
     expect(snapshot.fileKeys).not.toContain('developer-logos/dev.png');

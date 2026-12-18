@@ -5,8 +5,8 @@ import { SalesContactReader } from '../../../src/services/content/index.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
-const PHONE = '+971501234567';
-const WHATSAPP = '+971509876543';
+const PHONE = '+963901234567';
+const WHATSAPP = '+963909876543';
 const EMAIL = 'sara.haddad@developer.example';
 
 describe('Sales contacts (FR-DAT-02, FR-CNT-01)', () => {
@@ -296,7 +296,7 @@ describe('Sales contacts (FR-DAT-02, FR-CNT-01)', () => {
   it('FR-CNT-01 the list searches the name and the title, never a phone number or an email', async () => {
     const developerId = await fixtures.developer();
     const mark = randomUUID().slice(0, 8);
-    const phone = '+971507770001';
+    const phone = '+963907770001';
     const email = `find.${mark}@developer.example`;
     const id = await createId({
       developerId,
@@ -422,8 +422,8 @@ describe('Sales contacts (FR-DAT-02, FR-CNT-01)', () => {
   // ---------------------------------------------------------------- log
 
   it('NFR-08 NFR-11 managing a contact writes no phone number, WhatsApp number or email to the log', async () => {
-    const phone = '+971508880001';
-    const whatsapp = '+971508880002';
+    const phone = '+963908880001';
+    const whatsapp = '+963908880002';
     const email = `logged.${randomUUID().slice(0, 8)}@developer.example`;
     const id = await createId({ phone, whatsapp, email });
     await patch(id, { title: 'Sales manager' });

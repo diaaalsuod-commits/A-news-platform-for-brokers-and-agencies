@@ -8,8 +8,8 @@ import { DatabaseModule } from '../../../src/providers/database.module.js';
 import { Roles } from '../../../src/middleware/roles.decorator.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
-const PHONE = '+971501239901';
-const WHATSAPP = '+971501239902';
+const PHONE = '+963901239901';
+const WHATSAPP = '+963901239902';
 const CONTACT_EMAIL = 'probe.contact@developer.example';
 const HASH = '$argon2id$v=19$m=19456,t=2,p=1$cHJvYmVzYWx0$cHJvYmUtaGFzaC12YWx1ZQ';
 

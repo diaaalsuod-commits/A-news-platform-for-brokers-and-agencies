@@ -54,9 +54,9 @@ describe('log redaction', () => {
       '/x?q[0]=name@example.com',
       '/x?q=a&q=name@example.com',
       '/x?email=name@example.com',
-      '/x?Phone=%2B971501234567',
+      '/x?Phone=%2B963901234567',
     ]) {
-      expect(redactUrl(url), url).not.toMatch(/name@example\.com|971501234567/);
+      expect(redactUrl(url), url).not.toMatch(/name@example\.com|963901234567/);
     }
     // A key that only starts with q is another parameter.
     expect(redactUrl('/x?quarter=2')).toBe('/x?quarter=2');
@@ -112,8 +112,8 @@ describe('log redaction', () => {
 });
 
 describe('the logger built from these options', () => {
-  const PHONE = '+971501234567';
-  const WHATSAPP = '+971509876543';
+  const PHONE = '+963901234567';
+  const WHATSAPP = '+963909876543';
   const EMAIL = 'sales.manager@developer.example';
   const HASH = '$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHQ$aGFzaGVkLXBhc3N3b3Jk';
   const QUERY = 'insert into "sales_contacts" ("phone", "whatsapp", "email") values ($1, $2, $3)';

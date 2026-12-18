@@ -82,7 +82,7 @@ describe('amounts on the project card (FR-LOC-01, BR-03)', () => {
 
 describe('the card query and its links', () => {
   it('FR-LOC-01 asks for the display currency', () => {
-    expect(displaySearch({ currency: 'USD' })).toBe('currency=USD');
+    expect(displaySearch({ currency: 'EUR' })).toBe('currency=EUR');
   });
 
   it('FR-PRJ-02 a handover is its quarter and year', () => {
@@ -106,7 +106,7 @@ describe('the open card kept for the tab', () => {
       unitId: null,
       full: false,
     };
-    expect(openProjectSchema.parse({ ...open, phone: '+971500000000' })).toEqual(open);
+    expect(openProjectSchema.parse({ ...open, phone: '+963900000000' })).toEqual(open);
     expect(openProjectSchema.safeParse({ ...open, tab: 'history' }).success).toBe(false);
     // Saved before the unit card existed.
     expect(openProjectSchema.parse({ id: open.id, tab: 'units', full: true }).unitId).toBeNull();
@@ -124,7 +124,7 @@ describe('the seller (FR-PRJ-07, FR-CNT-01, FR-CNT-03)', () => {
   });
 
   it('FR-CNT-03 WhatsApp opens the number without its plus sign', () => {
-    expect(whatsappLink('+971501234567')).toBe('https://wa.me/971501234567');
+    expect(whatsappLink('+963901234567')).toBe('https://wa.me/963901234567');
   });
 
   it('FR-PRJ-07 languages by name in the language of the screen', () => {

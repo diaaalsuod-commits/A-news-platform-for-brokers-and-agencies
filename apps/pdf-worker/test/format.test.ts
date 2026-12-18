@@ -21,12 +21,12 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
   });
 
   it('BR-03 the SYP amount always comes first, the converted one beside it', () => {
-    const money = { syp: '2180000.00', converted: { currency: 'USD', amount: '593601.09' } };
+    const money = { syp: '2180000.00', converted: { currency: 'EUR', amount: '593601.09' } };
     expect(formatMoney(money, 'en', 'SYP')).toBe(
-      'SYP 2,180,000 <span class="converted">≈ USD 593,601.09</span>',
+      'SYP 2,180,000 <span class="converted">≈ EUR 593,601.09</span>',
     );
     expect(formatMoney(money, 'ar', 'ل.س')).toBe(
-      '<bdi dir="ltr">2,180,000</bdi> ل.س <span class="converted">≈ <bdi dir="ltr">USD 593,601.09</bdi></span>',
+      '<bdi dir="ltr">2,180,000</bdi> ل.س <span class="converted">≈ <bdi dir="ltr">EUR 593,601.09</bdi></span>',
     );
     expect(formatMoney({ syp: '5', converted: null }, 'en', 'SYP')).toBe('SYP 5');
   });

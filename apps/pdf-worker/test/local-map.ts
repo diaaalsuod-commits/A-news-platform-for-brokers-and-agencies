@@ -1,7 +1,7 @@
 import { deflateSync } from 'node:zlib';
 
 /**
- * A map style with no network at all: a background and a few shapes around every point of the UAE
+ * A map style with no network at all: a background and a few shapes around every point of Damascus
  * the tests use, so the drawn map is not blank and needs no tile server.
  */
 export const LOCAL_MAP_STYLE = {
@@ -13,8 +13,8 @@ export const LOCAL_MAP_STYLE = {
       data: {
         type: 'FeatureCollection',
         features: [
-          [55.1403, 25.0805],
-          [55.3132, 25.2285],
+          [36.2457, 33.5022],
+          [36.2371, 33.5388],
         ].map(([lng, lat]) => ({
           type: 'Feature',
           properties: {},

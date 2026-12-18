@@ -23,7 +23,7 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
       nameEn: `Agency ${tag}`,
       commercialRegistrationNo: `CR-${tag}`,
       contactEmail: `Office-${tag}@Agency.test`,
-      contactPhone: '+971501234567',
+      contactPhone: '+963901234567',
       ...overrides,
     };
   };
@@ -44,7 +44,7 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
         nameEn: body.nameEn,
         commercialRegistrationNo: body.commercialRegistrationNo,
         contactEmail: body.contactEmail.toLowerCase(),
-        contactPhone: '+971501234567',
+        contactPhone: '+963901234567',
         status: 'active',
         statusReason: null,
       });
@@ -88,12 +88,12 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
       const agency = await createAgency();
       const response = await h.send('patch', `/admin/agencies/${agency.id}`, {
         session,
-        body: { nameEn: 'Renamed Agency', contactPhone: '+971509999999' },
+        body: { nameEn: 'Renamed Agency', contactPhone: '+963909999999' },
       });
       expect(response.status).toBe(200);
       expect(response.body).toMatchObject({
         nameEn: 'Renamed Agency',
-        contactPhone: '+971509999999',
+        contactPhone: '+963909999999',
         commercialRegistrationNo: agency.commercialRegistrationNo,
       });
     });

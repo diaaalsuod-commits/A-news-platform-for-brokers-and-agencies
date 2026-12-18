@@ -464,7 +464,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
     async function otherOperator(fullName: string | null) {
       const user = await h.createUser({ role: 'data_operator' });
       await h.db.query(
-        `UPDATE users SET full_name = $2, mobile = '+971501234567', whatsapp = '+971507654321'
+        `UPDATE users SET full_name = $2, mobile = '+963901234567', whatsapp = '+963907654321'
          WHERE id = $1`,
         [user.id, fullName],
       );
@@ -572,7 +572,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
           expect(entry.changedByName).toBe('Shape Check');
         }
         const text = JSON.stringify(body);
-        for (const secret of [second.email, operator.email, '+971501234567', '+971507654321']) {
+        for (const secret of [second.email, operator.email, '+963901234567', '+963907654321']) {
           expect(text).not.toContain(secret);
         }
         expect(text).not.toMatch(/@reih\.test|password|mobile|whatsapp|email/i);

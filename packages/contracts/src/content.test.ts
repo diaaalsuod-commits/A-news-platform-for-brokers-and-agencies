@@ -57,7 +57,7 @@ describe('developer requests', () => {
 });
 
 describe('sales contact requests', () => {
-  const valid = { developerId: DEVELOPER_ID, fullName: 'Sara Haddad', phone: '+971501234567' };
+  const valid = { developerId: DEVELOPER_ID, fullName: 'Sara Haddad', phone: '+963901234567' };
 
   it('FR-DAT-02 a contact needs a developer, a name and an E.164 phone', () => {
     expect(createSalesContactRequestSchema.safeParse(valid).success).toBe(true);
@@ -107,7 +107,7 @@ describe('sales contact requests', () => {
   it('FR-CNT-01 the list cannot be searched or filtered by phone, WhatsApp or email', () => {
     const parsed = salesContactListQuerySchema.parse({
       q: 'Sara',
-      phone: '+971501234567',
+      phone: '+963901234567',
       email: 'sara@developer.example',
     });
     expect(Object.keys(parsed).sort()).toEqual(['page', 'pageSize', 'q']);

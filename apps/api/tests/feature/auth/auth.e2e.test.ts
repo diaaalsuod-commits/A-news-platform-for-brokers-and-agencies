@@ -546,7 +546,7 @@ describe('identity: login, sessions, CSRF and roles', () => {
       const broker = await createUser({ role: 'broker' });
       const other = await createUser({ role: 'broker', agencyId: h.agencies.other });
       await h.db.query(
-        `UPDATE users SET pref_language = 'ar', mobile = '+971501234567'
+        `UPDATE users SET pref_language = 'ar', mobile = '+963901234567'
           WHERE id = $1`,
         [broker.id],
       );
@@ -559,7 +559,7 @@ describe('identity: login, sessions, CSRF and roles', () => {
           id: broker.id,
           email: broker.email,
           fullName: expect.any(String),
-          mobile: '+971501234567',
+          mobile: '+963901234567',
           whatsapp: null,
           jobTitle: null,
           brokerLicenseNo: null,

@@ -16,7 +16,7 @@ describe('catalog contracts (FR-CAT-01 to FR-CAT-07)', () => {
   });
 
   it('FR-CAT-03 settings: a currency code is upper-cased; an empty change is refused', () => {
-    expect(updateCatalogRequestSchema.parse({ currency: 'usd' })).toEqual({ currency: 'USD' });
+    expect(updateCatalogRequestSchema.parse({ currency: 'eur' })).toEqual({ currency: 'EUR' });
     expect(updateCatalogRequestSchema.safeParse({}).success).toBe(false);
     expect(updateCatalogRequestSchema.safeParse({ language: 'fr' }).success).toBe(false);
   });

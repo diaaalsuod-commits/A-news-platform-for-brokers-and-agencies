@@ -22,14 +22,14 @@ import {
 } from './explore-model';
 
 const DAMASCUS = '00000000-0000-4000-8000-000000000001';
-const SHARJAH = '00000000-0000-4000-8000-000000000002';
-const MARINA = '00000000-0000-4000-8000-000000000011';
-const CREEK = '00000000-0000-4000-8000-000000000012';
+const RURAL_DAMASCUS = '00000000-0000-4000-8000-000000000002';
+const MEZZEH = '00000000-0000-4000-8000-000000000011';
+const DUMMAR = '00000000-0000-4000-8000-000000000012';
 const DEV = '00000000-0000-4000-8000-000000000021';
 const STUDIO = '00000000-0000-4000-8000-000000000031';
 const APARTMENT = '00000000-0000-4000-8000-000000000041';
 const SYP = { currency: 'SYP' };
-const USD = { currency: 'USD' };
+const EUR = { currency: 'EUR' };
 
 const filters = (patch: Partial<ExploreFilters>): ExploreFilters => ({
   ...EMPTY_FILTERS,
@@ -46,21 +46,21 @@ describe('explore filters → API query (FR-FLT-02 to FR-FLT-07)', () => {
     const query = filterQuery(
       filters({
         location: [
-          { governorateId: DAMASCUS, districtIds: [MARINA, CREEK] },
-          { governorateId: SHARJAH, districtIds: [] },
+          { governorateId: DAMASCUS, districtIds: [MEZZEH, DUMMAR] },
+          { governorateId: RURAL_DAMASCUS, districtIds: [] },
         ],
       }),
       SYP,
     );
-    expect(query).toEqual({ governorateIds: SHARJAH, districtIds: `${MARINA},${CREEK}` });
+    expect(query).toEqual({ governorateIds: RURAL_DAMASCUS, districtIds: `${MEZZEH},${DUMMAR}` });
   });
 
   it('FR-FLT-04 BR-03 a price goes with the display currency; FR-FLT-07 BR-04 a size is in m², with no unit', () => {
-    expect(filterQuery(filters({ priceMax: '800000' }), USD)).toEqual({
+    expect(filterQuery(filters({ priceMax: '800000' }), EUR)).toEqual({
       priceMax: '800000',
-      currency: 'USD',
+      currency: 'EUR',
     });
-    expect(filterQuery(filters({ sizeMin: '900' }), USD)).toEqual({
+    expect(filterQuery(filters({ sizeMin: '900' }), EUR)).toEqual({
       sizeMin: '900',
     });
   });
@@ -111,8 +111,8 @@ describe('explore filters checked with the contracts (FR-FLT-04, FR-FLT-05, FR-F
 describe('chips and tags (FR-FLT-09)', () => {
   const full = filters({
     location: [
-      { governorateId: DAMASCUS, districtIds: [MARINA, CREEK] },
-      { governorateId: SHARJAH, districtIds: [] },
+      { governorateId: DAMASCUS, districtIds: [MEZZEH, DUMMAR] },
+      { governorateId: RURAL_DAMASCUS, districtIds: [] },
     ],
     developerIds: [DEV],
     priceMin: '1000000',
@@ -138,10 +138,10 @@ describe('chips and tags (FR-FLT-09)', () => {
 
   it('FR-FLT-09 removing a tag removes that choice only', () => {
     const tags = filterTags(full);
-    const marina = tags.find((tag) => tag.kind === 'district' && tag.districtId === MARINA)!;
-    expect(removeTag(full, marina).location).toEqual([
-      { governorateId: DAMASCUS, districtIds: [CREEK] },
-      { governorateId: SHARJAH, districtIds: [] },
+    const mezzeh = tags.find((tag) => tag.kind === 'district' && tag.districtId === MEZZEH)!;
+    expect(removeTag(full, mezzeh).location).toEqual([
+      { governorateId: DAMASCUS, districtIds: [DUMMAR] },
+      { governorateId: RURAL_DAMASCUS, districtIds: [] },
     ]);
     const ready = tags.find((tag) => tag.kind === 'ready')!;
     expect(removeTag(full, ready)).toEqual({ ...full, ready: false });
@@ -162,10 +162,10 @@ describe('chips and tags (FR-FLT-09)', () => {
   });
 
   it('FR-FLT-02 unticking a governorate drops its districts; ticking a district ticks its governorate', () => {
-    const one = toggleDistrict([], DAMASCUS, MARINA, true);
-    expect(one).toEqual([{ governorateId: DAMASCUS, districtIds: [MARINA] }]);
+    const one = toggleDistrict([], DAMASCUS, MEZZEH, true);
+    expect(one).toEqual([{ governorateId: DAMASCUS, districtIds: [MEZZEH] }]);
     expect(toggleGovernorate(one, DAMASCUS, false)).toEqual([]);
-    expect(toggleDistrict(one, DAMASCUS, MARINA, false)).toEqual([
+    expect(toggleDistrict(one, DAMASCUS, MEZZEH, false)).toEqual([
       { governorateId: DAMASCUS, districtIds: [] },
     ]);
   });
@@ -187,35 +187,35 @@ describe('kept for the tab (answer 9)', () => {
   const state = {
     filters: filters({ priceMax: '800000', sizeMin: '900', stages: ['ready' as const] }),
     view: { lng: 36.29, lat: 33.51, zoom: 12 },
-    project: { id: MARINA, tab: 'units' as const, unitId: MARINA, full: true },
+    project: { id: MEZZEH, tab: 'units' as const, unitId: MEZZEH, full: true },
   };
 
   it('SRS 3.1 the open card comes back too; a state saved before it existed still works', () => {
-    const before = JSON.parse(serializeState(state, USD)) as Record<string, unknown>;
+    const before = JSON.parse(serializeState(state, EUR)) as Record<string, unknown>;
     delete before.project;
-    expect(parseState(JSON.stringify(before), USD)).toEqual({ ...state, project: null });
+    expect(parseState(JSON.stringify(before), EUR)).toEqual({ ...state, project: null });
     const badTab = { ...before, project: { ...state.project, tab: 'history' } };
-    expect(parseState(JSON.stringify(badTab), USD)).toEqual({ ...state, project: null });
+    expect(parseState(JSON.stringify(badTab), EUR)).toEqual({ ...state, project: null });
   });
 
   it('answer 9 the filters and the view come back as they were saved', () => {
-    expect(parseState(serializeState(state, USD), USD)).toEqual(state);
+    expect(parseState(serializeState(state, EUR), EUR)).toEqual(state);
   });
 
   it('answer 9 nothing saved, broken JSON or invalid data starts with no filter and no view', () => {
     const start = { filters: EMPTY_FILTERS, view: null, project: null };
     expect(parseState(null, SYP)).toEqual(start);
     expect(parseState('{not json', SYP)).toEqual(start);
-    expect(parseState(JSON.stringify({ filters: { location: 'Dubai' } }), SYP)).toEqual(start);
-    const badView = JSON.parse(serializeState(state, USD)) as Record<string, unknown>;
+    expect(parseState(JSON.stringify({ filters: { location: 'Damascus' } }), SYP)).toEqual(start);
+    const badView = JSON.parse(serializeState(state, EUR)) as Record<string, unknown>;
     badView.view = { lng: 36, lat: 33, zoom: 99 };
-    expect(parseState(JSON.stringify(badView), USD)).toEqual(start);
+    expect(parseState(JSON.stringify(badView), EUR)).toEqual(start);
   });
 
   it('FR-FLT-02 a location saved before the governorates (reih.explore.v1) is not read', () => {
     expect(EXPLORE_STORAGE_KEY).toBe('reih.explore.v2');
     const old = JSON.parse(serializeState(state, SYP)) as { filters: object };
-    old.filters = { ...old.filters, location: [{ emirateId: DAMASCUS, communityIds: [MARINA] }] };
+    old.filters = { ...old.filters, location: [{ emirateId: DAMASCUS, communityIds: [MEZZEH] }] };
     expect(parseState(JSON.stringify(old), SYP).filters).toEqual(EMPTY_FILTERS);
   });
 
@@ -228,7 +228,7 @@ describe('kept for the tab (answer 9)', () => {
   });
 
   it('answer 8 a price saved in another currency is dropped; a size, always in m², is kept', () => {
-    const restored = parseState(serializeState(state, USD), SYP);
+    const restored = parseState(serializeState(state, EUR), SYP);
     expect(restored.filters).toEqual({ ...state.filters, priceMax: '' });
   });
 });

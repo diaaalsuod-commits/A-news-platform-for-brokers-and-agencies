@@ -23,8 +23,8 @@ describe('catalog profile (FR-ACC-05, FR-ACC-06, FR-CAT-04)', () => {
       session,
       body: {
         fullName: 'Omar Haddad',
-        mobile: '+971550000001',
-        whatsapp: '+971550000002',
+        mobile: '+963950000001',
+        whatsapp: '+963950000002',
         jobTitle: 'Broker',
         brokerLicenseNo: 'BL-123',
       },
@@ -39,8 +39,8 @@ describe('catalog profile (FR-ACC-05, FR-ACC-06, FR-CAT-04)', () => {
     expect(await directory.catalogProfile(user.id)).toEqual({
       fullName: 'Omar Haddad',
       jobTitle: 'Broker',
-      mobile: '+971550000001',
-      whatsapp: '+971550000002',
+      mobile: '+963950000001',
+      whatsapp: '+963950000002',
       email: user.email,
       brokerLicenseNo: 'BL-123',
       photoKey: null,

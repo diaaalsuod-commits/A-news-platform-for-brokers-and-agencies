@@ -203,7 +203,7 @@ describe('Publishing under concurrency (FR-DAT-05, FR-DAT-01)', () => {
       expect((await publish(second)).status).toBe(200);
       const contact = await h.post('/content/sales-contacts', {
         session,
-        body: { developerId, fullName: 'Race Contact', phone: '+971501234567' },
+        body: { developerId, fullName: 'Race Contact', phone: '+963901234567' },
       });
       expect(contact.status).toBe(201);
       const assign = (projectIds: string[]) =>

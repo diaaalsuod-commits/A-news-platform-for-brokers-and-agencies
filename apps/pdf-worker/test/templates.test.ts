@@ -104,7 +104,7 @@ describe('catalog page (FR-CAT-04)', () => {
       'ساحل للتطوير',
       'عمر حداد',
       'omar@goldenkey.example',
-      '+971550000000',
+      '+963950000000',
       ar.columns.price,
       '2,180,000',
       ar.serviceCharge,
@@ -126,17 +126,17 @@ describe('catalog page (FR-CAT-04)', () => {
 
   it('FR-ADM-05 the disclaimer names the rate used and its date; an SYP catalog names none', () => {
     expect(textOf(catalogHtml(arabicSnapshot(), assets))).not.toContain('3.6725');
-    const usd = englishSnapshot();
-    usd.rate = { currency: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
-    const text = textOf(catalogHtml(usd, assets));
-    expect(text).toMatch(/3\.6725 SYP per USD\s*, the rate of 21 October 2026/);
+    const eur = englishSnapshot();
+    eur.rate = { currency: 'EUR', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
+    const text = textOf(catalogHtml(eur, assets));
+    expect(text).toMatch(/3\.6725 SYP per EUR\s*, the rate of 21 October 2026/);
     expect(text).toContain(
       'Marina Vista Residences 17 October 2026, Creekline Gardens 14 October 2026',
     );
   });
 
   it('FR-CAT-04 FR-ADM-05 the disclaimer page shows each verification date and the rate used, in Arabic and English', () => {
-    const rate = { currency: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
+    const rate = { currency: 'EUR', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
     const contactPage = (html: string) =>
       textOf(html.split('<section class="page contact">')[1] ?? '');
 
@@ -145,14 +145,14 @@ describe('catalog page (FR-CAT-04)', () => {
     expect(arabic).toContain(
       `${ar.disclaimerVerified} مارينا فيستا ريزيدنسز 17 تشرين الأول 2026، كريكلاين غاردنز 14 تشرين الأول 2026.`,
     );
-    expect(arabic).toMatch(/سعر صرف 3\.6725 ل.س لكل USD بتاريخ 21 تشرين الأول 2026\./);
+    expect(arabic).toMatch(/سعر صرف 3\.6725 ل.س لكل EUR بتاريخ 21 تشرين الأول 2026\./);
 
     const english = contactPage(catalogHtml({ ...englishSnapshot(), rate }, assets));
     expect(english).toContain(en.disclaimerTitle);
     expect(english).toContain(
       `${en.disclaimerVerified.replace("'", '&#39;')} Marina Vista Residences 17 October 2026, Creekline Gardens 14 October 2026.`,
     );
-    expect(english).toMatch(/3\.6725 SYP per USD\s*, the rate of 21 October 2026\./);
+    expect(english).toMatch(/3\.6725 SYP per EUR\s*, the rate of 21 October 2026\./);
   });
 
   it('NFR-08 every value from the snapshot is escaped, so a name cannot add markup or script', () => {
@@ -179,7 +179,7 @@ describe('catalog page (FR-CAT-04)', () => {
     });
     expect(html).toContain('id="map-0"');
     expect(html).toContain('id="map-1"');
-    expect(html).toContain('[55.1403,25.0805]');
+    expect(html).toContain('[36.2457,33.5022]');
     expect(html).not.toContain('</script><b>');
   });
 });

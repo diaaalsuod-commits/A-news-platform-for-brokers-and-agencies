@@ -21,7 +21,7 @@ const BRANDING = {
   marketingName: 'Sandcastle Realty',
   primaryColor: '#0e4d64',
   secondaryColor: '#E0A458',
-  phone: '+971501112233',
+  phone: '+963901112233',
   email: '  Sales@Sandcastle.Example ',
   website: 'https://sandcastle.example',
   address: 'Office 5, Example Building, Damascus',

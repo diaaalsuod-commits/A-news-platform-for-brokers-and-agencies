@@ -10,9 +10,9 @@ import { useIdentityApp } from '../../support/identity-app.js';
 
 /** Three contacts, so a leak of any kind of contact is seen; every value is used nowhere else. */
 const CONTACTS = {
-  active: { phone: '+971501110001', whatsapp: '+971502220002', email: 'Active.Guard@seller.test' },
-  inactive: { phone: '+971503330003', whatsapp: '+971504440004', email: 'idle.guard@seller.test' },
-  elsewhere: { phone: '+971505550005', whatsapp: '+971506660006', email: 'far.guard@seller.test' },
+  active: { phone: '+963901110001', whatsapp: '+963902220002', email: 'Active.Guard@seller.test' },
+  inactive: { phone: '+963903330003', whatsapp: '+963904440004', email: 'idle.guard@seller.test' },
+  elsewhere: { phone: '+963905550005', whatsapp: '+963906660006', email: 'far.guard@seller.test' },
 };
 
 /** What of these contacts a text carries: a number however it is prefixed, an email in any case. */
@@ -106,11 +106,11 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
     });
     await h.db.query(
       `INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled)
-       VALUES ('USD', '$', 'دولار أمريكي', 'US Dollar', true)`,
+       VALUES ('EUR', '€', 'يورو', 'Euro', true)`,
     );
     await h.db.query(
       `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
-       SELECT id, 3.6725, now() - interval '1 day', $1 FROM currencies WHERE code = 'USD'`,
+       SELECT id, 3.6725, now() - interval '1 day', $1 FROM currencies WHERE code = 'EUR'`,
       [operatorId],
     );
 
@@ -126,7 +126,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
       catalogs.push(catalogId);
     }
 
-    const displays = ['currency=SYP', 'currency=USD'];
+    const displays = ['currency=SYP', 'currency=EUR'];
     const bbox = 'bbox=35.5,32.2,42.5,37.4';
     const searched = [
       'Guarda',
@@ -150,7 +150,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
       'projects/:projectId/units/:unitId': units.flatMap((unit) =>
         displays.map((display) => `/projects/${unit}?${display}`),
       ),
-      'map/projects': [`/map/projects?${bbox}`, `/map/projects?${bbox}&priceMin=1&currency=USD`],
+      'map/projects': [`/map/projects?${bbox}`, `/map/projects?${bbox}&priceMin=1&currency=EUR`],
       'map/projects/count': [`/map/projects/count?${bbox}`],
       'map/filter-options': ['/map/filter-options'],
       search: searched.map((q) => `/search?q=${encodeURIComponent(q)}`),
@@ -257,7 +257,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
     const { phone, whatsapp, email } = CONTACTS.active;
     expect(leaksIn(response.text)).toEqual([phone, whatsapp, email]);
     expect(contactKeysIn(response.body).sort()).toEqual(['email', 'phone', 'whatsapp']);
-    expect(leaksIn('call 971 50 111 0001 or 0501110001, ACTIVE.GUARD@SELLER.TEST')).toEqual([
+    expect(leaksIn('call 963 90 111 0001 or 0901110001, ACTIVE.GUARD@SELLER.TEST')).toEqual([
       phone,
       email,
     ]);

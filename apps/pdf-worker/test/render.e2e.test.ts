@@ -86,7 +86,7 @@ describe('PDF rendering (FR-CAT-04)', () => {
   });
 
   it('FR-CAT-04 FR-ADM-05 the last page is the disclaimer, with each verification date and the rate used, in Arabic and English', async () => {
-    const rate = { currency: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
+    const rate = { currency: 'EUR', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
 
     const arabic = await readPdf(new Uint8Array(await render(arabicSnapshot({ rate }))));
     const arabicLast = (arabic.pages.at(-1) as (typeof arabic.pages)[number]).text;
@@ -101,7 +101,7 @@ describe('PDF rendering (FR-CAT-04)', () => {
     ]) {
       expect(containsWords(arabicLast, words), words).toBe(true);
     }
-    for (const latin of ['17', '14', '2026', '3.6725', 'USD', '21']) {
+    for (const latin of ['17', '14', '2026', '3.6725', 'EUR', '21']) {
       expect(comparable(arabicLast), latin).toContain(latin);
     }
 
@@ -113,7 +113,7 @@ describe('PDF rendering (FR-CAT-04)', () => {
     expect(englishLast).toContain(en.disclaimerTitle);
     expect(englishLast).toContain('Marina Vista Residences 17 October 2026');
     expect(englishLast).toContain('Creekline Gardens 14 October 2026');
-    expect(englishLast).toMatch(/3\.6725 SYP per USD\s?, the rate of 21 October 2026/);
+    expect(englishLast).toMatch(/3\.6725 SYP per EUR\s?, the rate of 21 October 2026/);
   });
 
   it('BR-06 FR-PRJ-09 the upcoming project carries Preliminary in the PDF', async () => {
