@@ -170,7 +170,7 @@ function Currencies() {
   );
 }
 
-/** A dated rate for one currency: decimal string, a UAE day no later than today. */
+/** A dated rate for one currency: decimal string, a Syria day no later than today. */
 function RatePanel({ currency }: { currency: AdminCurrency }) {
   const t = useTranslations('admin.currencies');
   const tDialog = useTranslations('dialog');

@@ -10,26 +10,33 @@ import {
 } from './market.js';
 
 describe('the market module (Phase S, D-04)', () => {
-  it('S1 keeps the UAE values until S6 switches them; S2c makes SYP the base currency', () => {
+  it('D-04 holds the values of the Syrian market', () => {
     expect(MARKET).toEqual({
       countryCode: 'AE',
-      timeZone: 'Asia/Dubai',
-      utcOffsetMinutes: 240,
+      timeZone: 'Asia/Damascus',
+      utcOffsetMinutes: 180,
       bounds: { west: 51.4, east: 56.6, south: 22.4, north: 26.5 },
       startView: { lng: 55.2708, lat: 25.2048, zoom: 10 },
       baseCurrency: 'SYP',
       defaultLanguage: 'en',
-      intlLocales: { ar: 'ar-AE-u-nu-latn', en: 'en-AE' },
+      intlLocales: { ar: 'ar-SY-u-nu-latn', en: 'en-GB' },
       phoneExample: '+971501234567',
     });
   });
 
   it.each([
-    '2022-07-15T12:00:00Z',
-    '2022-12-15T12:00:00Z',
+    // Syria stopped changing its clocks in October 2022: no winter time that year or since.
+    '2022-11-15T12:00:00Z',
+    '2024-02-29T21:30:00Z',
     '2026-01-15T12:00:00Z',
+    // Around the days the clocks used to change, late March and late October.
+    '2026-03-27T00:30:00Z',
     '2026-07-15T12:00:00Z',
-  ])('NFR-06 the fixed offset matches Intl for MARKET.timeZone on %s', (iso) => {
+    '2026-10-30T00:30:00Z',
+    '2026-12-31T21:00:00Z',
+    '2027-01-31T20:59:00Z',
+    '2030-07-15T23:15:00Z',
+  ])('NFR-06 the fixed offset matches Intl for Asia/Damascus on %s', (iso) => {
     const instant = new Date(iso);
     const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone: MARKET.timeZone,

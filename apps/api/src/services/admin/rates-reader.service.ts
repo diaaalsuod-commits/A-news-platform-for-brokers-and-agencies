@@ -14,7 +14,7 @@ export interface LatestRate {
   /** SYP per unit as a decimal string; use it with decimal.js, never as a float. */
   sypPerUnit: string;
   effectiveAt: Date;
-  /** The UAE calendar day the rate applies from. */
+  /** The Syria calendar day the rate applies from. */
   effectiveDate: string;
 }
 

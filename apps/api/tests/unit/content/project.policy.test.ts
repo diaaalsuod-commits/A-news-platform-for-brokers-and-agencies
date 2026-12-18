@@ -45,7 +45,7 @@ describe('publishBlockers (FR-DAT-05, UC-05.6)', () => {
     expect(publishBlockers({ ...complete, location: null })).toEqual(['location_missing']);
   });
 
-  it('FR-DAT-05 names a location outside the UAE', () => {
+  it('FR-DAT-05 names a location outside Syria', () => {
     // Muscat, Oman.
     expect(publishBlockers({ ...complete, location: { lng: 58.4, lat: 23.6 } })).toEqual([
       'location_outside_market',
@@ -108,8 +108,8 @@ describe('project rules', () => {
     expect(isLicensed({ sourceNote: '', licenseNote: 'CC BY 4.0' })).toBe(false);
   });
 
-  it('FR-DAT-10 a verification date after today in the UAE is refused', () => {
-    const now = new Date('2026-11-08T21:00:00Z'); // already 9 November in the UAE
+  it('FR-DAT-10 a verification date after today in Syria is refused', () => {
+    const now = new Date('2026-11-08T21:00:00Z'); // already 9 November in Syria
     expect(verificationDateIssue('2026-11-09', now)).toBeNull();
     expect(verificationDateIssue('2026-11-10', now)).toEqual({ path: 'date', code: 'in_future' });
   });
@@ -133,18 +133,18 @@ describe('project rules', () => {
 });
 
 describe('isStale (BR-07, FR-PRJ-03, FR-DAT-10)', () => {
-  const now = new Date('2026-11-15T06:00:00Z'); // 15 November, 10:00 in the UAE
+  const now = new Date('2026-11-15T06:00:00Z'); // 15 November, 09:00 in Syria
 
-  it('BR-07 exactly 14 UAE days is not stale with a threshold of 14; 15 is', () => {
+  it('BR-07 exactly 14 Syria days is not stale with a threshold of 14; 15 is', () => {
     expect(isStale(marketDayStart('2026-11-01'), 14, now)).toBe(false);
     expect(isStale(marketDayStart('2026-10-31'), 14, now)).toBe(true);
   });
 
-  it('BR-07 counts UAE calendar days, not 24-hour periods', () => {
-    // 23:30 UAE time on 31 October is 15 UAE days before 15 November, though less than 15 x 24 h.
-    expect(isStale(new Date('2026-10-31T19:30:00Z'), 14, now)).toBe(true);
-    // 00:30 UAE time on 1 November is 14 UAE days before, though more than 14 x 24 h.
-    expect(isStale(new Date('2026-10-31T20:30:00Z'), 14, now)).toBe(false);
+  it('BR-07 counts Syria calendar days, not 24-hour periods', () => {
+    // 23:30 Syria time on 31 October is 15 Syria days before 15 November, though less than 15 x 24 h.
+    expect(isStale(new Date('2026-10-31T20:30:00Z'), 14, now)).toBe(true);
+    // 00:30 Syria time on 1 November is 14 Syria days before, though more than 14 x 24 h.
+    expect(isStale(new Date('2026-10-31T21:30:00Z'), 14, now)).toBe(false);
   });
 
   it('FR-PRJ-03 a project verified 20 days ago is stale with the default threshold', () => {
@@ -159,9 +159,9 @@ describe('isStale (BR-07, FR-PRJ-03, FR-DAT-10)', () => {
     const cutoff = staleCutoff(14, now);
     expect(cutoff.toISOString()).toBe(marketDayStart('2026-11-01').toISOString());
     for (const instant of [
-      new Date('2026-10-31T19:59:59Z'),
-      new Date('2026-10-31T20:00:00Z'),
-      new Date('2026-10-31T20:00:01Z'),
+      new Date('2026-10-31T20:59:59Z'),
+      new Date('2026-10-31T21:00:00Z'),
+      new Date('2026-10-31T21:00:01Z'),
       new Date('2026-11-14T10:00:00Z'),
     ]) {
       expect(instant < cutoff, instant.toISOString()).toBe(isStale(instant, 14, now));

@@ -269,7 +269,7 @@ describe('catalog snapshot policy (FR-CAT-04, FR-CAT-06, BR-11)', () => {
     expect(snapshot.fileKeys).not.toContain(`project-media/${ID(4)}.png`);
   });
 
-  it('BR-07 each project keeps its verification day (UAE) and source for the disclaimer', () => {
+  it('BR-07 each project keeps its verification day (Syria) and source for the disclaimer', () => {
     expect(buildSnapshot(input()).projects[0]?.verification).toEqual({
       date: '2026-10-17',
       source: 'Developer price list',

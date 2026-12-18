@@ -47,10 +47,10 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
     expect(formatArea('1012.00', 'en', 'm²')).toBe('1,012 m²');
   });
 
-  it('NFR-06 dates are UAE days in the catalog language, with Latin digits', () => {
+  it('NFR-06 dates are Syria days in the catalog language, with Latin digits', () => {
     expect(formatDay('2026-10-21', 'en')).toBe('21 October 2026');
-    expect(formatDay('2026-10-21', 'ar')).toBe('21 أكتوبر 2026');
-    // 21:30 UTC is already the next day in Dubai (UTC+4).
+    expect(formatDay('2026-10-21', 'ar')).toBe('21 تشرين الأول 2026');
+    // 21:30 UTC is already the next day in Damascus (UTC+3).
     expect(formatInstantDay('2026-10-21T21:30:00.000Z', 'en')).toBe('22 October 2026');
   });
 

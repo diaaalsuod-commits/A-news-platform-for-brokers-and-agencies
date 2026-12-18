@@ -81,8 +81,8 @@ export class ProjectPublishingService {
   }
 
   /**
-   * FR-DAT-10: records a verification on a UAE calendar day, today or earlier, and moves the
-   * project's last verification to it at once unless a later one is recorded (00:00 UAE time).
+   * FR-DAT-10: records a verification on a Syria calendar day, today or earlier, and moves the
+   * project's last verification to it at once unless a later one is recorded (00:00 Syria time).
    */
   async verify(id: string, input: VerifyProjectRequest, userId: string): Promise<void> {
     assertNoIssue(verificationDateIssue(input.date, new Date()));

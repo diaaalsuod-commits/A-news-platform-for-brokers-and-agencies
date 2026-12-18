@@ -119,7 +119,7 @@ export const salesContactSchema = z.object({
   whatsapp: z.string().nullable(),
   email: z.string().nullable(),
   languages: z.array(z.string()),
-  /** A UAE calendar day (YYYY-MM-DD). */
+  /** A Syria calendar day (YYYY-MM-DD). */
   verifiedAt: z.iso.date().nullable(),
   verificationSource: z.string().nullable(),
   isActive: z.boolean(),
@@ -159,7 +159,7 @@ const salesContactFields = {
   whatsapp: clearable(phoneSchema),
   email: clearable(emailSchema),
   languages: contactLanguagesSchema.optional(),
-  /** A UAE calendar day, today or earlier; it comes together with the source or not at all. */
+  /** A Syria calendar day, today or earlier; it comes together with the source or not at all. */
   verifiedAt: clearable(z.iso.date()),
   verificationSource: clearable(z.string().trim().max(500)),
   isActive: z.boolean().optional(),
@@ -235,7 +235,7 @@ export type UpdateAreaRequest = z.infer<typeof updateAreaRequestSchema>;
 
 // ---------------------------------------------------------------- projects (FR-DAT-04, FR-DAT-05, FR-DAT-10)
 
-/** Any valid WGS 84 point. Whether it lies inside the UAE is checked when publishing (FR-DAT-05). */
+/** Any valid WGS 84 point. Whether it lies inside Syria is checked when publishing (FR-DAT-05). */
 export const wgs84PointSchema = z
   .object({ lng: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) })
   .strict();
@@ -286,7 +286,7 @@ const projectRefFields = {
   district: namedRefSchema.extend({ isActive: z.boolean() }),
   stage: projectStageSchema,
   status: publishStatusSchema,
-  /** The UAE calendar day of the latest verification (FR-DAT-10, BR-07). */
+  /** The Syria calendar day of the latest verification (FR-DAT-10, BR-07). */
   lastVerifiedAt: z.iso.date().nullable(),
   lastVerificationSource: z.string().nullable(),
   updatedAt: isoDateTime,
@@ -359,7 +359,7 @@ export type CreateProjectRequest = z.infer<typeof createProjectRequestSchema>;
 export const updateProjectRequestSchema = z.object(projectFields).partial().strict();
 export type UpdateProjectRequest = z.infer<typeof updateProjectRequestSchema>;
 
-/** FR-DAT-10: the date is a UAE calendar day, today or earlier; the source is required. */
+/** FR-DAT-10: the date is a Syria calendar day, today or earlier; the source is required. */
 export const verifyProjectRequestSchema = z
   .object({
     date: z.iso.date(),

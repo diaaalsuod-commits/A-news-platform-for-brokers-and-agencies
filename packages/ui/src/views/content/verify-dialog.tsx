@@ -20,7 +20,7 @@ import { verifyFormDefaults, verifyFormSchema } from '../../view-models/verify-f
 type NamedProject = { id: string; nameAr: string; nameEn: string };
 
 /**
- * FR-DAT-10, UC-05.10: records a verification (date, source, notes). The date is today in the UAE by
+ * FR-DAT-10, UC-05.10: records a verification (date, source, notes). The date is today in Syria by
  * default and never later; the API checks it again. Used by the project header and by Needs
  * verification. The form mounts each time the dialog opens, so it starts from today again.
  */

@@ -82,7 +82,7 @@ export class CurrencyService {
   }
 
   /**
-   * FR-ADM-05: a new dated rate applies at once; earlier ones stay as history. The date is a UAE
+   * FR-ADM-05: a new dated rate applies at once; earlier ones stay as history. The date is a Syria
    * calendar day, today or earlier. A disabled currency is enabled with its first rate.
    */
   async addRate(code: string, input: AddExchangeRateRequest, by: string): Promise<ExchangeRate> {

@@ -202,7 +202,7 @@ describe('project requests', () => {
     expect(charge('-1')).toBe(false);
   });
 
-  it('FR-DAT-04 Q3 any valid WGS 84 point is accepted; the UAE is checked when publishing', () => {
+  it('FR-DAT-04 Q3 any valid WGS 84 point is accepted; Syria is checked when publishing', () => {
     const at = (location: unknown) =>
       createProjectRequestSchema.safeParse({ ...project, location }).success;
     expect(at({ lng: 58.4, lat: 23.6 })).toBe(true);

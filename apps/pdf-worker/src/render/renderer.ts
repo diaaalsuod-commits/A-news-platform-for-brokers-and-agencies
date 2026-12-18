@@ -58,8 +58,8 @@ export class PlaywrightRenderer {
     const page = this.pages.open(session);
     const context = await browser.newContext({
       viewport: { width: 794, height: 1123 },
-      // The browser takes a plain language tag: "ar-AE", without the -u-nu-latn extension.
-      locale: new Intl.Locale(MARKET.intlLocales[snapshot.language]).baseName,
+      // The whole tag: plain "ar-SY" would give the page's own Intl Arabic-Indic digits (NFR-06).
+      locale: MARKET.intlLocales[snapshot.language],
       timezoneId: MARKET.timeZone,
     });
     try {

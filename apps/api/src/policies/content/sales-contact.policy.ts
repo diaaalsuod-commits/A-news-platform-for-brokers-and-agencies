@@ -3,7 +3,7 @@ import type { Issue } from './issues.js';
 
 /**
  * FR-DAT-02: the verification date and its source come together or not at all, and the date is a
- * UAE calendar day that is today or earlier.
+ * Syria calendar day that is today or earlier.
  */
 export function verificationIssue(
   contact: { verifiedAt: string | null; verificationSource: string | null },

@@ -138,7 +138,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     expect(all.rows[0].n).toBe(0);
   });
 
-  it('FR-LOC-04 the seven seeded governorates and their districts are all in the UAE', async () => {
+  it('FR-LOC-04 the seven seeded governorates and their districts are all in Syria', async () => {
     await seedAreas(h.app.get(DATABASE));
     const governorates = await h.get('/content/areas?level=governorate&q=Abu%20Dhabi', session);
     expect(governorates.body.items).toHaveLength(1);
@@ -239,7 +239,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     expect((await h.get(`/content/areas/${id}`, session)).body.center).toEqual(DUBAI);
   });
 
-  it('FR-DAT-03 FR-LOC-04 a center outside the UAE box or outside the lng/lat ranges is refused', async () => {
+  it('FR-DAT-03 FR-LOC-04 a center outside the Syria box or outside the lng/lat ranges is refused', async () => {
     for (const center of [
       { lng: 46.6753, lat: 24.7136 }, // Riyadh
       { lng: 58.4059, lat: 23.588 }, // Muscat

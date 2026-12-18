@@ -46,7 +46,7 @@ export type Money = z.infer<typeof moneySchema>;
 export const moneyRangeSchema = z.object({ min: moneySchema, max: moneySchema });
 export type MoneyRange = z.infer<typeof moneyRangeSchema>;
 
-/** FR-LOC-01: the rate behind every converted amount of the response, with its UAE day. */
+/** FR-LOC-01: the rate behind every converted amount of the response, with its day in Syria. */
 export const displayRateSchema = z.object({
   currency: z.string().length(3),
   sypPerUnit: z.string(),
@@ -132,7 +132,7 @@ export const projectCardSchema = z.object({
   developer: z.object(named),
   district: z.object(named),
   ...stageFields,
-  /** FR-PRJ-03, BR-07: the UAE day and source of the last verification. */
+  /** FR-PRJ-03, BR-07: the Syria day and source of the last verification. */
   verification: z.object({
     date: z.iso.date(),
     source: z.string(),

@@ -31,7 +31,7 @@ function Amount({ currency, min, max }: { currency: string; min: string; max?: s
   );
 }
 
-/** FR-LOC-01: the rate behind the converted amounts, with its UAE date. */
+/** FR-LOC-01: the rate behind the converted amounts, with its date in Syria. */
 export function RateNote({ rate }: { rate: DisplayRate }) {
   const t = useTranslations('project.price');
   return (

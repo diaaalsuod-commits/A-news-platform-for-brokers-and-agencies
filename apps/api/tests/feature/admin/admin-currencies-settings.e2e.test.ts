@@ -6,9 +6,9 @@ import { seedAdminReference } from '../../../src/database/seeders/admin.seeder.j
 import { convertFromSyp } from '../../../src/support/localization/index.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
-/** The UAE calendar day, offset by some days (Asia/Dubai is UTC+4 all year). */
-function uaeDay(offsetDays = 0): string {
-  const shifted = new Date(Date.now() + 4 * 3_600_000 + offsetDays * 86_400_000);
+/** The Syria calendar day, offset by some days (Asia/Damascus is UTC+3 all year). */
+function marketDay(offsetDays = 0): string {
+  const shifted = new Date(Date.now() + 3 * 3_600_000 + offsetDays * 86_400_000);
   return shifted.toISOString().slice(0, 10);
 }
 
@@ -52,7 +52,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
       const disable = await setEnabled('SYP', false);
       expect(disable.status).toBe(409);
       expect(disable.body.error.code).toBe('BASE_CURRENCY_FIXED');
-      const rate = await addRate('syp', { sypPerUnit: '1', effectiveDate: uaeDay() });
+      const rate = await addRate('syp', { sypPerUnit: '1', effectiveDate: marketDay() });
       expect(rate.body.error.code).toBe('BASE_CURRENCY_FIXED');
     });
 
@@ -71,14 +71,14 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
   describe('FR-ADM-05 dated exchange rates', () => {
     it('FR-ADM-05 syp_per_unit must be a decimal string greater than 0', async () => {
       for (const sypPerUnit of ['0', '0.00', '-1', '1e3', 3.6725, '12345678901', '1.123456789']) {
-        const response = await addRate('SAR', { sypPerUnit, effectiveDate: uaeDay() });
+        const response = await addRate('SAR', { sypPerUnit, effectiveDate: marketDay() });
         expect(response.status, String(sypPerUnit)).toBe(400);
         expect(response.body.error.code).toBe('VALIDATION_FAILED');
       }
     });
 
-    it('FR-ADM-05 a rate dated after today in the UAE is refused; past dates are allowed', async () => {
-      const future = await addRate('SAR', { sypPerUnit: '0.98', effectiveDate: uaeDay(1) });
+    it('FR-ADM-05 a rate dated after today in Syria is refused; past dates are allowed', async () => {
+      const future = await addRate('SAR', { sypPerUnit: '0.98', effectiveDate: marketDay(1) });
       expect(future.status).toBe(400);
       expect(future.body.error.code).toBe('RATE_DATE_IN_FUTURE');
 
@@ -88,7 +88,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
         currencyCode: 'SAR',
         sypPerUnit: '0.97',
         effectiveDate: '2025-01-01',
-        effectiveAt: '2024-12-31T20:00:00.000Z',
+        effectiveAt: '2024-12-31T21:00:00.000Z',
         enteredBy: admin.id,
       });
     });
@@ -98,7 +98,10 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
       expect(
         before.body.items.find((item: { code: string }) => item.code === 'EUR').isEnabled,
       ).toBe(false);
-      const response = await addRate('EUR', { sypPerUnit: '4.00000000', effectiveDate: uaeDay() });
+      const response = await addRate('EUR', {
+        sypPerUnit: '4.00000000',
+        effectiveDate: marketDay(),
+      });
       expect(response.status).toBe(201);
       expect(response.body.sypPerUnit).toBe('4');
 
@@ -111,11 +114,11 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
 
     it('FR-ADM-05 a newly entered rate applies to conversions at once', async () => {
       const rates = h.app.get(RatesReader);
-      await addRate('USD', { sypPerUnit: '3.6725', effectiveDate: uaeDay(-1) });
+      await addRate('USD', { sypPerUnit: '3.6725', effectiveDate: marketDay(-1) });
       expect((await rates.latest('USD'))?.sypPerUnit).toBe('3.6725');
       expect(convertFromSyp('1000000', '3.6725')).toBe('272294.08');
 
-      const newer = await addRate('USD', { sypPerUnit: '3.70', effectiveDate: uaeDay() });
+      const newer = await addRate('USD', { sypPerUnit: '3.70', effectiveDate: marketDay() });
       const latest = await rates.latest('USD');
       expect(latest).toMatchObject({ rateId: newer.body.id, sypPerUnit: '3.7' });
       expect(convertFromSyp('1000000', latest?.sypPerUnit as string)).toBe('270270.27');
@@ -134,7 +137,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
     });
 
     it('FR-LOC-01 the latest rate carries the date it applies from', async () => {
-      const today = uaeDay();
+      const today = marketDay();
       await addRate('GBP', { sypPerUnit: '4.65', effectiveDate: today });
       const latest = await h.app.get(RatesReader).latest('gbp');
       expect(latest).toMatchObject({ code: 'GBP', sypPerUnit: '4.65', effectiveDate: today });
@@ -145,7 +148,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
 
   describe('FR-LOC-01 disabling a currency that users chose', () => {
     it('FR-LOC-01 keeps the saved preference but shows SYP while the currency is disabled', async () => {
-      await addRate('SAR', { sypPerUnit: '0.9793', effectiveDate: uaeDay() });
+      await addRate('SAR', { sypPerUnit: '0.9793', effectiveDate: marketDay() });
       const broker = await h.createUser({ role: 'broker' });
       const brokerSession = await h.sessionFor(broker.email);
       const chosen = await h.send('patch', '/me/preferences', {

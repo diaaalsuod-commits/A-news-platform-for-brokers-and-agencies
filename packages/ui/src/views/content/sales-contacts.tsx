@@ -38,7 +38,7 @@ const PATH = '/content/sales-contacts';
 
 /**
  * The contracts schema with what the screen adds: the languages are typed on one line, and the
- * verification date is no later than today in the UAE (the API checks both again).
+ * verification date is no later than today in Syria (the API checks both again).
  */
 function contactFormSchema<S extends z.ZodObject>(schema: S) {
   return schema

@@ -430,7 +430,7 @@ function Check({
   );
 }
 
-/** FR-FLT-02, FR-LOC-04: governorates, then their districts; the country is the UAE. */
+/** FR-FLT-02, FR-LOC-04: governorates, then their districts; the country is Syria. */
 function LocationEditor({
   draft,
   onDraft,
@@ -638,7 +638,7 @@ export function useCurrencyLabel(code: string): string {
   return code === BASE_CURRENCY ? t('syp') : code;
 }
 
-/** The quarters a handover can be picked from: two years back to eight ahead (UAE calendar). */
+/** The quarters a handover can be picked from: two years back to eight ahead (Syria calendar). */
 function quarterChoices(): string[] {
   const year = Number(marketToday().slice(0, 4));
   const choices: string[] = [];

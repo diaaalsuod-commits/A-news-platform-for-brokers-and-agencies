@@ -5,7 +5,7 @@ import { marketDate, marketDayStart } from '../../../src/support/localization/in
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
-/** The UAE calendar day n days before today. */
+/** The Syria calendar day n days before today. */
 const daysAgo = (n: number) => {
   const today = marketDayStart(marketDate(new Date()));
   return marketDate(new Date(today.getTime() - n * 24 * 60 * 60_000));
@@ -133,7 +133,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
     expectBlocked(await action(id, 'publish'), ['developer_archived']);
   });
 
-  it('FR-DAT-05 a location outside the UAE blocks publishing', async () => {
+  it('FR-DAT-05 a location outside Syria blocks publishing', async () => {
     const id = await draft({ location: { lng: 58.4, lat: 23.6 } });
     expectBlocked(await action(id, 'publish'), ['location_outside_market']);
   });

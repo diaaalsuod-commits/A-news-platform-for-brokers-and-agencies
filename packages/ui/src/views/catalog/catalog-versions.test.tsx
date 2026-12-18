@@ -71,7 +71,7 @@ describe('PDF versions (FR-CAT-05, FR-CAT-06, reference 10)', () => {
     expect(textOf(failed)).toContain('A location map could not be drawn.');
     expect(failed).not.toContain('MAP_UNAVAILABLE');
     expect(failed).toContain('aria-label="Retry version 3"');
-    expect(failed).toContain('2026-12-15 14:00');
+    expect(failed).toContain('2026-12-15 13:00');
   });
 
   it('FR-CAT-05 a version that stopped answering can be retried; it shows no progress', () => {
@@ -85,7 +85,7 @@ describe('PDF versions (FR-CAT-05, FR-CAT-06, reference 10)', () => {
   it('FR-CAT-06 a ready version is downloaded and says its prices are frozen', () => {
     const html = renderIn('en', <VersionsPanel generation={generation(versions)} />);
     const ready = rowOf(html, 1);
-    expect(textOf(ready)).toContain('English · 2026-12-15 14:01 · prices frozen at generation');
+    expect(textOf(ready)).toContain('English · 2026-12-15 13:01 · prices frozen at generation');
     expect(ready).toContain('aria-label="Download version 1"');
     expect(ready).not.toContain('Retry');
   });

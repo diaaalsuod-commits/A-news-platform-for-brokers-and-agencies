@@ -23,11 +23,11 @@ describe('map model (FR-DAT-03, FR-DAT-04)', () => {
     expect(pointFromFields(55.27, Number.NaN)).toBeNull();
     expect(pointFromFields(181, 25)).toBeNull();
     expect(pointFromFields(55, -91)).toBeNull();
-    // Outside the UAE is still a point; the API refuses it with outside_market (FR-LOC-04).
+    // Outside Syria is still a point; the API refuses it with outside_market (FR-LOC-04).
     expect(pointFromFields(2.35, 48.85)).toEqual({ lng: 2.35, lat: 48.85 });
   });
 
-  it('the UAE view is the API bounding box', () => {
+  it('the Syria view is the API bounding box', () => {
     expect(MARKET_VIEW).toEqual([
       [51.4, 22.4],
       [56.6, 26.5],

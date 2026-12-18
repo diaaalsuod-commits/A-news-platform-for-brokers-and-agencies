@@ -41,7 +41,7 @@ const createSchema = createAreaRequestSchema.refine(
 
 /**
  * FR-DAT-03, FR-LOC-04, UC-05.3: governorates and their districts, each with Arabic and English
- * names and descriptions and a center point inside the UAE. The UAE is the only market (v1.0).
+ * names and descriptions and a center point inside Syria. Syria is the only market (v1.0).
  */
 export function AreasScreen() {
   const t = useTranslations('content.areas');
@@ -262,7 +262,7 @@ function AreaTab({ level }: { level: AreaLevel }) {
 /**
  * FR-DAT-03: names and descriptions in both languages and a center point, typed as longitude and
  * latitude (the keyboard way) or picked on the map (P4.4 part b); the API refuses a point outside
- * the UAE.
+ * Syria.
  */
 function AreaForm({
   level,

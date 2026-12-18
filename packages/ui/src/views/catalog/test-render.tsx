@@ -19,7 +19,7 @@ export function renderIn(
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   for (const [key, data] of cached) client.setQueryData(key, data);
   return renderToStaticMarkup(
-    <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="Asia/Dubai">
+    <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="Asia/Damascus">
       <AppProviders
         app="broker"
         links={{ broker: 'https://app.localhost', ops: 'https://ops.localhost' }}

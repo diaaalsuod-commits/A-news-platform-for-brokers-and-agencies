@@ -32,7 +32,7 @@ describe('area rules', () => {
     });
   });
 
-  it('FR-DAT-03 FR-LOC-04 the center must lie inside the UAE; a swapped pair does not', () => {
+  it('FR-DAT-03 FR-LOC-04 the center must lie inside Syria; a swapped pair does not', () => {
     expect(centerIssue({ lng: 55.2708, lat: 25.2048 })).toBeNull();
     expect(centerIssue({ lng: 25.2048, lat: 55.2708 })).toEqual({
       path: 'center',

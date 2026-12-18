@@ -1,4 +1,4 @@
-/** What a reveal is judged by. FR-CNT-02 (Phase 9) adds the user's reveals of the UAE day. */
+/** What a reveal is judged by. FR-CNT-02 (Phase 9) adds the user's reveals of the Syria day. */
 export interface RevealFacts {
   /** BR-10: the user's agency is active now, whatever it was when the session started. */
   agencyActive: boolean;

@@ -8,7 +8,7 @@ const DEVELOPER_A = 'developer-a';
 const DEVELOPER_B = 'developer-b';
 
 describe('sales contact verification', () => {
-  // 21:00 UTC on 8 November is already 9 November in the UAE.
+  // 21:00 UTC on 8 November is already 9 November in Syria.
   const now = new Date('2026-11-08T21:00:00Z');
 
   it('FR-DAT-02 the verification date and source come together or not at all', () => {
@@ -26,7 +26,7 @@ describe('sales contact verification', () => {
     });
   });
 
-  it('FR-DAT-02 a verification date after today in the UAE is refused; today is not', () => {
+  it('FR-DAT-02 a verification date after today in Syria is refused; today is not', () => {
     const on = (verifiedAt: string) =>
       verificationIssue({ verifiedAt, verificationSource: 'Phone call' }, now);
     expect(on('2026-11-09')).toBeNull();

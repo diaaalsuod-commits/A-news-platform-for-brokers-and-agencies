@@ -101,7 +101,7 @@ export class AreaRepository {
   }
 
   /**
-   * FR-LOC-04: the country is written here and nowhere else, always the UAE. A parent that was
+   * FR-LOC-04: the country is written here and nowhere else, always Syria. A parent that was
    * deleted in the meantime fails on the foreign key.
    */
   async create(

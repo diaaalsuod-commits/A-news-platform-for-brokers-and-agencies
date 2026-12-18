@@ -77,16 +77,16 @@ const rowOf = (html: string, title: string) =>
   html.split('<tr').find((part) => part.includes(`<bdi>${title}</bdi>`)) ?? '';
 
 describe('Catalog library (FR-CAT-07, BR-12, reference 09)', () => {
-  it('FR-CAT-07 each catalog shows its items, last generation date (UAE time) and status', () => {
+  it('FR-CAT-07 each catalog shows its items, last generation date (Syria time) and status', () => {
     const html = renderIn('en', <CatalogLibrary />, [[KEY, page]]);
     const ready = textOf(rowOf(html, 'Marina and Creek options'));
     expect(ready).toContain('Marina and Creek options Khalid Mansour 2 projects, 3 units');
-    expect(ready).toContain('2026-12-15 14:10 Ready');
+    expect(ready).toContain('2026-12-15 13:10 Ready');
     expect(textOf(rowOf(html, 'Ready units under 2M'))).toContain(
-      '2026-12-15 09:02 Generating 40%',
+      '2026-12-15 08:02 Generating 40%',
     );
     expect(textOf(rowOf(html, 'Palm villas'))).toContain('2 projects Never generated Draft');
-    expect(textOf(rowOf(html, 'Business Bay investors'))).toContain('2026-12-02 16:45 Failed');
+    expect(textOf(rowOf(html, 'Business Bay investors'))).toContain('2026-12-02 15:45 Failed');
     expect(rowOf(html, 'Palm villas')).toContain(`href="/catalogs/${id(3)}"`);
   });
 
@@ -111,7 +111,7 @@ describe('Catalog library (FR-CAT-07, BR-12, reference 09)', () => {
     const ar = messages.ar.catalogs;
     expect(textOf(html)).toContain(ar.library.columns.lastGenerated);
     expect(rowOf(html, 'Marina and Creek options')).toContain(
-      '<bdi dir="ltr">2026-12-15 14:10</bdi>',
+      '<bdi dir="ltr">2026-12-15 13:10</bdi>',
     );
     expect(textOf(rowOf(html, 'Marina and Creek options'))).toContain(ar.status.ready);
     expect(rowOf(html, 'Ready units under 2M')).toContain('<bdi dir="ltr">40%</bdi>');

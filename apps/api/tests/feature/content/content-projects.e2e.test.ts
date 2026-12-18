@@ -105,7 +105,7 @@ describe('Projects (FR-DAT-04)', () => {
     }
   });
 
-  it('FR-DAT-04 Q3 any valid point is saved, even outside the UAE (publishing checks it)', async () => {
+  it('FR-DAT-04 Q3 any valid point is saved, even outside Syria (publishing checks it)', async () => {
     const response = await create({ ...base(), location: { lng: 58.4, lat: 23.6 } });
     expect(response.status).toBe(201);
     expect(response.body.location).toEqual({ lng: 58.4, lat: 23.6 });

@@ -252,7 +252,7 @@ export const catalogSnapshotSchema = z.object({
   }),
   requestedAt: isoDateTime,
   language: langCodeSchema,
-  /** FR-ADM-05: the rate used, with its UAE day; null for SYP. */
+  /** FR-ADM-05: the rate used, with its day in Syria; null for SYP. */
   rate: displayRateSchema.nullable(),
   show: z.object({
     prices: z.boolean(),
@@ -304,7 +304,7 @@ export const catalogSnapshotSchema = z.object({
       ownershipType: ownershipTypeSchema,
       /** Per m²; null when unknown or when prices are hidden. */
       serviceCharge: moneySchema.nullable(),
-      /** BR-07: the UAE day and source of the last verification, for the disclaimer. */
+      /** BR-07: the Syria day and source of the last verification, for the disclaimer. */
       verification: z.object({ date: z.iso.date(), source: z.string() }),
       images: z.array(z.object({ key: z.string(), title: z.string() })).max(3),
       /** Null when payment plans are hidden or the project has none. */

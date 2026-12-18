@@ -16,7 +16,7 @@ import { isInsideMarket, type LngLat } from './market-bounds.policy.js';
 
 /**
  * What FR-DAT-05 looks at. The database makes the developer, district, location and stage
- * mandatory, so through the API only an archived developer, a location outside the UAE, a missing
+ * mandatory, so through the API only an archived developer, a location outside Syria, a missing
  * expected handover, no licensed image and no verification can occur; the other codes keep the
  * rule complete in one place.
  */
@@ -58,7 +58,7 @@ export function isLicensed(media: { sourceNote: string; licenseNote: string }): 
   return media.sourceNote.trim() !== '' && media.licenseNote.trim() !== '';
 }
 
-/** FR-DAT-10: the verification date is a UAE calendar day, today or earlier. */
+/** FR-DAT-10: the verification date is a Syria calendar day, today or earlier. */
 export function verificationDateIssue(date: string, now: Date): Issue | null {
   return isFutureMarketDate(date, now) ? { path: 'date', code: 'in_future' } : null;
 }
@@ -87,7 +87,7 @@ export function transitionRefusal(
 }
 
 /**
- * BR-07, FR-PRJ-03, FR-DAT-10: data is stale when its last verification is more UAE calendar days
+ * BR-07, FR-PRJ-03, FR-DAT-10: data is stale when its last verification is more Syria calendar days
  * old than the threshold (settings.stale_threshold_days). With a threshold of 14, a project
  * verified 14 days ago is not stale and one verified 15 days ago is. A project never verified is
  * stale. project-query reuses this for the badge (P6.1).
@@ -98,7 +98,7 @@ export function isStale(lastVerifiedAt: Date | null, thresholdDays: number, now:
 
 /**
  * The same rule as isStale, as an instant for a query: a verification before the cutoff is stale.
- * The cutoff is 00:00 UAE time, threshold days before today in the UAE.
+ * The cutoff is 00:00 Syria time, threshold days before today in Syria.
  */
 export function staleCutoff(thresholdDays: number, now: Date): Date {
   const today = marketDayStart(marketDate(now));

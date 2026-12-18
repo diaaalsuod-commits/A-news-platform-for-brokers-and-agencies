@@ -91,12 +91,12 @@ describe('pickName', () => {
 });
 
 describe('formatters', () => {
-  // 20:30 UTC is 00:30 the next day in the UAE.
-  const lateEvening = new Date('2026-11-07T20:30:00Z');
+  // 21:30 UTC is 00:30 the next day in Syria.
+  const lateEvening = new Date('2026-11-07T21:30:00Z');
 
-  it('NFR-06 shows dates and times in UAE time', () => {
+  it('NFR-06 shows dates and times in Syria time', () => {
     expect(formatDate(lateEvening, 'en')).toBe('8 Nov 2026');
-    expect(formatDateTime(lateEvening, 'en')).toMatch(/^8 Nov 2026, 12:30\sAM$/i);
+    expect(formatDateTime(lateEvening, 'en')).toBe('8 Nov 2026, 00:30');
   });
 
   it('NFR-06 shows Arabic dates in Arabic', () => {
@@ -118,7 +118,7 @@ describe('formatters', () => {
 describe('localeFromAcceptLanguage', () => {
   it.each([
     ['ar', 'ar'],
-    ['ar-AE,ar;q=0.9,en;q=0.8', 'ar'],
+    ['ar-SY,ar;q=0.9,en;q=0.8', 'ar'],
     ['en-GB', 'en'],
     ['en;q=0.5,ar;q=0.9', 'ar'],
     ['fr,ar;q=0.5', 'ar'],

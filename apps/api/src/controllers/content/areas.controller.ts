@@ -27,7 +27,7 @@ import { AreaService } from '../../services/content/area.service.js';
 
 const id = new ZodValidationPipe(idParamSchema);
 
-/** FR-DAT-03, FR-LOC-04, UC-05.3: governorates and districts, all in the UAE. */
+/** FR-DAT-03, FR-LOC-04, UC-05.3: governorates and districts, all in Syria. */
 @Roles('data_operator')
 @Controller('content/areas')
 export class AreasController {

@@ -2,16 +2,18 @@
  * D-04, FR-LOC-04, NFR-06: the one market of v1.0. Every value that depends on the market lives here,
  * so the API, the web apps and the PDF worker read the same ones (Phase S, docs/plans/phase-s-syria.md).
  *
- * S1 moved the values here unchanged: they are still the UAE's until S6 switches them to Syria,
- * except the base currency, which is the Syrian pound since S2c.
+ * Syria, opening on Damascus.
  */
 export const MARKET = {
   /** ISO 3166-1 alpha-2 code written on every area (FR-LOC-04). */
   countryCode: 'AE',
   /** IANA time zone of the market's calendar day (NFR-06). */
-  timeZone: 'Asia/Dubai',
-  /** The time zone's offset from UTC, in minutes. Fixed: the zone has no daylight saving. */
-  utcOffsetMinutes: 240,
+  timeZone: 'Asia/Damascus',
+  /**
+   * The time zone's offset from UTC, in minutes. Fixed: Syria has stayed on UTC+3 all year since
+   * October 2022 (market.test.ts compares it with Intl); a winter before that is one hour off.
+   */
+  utcOffsetMinutes: 180,
   /**
    * Every point the content module stores lies inside this box, in WGS 84 degrees: the country's
    * extent (about 51.5 to 56.4 east, 22.6 to 26.1 north) with a small margin. A box is not the
@@ -25,8 +27,11 @@ export const MARKET = {
   baseCurrency: 'SYP',
   /** The language of a new user and a new catalog. */
   defaultLanguage: 'en',
-  /** NFR-06: Intl locales of the two languages; digits are Latin (0-9) in both. */
-  intlLocales: { ar: 'ar-AE-u-nu-latn', en: 'en-AE' },
+  /**
+   * NFR-06: Intl locales of the two languages; digits are Latin (0-9) in both. Plain ar-SY would
+   * write Arabic-Indic digits, so the -u-nu-latn extension is never dropped.
+   */
+  intlLocales: { ar: 'ar-SY-u-nu-latn', en: 'en-GB' },
   /** The phone number the forms show as an example of the international format (E.164). */
   phoneExample: '+971501234567',
 } as const;
@@ -49,7 +54,7 @@ export function wholeBaseAmount(text: string): string {
 const OFFSET_MS = MARKET.utcOffsetMinutes * 60_000;
 const DAY_MS = 24 * 60 * 60_000;
 
-/** "+04:00" for an offset of 240 minutes. */
+/** "+03:00" for an offset of 180 minutes. */
 function offsetSuffix(minutes: number): string {
   const sign = minutes < 0 ? '-' : '+';
   const whole = Math.abs(minutes);

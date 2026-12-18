@@ -20,7 +20,7 @@ export function parentAreaIssue(parent: { level: AreaLevel } | null): Issue | nu
   return null;
 }
 
-/** FR-DAT-03, FR-LOC-04: the center point lies inside the UAE. */
+/** FR-DAT-03, FR-LOC-04: the center point lies inside Syria. */
 export function centerIssue(center: LngLat): Issue | null {
   return isInsideMarket(center) ? null : { path: 'center', code: 'outside_market' };
 }

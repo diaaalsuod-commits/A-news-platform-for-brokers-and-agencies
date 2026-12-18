@@ -73,7 +73,7 @@ describe('HttpExceptionFilter and ZodValidationPipe', () => {
   });
 
   it('answers in Arabic when the caller asks for it', async () => {
-    const response = await get('/app-error', 'ar-AE,ar;q=0.9,en;q=0.8').expect(409);
+    const response = await get('/app-error', 'ar-SY,ar;q=0.9,en;q=0.8').expect(409);
     expect(response.body.error.message).toBe(messages.ar.errors.CONFLICT);
   });
 

@@ -320,7 +320,7 @@ export const sypPerUnitSchema = z
   .regex(/^\d{1,10}(\.\d{1,8})?$/)
   .refine((value) => /[1-9]/.test(value), { message: 'must be greater than 0' });
 
-/** A UAE calendar day (YYYY-MM-DD), today or earlier (docs/decisions.md, P3.1). */
+/** A Syria calendar day (YYYY-MM-DD), today or earlier (docs/decisions.md, P3.1). */
 export const addExchangeRateRequestSchema = z
   .object({ sypPerUnit: sypPerUnitSchema, effectiveDate: z.iso.date() })
   .strict();
@@ -330,7 +330,7 @@ export const exchangeRateSchema = z.object({
   id: z.uuid(),
   currencyCode: z.string().length(3),
   sypPerUnit: z.string(),
-  /** The UAE calendar day the rate applies from. */
+  /** The Syria calendar day the rate applies from. */
   effectiveDate: z.iso.date(),
   effectiveAt: isoDateTime,
   enteredBy: z.uuid(),

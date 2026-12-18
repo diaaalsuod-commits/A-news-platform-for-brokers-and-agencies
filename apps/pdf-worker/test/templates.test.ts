@@ -62,7 +62,7 @@ describe('catalog page (FR-CAT-04)', () => {
     expect(html).toContain('<bdi dir="ltr">1407</bdi>');
     expect(html).toContain('<bdi dir="ltr">omar@goldenkey.example</bdi>');
     expect(html).toContain('<bdi dir="ltr">94</bdi> م²');
-    expect(textOf(html)).toContain('17 أكتوبر 2026');
+    expect(textOf(html)).toContain('17 تشرين الأول 2026');
   });
 
   it('BR-06 FR-PRJ-09 an upcoming project carries Preliminary and its expected launch date', () => {
@@ -70,7 +70,7 @@ describe('catalog page (FR-CAT-04)', () => {
     const sections = html.split('<section class="page project"');
     expect(sections[1]).not.toContain(ar.preliminary);
     expect(sections[2]).toContain(`<span class="badge preliminary">${ar.preliminary}</span>`);
-    expect(textOf(sections[2] ?? '')).toContain(`${ar.expectedLaunch}: 1 مارس 2027`);
+    expect(textOf(sections[2] ?? '')).toContain(`${ar.expectedLaunch}: 1 آذار 2027`);
     expect(textOf(html)).toContain(ar.disclaimerPreliminary);
     const english = textOf(catalogHtml(englishSnapshot(), assets));
     expect(english).toContain(`Creekline Gardens ${en.preliminary}`);
@@ -143,9 +143,9 @@ describe('catalog page (FR-CAT-04)', () => {
     const arabic = contactPage(catalogHtml(arabicSnapshot({ rate }), assets));
     expect(arabic).toContain(ar.disclaimerTitle);
     expect(arabic).toContain(
-      `${ar.disclaimerVerified} مارينا فيستا ريزيدنسز 17 أكتوبر 2026، كريكلاين غاردنز 14 أكتوبر 2026.`,
+      `${ar.disclaimerVerified} مارينا فيستا ريزيدنسز 17 تشرين الأول 2026، كريكلاين غاردنز 14 تشرين الأول 2026.`,
     );
-    expect(arabic).toMatch(/سعر صرف 3\.6725 ل.س لكل USD بتاريخ 21 أكتوبر 2026\./);
+    expect(arabic).toMatch(/سعر صرف 3\.6725 ل.س لكل USD بتاريخ 21 تشرين الأول 2026\./);
 
     const english = contactPage(catalogHtml({ ...englishSnapshot(), rate }, assets));
     expect(english).toContain(en.disclaimerTitle);

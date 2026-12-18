@@ -13,7 +13,7 @@ import { Avatar } from './shell';
 import { Ltr } from './text';
 import { z } from 'zod';
 
-/** A time in UAE time, inside <bdi dir="ltr">; a dash when there is none. */
+/** A time in Syria time, inside <bdi dir="ltr">; a dash when there is none. */
 export function DateTime({ iso }: { iso: string | null }) {
   return iso ? <Ltr>{formatDateTime(iso)}</Ltr> : <span aria-hidden="true">—</span>;
 }

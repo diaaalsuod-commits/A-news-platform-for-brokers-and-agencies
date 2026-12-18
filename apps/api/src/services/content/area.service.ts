@@ -31,7 +31,7 @@ function toArea(row: AreaRow): Area {
 }
 
 /**
- * FR-DAT-03, FR-LOC-04: governorates and districts. Every area is in the UAE: the server writes the
+ * FR-DAT-03, FR-LOC-04: governorates and districts. Every area is in Syria: the server writes the
  * country and no request can set it. An area's level never changes, so a district's parent, once
  * checked to be a governorate, stays one.
  */

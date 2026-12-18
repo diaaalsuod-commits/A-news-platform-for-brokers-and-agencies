@@ -91,7 +91,7 @@ export function formatArea(value: string, language: LangCode, label: string): st
     : escapeHtml(`${number} ${label}`);
 }
 
-/** A calendar day (YYYY-MM-DD) as "21 October 2026" / "21 أكتوبر 2026". */
+/** A calendar day (YYYY-MM-DD) as "21 October 2026" / "21 تشرين الأول 2026". */
 export function formatDay(day: string, language: LangCode): string {
   const date = new Date(`${day}T12:00:00Z`);
   return new Intl.DateTimeFormat(locales[language], {
