@@ -125,7 +125,7 @@ export function refusalOf(error: unknown): 'agency' | 'contact' | null {
   return null;
 }
 
-/** FR-CNT-03: a WhatsApp chat with an E.164 number: "+963901234567" → wa.me/963901234567. */
+/** FR-CNT-03: a WhatsApp chat with an E.164 number: "+963970000000" → wa.me/963970000000. */
 export const whatsappLink = (number: string): string =>
   `https://wa.me/${number.replace(/\D/g, '')}`;
 

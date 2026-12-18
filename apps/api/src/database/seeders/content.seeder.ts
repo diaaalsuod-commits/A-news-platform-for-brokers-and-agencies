@@ -3,6 +3,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { eq, inArray } from 'drizzle-orm';
 import {
   createSeedRandom,
+  fictionalPhone,
   inBatches,
   type SeedDb,
   seedId,
@@ -582,8 +583,8 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
       developerId: seedId('developer', 'demo', key),
       fullName: `Demo Sales Manager ${developerIndex * 2 + contactIndex + 1}`,
       title: 'Sales manager',
-      phone: `+96390000${String(developerIndex * 2 + contactIndex + 1).padStart(4, '0')}`,
-      whatsapp: `+96390000${String(developerIndex * 2 + contactIndex + 1).padStart(4, '0')}`,
+      phone: fictionalPhone(developerIndex * 2 + contactIndex + 1),
+      whatsapp: fictionalPhone(developerIndex * 2 + contactIndex + 1),
       email: `sales.${key}.${contactIndex + 1}@example.test`,
       languages: ['ar', 'en'],
       verifiedAt: isoDate(new Date()),
@@ -830,7 +831,7 @@ export async function seedLoadContent(
         id,
         developerId: developerIds[index] as string,
         fullName: `Load Contact ${number}`,
-        phone: `+96390100${number}`,
+        phone: fictionalPhone(101 + index),
         email: `load.${number}@example.test`,
         languages: ['ar', 'en'],
       };

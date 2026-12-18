@@ -1,4 +1,4 @@
-import { seedId, type SeedDb } from './seed-helpers.js';
+import { fictionalPhone, seedId, type SeedDb } from './seed-helpers.js';
 import { agencies, agencyBranding } from '../../models/agency/agency.model.js';
 
 /** D-02: fictional demo agencies, made up for REIH. No logos (FR-AGY-01 lets the admin add one). */
@@ -9,12 +9,12 @@ const DEMO_AGENCIES = [
     nameAr: 'ساندلاين العقارية (تجريبي)',
     commercialRegistrationNo: 'DEMO-CR-0001',
     contactEmail: 'office@sandline.reih-demo.test',
-    contactPhone: '+963110000101',
+    contactPhone: fictionalPhone(21),
     branding: {
       marketingName: 'Sandline Realty',
       primaryColor: '#0E4D64',
       secondaryColor: '#E0A458',
-      phone: '+963110000101',
+      phone: fictionalPhone(21),
       email: 'sales@sandline.reih-demo.test',
       website: 'https://sandline.reih-demo.test',
       address: 'Office 12, Demo Building, Mezzeh, Damascus (fictional)',
@@ -27,12 +27,12 @@ const DEMO_AGENCIES = [
     nameAr: 'مفتاح بردى للمنازل (تجريبي)',
     commercialRegistrationNo: 'DEMO-CR-0002',
     contactEmail: 'office@barada-key.reih-demo.test',
-    contactPhone: '+963110000202',
+    contactPhone: fictionalPhone(22),
     branding: {
       marketingName: 'Barada Key Homes',
       primaryColor: '#2E294E',
       secondaryColor: '#1B998B',
-      phone: '+963110000202',
+      phone: fictionalPhone(22),
       email: 'hello@barada-key.reih-demo.test',
       website: 'https://barada-key.reih-demo.test',
       address: 'Office 7, Example Street, Jaramana, Rural Damascus (fictional)',

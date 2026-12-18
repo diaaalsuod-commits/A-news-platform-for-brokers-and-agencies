@@ -30,6 +30,19 @@ export function seedId(...parts: (string | number)[]): string {
   ].join('-');
 }
 
+/**
+ * A phone number that is nobody's: +963 970 000 NNN (owner decision of 2026-12-18: the demo is shown
+ * live, and no real phone may ring). Syria's numbering plan lists 097 as "Not used" (ITU communication
+ * of 17 June 2026); 090, which looks as empty, belongs to Syriatel since then. Every seeded number comes
+ * from here: 1 to 99 for the demo, from 101 for the load data.
+ */
+export function fictionalPhone(number: number): string {
+  if (!Number.isInteger(number) || number < 1 || number > 999) {
+    throw new RangeError('A fictional phone number ends in 001 to 999');
+  }
+  return `+963970000${String(number).padStart(3, '0')}`;
+}
+
 export interface SeedRandom {
   /** A float from 0 up to, not including, 1. */
   next(): number;

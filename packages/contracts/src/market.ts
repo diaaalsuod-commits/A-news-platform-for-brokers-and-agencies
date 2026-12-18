@@ -37,8 +37,11 @@ export const MARKET = {
    * write Arabic-Indic digits, so the -u-nu-latn extension is never dropped.
    */
   intlLocales: { ar: 'ar-SY-u-nu-latn', en: 'en-GB' },
-  /** The phone number the forms show as an example of the international format (E.164). */
-  phoneExample: '+963900123456',
+  /**
+   * The phone number the forms show as an example of the international format (E.164). It is
+   * nobody's: Syria's numbering plan does not use 097 (ITU communication of 17 June 2026).
+   */
+  phoneExample: '+963970000000',
 } as const;
 
 /**

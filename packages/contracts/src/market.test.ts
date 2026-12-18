@@ -20,7 +20,7 @@ describe('the market module (Phase S, D-04)', () => {
       baseCurrency: 'SYP',
       defaultLanguage: 'ar',
       intlLocales: { ar: 'ar-SY-u-nu-latn', en: 'en-GB' },
-      phoneExample: '+963900123456',
+      phoneExample: '+963970000000',
     });
   });
 

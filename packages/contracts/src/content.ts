@@ -153,7 +153,7 @@ export type SalesContactListQuery = z.infer<typeof salesContactListQuerySchema>;
 const salesContactFields = {
   developerId: z.uuid(),
   fullName: z.string().trim().min(1).max(150),
-  /** E.164, for example +963901234567. */
+  /** E.164, for example +963970000000. */
   phone: phoneSchema,
   title: clearable(z.string().trim().max(100)),
   whatsapp: clearable(phoneSchema),

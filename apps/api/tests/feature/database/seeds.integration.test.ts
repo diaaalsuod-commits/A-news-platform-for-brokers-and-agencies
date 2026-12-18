@@ -455,6 +455,19 @@ describe('seeds', () => {
       }
     });
 
+    it('D-02 every demo phone number is +963 970 000 0NN, in a range no operator uses', async () => {
+      const { rows } = await pool.query<{ phone: string }>(
+        `SELECT contact_phone AS phone FROM agencies
+         UNION ALL SELECT phone FROM agency_branding
+         UNION ALL SELECT phone FROM sales_contacts
+         UNION ALL SELECT whatsapp FROM sales_contacts WHERE whatsapp IS NOT NULL
+         UNION ALL SELECT mobile FROM users WHERE mobile IS NOT NULL
+         UNION ALL SELECT whatsapp FROM users WHERE whatsapp IS NOT NULL`,
+      );
+      expect(rows).toHaveLength(28);
+      for (const { phone } of rows) expect(phone).toMatch(/^\+9639700000\d{2}$/);
+    });
+
     it('D-02 without DEMO_USER_PASSWORD the demo agencies get no users', async () => {
       expect(env.DEMO_USER_PASSWORD).toBeUndefined();
       expect(
@@ -645,6 +658,11 @@ describe('seeds', () => {
           'projects p WHERE NOT EXISTS (SELECT 1 FROM project_amenities a WHERE a.project_id = p.id)',
         ),
       ).toBe(0);
+    });
+
+    it('D-02 the load contacts have phone numbers of the unused range too, +963 970 000 NNN', async () => {
+      expect(await count(pool, 'sales_contacts')).toBe(SMALL_LOAD.developers);
+      expect(await count(pool, `sales_contacts WHERE phone !~ '^\\+963970000[0-9]{3}$'`)).toBe(0);
     });
 
     it('all projects share one image file on disk', () => {
