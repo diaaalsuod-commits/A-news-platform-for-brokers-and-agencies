@@ -127,7 +127,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
     }
 
     const displays = ['currency=SYP', 'currency=USD'];
-    const bbox = 'bbox=51.4,22.4,56.6,26.5';
+    const bbox = 'bbox=35.5,32.2,42.5,37.4';
     const searched = [
       'Guarda',
       'Guarda Active',

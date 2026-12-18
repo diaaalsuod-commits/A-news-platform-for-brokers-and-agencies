@@ -11,12 +11,12 @@ const A = '0b0f6f0e-3c58-4a8e-9d2b-0c7a6f3f1a11';
 const USD = { code: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-12-01' };
 
 const query = (more: Record<string, unknown> = {}) =>
-  mapProjectsQuerySchema.parse({ bbox: '55,25,55.5,25.5', ...more });
+  mapProjectsQuerySchema.parse({ bbox: '36,33,36.5,33.5', ...more });
 
 describe('toCriteria', () => {
   it('FR-FLT-09 no filter: every group is empty or null', () => {
     expect(toCriteria(query(), null)).toEqual({
-      bbox: { minLng: 55, minLat: 25, maxLng: 55.5, maxLat: 25.5 },
+      bbox: { minLng: 36, minLat: 33, maxLng: 36.5, maxLat: 33.5 },
       governorateIds: [],
       districtIds: [],
       developerIds: [],

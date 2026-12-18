@@ -43,8 +43,8 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
   /** A point of its own and a box of ±0.005° around it. */
   function spot(): { lng: number; lat: number; bbox: Bbox } {
     spots += 1;
-    const lng = 52 + spots * 0.02;
-    const lat = 23.5;
+    const lng = 38 + spots * 0.02;
+    const lat = 34.5;
     return {
       lng,
       lat,
@@ -373,7 +373,7 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
         id,
         nameEn: `${word} Bay`,
         governorate: { nameEn: expect.stringContaining('Fixture Governorate') },
-        center: { lng: 55.14, lat: 25.08 },
+        center: { lng: 36.25, lat: 33.5 },
       });
     });
   });

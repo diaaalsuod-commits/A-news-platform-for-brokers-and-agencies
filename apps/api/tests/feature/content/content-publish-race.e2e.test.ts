@@ -47,7 +47,7 @@ describe('Publishing under concurrency (FR-DAT-05, FR-DAT-01)', () => {
         nameEn: 'Race Tower',
         developerId,
         districtId,
-        location: { lng: 55.14, lat: 25.08 },
+        location: { lng: 36.25, lat: 33.5 },
         stage: 'under_construction',
         expectedHandover: { quarter: 2, year: 2029 },
         ownershipType: 'green_title_deed',

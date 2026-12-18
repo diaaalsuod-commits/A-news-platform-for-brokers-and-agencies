@@ -21,7 +21,7 @@ import {
   toggleGovernorate,
 } from './explore-model';
 
-const DUBAI = '00000000-0000-4000-8000-000000000001';
+const DAMASCUS = '00000000-0000-4000-8000-000000000001';
 const SHARJAH = '00000000-0000-4000-8000-000000000002';
 const MARINA = '00000000-0000-4000-8000-000000000011';
 const CREEK = '00000000-0000-4000-8000-000000000012';
@@ -46,7 +46,7 @@ describe('explore filters → API query (FR-FLT-02 to FR-FLT-07)', () => {
     const query = filterQuery(
       filters({
         location: [
-          { governorateId: DUBAI, districtIds: [MARINA, CREEK] },
+          { governorateId: DAMASCUS, districtIds: [MARINA, CREEK] },
           { governorateId: SHARJAH, districtIds: [] },
         ],
       }),
@@ -111,7 +111,7 @@ describe('explore filters checked with the contracts (FR-FLT-04, FR-FLT-05, FR-F
 describe('chips and tags (FR-FLT-09)', () => {
   const full = filters({
     location: [
-      { governorateId: DUBAI, districtIds: [MARINA, CREEK] },
+      { governorateId: DAMASCUS, districtIds: [MARINA, CREEK] },
       { governorateId: SHARJAH, districtIds: [] },
     ],
     developerIds: [DEV],
@@ -140,7 +140,7 @@ describe('chips and tags (FR-FLT-09)', () => {
     const tags = filterTags(full);
     const marina = tags.find((tag) => tag.kind === 'district' && tag.districtId === MARINA)!;
     expect(removeTag(full, marina).location).toEqual([
-      { governorateId: DUBAI, districtIds: [CREEK] },
+      { governorateId: DAMASCUS, districtIds: [CREEK] },
       { governorateId: SHARJAH, districtIds: [] },
     ]);
     const ready = tags.find((tag) => tag.kind === 'ready')!;
@@ -162,11 +162,11 @@ describe('chips and tags (FR-FLT-09)', () => {
   });
 
   it('FR-FLT-02 unticking a governorate drops its districts; ticking a district ticks its governorate', () => {
-    const one = toggleDistrict([], DUBAI, MARINA, true);
-    expect(one).toEqual([{ governorateId: DUBAI, districtIds: [MARINA] }]);
-    expect(toggleGovernorate(one, DUBAI, false)).toEqual([]);
-    expect(toggleDistrict(one, DUBAI, MARINA, false)).toEqual([
-      { governorateId: DUBAI, districtIds: [] },
+    const one = toggleDistrict([], DAMASCUS, MARINA, true);
+    expect(one).toEqual([{ governorateId: DAMASCUS, districtIds: [MARINA] }]);
+    expect(toggleGovernorate(one, DAMASCUS, false)).toEqual([]);
+    expect(toggleDistrict(one, DAMASCUS, MARINA, false)).toEqual([
+      { governorateId: DAMASCUS, districtIds: [] },
     ]);
   });
 });
@@ -174,8 +174,8 @@ describe('chips and tags (FR-FLT-09)', () => {
 describe('the box of the map (FR-MAP-04)', () => {
   it('FR-MAP-04 rounds outwards to six decimals so a project on the edge stays inside', () => {
     expect(
-      bboxParam({ west: 55.1234567, south: 25.0000001, east: 55.3000001, north: 25.2999999 }),
-    ).toBe('55.123456,25,55.300001,25.3');
+      bboxParam({ west: 36.1234567, south: 33.0000001, east: 36.3000001, north: 33.2999999 }),
+    ).toBe('36.123456,33,36.300001,33.3');
   });
 
   it('FR-MAP-04 keeps the box inside WGS 84', () => {
@@ -186,7 +186,7 @@ describe('the box of the map (FR-MAP-04)', () => {
 describe('kept for the tab (answer 9)', () => {
   const state = {
     filters: filters({ priceMax: '800000', sizeMin: '900', stages: ['ready' as const] }),
-    view: { lng: 55.27, lat: 25.2, zoom: 12 },
+    view: { lng: 36.29, lat: 33.51, zoom: 12 },
     project: { id: MARINA, tab: 'units' as const, unitId: MARINA, full: true },
   };
 
@@ -208,14 +208,14 @@ describe('kept for the tab (answer 9)', () => {
     expect(parseState('{not json', SYP)).toEqual(start);
     expect(parseState(JSON.stringify({ filters: { location: 'Dubai' } }), SYP)).toEqual(start);
     const badView = JSON.parse(serializeState(state, USD)) as Record<string, unknown>;
-    badView.view = { lng: 55, lat: 25, zoom: 99 };
+    badView.view = { lng: 36, lat: 33, zoom: 99 };
     expect(parseState(JSON.stringify(badView), USD)).toEqual(start);
   });
 
   it('FR-FLT-02 a location saved before the governorates (reih.explore.v1) is not read', () => {
     expect(EXPLORE_STORAGE_KEY).toBe('reih.explore.v2');
     const old = JSON.parse(serializeState(state, SYP)) as { filters: object };
-    old.filters = { ...old.filters, location: [{ emirateId: DUBAI, communityIds: [MARINA] }] };
+    old.filters = { ...old.filters, location: [{ emirateId: DAMASCUS, communityIds: [MARINA] }] };
     expect(parseState(JSON.stringify(old), SYP).filters).toEqual(EMPTY_FILTERS);
   });
 

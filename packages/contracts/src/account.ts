@@ -45,7 +45,7 @@ export const changePasswordRequestSchema = z.object({
 });
 export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
 
-/** FR-ACC-05: international format, for example +971501234567 (E.164). */
+/** FR-ACC-05: international format, for example +963900123456 (E.164). */
 export const phoneSchema = z
   .string()
   .trim()

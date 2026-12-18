@@ -40,7 +40,7 @@ describe('log redaction', () => {
     expect(redactUrl('/api/v1/admin/staff?q=name@example.com&page=2&status=active')).toBe(
       '/api/v1/admin/staff?q=[Redacted]&page=2&status=active',
     );
-    expect(redactUrl('/api/v1/content/areas?parentId=abc&q=Dubai%20Marina')).toBe(
+    expect(redactUrl('/api/v1/content/areas?parentId=abc&q=Kafr%20Sousa')).toBe(
       '/api/v1/content/areas?parentId=abc&q=[Redacted]',
     );
     expect(redactUrl('/api/v1/content/areas?q=')).toBe('/api/v1/content/areas?q=[Redacted]');

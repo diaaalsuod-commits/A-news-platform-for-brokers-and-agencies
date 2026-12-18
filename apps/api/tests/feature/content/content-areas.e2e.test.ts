@@ -6,8 +6,8 @@ import { DATABASE } from '../../../src/support/database/index.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
-const DUBAI = { lng: 55.2708, lat: 25.2048 };
-const MARINA = { lng: 55.1405, lat: 25.0805 };
+const DAMASCUS = { lng: 36.2919, lat: 33.5132 };
+const MEZZEH = { lng: 36.2457, lat: 33.5022 };
 
 describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
   const h = useIdentityApp();
@@ -28,7 +28,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     level: 'governorate',
     nameAr: `محافظة ${mark()}`,
     nameEn: `Governorate ${mark()}`,
-    center: DUBAI,
+    center: DAMASCUS,
     ...overrides,
   });
   const districtBody = (parentId: string, overrides: object = {}) => ({
@@ -36,7 +36,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     parentId,
     nameAr: `منطقة ${mark()}`,
     nameEn: `District ${mark()}`,
-    center: MARINA,
+    center: MEZZEH,
     ...overrides,
   });
   const create = (body: object) => h.post('/content/areas', { session, body });
@@ -67,7 +67,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
       countryCode: 'SY',
       descriptionAr: 'وصف المحافظة',
       descriptionEn: 'About the governorate',
-      center: DUBAI,
+      center: DAMASCUS,
       isActive: true,
     });
 
@@ -78,7 +78,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
       parentId: governorate.body.id,
       countryCode: 'SY',
       descriptionAr: null,
-      center: MARINA,
+      center: MEZZEH,
     });
     const read = await h.get(`/content/areas/${district.body.id}`, session);
     expect(read.body).toEqual(district.body);
@@ -86,12 +86,12 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
 
   it('FR-DAT-03 an edit changes only the fields sent, the center included', async () => {
     const id = await createId(governorateBody({ descriptionEn: 'Before' }));
-    const moved = await patch(id, { center: { lng: 54.3773, lat: 24.4539 }, nameEn: 'Renamed' });
+    const moved = await patch(id, { center: { lng: 37.1343, lat: 36.2021 }, nameEn: 'Renamed' });
     expect(moved.status).toBe(200);
     expect(moved.body).toMatchObject({
       nameEn: 'Renamed',
       descriptionEn: 'Before',
-      center: { lng: 54.3773, lat: 24.4539 },
+      center: { lng: 37.1343, lat: 36.2021 },
     });
     expect((await patch(id, { descriptionEn: '' })).body.descriptionEn).toBeNull();
     expect((await patch(randomUUID(), { nameEn: 'Nobody' })).status).toBe(404);
@@ -102,9 +102,9 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
       { nameAr: undefined },
       { nameEn: ' ' },
       { center: undefined },
-      { center: { lng: 55.27 } },
-      { center: { lng: '55.27', lat: '25.2' } },
-      { center: { lng: 55.27, lat: 25.2, alt: 3 } },
+      { center: { lng: 36.29 } },
+      { center: { lng: '36.29', lat: '33.51' } },
+      { center: { lng: 36.29, lat: 33.51, alt: 3 } },
       { level: 'city' },
     ]) {
       const response = await create(governorateBody(change));
@@ -138,27 +138,31 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     expect(all.rows[0].n).toBe(0);
   });
 
-  it('FR-LOC-04 the seven seeded governorates and their districts are all in Syria', async () => {
+  it('FR-LOC-04 the 14 seeded governorates and their districts are all in Syria', async () => {
     await seedAreas(h.app.get(DATABASE));
-    const governorates = await h.get('/content/areas?level=governorate&q=Abu%20Dhabi', session);
+    const governorates = await h.get(
+      '/content/areas?level=governorate&q=Rural%20Damascus',
+      session,
+    );
     expect(governorates.body.items).toHaveLength(1);
     expect(governorates.body.items[0]).toMatchObject({
       countryCode: 'SY',
-      center: { lng: 54.3773, lat: 24.4539 },
+      center: { lng: 36.4, lat: 33.57 },
     });
     const districts = await h.get(
       `/content/areas?level=district&parentId=${governorates.body.items[0].id}`,
       session,
     );
-    expect(districts.body.total).toBe(4);
+    expect(districts.body.total).toBe(5);
 
     // Every seeded center passes the same check a new area does.
     const { rows } = await h.db.query(
       `SELECT id, ST_X(center::geometry) AS lng, ST_Y(center::geometry) AS lat
        FROM areas WHERE level = 'governorate' AND name_en IN
-         ('Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah')`,
+         ('Damascus', 'Rural Damascus', 'Aleppo', 'Homs', 'Hama', 'Latakia', 'Tartus', 'Idlib',
+          'Daraa', 'As-Suwayda', 'Quneitra', 'Deir ez-Zor', 'Raqqa', 'Al-Hasakah')`,
     );
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(14);
     for (const row of rows as { id: string; lng: number; lat: number }[]) {
       const response = await patch(row.id, { center: { lng: row.lng, lat: row.lat } });
       expect(response.status).toBe(200);
@@ -226,8 +230,8 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
 
   // ---------------------------------------------------------------- center point
 
-  it('FR-DAT-03 a center with lng and lat swapped is refused', async () => {
-    const swapped = { lng: DUBAI.lat, lat: DUBAI.lng };
+  it('FR-DAT-03 a center whose swapped lng and lat fall outside the box is refused', async () => {
+    const swapped = { lng: DAMASCUS.lat, lat: DAMASCUS.lng };
     const onCreate = await create(governorateBody({ center: swapped }));
     expect(onCreate.status).toBe(400);
     expect(issues(onCreate)).toEqual([{ path: 'center', code: 'outside_market' }]);
@@ -236,17 +240,17 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     const onUpdate = await patch(id, { center: swapped });
     expect(onUpdate.status).toBe(400);
     expect(issues(onUpdate)).toEqual([{ path: 'center', code: 'outside_market' }]);
-    expect((await h.get(`/content/areas/${id}`, session)).body.center).toEqual(DUBAI);
+    expect((await h.get(`/content/areas/${id}`, session)).body.center).toEqual(DAMASCUS);
   });
 
   it('FR-DAT-03 FR-LOC-04 a center outside the Syria box or outside the lng/lat ranges is refused', async () => {
     for (const center of [
-      { lng: 46.6753, lat: 24.7136 }, // Riyadh
-      { lng: 58.4059, lat: 23.588 }, // Muscat
+      { lng: 35.9283, lat: 31.9539 }, // Amman
+      { lng: 44.3661, lat: 33.3152 }, // Baghdad
       { lng: 0, lat: 0 },
-      { lng: 181, lat: 25 },
-      { lng: 55, lat: 91 },
-      { lng: -55.27, lat: -25.2 },
+      { lng: 181, lat: 33 },
+      { lng: 36, lat: 91 },
+      { lng: -36.29, lat: -33.51 },
     ]) {
       const response = await create(governorateBody({ center }));
       expect(response.status, JSON.stringify(center)).toBe(400);

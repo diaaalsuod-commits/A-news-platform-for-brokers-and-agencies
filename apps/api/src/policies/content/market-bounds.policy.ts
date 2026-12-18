@@ -4,9 +4,9 @@ import { MARKET } from '@reih/contracts';
  * FR-LOC-04: the market is the only one, so every point the content module stores lies inside this
  * box: an area's center now, a project's location in FR-DAT-05.
  *
- * The box is packages/contracts' MARKET.bounds, in WGS 84 degrees. Its longitudes and latitudes do
- * not overlap, so a pair entered the wrong way round is always outside it. A box is not the border:
- * it catches gross mistakes, not a point just across the border.
+ * The box is packages/contracts' MARKET.bounds, in WGS 84 degrees. A box is not the border: it catches
+ * gross mistakes, not a point just across the border. A longitude and latitude entered the wrong way
+ * round are refused only when the swapped point falls outside the box (docs/decisions.md, S6).
  */
 export const MARKET_BOUNDS = MARKET.bounds;
 

@@ -32,9 +32,9 @@ describe('area rules', () => {
     });
   });
 
-  it('FR-DAT-03 FR-LOC-04 the center must lie inside Syria; a swapped pair does not', () => {
-    expect(centerIssue({ lng: 55.2708, lat: 25.2048 })).toBeNull();
-    expect(centerIssue({ lng: 25.2048, lat: 55.2708 })).toEqual({
+  it('FR-DAT-03 FR-LOC-04 the center must lie inside Syria; a pair swapped out of the box does not', () => {
+    expect(centerIssue({ lng: 36.2919, lat: 33.5132 })).toBeNull();
+    expect(centerIssue({ lng: 33.5132, lat: 36.2919 })).toEqual({
       path: 'center',
       code: 'outside_market',
     });

@@ -119,7 +119,7 @@ describe('Media (FR-DAT-06, BR-14)', () => {
         nameEn: 'Media House',
         developerId: await fixtures.developer(),
         districtId,
-        location: { lng: 55.14, lat: 25.08 },
+        location: { lng: 36.25, lat: 33.5 },
         stage: options.stage ?? 'ready',
         ownershipType: 'green_title_deed',
       },

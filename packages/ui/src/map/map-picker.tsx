@@ -1,10 +1,11 @@
 'use client';
 
+import { MARKET } from '@reih/contracts';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { loadMapLibre, type MapLibreModule } from './load-maplibre';
-import { type LngLat, pickedPoint, POINT_ZOOM, MARKET_VIEW } from './map-model';
+import { type LngLat, pickedPoint, POINT_ZOOM } from './map-model';
 import { MAP_STYLE_URL } from './tiles';
 
 type MapState = 'loading' | 'ready' | 'error';
@@ -12,7 +13,7 @@ type MapState = 'loading' | 'ready' | 'error';
 /**
  * A point on a map (FR-DAT-03, FR-DAT-04): a click sets the marker and reports the point; the
  * marker follows value, so it moves when the longitude and latitude fields change. The map opens on
- * the point, or on Syria. The fields beside it are the keyboard way to set a point (NFR-14), and
+ * the point, or on Damascus (MARKET.startView). The fields beside it are the keyboard way to set a point (NFR-14), and
  * they keep working when the map cannot load: the error state offers Retry.
  *
  * maplibre-gl is loaded only when this component mounts (load-maplibre.ts). The attribution is
@@ -55,7 +56,10 @@ export function MapPicker({
           style: MAP_STYLE_URL,
           ...(start
             ? { center: [start.lng, start.lat], zoom: POINT_ZOOM }
-            : { bounds: MARKET_VIEW }),
+            : {
+                center: [MARKET.startView.lng, MARKET.startView.lat],
+                zoom: MARKET.startView.zoom,
+              }),
           attributionControl: false,
           cooperativeGestures: false,
           dragRotate: false,

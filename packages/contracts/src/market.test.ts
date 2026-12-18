@@ -15,13 +15,21 @@ describe('the market module (Phase S, D-04)', () => {
       countryCode: 'SY',
       timeZone: 'Asia/Damascus',
       utcOffsetMinutes: 180,
-      bounds: { west: 51.4, east: 56.6, south: 22.4, north: 26.5 },
-      startView: { lng: 55.2708, lat: 25.2048, zoom: 10 },
+      bounds: { west: 35.5, east: 42.5, south: 32.2, north: 37.4 },
+      startView: { lng: 36.2919, lat: 33.5132, zoom: 11 },
       baseCurrency: 'SYP',
       defaultLanguage: 'ar',
       intlLocales: { ar: 'ar-SY-u-nu-latn', en: 'en-GB' },
-      phoneExample: '+971501234567',
+      phoneExample: '+963900123456',
     });
+  });
+
+  it('FR-MAP-01 the map opens inside the box', () => {
+    const { bounds, startView } = MARKET;
+    expect(startView.lng).toBeGreaterThan(bounds.west);
+    expect(startView.lng).toBeLessThan(bounds.east);
+    expect(startView.lat).toBeGreaterThan(bounds.south);
+    expect(startView.lat).toBeLessThan(bounds.north);
   });
 
   it.each([

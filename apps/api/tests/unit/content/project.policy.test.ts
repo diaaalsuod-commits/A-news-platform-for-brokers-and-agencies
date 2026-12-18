@@ -15,7 +15,7 @@ import {
 const complete: PublishCheck = {
   developerStatus: 'active',
   districtId: 'district-1',
-  location: { lng: 55.27, lat: 25.2 },
+  location: { lng: 36.29, lat: 33.51 },
   stage: 'under_construction',
   expectedHandover: { quarter: 4, year: 2028 },
   licensedImageCount: 1,
@@ -47,7 +47,7 @@ describe('publishBlockers (FR-DAT-05, UC-05.6)', () => {
 
   it('FR-DAT-05 names a location outside Syria', () => {
     // Muscat, Oman.
-    expect(publishBlockers({ ...complete, location: { lng: 58.4, lat: 23.6 } })).toEqual([
+    expect(publishBlockers({ ...complete, location: { lng: 44.37, lat: 33.32 } })).toEqual([
       'location_outside_market',
     ]);
   });

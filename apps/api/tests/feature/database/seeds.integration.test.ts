@@ -160,23 +160,26 @@ describe('seeds', () => {
       expect(await count(pool, `${table} WHERE name_ar !~ '[؀-ۿ]'`)).toBe(0);
     });
 
-    it('FR-LOC-04 has the 7 governorates and at least 3 districts each, all in the UAE', async () => {
-      expect(await count(pool, `areas WHERE level = 'governorate'`)).toBe(7);
+    it('FR-LOC-04 D-04 has the 14 governorates, and the districts of Damascus and Rural Damascus, all in Syria', async () => {
+      expect(await count(pool, `areas WHERE level = 'governorate'`)).toBe(14);
       expect(await count(pool, `areas WHERE country_code <> 'SY'`)).toBe(0);
       const { rows } = await pool.query(
         `SELECT e.name_en, count(c.id)::int AS districts
          FROM areas e LEFT JOIN areas c ON c.parent_id = e.id
-         WHERE e.level = 'governorate' GROUP BY e.name_en`,
+         WHERE e.level = 'governorate' GROUP BY e.name_en HAVING count(c.id) > 0 ORDER BY 1`,
       );
-      expect(rows.every(({ districts }) => districts >= 3)).toBe(true);
+      expect(rows).toEqual([
+        { name_en: 'Damascus', districts: 10 },
+        { name_en: 'Rural Damascus', districts: 5 },
+      ]);
     });
 
-    it('FR-DAT-03 every center point is inside the UAE bounding box', async () => {
+    it('FR-DAT-03 every center point is inside the Syria bounding box', async () => {
       expect(
         await count(
           pool,
-          `areas WHERE ST_X(center::geometry) NOT BETWEEN 51.5 AND 56.5
-             OR ST_Y(center::geometry) NOT BETWEEN 22.6 AND 26.1`,
+          `areas WHERE ST_X(center::geometry) NOT BETWEEN 35.5 AND 42.5
+             OR ST_Y(center::geometry) NOT BETWEEN 32.2 AND 37.4`,
         ),
       ).toBe(0);
     });
@@ -295,8 +298,8 @@ describe('seeds', () => {
           pool,
           `projects p WHERE last_verified_at IS NULL
              OR (stage <> 'ready' AND (handover_quarter IS NULL OR handover_year IS NULL))
-             OR ST_X(location::geometry) NOT BETWEEN 51.5 AND 56.5
-             OR ST_Y(location::geometry) NOT BETWEEN 22.6 AND 26.1
+             OR ST_X(location::geometry) NOT BETWEEN 35.5 AND 42.5
+             OR ST_Y(location::geometry) NOT BETWEEN 32.2 AND 37.4
              OR NOT EXISTS (
                SELECT 1 FROM media_files m
                WHERE m.project_id = p.id AND m.type = 'image' AND m.license_note <> ''
@@ -305,7 +308,7 @@ describe('seeds', () => {
       ).toBe(0);
     });
 
-    it('D-02 every project sits near its own district, and Lagoon Heights is moved out of the sea', async () => {
+    it('D-02 every project sits near its own district, two in each', async () => {
       expect(
         await count(
           pool,
@@ -313,14 +316,10 @@ describe('seeds', () => {
            WHERE ST_Distance(p.location, c.center) > 1500`,
         ),
       ).toBe(0);
-      // The scattered point (55.943696, 25.79751) is in the sea on the OpenFreeMap map.
-      const { rows } = await pool.query<{ lng: number; lat: number; district: string }>(
-        `SELECT ST_X(p.location::geometry) AS lng, ST_Y(p.location::geometry) AS lat,
-                c.name_en AS district
-           FROM projects p JOIN areas c ON c.id = p.district_id
-          WHERE p.name_en = 'Lagoon Heights'`,
+      const { rows } = await pool.query<{ projects: number }>(
+        'SELECT count(*)::int AS projects FROM projects GROUP BY district_id',
       );
-      expect(rows).toEqual([{ lng: 55.9575, lat: 25.8, district: 'Julphar' }]);
+      expect(rows.map(({ projects }) => projects)).toEqual(Array.from({ length: 15 }, () => 2));
     });
 
     it('FR-PRJ-09 upcoming projects have an expected launch date', async () => {
@@ -409,9 +408,9 @@ describe('seeds', () => {
       expect(await count(pool, 'exchange_rates')).toBe(4);
     });
 
-    it('FR-ADM-05 a demo rate applies from 00:00 UAE time, so one entered the same day replaces it', async () => {
+    it('FR-ADM-05 a demo rate applies from 00:00 Syria time, so one entered the same day replaces it', async () => {
       const { rows } = await pool.query(
-        `SELECT DISTINCT to_char(effective_at AT TIME ZONE 'Asia/Dubai', 'HH24:MI:SS.US') AS at
+        `SELECT DISTINCT to_char(effective_at AT TIME ZONE 'Asia/Damascus', 'HH24:MI:SS.US') AS at
          FROM exchange_rates`,
       );
       expect(rows).toEqual([{ at: '00:00:00.000000' }]);
@@ -639,12 +638,12 @@ describe('seeds', () => {
       expect(readdirSync(join(env.FILES_DIR, 'seed/load'))).toHaveLength(1);
     });
 
-    it('spreads the projects over several governorates', async () => {
+    it('D-04 spreads the projects over Damascus and Rural Damascus, the governorates with districts', async () => {
       const { rows } = await pool.query(
         `SELECT count(DISTINCT c.parent_id)::int AS governorates
          FROM projects p JOIN areas c ON c.id = p.district_id`,
       );
-      expect(rows[0].governorates).toBeGreaterThanOrEqual(5);
+      expect(rows[0].governorates).toBe(2);
     });
 
     it('NFR-05 every project sits near the center of its own district', async () => {

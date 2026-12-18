@@ -28,7 +28,7 @@ describe('Projects (FR-DAT-04)', () => {
     nameEn: 'Oasis Towers',
     developerId,
     districtId,
-    location: { lng: 55.14, lat: 25.08 },
+    location: { lng: 36.25, lat: 33.5 },
     stage: 'under_construction',
     ownershipType: 'green_title_deed',
   });
@@ -67,7 +67,7 @@ describe('Projects (FR-DAT-04)', () => {
       publishedAt: null,
       lastVerifiedAt: null,
       nameEn: 'Oasis Towers',
-      location: { lng: 55.14, lat: 25.08 },
+      location: { lng: 36.25, lat: 33.5 },
       expectedLaunchDate: '2027-03-01',
       expectedHandover: { quarter: 4, year: 2029 },
       ownershipType: 'court_ruling',
@@ -91,8 +91,8 @@ describe('Projects (FR-DAT-04)', () => {
       { ...base(), nameAr: '  ' },
       { ...base(), location: undefined },
       { ...base(), stage: 'planned' },
-      { ...base(), location: { lng: 181, lat: 25 } },
-      { ...base(), location: { lng: 55, lat: -91 } },
+      { ...base(), location: { lng: 181, lat: 33 } },
+      { ...base(), location: { lng: 36, lat: -91 } },
       { ...base(), serviceChargeSypPerSqm: 18.5 },
       { ...base(), serviceChargeSypPerSqm: '18.505' },
       { ...base(), expectedHandover: { quarter: 5, year: 2029 } },
@@ -106,9 +106,9 @@ describe('Projects (FR-DAT-04)', () => {
   });
 
   it('FR-DAT-04 Q3 any valid point is saved, even outside Syria (publishing checks it)', async () => {
-    const response = await create({ ...base(), location: { lng: 58.4, lat: 23.6 } });
+    const response = await create({ ...base(), location: { lng: 44.37, lat: 33.32 } });
     expect(response.status).toBe(201);
-    expect(response.body.location).toEqual({ lng: 58.4, lat: 23.6 });
+    expect(response.body.location).toEqual({ lng: 44.37, lat: 33.32 });
   });
 
   it('FR-DAT-04 the ownership type is one of the four of D-04, and there is no lease term', async () => {

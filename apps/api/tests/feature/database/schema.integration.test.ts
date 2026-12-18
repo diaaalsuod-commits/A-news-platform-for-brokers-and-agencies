@@ -162,17 +162,17 @@ describe('database schema', () => {
     );
     const governorateId = await insert(
       `INSERT INTO areas (level, name_ar, name_en, center)
-       VALUES ('governorate', 'دبي', 'Dubai', 'SRID=4326;POINT(55.27 25.2)')`,
+       VALUES ('governorate', 'دمشق', 'Damascus', 'SRID=4326;POINT(36.29 33.51)')`,
     );
     const districtId = await insert(
       `INSERT INTO areas (parent_id, level, name_ar, name_en, center)
-       VALUES ($1, 'district', 'حي', 'District', 'SRID=4326;POINT(55.27 25.2)')`,
+       VALUES ($1, 'district', 'حي', 'District', 'SRID=4326;POINT(36.29 33.51)')`,
       [governorateId],
     );
     const projectId = await insert(
       `INSERT INTO projects (developer_id, district_id, name_ar, name_en, location, stage,
          ownership_type, created_by, updated_by)
-       VALUES ($1, $2, 'مشروع', 'Project', 'SRID=4326;POINT(55.27 25.2)', 'upcoming',
+       VALUES ($1, $2, 'مشروع', 'Project', 'SRID=4326;POINT(36.29 33.51)', 'upcoming',
          'green_title_deed', $3, $3)`,
       [developerId, districtId, userId],
     );

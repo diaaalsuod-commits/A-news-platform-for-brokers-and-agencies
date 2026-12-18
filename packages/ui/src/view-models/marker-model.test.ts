@@ -46,18 +46,18 @@ const tileCluster = (
 
 describe('markers from the clustered source (FR-MAP-02, FR-MAP-03)', () => {
   const byId = new Map([
-    [A, project(A, 55.1, 25.1)],
-    [B, project(B, 55.2, 25.2, { stage: 'upcoming', minPriceSyp: null })],
+    [A, project(A, 36.1, 33.1)],
+    [B, project(B, 36.2, 33.2, { stage: 'upcoming', minPriceSyp: null })],
   ]);
 
   it('FR-MAP-03 one marker per cluster and per project, even when two tiles return the same one', () => {
     const items = markerItems(
       [
-        tileCluster(7, 12, 55.3, 25.3),
-        tileCluster(7, 12, 55.3, 25.3),
-        tilePoint(A, 55.10001, 25.10001),
-        tilePoint(A, 55.10001, 25.10001),
-        tilePoint(B, 55.2, 25.2),
+        tileCluster(7, 12, 36.3, 33.3),
+        tileCluster(7, 12, 36.3, 33.3),
+        tilePoint(A, 36.10001, 33.10001),
+        tilePoint(A, 36.10001, 33.10001),
+        tilePoint(B, 36.2, 33.2),
       ],
       byId,
     );
@@ -66,10 +66,10 @@ describe('markers from the clustered source (FR-MAP-02, FR-MAP-03)', () => {
   });
 
   it("FR-MAP-02 a project is placed at the API's point with its own name, stage and price", () => {
-    const [item] = markerItems([tilePoint(A, 55.10001, 25.10001)], byId);
+    const [item] = markerItems([tilePoint(A, 36.10001, 33.10001)], byId);
     expect(item).toMatchObject({
-      lng: 55.1,
-      lat: 25.1,
+      lng: 36.1,
+      lat: 33.1,
       name: 'Project a',
       minPriceSyp: '1450000.00',
     });

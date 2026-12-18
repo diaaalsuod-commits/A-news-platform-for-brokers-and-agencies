@@ -8,14 +8,14 @@ import {
 
 const A = '0b0f6f0e-3c58-4a8e-9d2b-0c7a6f3f1a11';
 const B = '1c1f6f0e-3c58-4a8e-9d2b-0c7a6f3f1a22';
-const BBOX = '55.0,24.9,55.5,25.4';
+const BBOX = '36.0,33.2,36.5,33.7';
 
 const parse = (query: Record<string, unknown>) =>
   mapProjectsQuerySchema.safeParse({ bbox: BBOX, ...query });
 
 describe('map query (FR-MAP-04)', () => {
   it('FR-MAP-04 the box is minLng,minLat,maxLng,maxLat', () => {
-    expect(parse({}).data?.bbox).toEqual({ minLng: 55, minLat: 24.9, maxLng: 55.5, maxLat: 25.4 });
+    expect(parse({}).data?.bbox).toEqual({ minLng: 36, minLat: 33.2, maxLng: 36.5, maxLat: 33.7 });
     expect(parse({ bbox: '-180,-90,180,90' }).success).toBe(true);
     expect(parse({ bbox: '55,25,55,25' }).success).toBe(true);
   });

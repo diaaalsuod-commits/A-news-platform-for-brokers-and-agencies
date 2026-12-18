@@ -117,9 +117,9 @@ describe('sales contact requests', () => {
 describe('area requests', () => {
   const governorate = {
     level: 'governorate',
-    nameAr: 'دبي',
-    nameEn: 'Dubai',
-    center: { lng: 55.27, lat: 25.2 },
+    nameAr: 'دمشق',
+    nameEn: 'Damascus',
+    center: { lng: 36.29, lat: 33.51 },
   };
 
   it('FR-DAT-03 an area has both names and a center point', () => {
@@ -127,9 +127,9 @@ describe('area requests', () => {
     for (const change of [
       { nameAr: '' },
       { center: undefined },
-      { center: { lng: '55.27', lat: 25.2 } },
-      { center: { lng: 55.27 } },
-      { center: { lng: Number.NaN, lat: 25.2 } },
+      { center: { lng: '36.29', lat: 33.51 } },
+      { center: { lng: 36.29 } },
+      { center: { lng: Number.NaN, lat: 33.51 } },
       { level: 'city' },
     ]) {
       expect(
@@ -151,7 +151,7 @@ describe('area requests', () => {
 
   it('FR-DAT-03 the level cannot be sent in an update', () => {
     expect(updateAreaRequestSchema.safeParse({ level: 'district' }).success).toBe(false);
-    expect(updateAreaRequestSchema.parse({ nameEn: 'Dubai' })).toEqual({ nameEn: 'Dubai' });
+    expect(updateAreaRequestSchema.parse({ nameEn: 'Damascus' })).toEqual({ nameEn: 'Damascus' });
   });
 });
 
@@ -161,7 +161,7 @@ describe('project requests', () => {
     nameEn: 'Oasis Towers',
     developerId: DEVELOPER_ID,
     districtId: DEVELOPER_ID,
-    location: { lng: 55.14, lat: 25.08 },
+    location: { lng: 36.25, lat: 33.5 },
     stage: 'under_construction',
     ownershipType: 'green_title_deed',
   };
@@ -205,7 +205,7 @@ describe('project requests', () => {
   it('FR-DAT-04 Q3 any valid WGS 84 point is accepted; Syria is checked when publishing', () => {
     const at = (location: unknown) =>
       createProjectRequestSchema.safeParse({ ...project, location }).success;
-    expect(at({ lng: 58.4, lat: 23.6 })).toBe(true);
+    expect(at({ lng: 44.37, lat: 33.32 })).toBe(true);
     expect(at({ lng: 180.1, lat: 0 })).toBe(false);
     expect(at({ lng: 0, lat: 90.1 })).toBe(false);
   });

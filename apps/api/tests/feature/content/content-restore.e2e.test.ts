@@ -59,7 +59,7 @@ describe('Restoring an archived project (FR-DAT-04)', () => {
         nameEn: `Reem Oasis ${randomUUID().slice(0, 8)}`,
         developerId: await fixtures.developer(),
         districtId,
-        location: { lng: 55.14, lat: 25.08 },
+        location: { lng: 36.25, lat: 33.5 },
         stage: 'under_construction',
         ownershipType: 'green_title_deed',
         expectedHandover: { quarter: 2, year: 2030 },

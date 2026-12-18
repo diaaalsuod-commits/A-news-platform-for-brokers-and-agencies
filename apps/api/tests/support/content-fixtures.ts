@@ -23,7 +23,7 @@ export function contentFixtures(h: App) {
     const id = randomUUID();
     await h.db.query(
       `INSERT INTO areas (id, level, name_ar, name_en, center)
-       VALUES ($1, 'governorate', $2, $3, ST_SetSRID(ST_MakePoint(55.27, 25.2), 4326)::geography)`,
+       VALUES ($1, 'governorate', $2, $3, ST_SetSRID(ST_MakePoint(36.29, 33.51), 4326)::geography)`,
       [id, `محافظة ${tag()}`, `Fixture Governorate ${tag()}`],
     );
     return id;
@@ -34,7 +34,7 @@ export function contentFixtures(h: App) {
     await h.db.query(
       `INSERT INTO areas (id, parent_id, level, name_ar, name_en, center)
        VALUES ($1, $2, 'district', $3, $4,
-         ST_SetSRID(ST_MakePoint(55.14, 25.08), 4326)::geography)`,
+         ST_SetSRID(ST_MakePoint(36.25, 33.5), 4326)::geography)`,
       [id, parentId, `منطقة ${tag()}`, `Fixture District ${tag()}`],
     );
     return id;
@@ -60,7 +60,7 @@ export function contentFixtures(h: App) {
     amenityIds?: string[];
   }): Promise<string> {
     const id = randomUUID();
-    const { lng, lat } = input.location ?? { lng: 55.14, lat: 25.08 };
+    const { lng, lat } = input.location ?? { lng: 36.25, lat: 33.5 };
     await h.db.query(
       `INSERT INTO projects (id, developer_id, district_id, name_ar, name_en, location, stage,
          ownership_type, status, created_by, updated_by, handover_quarter, handover_year,

@@ -16,13 +16,18 @@ export const MARKET = {
   utcOffsetMinutes: 180,
   /**
    * Every point the content module stores lies inside this box, in WGS 84 degrees: the country's
-   * extent (about 51.5 to 56.4 east, 22.6 to 26.1 north) with a small margin. A box is not the
-   * border: it also covers strips of the neighbouring countries, so it catches gross mistakes, not
-   * a point just across the border.
+   * extent (about 35.7 to 42.4 east, 32.3 to 37.3 north) with a small margin. A box is not the
+   * border: it also covers parts of the neighbouring countries, so it catches gross mistakes, not
+   * a point just across the border. Its two ranges overlap (35.5 to 37.4), so it catches a swapped
+   * longitude and latitude only when the swapped point falls outside. A location is picked on the
+   * map (FR-DAT-04), where the operator sees the marker before saving.
    */
-  bounds: { west: 51.4, east: 56.6, south: 22.4, north: 26.5 },
-  /** FR-MAP-01: where the map explorer opens when no view is saved. */
-  startView: { lng: 55.2708, lat: 25.2048, zoom: 10 },
+  bounds: { west: 35.5, east: 42.5, south: 32.2, north: 37.4 },
+  /**
+   * FR-MAP-01: Damascus, where the map explorer opens when no view is saved, and the map of the
+   * area and project forms when no point is set. The zoom shows the city and its near suburbs.
+   */
+  startView: { lng: 36.2919, lat: 33.5132, zoom: 11 },
   /** BR-03: prices are stored in this currency, which needs no rate. */
   baseCurrency: 'SYP',
   /** The language of a new user and a new catalog. */
@@ -33,7 +38,7 @@ export const MARKET = {
    */
   intlLocales: { ar: 'ar-SY-u-nu-latn', en: 'en-GB' },
   /** The phone number the forms show as an example of the international format (E.164). */
-  phoneExample: '+971501234567',
+  phoneExample: '+963900123456',
 } as const;
 
 /**

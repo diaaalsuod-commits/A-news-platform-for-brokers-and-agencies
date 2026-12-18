@@ -24,7 +24,7 @@ const BRANDING = {
   phone: '+971501112233',
   email: '  Sales@Sandcastle.Example ',
   website: 'https://sandcastle.example',
-  address: 'Office 5, Example Tower, Dubai',
+  address: 'Office 5, Example Building, Damascus',
   officeLicenseNo: '12345',
 };
 

@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
-const FAR_BBOX = '51.4,22.4,51.5,22.5';
+const FAR_BBOX = '35.5,32.2,35.6,32.3';
 /** Every explore endpoint, each with a query it accepts. */
 const ENDPOINTS = [
   `/map/projects?bbox=${FAR_BBOX}`,
@@ -65,8 +65,8 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
   /** A box of its own for each test. */
   function spot(): { lng: number; lat: number; bbox: string } {
     spots += 1;
-    const lng = 53 + spots * 0.02;
-    const lat = 24.2;
+    const lng = 38 + spots * 0.02;
+    const lat = 34.2;
     return { lng, lat, bbox: [lng - 0.005, lat - 0.005, lng + 0.005, lat + 0.005].join(',') };
   }
 
@@ -135,7 +135,8 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
           {
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [at.lng, at.lat] },
-            properties: { id, name: 'Dune Gate', stage: 'upcoming', minPriceSyp: '1450000.00' },
+            // No Accept-Language: the Arabic name (D-04).
+            properties: { id, name: 'بوابة الكثبان', stage: 'upcoming', minPriceSyp: '1450000.00' },
           },
         ],
         priceFilter: null,
@@ -333,7 +334,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
       expect(offered.districts.map((item: { id: string }) => item.id).sort()).toEqual(
         [kept, active].sort(),
       );
-      expect(offered).toMatchObject({ center: { lng: 55.27, lat: 25.2 } });
+      expect(offered).toMatchObject({ center: { lng: 36.29, lat: 33.51 } });
     });
 
     it('FR-FLT-07 a deactivated layout is offered while an available unit of a published project uses it', async () => {

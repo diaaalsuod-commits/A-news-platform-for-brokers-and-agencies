@@ -54,95 +54,138 @@ interface GovernorateSeed {
   ])[];
 }
 
-// Approximate center points, by place name. Developer-branded district names are left out on purpose.
+// Approximate center points (docs/plans/phase-s-syria.md). Only Damascus and Rural Damascus have
+// districts, because the demonstration data covers them (D-04); Data Operators add the others
+// (FR-DAT-03). The district centers were compared with OpenFreeMap's place labels on 2026-12-18.
 const GOVERNORATES: readonly GovernorateSeed[] = [
   {
-    key: 'abu-dhabi',
-    nameEn: 'Abu Dhabi',
-    nameAr: 'أبوظبي',
-    lng: 54.3773,
-    lat: 24.4539,
+    key: 'damascus',
+    nameEn: 'Damascus',
+    nameAr: 'دمشق',
+    lng: 36.2919,
+    lat: 33.5132,
     districts: [
-      ['al-reem-island', 'Al Reem Island', 'جزيرة الريم', 54.4013, 24.4975],
-      ['saadiyat-island', 'Saadiyat Island', 'جزيرة السعديات', 54.4339, 24.5425],
-      ['yas-island', 'Yas Island', 'جزيرة ياس', 54.607, 24.488],
-      ['khalifa-city', 'Khalifa City', 'مدينة خليفة', 54.576, 24.419],
+      ['mezzeh', 'Mezzeh', 'المزة', 36.2457, 33.5022],
+      ['kafr-sousa', 'Kafr Sousa', 'كفر سوسة', 36.27, 33.496],
+      ['al-malki', 'Al-Malki', 'المالكي', 36.276, 33.521],
+      ['abu-rummaneh', 'Abu Rummaneh', 'أبو رمانة', 36.283, 33.522],
+      ['al-muhajirin', 'Al-Muhajirin', 'المهاجرين', 36.276, 33.529],
+      ['al-midan', 'Al-Midan', 'الميدان', 36.2969, 33.4933],
+      ['al-mazraa', 'Al-Mazraa', 'المزرعة', 36.299, 33.526],
+      ['al-qassaa', 'Al-Qassaa', 'القصاع', 36.319, 33.519],
+      ['rukn-al-din', 'Rukn al-Din', 'ركن الدين', 36.2988, 33.54],
+      ['dummar', 'Dummar', 'دمر', 36.2371, 33.5388],
     ],
   },
   {
-    key: 'dubai',
-    nameEn: 'Dubai',
-    nameAr: 'دبي',
-    lng: 55.2708,
-    lat: 25.2048,
+    key: 'rural-damascus',
+    nameEn: 'Rural Damascus',
+    nameAr: 'ريف دمشق',
+    lng: 36.4,
+    lat: 33.57,
     districts: [
-      ['dubai-marina', 'Dubai Marina', 'مرسى دبي', 55.1405, 25.0805],
-      ['downtown-dubai', 'Downtown Dubai', 'وسط مدينة دبي', 55.2744, 25.1972],
-      ['business-bay', 'Business Bay', 'الخليج التجاري', 55.264, 25.185],
-      ['jumeirah-village-circle', 'Jumeirah Village Circle', 'قرية جميرا الدائرية', 55.209, 25.06],
+      ['jaramana', 'Jaramana', 'جرمانا', 36.3483, 33.4864],
+      ['sahnaya', 'Sahnaya', 'صحنايا', 36.226, 33.4226],
+      ['qudsaya', 'Qudsaya', 'قدسيا', 36.2157, 33.5475],
+      ['yaafour', 'Yaafour', 'يعفور', 36.0688, 33.5285],
+      ['al-tall', 'Al-Tall', 'التل', 36.312, 33.6086],
     ],
   },
   {
-    key: 'sharjah',
-    nameEn: 'Sharjah',
-    nameAr: 'الشارقة',
-    lng: 55.4033,
-    lat: 25.3463,
-    districts: [
-      ['al-khan', 'Al Khan', 'الخان', 55.38, 25.327],
-      ['al-majaz', 'Al Majaz', 'المجاز', 55.388, 25.326],
-      ['muwaileh', 'Muwaileh', 'مويلح', 55.445, 25.303],
-      ['al-nahda-sharjah', 'Al Nahda', 'النهدة', 55.372, 25.296],
-    ],
+    key: 'aleppo',
+    nameEn: 'Aleppo',
+    nameAr: 'حلب',
+    lng: 37.1343,
+    lat: 36.2021,
+    districts: [],
   },
   {
-    key: 'ajman',
-    nameEn: 'Ajman',
-    nameAr: 'عجمان',
-    lng: 55.44,
-    lat: 25.41,
-    districts: [
-      ['al-nuaimiya', 'Al Nuaimiya', 'النعيمية', 55.46, 25.39],
-      ['al-rashidiya', 'Al Rashidiya', 'الراشدية', 55.445, 25.4],
-      ['al-jurf', 'Al Jurf', 'الجرف', 55.51, 25.4],
-    ],
+    key: 'homs',
+    nameEn: 'Homs',
+    nameAr: 'حمص',
+    lng: 36.7234,
+    lat: 34.7308,
+    districts: [],
   },
   {
-    key: 'umm-al-quwain',
-    nameEn: 'Umm Al Quwain',
-    nameAr: 'أم القيوين',
-    lng: 55.5532,
-    lat: 25.5647,
-    districts: [
-      ['al-salamah', 'Al Salamah', 'السلمة', 55.575, 25.5],
-      ['al-raas', 'Al Raas', 'الراس', 55.56, 25.575],
-      ['al-humrah', 'Al Humrah', 'الحمرة', 55.57, 25.52],
-    ],
+    key: 'hama',
+    nameEn: 'Hama',
+    nameAr: 'حماة',
+    lng: 36.7578,
+    lat: 35.1318,
+    districts: [],
   },
   {
-    key: 'ras-al-khaimah',
-    nameEn: 'Ras Al Khaimah',
-    nameAr: 'رأس الخيمة',
-    lng: 55.9432,
-    lat: 25.7895,
-    districts: [
-      ['al-dhait', 'Al Dhait', 'الظيت', 55.99, 25.75],
-      ['julphar', 'Julphar', 'جلفار', 55.95, 25.8],
-      ['al-mamourah', 'Al Mamourah', 'المعمورة', 55.965, 25.79],
-    ],
+    key: 'latakia',
+    nameEn: 'Latakia',
+    nameAr: 'اللاذقية',
+    lng: 35.7804,
+    lat: 35.5317,
+    districts: [],
   },
   {
-    key: 'fujairah',
-    nameEn: 'Fujairah',
-    nameAr: 'الفجيرة',
-    lng: 56.3265,
-    lat: 25.1288,
-    districts: [
-      ['al-faseel', 'Al Faseel', 'الفصيل', 56.355, 25.14],
-      ['dibba-al-fujairah', 'Dibba Al-Fujairah', 'دبا الفجيرة', 56.27, 25.59],
-      ['mirbah', 'Mirbah', 'مربح', 56.36, 25.275],
-      ['al-hail', 'Al Hail', 'الحيل', 56.29, 25.09],
-    ],
+    key: 'tartus',
+    nameEn: 'Tartus',
+    nameAr: 'طرطوس',
+    lng: 35.8866,
+    lat: 34.889,
+    districts: [],
+  },
+  {
+    key: 'idlib',
+    nameEn: 'Idlib',
+    nameAr: 'إدلب',
+    lng: 36.6339,
+    lat: 35.9306,
+    districts: [],
+  },
+  {
+    key: 'daraa',
+    nameEn: 'Daraa',
+    nameAr: 'درعا',
+    lng: 36.1063,
+    lat: 32.6189,
+    districts: [],
+  },
+  {
+    key: 'as-suwayda',
+    nameEn: 'As-Suwayda',
+    nameAr: 'السويداء',
+    lng: 36.5662,
+    lat: 32.709,
+    districts: [],
+  },
+  {
+    key: 'quneitra',
+    nameEn: 'Quneitra',
+    nameAr: 'القنيطرة',
+    lng: 35.8247,
+    lat: 33.1259,
+    districts: [],
+  },
+  {
+    key: 'deir-ez-zor',
+    nameEn: 'Deir ez-Zor',
+    nameAr: 'دير الزور',
+    lng: 40.1408,
+    lat: 35.3359,
+    districts: [],
+  },
+  {
+    key: 'raqqa',
+    nameEn: 'Raqqa',
+    nameAr: 'الرقة',
+    lng: 39.013,
+    lat: 35.9528,
+    districts: [],
+  },
+  {
+    key: 'al-hasakah',
+    nameEn: 'Al-Hasakah',
+    nameAr: 'الحسكة',
+    lng: 40.748,
+    lat: 36.5024,
+    districts: [],
   },
 ];
 
@@ -153,7 +196,7 @@ const DISTRICTS = GOVERNORATES.flatMap((governorate) =>
   governorate.districts.map(([key, , , lng, lat]) => ({ id: areaId(key), lng, lat })),
 );
 
-/** FR-DAT-03, FR-LOC-04: the 7 governorates and their districts, all in the UAE. */
+/** FR-DAT-03, FR-LOC-04: the 14 governorates of Syria, and the districts of Damascus and its countryside. */
 export async function seedAreas(db: SeedDb): Promise<void> {
   await db.transaction(async (tx) => {
     await tx
@@ -464,15 +507,6 @@ async function insertProjectGraph(
 
 export const DEMO_PROJECT_COUNT = 30;
 
-/**
- * Demo projects whose scattered point fell in the sea on the OpenFreeMap map, moved to land in the
- * same district (checked against OpenFreeMap's water polygons on 2026-12-06). Keyed by demo index.
- */
-const DEMO_LOCATION_FIXES: ReadonlyMap<number, { lng: number; lat: number }> = new Map([
-  // Lagoon Heights, Julphar: the scattered point (55.943696, 25.79751) is in the sea.
-  [19, { lng: 55.9575, lat: 25.8 }],
-]);
-
 // Invented names. The first names and the second names make 30 different pairs.
 const DEMO_DEVELOPERS = [
   ['lumera', 'Lumera Estates', 'لوميرا العقارية'],
@@ -562,10 +596,6 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
     // Every sixth project is past the stale threshold, so the badge can be shown (FR-PRJ-03).
     const verifiedAt = daysFromNow(index % 6 === 5 ? -STALE_DAYS : -random.int(0, 10));
 
-    // Drawn even when a fix replaces it, so the project's later random values stay the same.
-    const scattered = scatter(random, district, 0.008);
-    const fixed = DEMO_LOCATION_FIXES.get(index);
-
     graph.projects.push({
       id,
       developerId: seedId('developer', 'demo', developer[0]),
@@ -574,7 +604,7 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
       nameAr: `${secondAr} ${firstAr}`,
       descriptionEn: `${firstEn} ${secondEn} is a fictional project created for the REIH demonstration.`,
       descriptionAr: `${secondAr} ${firstAr} مشروع خيالي أُنشئ لعرض منصة REIH.`,
-      location: fixed ? point(fixed.lng, fixed.lat) : scattered,
+      location: scatter(random, district, 0.005),
       ...buildLifecycle(random, index),
       ...buildOwnership(random),
       serviceChargeSypSqm: `${random.int(10, 30)}.00`,

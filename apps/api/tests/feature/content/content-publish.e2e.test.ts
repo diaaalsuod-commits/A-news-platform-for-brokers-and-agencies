@@ -59,7 +59,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
       nameEn: 'Palm Marina',
       developerId: options.developerId ?? (await fixtures.developer()),
       districtId,
-      location: options.location ?? { lng: 55.14, lat: 25.08 },
+      location: options.location ?? { lng: 36.25, lat: 33.5 },
       stage: options.stage ?? 'under_construction',
       ownershipType: 'green_title_deed',
       ...(options.handover === false ? {} : { expectedHandover: { quarter: 3, year: 2029 } }),
@@ -116,7 +116,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
       handover: false,
       image: false,
       verified: false,
-      location: { lng: 58.4, lat: 23.6 },
+      location: { lng: 44.37, lat: 33.32 },
     });
     expectBlocked(await action(id, 'publish'), [
       'location_outside_market',
@@ -134,7 +134,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
   });
 
   it('FR-DAT-05 a location outside Syria blocks publishing', async () => {
-    const id = await draft({ location: { lng: 58.4, lat: 23.6 } });
+    const id = await draft({ location: { lng: 44.37, lat: 33.32 } });
     expectBlocked(await action(id, 'publish'), ['location_outside_market']);
   });
 
@@ -204,7 +204,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
     expect((await action(id, 'publish')).status).toBe(200);
 
     expectBlocked(await patch(id, { stage: 'under_construction' }), ['expected_handover_missing']);
-    expectBlocked(await patch(id, { location: { lng: 58.4, lat: 23.6 } }), [
+    expectBlocked(await patch(id, { location: { lng: 44.37, lat: 33.32 } }), [
       'location_outside_market',
     ]);
     const fine = await patch(id, {
@@ -224,7 +224,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
     const id = await draft({ stage: 'ready', handover: false });
     const response = await patch(id, {
       stage: 'under_construction',
-      location: { lng: 58.4, lat: 23.6 },
+      location: { lng: 44.37, lat: 33.32 },
     });
     expect(response.status).toBe(200);
   });
