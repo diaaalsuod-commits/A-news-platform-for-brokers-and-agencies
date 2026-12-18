@@ -1,3 +1,5 @@
+import { MARKET } from '@reih/contracts';
+
 /** A WGS 84 point, as the API takes it (FR-DAT-03, FR-DAT-04). */
 export interface LngLat {
   lng: number;
@@ -5,13 +7,12 @@ export interface LngLat {
 }
 
 /**
- * The view the map opens on when no point is set: the UAE, as the API's bounding box
- * (apps/api/src/policies/content/uae-bounds.policy.ts, 51.4 to 56.6 east, 22.4 to 26.5 north). West-south,
- * east-north.
+ * The view the map opens on when no point is set: the market, as the API's bounding box
+ * (packages/contracts' MARKET.bounds). West-south, east-north.
  */
-export const UAE_VIEW: [[number, number], [number, number]] = [
-  [51.4, 22.4],
-  [56.6, 26.5],
+export const MARKET_VIEW: [[number, number], [number, number]] = [
+  [MARKET.bounds.west, MARKET.bounds.south],
+  [MARKET.bounds.east, MARKET.bounds.north],
 ];
 
 /** The zoom the map opens at on a point already set: a community, roughly. */

@@ -25,7 +25,7 @@ import {
 } from '../../components/forms';
 import { AuthGate, LoadState } from '../../components/shell';
 import { Tabs } from '../../components/tabs';
-import { Ltr, richTags } from '../../components/text';
+import { Ltr, phoneHintValues, richTags } from '../../components/text';
 import { LogoUpload } from '../../components/logo-upload';
 import { AccountsTable, InvitationsTable } from '../../components/parts';
 
@@ -149,7 +149,7 @@ function BrandingEditor({ branding }: { branding: Branding }) {
               label={t('phone')}
               type="tel"
               dir="ltr"
-              hint={t.rich('phoneHint', richTags)}
+              hint={t.rich('phoneHint', phoneHintValues)}
               error={fieldError(errors.phone?.message)}
               {...form.form.register('phone')}
             />

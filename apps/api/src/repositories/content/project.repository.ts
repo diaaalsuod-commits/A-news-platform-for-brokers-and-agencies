@@ -26,7 +26,7 @@ import {
   DATABASE,
   type DatabaseTransaction,
 } from '../../support/database/index.js';
-import type { LngLat } from '../../policies/content/uae-bounds.policy.js';
+import type { LngLat } from '../../policies/content/market-bounds.policy.js';
 import { areas } from '../../models/content/area.model.js';
 import { developers } from '../../models/content/developer.model.js';
 import { mediaFiles } from '../../models/content/media-file.model.js';

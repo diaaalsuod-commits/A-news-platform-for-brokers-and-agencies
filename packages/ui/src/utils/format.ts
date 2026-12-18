@@ -1,25 +1,18 @@
-/** Times are shown in UAE time (NFR-06); Asia/Dubai is UTC+4 all year. */
-export const UAE_TIME_ZONE = 'Asia/Dubai';
+import { MARKET, marketToday, marketWallClock } from '@reih/contracts';
 
-const UAE_OFFSET_MS = 4 * 60 * 60_000;
+/** Times are shown in the market's time (NFR-06): packages/contracts' MARKET.timeZone. */
+export const MARKET_TIME_ZONE = MARKET.timeZone;
 
-/** The instant moved to UAE wall-clock time, as an ISO string whose fields read as UAE time. */
-function uaeIso(instant: Date): string {
-  return new Date(instant.getTime() + UAE_OFFSET_MS).toISOString();
-}
-
-/** Today's UAE calendar day as YYYY-MM-DD: the latest date a new exchange rate may have. */
-export function uaeToday(now: Date = new Date()): string {
-  return uaeIso(now).slice(0, 10);
-}
+/** Today's calendar day in the market as YYYY-MM-DD: the latest date a new exchange rate may have. */
+export { marketToday };
 
 /**
- * A date and time in UAE time as "YYYY-MM-DD HH:mm" (24-hour), the same in both languages. A
+ * A date and time in the market's time as "YYYY-MM-DD HH:mm" (24-hour), the same in both languages. A
  * localized Arabic date carries its own direction marks and comes out scrambled inside the
  * <bdi dir="ltr"> that numbers need in Arabic text, so one numeric form is used everywhere.
  */
 export function formatDateTime(iso: string | null): string {
   if (!iso) return '';
-  const text = uaeIso(new Date(iso));
+  const text = marketWallClock(new Date(iso));
   return `${text.slice(0, 10)} ${text.slice(11, 16)}`;
 }

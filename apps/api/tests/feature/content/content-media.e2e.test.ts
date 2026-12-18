@@ -6,7 +6,7 @@ import { Readable } from 'node:stream';
 import { MEDIA_MAX_BYTES, mediaSchema } from '@reih/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { uaeDate } from '../../../src/support/localization/index.js';
+import { marketDate } from '../../../src/support/localization/index.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
@@ -132,7 +132,7 @@ describe('Media (FR-DAT-06, BR-14)', () => {
     expect(image.status).toBe(201);
     await h.post(`/content/projects/${id}/verify`, {
       session,
-      body: { date: uaeDate(new Date()), source: 'Sales office' },
+      body: { date: marketDate(new Date()), source: 'Sales office' },
     });
     expect((await h.post(`/content/projects/${id}/publish`, { session })).status).toBe(200);
     return image.body.id as string;

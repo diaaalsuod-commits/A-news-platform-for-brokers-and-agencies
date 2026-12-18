@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickedPoint, pointFromFields, roundCoordinate, UAE_VIEW } from './map-model';
+import { pickedPoint, pointFromFields, roundCoordinate, MARKET_VIEW } from './map-model';
 
 describe('map model (FR-DAT-03, FR-DAT-04)', () => {
   it('rounds a coordinate to six decimals', () => {
@@ -28,7 +28,7 @@ describe('map model (FR-DAT-03, FR-DAT-04)', () => {
   });
 
   it('the UAE view is the API bounding box', () => {
-    expect(UAE_VIEW).toEqual([
+    expect(MARKET_VIEW).toEqual([
       [51.4, 22.4],
       [56.6, 26.5],
     ]);

@@ -1,3 +1,4 @@
+import { MARKET } from '@reih/contracts';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -44,8 +45,8 @@ export const catalogs = pgTable(
     ownerId: uuid('owner_id').notNull(),
     title: varchar('title', { length: 200 }).notNull(),
     clientName: varchar('client_name', { length: 150 }),
-    language: langCodeEnum('language').notNull().default('en'),
-    currencyCode: char('currency_code', { length: 3 }).notNull().default('AED'),
+    language: langCodeEnum('language').notNull().default(MARKET.defaultLanguage),
+    currencyCode: char('currency_code', { length: 3 }).notNull().default(MARKET.baseCurrency),
     areaUnit: areaUnitEnum('area_unit').notNull().default('sqm'),
     showPrices: boolean('show_prices').notNull().default(true),
     showPaymentPlans: boolean('show_payment_plans').notNull().default(true),

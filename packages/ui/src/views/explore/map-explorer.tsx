@@ -23,7 +23,7 @@ import {
   activeCount,
   compactAed,
   type DisplayPrefs,
-  DUBAI_VIEW,
+  MARKET_START_VIEW,
   EMPTY_FILTERS,
   EXPLORE_STORAGE_KEY,
   type ExploreFilters,
@@ -221,7 +221,7 @@ function MapExplorer({ me }: { me: MeResponse }) {
           </p>
           <ExploreMap
             ref={mapRef}
-            initialView={initial.view ?? DUBAI_VIEW}
+            initialView={initial.view ?? MARKET_START_VIEW}
             features={projects.data?.features}
             selectedId={selectedId}
             text={text}

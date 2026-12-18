@@ -1,3 +1,4 @@
+import { MARKET } from '@reih/contracts';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -25,7 +26,7 @@ export const areas = pgTable(
     id: primaryId(),
     parentId: uuid('parent_id'),
     level: areaLevelEnum('level').notNull(),
-    countryCode: char('country_code', { length: 2 }).notNull().default('AE'),
+    countryCode: char('country_code', { length: 2 }).notNull().default(MARKET.countryCode),
     nameAr: varchar('name_ar', { length: 200 }).notNull(),
     nameEn: varchar('name_en', { length: 200 }).notNull(),
     descriptionAr: text('description_ar'),

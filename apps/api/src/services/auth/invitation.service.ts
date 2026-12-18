@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { LangCode, UserRole } from '@reih/contracts';
+import { type LangCode, MARKET, type UserRole } from '@reih/contracts';
 import { isUniqueViolation } from '../../support/database/index.js';
 import { AppError } from '../../support/http/index.js';
 import { MailService } from '../../mail/index.js';
@@ -141,7 +141,7 @@ export class InvitationService {
   }
 
   private async inviterLanguage(inviterId: string): Promise<LangCode> {
-    return (await this.users.findProfile(inviterId))?.prefLanguage ?? 'en';
+    return (await this.users.findProfile(inviterId))?.prefLanguage ?? MARKET.defaultLanguage;
   }
 
   private send(

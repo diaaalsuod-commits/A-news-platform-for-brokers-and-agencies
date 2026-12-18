@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
 import { Dialog } from '../../components/dialog';
-import { uaeToday } from '../../utils/format';
+import { marketToday } from '../../utils/format';
 import { localName } from '../../utils/names';
 import { Popover } from '../../components/popover';
 import { richTags } from '../../components/text';
@@ -641,7 +641,7 @@ export function useCurrencyLabel(code: string): string {
 
 /** The quarters a handover can be picked from: two years back to eight ahead (UAE calendar). */
 function quarterChoices(): string[] {
-  const year = Number(uaeToday().slice(0, 4));
+  const year = Number(marketToday().slice(0, 4));
   const choices: string[] = [];
   for (let value = year - 2; value <= year + 8; value += 1) {
     for (let quarter = 1; quarter <= 4; quarter += 1) choices.push(`${value}Q${quarter}`);

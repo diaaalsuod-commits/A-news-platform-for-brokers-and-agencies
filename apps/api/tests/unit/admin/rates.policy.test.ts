@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFutureUaeDate } from '../../../src/support/localization/index.js';
+import { isFutureMarketDate } from '../../../src/support/localization/index.js';
 import { effectiveAtOf, normaliseRate } from '../../../src/policies/admin/rates.policy.js';
 
 describe('exchange rates', () => {
@@ -9,8 +9,8 @@ describe('exchange rates', () => {
 
   it('FR-ADM-05 a rate dated after today in the UAE is refused; today and earlier are not', () => {
     const now = new Date('2026-11-08T21:00:00Z'); // already 9 November in the UAE
-    expect(isFutureUaeDate('2026-11-10', now)).toBe(true);
-    expect(isFutureUaeDate('2026-11-09', now)).toBe(false);
+    expect(isFutureMarketDate('2026-11-10', now)).toBe(true);
+    expect(isFutureMarketDate('2026-11-09', now)).toBe(false);
   });
 
   it('FR-ADM-05 aed_per_unit must be greater than 0', () => {

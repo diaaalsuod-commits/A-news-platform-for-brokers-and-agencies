@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { uaeDate } from '../../../src/support/localization/index.js';
+import { marketDate } from '../../../src/support/localization/index.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
@@ -58,7 +58,7 @@ describe('Publishing under concurrency (FR-DAT-05, FR-DAT-01)', () => {
     await fixtures.media(id, operator.id);
     const verified = await h.post(`/content/projects/${id}/verify`, {
       session,
-      body: { date: uaeDate(new Date()), source: 'Sales office' },
+      body: { date: marketDate(new Date()), source: 'Sales office' },
     });
     expect(verified.status).toBe(200);
     return id;

@@ -12,6 +12,7 @@ import {
   recordStatusSchema,
 } from './enums.js';
 import { listResponseSchema, pageQuerySchema } from './lists.js';
+import { MARKET } from './market.js';
 
 // Content management (SRS 4.11), part 1: developers, sales contacts and areas. Every endpoint is
 // for the Data Operator only, under /api/v1/content. Content is global: it belongs to no agency.
@@ -176,9 +177,9 @@ export type UpdateSalesContactRequest = z.infer<typeof updateSalesContactRequest
 // ---------------------------------------------------------------- areas (FR-DAT-03, FR-LOC-04)
 
 /** FR-LOC-04: the only market of v1.0. The server sets it; a client never sends it. */
-export const COUNTRY_CODE = 'AE';
+export const COUNTRY_CODE = MARKET.countryCode;
 
-/** WGS 84 degrees. The server checks that the point lies inside the UAE. */
+/** WGS 84 degrees. The server checks that the point lies inside the market (MARKET.bounds). */
 export const geoPointSchema = z.object({ lng: z.number(), lat: z.number() }).strict();
 export type GeoPoint = z.infer<typeof geoPointSchema>;
 

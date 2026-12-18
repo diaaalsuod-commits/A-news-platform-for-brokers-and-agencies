@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ProjectReadModel } from '../../../src/services/content/index.js';
-import { uaeDate, uaeDayStart } from '../../../src/support/localization/index.js';
+import { marketDate, marketDayStart } from '../../../src/support/localization/index.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
@@ -54,7 +54,7 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
     await fixtures.media(id, operator.id, { displayOrder: 2 });
     await h.post(`/content/projects/${id}/verify`, {
       session,
-      body: { date: uaeDate(new Date()), source: 'Developer price list' },
+      body: { date: marketDate(new Date()), source: 'Developer price list' },
     });
     const contact = await h.post('/content/sales-contacts', {
       session,
@@ -93,7 +93,7 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
       ownershipType: 'leasehold',
       leaseTermYears: 99,
       serviceChargeAedPerSqm: '21.75',
-      lastVerifiedAt: uaeDayStart(uaeDate(new Date())),
+      lastVerifiedAt: marketDayStart(marketDate(new Date())),
       lastVerificationSource: 'Developer price list',
     });
     expect(found?.amenityIds).toHaveLength(1);

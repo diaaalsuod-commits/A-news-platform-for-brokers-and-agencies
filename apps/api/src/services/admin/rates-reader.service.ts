@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BASE_CURRENCY, type CurrencyListResponse, type PageQuery } from '@reih/contracts';
 import type { DatabaseReader } from '../../support/database/index.js';
-import { uaeDate } from '../../support/localization/index.js';
+import { marketDate } from '../../support/localization/index.js';
 import { canonicalRate } from '../../policies/admin/rates.policy.js';
 import { AdminReadRepository } from '../../repositories/admin/admin-read.repository.js';
 import { CurrencyRepository } from '../../repositories/admin/currency.repository.js';
@@ -52,7 +52,7 @@ export class RatesReader {
       code: rate.currencyCode,
       aedPerUnit: canonicalRate(rate.aedPerUnit),
       effectiveAt: rate.effectiveAt,
-      effectiveDate: uaeDate(rate.effectiveAt),
+      effectiveDate: marketDate(rate.effectiveAt),
     };
   }
 }

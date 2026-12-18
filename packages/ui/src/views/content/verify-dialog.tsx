@@ -12,7 +12,7 @@ import {
   useApiForm,
   useFieldErrorText,
 } from '../../components/forms';
-import { uaeToday } from '../../utils/format';
+import { marketToday } from '../../utils/format';
 import { localName } from '../../utils/names';
 import { PROJECTS_PATH, useProjectUpdated } from '../../hooks/use-project-updated';
 import { verifyFormDefaults, verifyFormSchema } from '../../view-models/verify-form-model';
@@ -104,7 +104,7 @@ function VerifyForm({
         label={t('date')}
         type="date"
         dir="ltr"
-        max={uaeToday()}
+        max={marketToday()}
         required
         aria-required="true"
         hint={t('dateHint')}

@@ -24,7 +24,7 @@ import {
 } from '../../components/forms';
 import { Link, useRouter } from '../../navigation';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
-import { Ltr, richTags } from '../../components/text';
+import { Ltr, phoneHintValues, richTags } from '../../components/text';
 import { DateTime, InvitationsTable } from '../../components/parts';
 
 const PLATFORM_ADMIN = ['platform_admin'] as const;
@@ -206,7 +206,7 @@ function AgencyForm({
     },
   );
   const { errors } = form.form.formState;
-  const phoneHint = t.rich('phoneHint', richTags);
+  const phoneHint = t.rich('phoneHint', phoneHintValues);
   return (
     <ApiForm
       api={form}

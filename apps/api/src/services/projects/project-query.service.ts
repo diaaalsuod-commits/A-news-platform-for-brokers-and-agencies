@@ -42,7 +42,7 @@ import {
   moneyRange,
   pickDescription,
   pickName,
-  uaeDate,
+  marketDate,
 } from '../../support/localization/index.js';
 
 /** Admin's items by id: what names and orders the ids content stores. */
@@ -114,7 +114,7 @@ export class ProjectQueryService {
         developer: name(project.developer),
         community: name(project.community),
         verification: {
-          date: uaeDate(project.lastVerifiedAt),
+          date: marketDate(project.lastVerifiedAt),
           source: project.lastVerificationSource,
           isStale: isStale(project.lastVerifiedAt, settings.staleThresholdDays, new Date()),
           thresholdDays: settings.staleThresholdDays,

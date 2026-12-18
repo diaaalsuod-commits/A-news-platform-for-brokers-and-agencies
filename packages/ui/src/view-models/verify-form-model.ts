@@ -1,5 +1,5 @@
 import { verifyProjectRequestSchema } from '@reih/contracts';
-import { uaeToday } from '../utils/format';
+import { marketToday } from '../utils/format';
 
 /**
  * FR-DAT-10: the Verify form is the contract's body (a date, a required source, optional notes)
@@ -7,7 +7,7 @@ import { uaeToday } from '../utils/format';
  * (400 date: in_future). today is read at each check, so a dialog left open past midnight still
  * follows the UAE day.
  */
-export function verifyFormSchema(today: () => string = () => uaeToday()) {
+export function verifyFormSchema(today: () => string = () => marketToday()) {
   return verifyProjectRequestSchema.refine((value) => value.date <= today(), {
     path: ['date'],
     message: 'validation.dateInFuture',
@@ -16,5 +16,5 @@ export function verifyFormSchema(today: () => string = () => uaeToday()) {
 
 /** Today's UAE day by default; the source and notes start empty. */
 export function verifyFormDefaults(now: Date = new Date()) {
-  return { date: uaeToday(now), source: '', notes: '' };
+  return { date: marketToday(now), source: '', notes: '' };
 }

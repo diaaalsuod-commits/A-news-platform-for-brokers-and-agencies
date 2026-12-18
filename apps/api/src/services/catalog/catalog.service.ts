@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import {
   BASE_CURRENCY,
+  MARKET,
   type AddCatalogItemRequest,
   type CatalogDetail,
   type CatalogItemAdded,
@@ -107,7 +108,7 @@ export class CatalogService {
       ownerId: user.id,
       title: body.title,
       clientName: body.clientName ?? null,
-      language: profile?.preferences.language ?? 'en',
+      language: profile?.preferences.language ?? MARKET.defaultLanguage,
       currencyCode: currency,
       areaUnit: profile?.preferences.areaUnit ?? 'sqm',
       showPrices: true,

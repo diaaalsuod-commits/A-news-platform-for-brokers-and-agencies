@@ -26,7 +26,7 @@ import {
 import { localName } from '../../utils/names';
 import { AuthGate, PageHeader } from '../../components/shell';
 import { Tabs } from '../../components/tabs';
-import { Ltr, richTags } from '../../components/text';
+import { boundsHintValues, Ltr, richTags } from '../../components/text';
 import { LocationFields } from './location-fields';
 import { ActiveBadge, DATA_OPERATOR } from './parts';
 
@@ -379,7 +379,7 @@ function AreaForm({
         form={form.form}
         name="center"
         legend={t('center')}
-        hint={t.rich('centerHint', richTags)}
+        hint={t.rich('centerHint', boundsHintValues)}
         lngLabel={t('lng')}
         latLabel={t('lat')}
         mapLabel={t('centerMap')}

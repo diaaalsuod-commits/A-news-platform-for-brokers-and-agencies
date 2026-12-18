@@ -29,7 +29,7 @@ const BROKER = 'https://app.localhost';
 const LANGS: readonly Lang[] = ['en', 'ar'];
 const OUT = join(SCREENS_DIR, screenSetFromEnv());
 
-const uaeToday = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
+const marketToday = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
 
 type Json = Record<string, unknown> & { id: string };
 
@@ -183,7 +183,7 @@ test.describe.serial('design review screens', () => {
       ownershipType: 'freehold',
     });
     const verified = await apiCall(operator, 'post', `/content/projects/${vista.id}/verify`, {
-      date: uaeToday(),
+      date: marketToday(),
       source: 'Developer price list',
     });
     expect(verified.status).toBe(200);
@@ -199,7 +199,7 @@ test.describe.serial('design review screens', () => {
         title: 'Senior sales manager',
         phone: '+971500000000',
         languages: ['ar', 'en'],
-        verifiedAt: uaeToday(),
+        verifiedAt: marketToday(),
         verificationSource: 'Call with the developer',
         projectIds: [harbour.id],
       });

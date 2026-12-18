@@ -1,6 +1,6 @@
 import { publishBlockerValues } from '@reih/contracts';
 import { describe, expect, it } from 'vitest';
-import { uaeDayStart } from '../../../src/support/localization/index.js';
+import { marketDayStart } from '../../../src/support/localization/index.js';
 import {
   isLicensed,
   isStale,
@@ -150,8 +150,8 @@ describe('isStale (BR-07, FR-PRJ-03, FR-DAT-10)', () => {
   const now = new Date('2026-11-15T06:00:00Z'); // 15 November, 10:00 in the UAE
 
   it('BR-07 exactly 14 UAE days is not stale with a threshold of 14; 15 is', () => {
-    expect(isStale(uaeDayStart('2026-11-01'), 14, now)).toBe(false);
-    expect(isStale(uaeDayStart('2026-10-31'), 14, now)).toBe(true);
+    expect(isStale(marketDayStart('2026-11-01'), 14, now)).toBe(false);
+    expect(isStale(marketDayStart('2026-10-31'), 14, now)).toBe(true);
   });
 
   it('BR-07 counts UAE calendar days, not 24-hour periods', () => {
@@ -162,7 +162,7 @@ describe('isStale (BR-07, FR-PRJ-03, FR-DAT-10)', () => {
   });
 
   it('FR-PRJ-03 a project verified 20 days ago is stale with the default threshold', () => {
-    expect(isStale(uaeDayStart('2026-10-26'), 14, now)).toBe(true);
+    expect(isStale(marketDayStart('2026-10-26'), 14, now)).toBe(true);
   });
 
   it('FR-DAT-10 a project never verified is stale', () => {
@@ -171,7 +171,7 @@ describe('isStale (BR-07, FR-PRJ-03, FR-DAT-10)', () => {
 
   it('FR-DAT-10 the query cutoff gives the same answer as isStale around the boundary', () => {
     const cutoff = staleCutoff(14, now);
-    expect(cutoff.toISOString()).toBe(uaeDayStart('2026-11-01').toISOString());
+    expect(cutoff.toISOString()).toBe(marketDayStart('2026-11-01').toISOString());
     for (const instant of [
       new Date('2026-10-31T19:59:59Z'),
       new Date('2026-10-31T20:00:00Z'),

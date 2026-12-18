@@ -1,14 +1,14 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ProjectPublished, ProjectUnpublished } from '../../../src/events/index.js';
-import { uaeDate, uaeDayStart } from '../../../src/support/localization/index.js';
+import { marketDate, marketDayStart } from '../../../src/support/localization/index.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
 /** The UAE calendar day n days before today. */
 const daysAgo = (n: number) => {
-  const today = uaeDayStart(uaeDate(new Date()));
-  return uaeDate(new Date(today.getTime() - n * 24 * 60 * 60_000));
+  const today = marketDayStart(marketDate(new Date()));
+  return marketDate(new Date(today.getTime() - n * 24 * 60 * 60_000));
 };
 
 describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
@@ -279,7 +279,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
     );
     expect(history.rows).toEqual([
       {
-        verified_at: uaeDayStart(daysAgo(0)),
+        verified_at: marketDayStart(daysAgo(0)),
         source: 'Price list from the developer',
         notes: 'Checked 12 units',
         verified_by: operator.id,

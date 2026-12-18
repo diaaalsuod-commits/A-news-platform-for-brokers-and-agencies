@@ -1,10 +1,10 @@
-import type { AreaUnit, LangCode, Money } from '@reih/contracts';
+import { type AreaUnit, type LangCode, MARKET, type Money } from '@reih/contracts';
 
 // NFR-06: numbers, amounts and dates of a catalog in its language. Digits are 0-9 in both languages
-// (decision of 2026-12-05), times are shown in UAE time (UTC+4). The API has already done the money
+// (decision of 2026-12-05), times are shown in the market's time (MARKET.timeZone). The API has already done the money
 // math (exact decimal strings); these functions only lay the strings out.
 
-const locales: Record<LangCode, string> = { ar: 'ar-AE-u-nu-latn', en: 'en-AE' };
+const locales: Record<LangCode, string> = MARKET.intlLocales;
 
 /** Escapes text for HTML. Every value from a snapshot goes through it (or through ltr()). */
 export function escapeHtml(value: string): string {
@@ -96,17 +96,17 @@ export function formatDay(day: string, language: LangCode): string {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: 'Asia/Dubai',
+    timeZone: MARKET.timeZone,
   }).format(date);
 }
 
-/** An instant as its UAE day. */
+/** An instant as its calendar day in the market. */
 export function formatInstantDay(iso: string, language: LangCode): string {
   return new Intl.DateTimeFormat(locales[language], {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: 'Asia/Dubai',
+    timeZone: MARKET.timeZone,
   }).format(new Date(iso));
 }
 

@@ -1,4 +1,4 @@
-import { isFutureUaeDate } from '../../support/localization/index.js';
+import { isFutureMarketDate } from '../../support/localization/index.js';
 import type { Issue } from './issues.js';
 
 /**
@@ -16,7 +16,7 @@ export function verificationIssue(
   if (verifiedAt === null && verificationSource !== null) {
     return { path: 'verifiedAt', code: 'required' };
   }
-  if (verifiedAt !== null && isFutureUaeDate(verifiedAt, now)) {
+  if (verifiedAt !== null && isFutureMarketDate(verifiedAt, now)) {
     return { path: 'verifiedAt', code: 'in_future' };
   }
   return null;

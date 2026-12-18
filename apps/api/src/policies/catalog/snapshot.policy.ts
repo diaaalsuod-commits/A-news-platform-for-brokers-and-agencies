@@ -17,7 +17,7 @@ import {
   moneyPerArea,
   pickDescription,
   pickName,
-  uaeDate,
+  marketDate,
 } from '../../support/localization/index.js';
 
 // FR-CAT-04, FR-CAT-06, BR-11: the frozen snapshot of one catalog version, built from what was read
@@ -248,7 +248,7 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
           ? moneyPerArea({ amountAed: project.serviceChargeAedPerSqm, areaSqm: '1' }, display)
           : null,
       verification: {
-        date: uaeDate(project.lastVerifiedAt),
+        date: marketDate(project.lastVerifiedAt),
         source: project.lastVerificationSource,
       },
       images,

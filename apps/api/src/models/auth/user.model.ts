@@ -1,3 +1,4 @@
+import { MARKET } from '@reih/contracts';
 import { sql } from 'drizzle-orm';
 import {
   char,
@@ -41,8 +42,8 @@ export const users = pgTable(
     jobTitle: varchar('job_title', { length: 100 }),
     photoPath: text('photo_path'),
     brn: varchar('brn', { length: 30 }),
-    prefLanguage: langCodeEnum('pref_language').notNull().default('en'),
-    prefCurrency: char('pref_currency', { length: 3 }).notNull().default('AED'),
+    prefLanguage: langCodeEnum('pref_language').notNull().default(MARKET.defaultLanguage),
+    prefCurrency: char('pref_currency', { length: 3 }).notNull().default(MARKET.baseCurrency),
     prefAreaUnit: areaUnitEnum('pref_area_unit').notNull().default('sqm'),
     termsVersion: varchar('terms_version', { length: 20 }),
     termsAcceptedAt: timestamptz('terms_accepted_at'),

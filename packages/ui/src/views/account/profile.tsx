@@ -33,7 +33,7 @@ import {
   useZodForm,
 } from '../../components/forms';
 import { AuthGate, LoadState } from '../../components/shell';
-import { richTags } from '../../components/text';
+import { phoneHintValues, richTags } from '../../components/text';
 
 /** FR-ACC-05, FR-ACC-06, FR-ACC-03: the caller's own account. */
 export function ProfileScreen() {
@@ -112,7 +112,7 @@ function ProfileDetails({ me }: { me: MeResponse }) {
     }
   });
 
-  const phoneHint = t.rich('phoneHint', richTags);
+  const phoneHint = t.rich('phoneHint', phoneHintValues);
   return (
     <section className="reih-card" aria-labelledby="profile-details-title">
       <h2 id="profile-details-title">{t('title')}</h2>

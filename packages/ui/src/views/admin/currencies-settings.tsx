@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
 import { useFullList, useRefreshLists } from '../../api/lists';
 import { type Column, DataTable } from '../../components/data-table';
-import { uaeToday } from '../../utils/format';
+import { marketToday } from '../../utils/format';
 import { ApiForm, TextField, useApiForm, useFieldErrorText } from '../../components/forms';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
 import { Ltr, richTags } from '../../components/text';
@@ -179,17 +179,20 @@ function RatePanel({ currency }: { currency: AdminCurrency }) {
   const fieldError = useFieldErrorText();
   const ratesPath = `/admin/currencies/${currency.code}/rates`;
   const rates = useFullList<ExchangeRate>(ratesPath);
-  const today = uaeToday();
-  const schema = addExchangeRateRequestSchema.refine((value) => value.effectiveDate <= uaeToday(), {
-    path: ['effectiveDate'],
-    message: 'validation.dateInFuture',
-  });
+  const today = marketToday();
+  const schema = addExchangeRateRequestSchema.refine(
+    (value) => value.effectiveDate <= marketToday(),
+    {
+      path: ['effectiveDate'],
+      message: 'validation.dateInFuture',
+    },
+  );
   const form = useApiForm(schema, {
     defaultValues: { aedPerUnit: '', effectiveDate: today },
     onSubmit: async (values) => {
       await api.post(ratesPath, { body: values });
       await Promise.all([refresh(ratesPath), refresh('/admin/currencies'), refresh('/currencies')]);
-      form.form.reset({ aedPerUnit: '', effectiveDate: uaeToday() });
+      form.form.reset({ aedPerUnit: '', effectiveDate: marketToday() });
       return t('rateSaved');
     },
   });

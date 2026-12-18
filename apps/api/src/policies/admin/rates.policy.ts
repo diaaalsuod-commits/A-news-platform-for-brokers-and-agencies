@@ -1,9 +1,9 @@
 import { Decimal } from 'decimal.js';
-import { uaeDayStart } from '../../support/localization/index.js';
+import { marketDayStart } from '../../support/localization/index.js';
 
 /** FR-ADM-05: a rate applies from the start (00:00 UAE time) of its effective date. */
 export function effectiveAtOf(effectiveDate: string): Date {
-  return uaeDayStart(effectiveDate);
+  return marketDayStart(effectiveDate);
 }
 
 /**

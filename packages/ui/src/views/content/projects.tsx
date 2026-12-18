@@ -38,7 +38,7 @@ import { Link, useRouter } from '../../navigation';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
 import { TABLE_PAGE_SIZE } from '../../view-models/table-model';
 import { Tabs } from '../../components/tabs';
-import { Ltr, richTags } from '../../components/text';
+import { boundsHintValues, Ltr, richTags } from '../../components/text';
 import { DateTime } from '../../components/parts';
 import { LocationFields } from './location-fields';
 import { asOptionalNumber, DATA_OPERATOR, PublishStatusBadge } from './parts';
@@ -649,7 +649,7 @@ function ProjectDetailsFields({
         form={form.form}
         name="location"
         legend={t('location')}
-        hint={t.rich('locationHint', richTags)}
+        hint={t.rich('locationHint', boundsHintValues)}
         lngLabel={t('lng')}
         latLabel={t('lat')}
         mapLabel={t('locationMap')}

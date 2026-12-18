@@ -9,7 +9,7 @@ import type {
 } from '@reih/contracts';
 import type { DatabaseTransaction } from '../../support/database/index.js';
 import { AppError } from '../../support/http/index.js';
-import { uaeDate } from '../../support/localization/index.js';
+import { marketDate } from '../../support/localization/index.js';
 import { ReferenceDataReader } from '../admin/index.js';
 import { ownershipIssue } from '../../policies/content/project.policy.js';
 import {
@@ -42,7 +42,7 @@ export function toProjectSummary(row: ProjectSummaryRow): ProjectSummary {
     },
     stage: row.stage,
     status: row.status,
-    lastVerifiedAt: row.lastVerifiedAt ? uaeDate(row.lastVerifiedAt) : null,
+    lastVerifiedAt: row.lastVerifiedAt ? marketDate(row.lastVerifiedAt) : null,
     lastVerificationSource: row.lastVerificationSource,
     updatedAt: row.updatedAt.toISOString(),
   };

@@ -1,3 +1,4 @@
+import { MARKET } from '@reih/contracts';
 import type { ReactNode } from 'react';
 
 /**
@@ -7,6 +8,21 @@ import type { ReactNode } from 'react';
 export const richTags = {
   ltr: (chunks: ReactNode) => <bdi dir="ltr">{chunks}</bdi>,
   strong: (chunks: ReactNode) => <strong>{chunks}</strong>,
+};
+
+/** richTags with the market's example phone number, for the {example} of the phone hints. */
+export const phoneHintValues = { ...richTags, example: MARKET.phoneExample };
+
+/**
+ * richTags with the market's bounding box, for the {west} {east} {south} {north} of the point hints.
+ * Strings, not numbers: next-intl would format a number in the page's locale (Arabic digits in ar).
+ */
+export const boundsHintValues = {
+  ...richTags,
+  west: String(MARKET.bounds.west),
+  east: String(MARKET.bounds.east),
+  south: String(MARKET.bounds.south),
+  north: String(MARKET.bounds.north),
 };
 
 const LEFT_TO_RIGHT_ISOLATE = String.fromCharCode(0x2066);

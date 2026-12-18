@@ -27,11 +27,11 @@ import {
   useApiForm,
   useFieldErrorText,
 } from '../../components/forms';
-import { uaeToday } from '../../utils/format';
+import { marketToday } from '../../utils/format';
 import { formatLanguageList, parseLanguageList } from '../../utils/language-list';
 import { localName } from '../../utils/names';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
-import { Ltr, richTags } from '../../components/text';
+import { Ltr, phoneHintValues, richTags } from '../../components/text';
 import { ActiveBadge, DATA_OPERATOR } from './parts';
 
 const PATH = '/content/sales-contacts';
@@ -45,7 +45,7 @@ function contactFormSchema<S extends z.ZodObject>(schema: S) {
     .extend({ languages: z.preprocess(parseLanguageList, contactLanguagesSchema).optional() })
     .refine(
       (value: { verifiedAt?: string | null }) =>
-        !value.verifiedAt || value.verifiedAt <= uaeToday(),
+        !value.verifiedAt || value.verifiedAt <= marketToday(),
       { path: ['verifiedAt'], message: 'validation.dateInFuture' },
     );
 }
@@ -353,7 +353,7 @@ function ContactForm({
   const choices = developers.filter(
     (developer) => developer.status === 'active' || developer.id === contact?.developer.id,
   );
-  const phoneHint = t.rich('phoneHint', richTags);
+  const phoneHint = t.rich('phoneHint', phoneHintValues);
   // A wrong code is reported on its item (languages.1); the field shows the first one.
   const languageErrors = errors.languages as
     ({ message?: string } & ({ message?: string } | undefined)[]) | undefined;
@@ -452,7 +452,7 @@ function ContactForm({
           label={t('form.verifiedAt')}
           type="date"
           dir="ltr"
-          max={uaeToday()}
+          max={marketToday()}
           hint={t('form.verificationHint')}
           error={fieldError(errors.verifiedAt?.message)}
           {...register('verifiedAt')}

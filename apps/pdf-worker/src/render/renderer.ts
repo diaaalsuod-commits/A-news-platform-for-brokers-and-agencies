@@ -1,4 +1,4 @@
-import type { CatalogGenerationError, CatalogSnapshot } from '@reih/contracts';
+import { type CatalogGenerationError, type CatalogSnapshot, MARKET } from '@reih/contracts';
 import { type Browser, chromium, errors } from 'playwright';
 import { FONT_FILES, type PageServer, type PageSession } from './page-server.js';
 import { catalogHtml } from './templates.js';
@@ -58,8 +58,9 @@ export class PlaywrightRenderer {
     const page = this.pages.open(session);
     const context = await browser.newContext({
       viewport: { width: 794, height: 1123 },
-      locale: snapshot.language === 'ar' ? 'ar-AE' : 'en-AE',
-      timezoneId: 'Asia/Dubai',
+      // The browser takes a plain language tag: "ar-AE", without the -u-nu-latn extension.
+      locale: new Intl.Locale(MARKET.intlLocales[snapshot.language]).baseName,
+      timezoneId: MARKET.timeZone,
     });
     try {
       session.html = catalogHtml(snapshot, {

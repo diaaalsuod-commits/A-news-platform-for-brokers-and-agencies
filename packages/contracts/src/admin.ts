@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { emailSchema, phoneSchema } from './account.js';
 import { agencyStatusSchema, langCodeSchema, userStatusSchema } from './enums.js';
 import { currencySchema, listResponseSchema, pageQuerySchema } from './lists.js';
+import { MARKET } from './market.js';
 
 // Platform administration (SRS 4.12). Every endpoint is for the Platform Admin only.
 
@@ -301,8 +302,8 @@ export type UpdateReferenceRequest = Partial<Omit<CreateReferenceRequest, 'code'
 
 // ---------------------------------------------------------------- currencies and rates (FR-ADM-05, FR-LOC-01)
 
-/** Prices are stored in AED, which is always enabled and has no rate (BR-03). */
-export const BASE_CURRENCY = 'AED';
+/** BR-03: prices are stored in the base currency, which is always enabled and has no rate. */
+export const BASE_CURRENCY = MARKET.baseCurrency;
 
 export const currencyCodeParamSchema = z
   .string()

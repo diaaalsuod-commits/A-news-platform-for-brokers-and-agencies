@@ -9,7 +9,7 @@ import {
   type PageQuery,
 } from '@reih/contracts';
 import { AppError } from '../../support/http/index.js';
-import { isFutureUaeDate, uaeDate } from '../../support/localization/index.js';
+import { isFutureMarketDate, marketDate } from '../../support/localization/index.js';
 import { canonicalRate, effectiveAtOf, normaliseRate } from '../../policies/admin/rates.policy.js';
 import {
   CurrencyRepository,
@@ -22,7 +22,7 @@ function toRate(row: RateRow): ExchangeRate {
     id: row.id,
     currencyCode: row.currencyCode,
     aedPerUnit: canonicalRate(row.aedPerUnit),
-    effectiveDate: uaeDate(row.effectiveAt),
+    effectiveDate: marketDate(row.effectiveAt),
     effectiveAt: row.effectiveAt.toISOString(),
     enteredBy: row.enteredBy,
     createdAt: row.createdAt.toISOString(),
@@ -89,7 +89,7 @@ export class CurrencyService {
     const currency = await this.find(code);
     if (currency.code === BASE_CURRENCY) throw aedFixed();
     const now = new Date();
-    if (isFutureUaeDate(input.effectiveDate, now)) {
+    if (isFutureMarketDate(input.effectiveDate, now)) {
       throw new AppError('RATE_DATE_IN_FUTURE', HttpStatus.BAD_REQUEST);
     }
     const aedPerUnit = normaliseRate(input.aedPerUnit);

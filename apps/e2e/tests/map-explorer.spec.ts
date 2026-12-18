@@ -20,7 +20,7 @@ const copy = en.explore;
 const STORAGE_KEY = 'reih.explore.v1';
 
 /** A UAE calendar day (UTC+4) as YYYY-MM-DD (NFR-06). */
-function uaeToday(): string {
+function marketToday(): string {
   return new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
 }
 
@@ -121,7 +121,7 @@ test.describe.serial('map explorer', () => {
       expect(made.status, `unit ${index + 1} of ${key}`).toBe(201);
     }
     const verified = await apiCall(operator, 'post', `/content/projects/${id}/verify`, {
-      date: uaeToday(),
+      date: marketToday(),
       source: 'E2E: the test set it up',
     });
     expect(verified.status, `verify ${key}`).toBe(200);

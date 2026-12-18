@@ -7,13 +7,13 @@ import type {
   RecordStatus,
 } from '@reih/contracts';
 import {
-  isFutureUaeDate,
-  uaeDate,
-  uaeDayStart,
-  uaeDaysBetween,
+  isFutureMarketDate,
+  marketDate,
+  marketDayStart,
+  marketDaysBetween,
 } from '../../support/localization/index.js';
 import type { Issue } from './issues.js';
-import { isInsideUae, type LngLat } from './uae-bounds.policy.js';
+import { isInsideMarket, type LngLat } from './market-bounds.policy.js';
 
 /**
  * What FR-DAT-05 looks at. The database makes the developer, community, location and stage
@@ -43,7 +43,7 @@ export function publishBlockers(project: PublishCheck): PublishBlocker[] {
   else if (project.developerStatus !== 'active') blockers.push('developer_archived');
   if (project.communityId === null) blockers.push('community_missing');
   if (project.location === null) blockers.push('location_missing');
-  else if (!isInsideUae(project.location)) blockers.push('location_outside_uae');
+  else if (!isInsideMarket(project.location)) blockers.push('location_outside_uae');
   if (project.stage === null) blockers.push('stage_missing');
   // A ready project is handed over; the expected handover is asked for every other stage.
   if (project.stage !== 'ready' && project.expectedHandover === null) {
@@ -78,7 +78,7 @@ export function ownershipIssue(project: {
 
 /** FR-DAT-10: the verification date is a UAE calendar day, today or earlier. */
 export function verificationDateIssue(date: string, now: Date): Issue | null {
-  return isFutureUaeDate(date, now) ? { path: 'date', code: 'in_future' } : null;
+  return isFutureMarketDate(date, now) ? { path: 'date', code: 'in_future' } : null;
 }
 
 /**
@@ -111,7 +111,7 @@ export function transitionRefusal(
  * stale. project-query reuses this for the badge (P6.1).
  */
 export function isStale(lastVerifiedAt: Date | null, thresholdDays: number, now: Date): boolean {
-  return lastVerifiedAt === null || uaeDaysBetween(lastVerifiedAt, now) > thresholdDays;
+  return lastVerifiedAt === null || marketDaysBetween(lastVerifiedAt, now) > thresholdDays;
 }
 
 /**
@@ -119,6 +119,6 @@ export function isStale(lastVerifiedAt: Date | null, thresholdDays: number, now:
  * The cutoff is 00:00 UAE time, threshold days before today in the UAE.
  */
 export function staleCutoff(thresholdDays: number, now: Date): Date {
-  const today = uaeDayStart(uaeDate(now));
+  const today = marketDayStart(marketDate(now));
   return new Date(today.getTime() - thresholdDays * 24 * 60 * 60_000);
 }

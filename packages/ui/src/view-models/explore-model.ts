@@ -1,5 +1,6 @@
 import {
   type AreaUnit,
+  MARKET,
   mapFiltersSchema,
   type ProjectStage,
   projectStageValues,
@@ -323,8 +324,8 @@ export interface MapView {
   zoom: number;
 }
 
-/** FR-MAP-01: the map opens on Dubai. */
-export const DUBAI_VIEW: MapView = { lng: 55.2708, lat: 25.2048, zoom: 10 };
+/** FR-MAP-01: where the map opens when no view is saved (MARKET.startView). */
+export const MARKET_START_VIEW: MapView = { ...MARKET.startView };
 export const MIN_ZOOM = 4;
 /** The deepest zoom; a cluster still standing there cannot be split (change G). */
 export const MAX_ZOOM = 18;

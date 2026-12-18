@@ -9,4 +9,5 @@ export {
   formatNumber,
 } from './formatters.js';
 export { pickDescription, pickName } from './names.js';
-export { isFutureUaeDate, uaeDate, uaeDayStart, uaeDaysBetween } from './uae-day.js';
+// NFR-06: the market's calendar day, from packages/contracts (MARKET).
+export { isFutureMarketDate, marketDate, marketDayStart, marketDaysBetween } from '@reih/contracts';

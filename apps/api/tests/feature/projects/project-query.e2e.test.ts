@@ -12,7 +12,7 @@ import {
 } from '@reih/contracts';
 import pg from 'pg';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { uaeDate } from '../../../src/support/localization/index.js';
+import { marketDate } from '../../../src/support/localization/index.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
@@ -234,7 +234,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       const old = await project({ verifiedAt: daysAgo(20), verificationSource: 'Price list' });
       const recent = await project({ verifiedAt: daysAgo(14) });
       expect((await card(old)).verification).toEqual({
-        date: uaeDate(daysAgo(20)),
+        date: marketDate(daysAgo(20)),
         source: 'Price list',
         isStale: true,
         thresholdDays: 14,
@@ -563,7 +563,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       const rate = {
         currency: 'USD',
         aedPerUnit: expect.stringMatching(/^3\.6725/),
-        effectiveDate: uaeDate(daysAgo(10)),
+        effectiveDate: marketDate(daysAgo(10)),
       };
       const price = { aed: '3672500.00', converted: { currency: 'USD', amount: '1000000.00' } };
       const found = await card(id, '?currency=usd');
@@ -596,7 +596,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         `INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled)
          VALUES ('GBP', '£', 'جنيه إسترليني', 'Pound Sterling', true)`,
       );
-      const today = uaeDate(new Date());
+      const today = marketDate(new Date());
       for (const [aedPerUnit, amount] of [
         ['5', '800000.00'],
         ['4', '1000000.00'],

@@ -4,7 +4,7 @@ import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { loadMapLibre, type MapLibreModule } from './load-maplibre';
-import { type LngLat, pickedPoint, POINT_ZOOM, UAE_VIEW } from './map-model';
+import { type LngLat, pickedPoint, POINT_ZOOM, MARKET_VIEW } from './map-model';
 import { MAP_STYLE_URL } from './tiles';
 
 type MapState = 'loading' | 'ready' | 'error';
@@ -53,7 +53,9 @@ export function MapPicker({
         created = new maplibre.Map({
           container: container.current,
           style: MAP_STYLE_URL,
-          ...(start ? { center: [start.lng, start.lat], zoom: POINT_ZOOM } : { bounds: UAE_VIEW }),
+          ...(start
+            ? { center: [start.lng, start.lat], zoom: POINT_ZOOM }
+            : { bounds: MARKET_VIEW }),
           attributionControl: false,
           cooperativeGestures: false,
           dragRotate: false,

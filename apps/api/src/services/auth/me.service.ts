@@ -1,11 +1,8 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { MeResponse } from '@reih/contracts';
+import { BASE_CURRENCY, type MeResponse } from '@reih/contracts';
 import { AppError } from '../../support/http/index.js';
 import { UserRepository } from '../../repositories/auth/user.repository.js';
 import { AgencyStatusPort, CurrencyPolicyPort } from './ports.js';
-
-/** Prices are stored in AED, which is always enabled (BR-03, FR-ADM-05). */
-const BASE_CURRENCY = 'AED';
 
 /** The photo's file name changes with every upload, so it versions the URL against stale caches. */
 export function photoUrl(photoPath: string | null): string | null {

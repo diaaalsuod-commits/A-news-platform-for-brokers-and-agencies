@@ -3,13 +3,13 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ProjectReadModel } from '../../../src/services/content/index.js';
 import { ProjectPublished, ProjectUnpublished } from '../../../src/events/index.js';
-import { uaeDate, uaeDayStart } from '../../../src/support/localization/index.js';
+import { marketDate, marketDayStart } from '../../../src/support/localization/index.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
 const daysAgo = (n: number) => {
-  const today = uaeDayStart(uaeDate(new Date()));
-  return uaeDate(new Date(today.getTime() - n * 24 * 60 * 60_000));
+  const today = marketDayStart(marketDate(new Date()));
+  return marketDate(new Date(today.getTime() - n * 24 * 60 * 60_000));
 };
 
 /**

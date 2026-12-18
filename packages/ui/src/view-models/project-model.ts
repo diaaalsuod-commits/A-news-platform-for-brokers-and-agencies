@@ -1,4 +1,5 @@
 import {
+  MARKET,
   type Money,
   type MoneyRange,
   projectUnitSortValues,
@@ -26,8 +27,8 @@ export const PROJECT_TABS = [
 ] as const;
 export type ProjectTab = (typeof PROJECT_TABS)[number];
 
-/** ar-AE and en-AE, as the API's own formatters; the digits are Latin in both languages. */
-const NUMBER_LOCALE: Record<string, string> = { ar: 'ar-AE-u-nu-latn', en: 'en-AE' };
+/** MARKET.intlLocales, as the API's own formatters; the digits are Latin in both languages. */
+const NUMBER_LOCALE: Record<string, string> = MARKET.intlLocales;
 
 /**
  * An amount or an area of the API, grouped by thousands: "1450000.00" → "1,450,000", "18.50" →

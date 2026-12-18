@@ -1,9 +1,9 @@
-import { type AreaUnit } from '@reih/contracts';
+import { type AreaUnit, MARKET } from '@reih/contracts';
 import { type Locale, messages } from '@reih/i18n';
 import { sqmToSqft } from './conversions.js';
 
-const INTL_LOCALE: Record<Locale, string> = { ar: 'ar-AE', en: 'en-AE' };
-const TIME_ZONE = 'Asia/Dubai'; // NFR-06
+const INTL_LOCALE: Record<Locale, string> = MARKET.intlLocales;
+const TIME_ZONE = MARKET.timeZone; // NFR-06
 
 // Intl formats a decimal string exactly; passing it through a number would lose digits.
 const decimal = (value: string) => value as Intl.StringNumericLiteral;

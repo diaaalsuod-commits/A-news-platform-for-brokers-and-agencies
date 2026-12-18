@@ -1,7 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { recordSeedAudit } from './audit.seeder.js';
 import { seedId, type SeedDb } from './seed-helpers.js';
-import { uaeDate } from '../../support/localization/index.js';
+import { marketDate } from '../../support/localization/index.js';
 import { effectiveAtOf } from '../../policies/admin/rates.policy.js';
 import { amenityCategories } from '../../models/admin/amenity-category.model.js';
 import { amenities } from '../../models/admin/amenity.model.js';
@@ -214,7 +214,7 @@ export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Pro
           currencyId,
           aedPerUnit,
           // From 00:00 UAE time, like an entered rate: one entered later the same day replaces it.
-          effectiveAt: effectiveAtOf(uaeDate(new Date())),
+          effectiveAt: effectiveAtOf(marketDate(new Date())),
           enteredBy: operatorId,
         })
         .onConflictDoNothing()
