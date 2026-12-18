@@ -17,39 +17,45 @@ import { unitTags } from '../../models/admin/unit-tag.model.js';
 type Lookup = readonly [code: string, nameEn: string, nameAr: string];
 
 /**
- * Display currencies (FR-ADM-05), disabled until the Platform Admin enables them. The base currency,
- * SYP, is not here: migration 0006 inserts it. AED is an ordinary display currency since S2c (D-04).
+ * Display currencies (FR-LOC-01, FR-ADM-05), disabled until the Platform Admin enables them. The base
+ * currency, SYP, is not here: migration 0006 inserts it.
  */
 const CURRENCIES = [
-  { code: 'AED', symbol: 'د.إ', nameEn: 'UAE Dirham', nameAr: 'درهم إماراتي', isEnabled: false },
-  { code: 'USD', symbol: '$', nameEn: 'US Dollar', nameAr: 'دولار أمريكي', isEnabled: false },
   { code: 'EUR', symbol: '€', nameEn: 'Euro', nameAr: 'يورو', isEnabled: false },
-  { code: 'GBP', symbol: '£', nameEn: 'British Pound', nameAr: 'جنيه إسترليني', isEnabled: false },
+  { code: 'AED', symbol: 'د.إ', nameEn: 'UAE Dirham', nameAr: 'درهم إماراتي', isEnabled: false },
   { code: 'SAR', symbol: 'ر.س', nameEn: 'Saudi Riyal', nameAr: 'ريال سعودي', isEnabled: false },
+  { code: 'TRY', symbol: '₺', nameEn: 'Turkish Lira', nameAr: 'ليرة تركية', isEnabled: false },
 ];
 
+/** The property types developers sell in Syria. */
 const PROPERTY_TYPES: readonly Lookup[] = [
   ['apartment', 'Apartment', 'شقة'],
+  ['garden_apartment', 'Ground-floor apartment with garden', 'شقة أرضية مع حديقة'],
+  ['roof_apartment', 'Roof apartment', 'شقة روف'],
   ['villa', 'Villa', 'فيلا'],
-  ['townhouse', 'Townhouse', 'تاون هاوس'],
-  ['penthouse', 'Penthouse', 'بنتهاوس'],
-  ['hotel_apartment', 'Hotel apartment', 'شقة فندقية'],
+  ['attached_villa', 'Attached villa', 'فيلا متلاصقة'],
 ];
 
+/** A Syrian layout is named by its bedrooms and its salon. */
 const LAYOUTS = [
   { code: 'studio', bedrooms: 0, nameEn: 'Studio', nameAr: 'استوديو' },
-  { code: '1br', bedrooms: 1, nameEn: '1 bedroom', nameAr: 'غرفة نوم واحدة' },
-  { code: '2br', bedrooms: 2, nameEn: '2 bedrooms', nameAr: 'غرفتا نوم' },
-  { code: '3br', bedrooms: 3, nameEn: '3 bedrooms', nameAr: '3 غرف نوم' },
-  { code: '4br', bedrooms: 4, nameEn: '4 bedrooms', nameAr: '4 غرف نوم' },
-  { code: '5br', bedrooms: 5, nameEn: '5 bedrooms', nameAr: '5 غرف نوم' },
-  { code: '6plus', bedrooms: 6, nameEn: '6+ bedrooms', nameAr: '6 غرف نوم أو أكثر' },
+  { code: '1br', bedrooms: 1, nameEn: '1 bedroom and salon', nameAr: 'غرفة نوم وصالون' },
+  { code: '2br', bedrooms: 2, nameEn: '2 bedrooms and salon', nameAr: 'غرفتا نوم وصالون' },
+  { code: '3br', bedrooms: 3, nameEn: '3 bedrooms and salon', nameAr: '3 غرف نوم وصالون' },
+  { code: '4br', bedrooms: 4, nameEn: '4 bedrooms and salon', nameAr: '4 غرف نوم وصالون' },
+  { code: '5br', bedrooms: 5, nameEn: '5 bedrooms and salon', nameAr: '5 غرف نوم وصالون' },
+  {
+    code: '6plus',
+    bedrooms: 6,
+    nameEn: '6+ bedrooms and salon',
+    nameAr: '6 غرف نوم أو أكثر وصالون',
+  },
 ];
 
 const UNIT_LEVELS: readonly Lookup[] = [
-  ['simplex', 'Simplex', 'سيمبلكس'],
-  ['duplex', 'Duplex', 'دوبلكس'],
-  ['triplex', 'Triplex', 'تريبلكس'],
+  ['simplex', 'Simplex', 'طابق واحد'],
+  ['duplex', 'Duplex', 'طابقان (دوبلكس)'],
+  ['triplex', 'Triplex', 'ثلاثة طوابق (تريبلكس)'],
   ['loft', 'Loft', 'لوفت'],
 ];
 
@@ -139,12 +145,12 @@ const AMENITY_CATEGORIES: readonly {
   },
 ];
 
-/** Illustrative values for the demonstration only, not market rates. */
+/** SYP for one unit: illustrative values for the demonstration only, not market rates. */
 const DEMO_RATES: readonly { code: string; sypPerUnit: string }[] = [
-  { code: 'USD', sypPerUnit: '3.67250000' },
-  { code: 'EUR', sypPerUnit: '4.00000000' },
-  { code: 'GBP', sypPerUnit: '4.65000000' },
-  { code: 'SAR', sypPerUnit: '0.97930000' },
+  { code: 'EUR', sypPerUnit: '127.00000000' },
+  { code: 'AED', sypPerUnit: '30.00000000' },
+  { code: 'SAR', sypPerUnit: '29.30000000' },
+  { code: 'TRY', sypPerUnit: '2.60000000' },
 ];
 
 const DEMO_RATE_REASON = 'Demo values for the demonstration, not market rates (db:seed:demo)';
@@ -198,9 +204,10 @@ export async function seedAdminReference(db: SeedDb): Promise<void> {
 }
 
 /**
- * D-02: demo rates, enabling each currency when its rate is first created. A later run adds nothing
- * and leaves alone a currency that an admin has since disabled. exchange_rates has no note column,
- * so an audit row marks each rate as a demo value, and entered_by names the System seed user.
+ * D-02: a demo rate for each display currency, dated today. The currencies stay disabled: the Platform
+ * Admin enables the ones the brokers may choose (FR-ADM-05). A later run adds nothing. exchange_rates
+ * has no note column, so an audit row marks each rate as a demo value, and entered_by names the
+ * System seed user.
  */
 export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Promise<void> {
   await db.transaction(async (tx) => {
@@ -216,7 +223,7 @@ export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Pro
         .values({
           id: seedId('demo-exchange-rate', code),
           currencyId,
-          sypPerUnit: sypPerUnit,
+          sypPerUnit,
           // From 00:00 Syria time, like an entered rate: one entered later the same day replaces it.
           effectiveAt: effectiveAtOf(marketDate(new Date())),
           enteredBy: operatorId,
@@ -226,10 +233,6 @@ export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Pro
 
       const rate = created[0];
       if (rate) {
-        await tx
-          .update(currencies)
-          .set({ isEnabled: true, updatedAt: new Date() })
-          .where(eq(currencies.id, currencyId));
         await recordSeedAudit(tx, {
           actorId: operatorId,
           action: 'demo_seed',

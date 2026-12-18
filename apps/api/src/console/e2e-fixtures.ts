@@ -15,7 +15,7 @@ export async function ensureE2eAgency(db: SeedDb): Promise<string> {
   await db.execute(sql`
     INSERT INTO agencies (id, name_ar, name_en, commercial_registration_no, contact_email, contact_phone)
     VALUES (${E2E_AGENCY_ID}, 'وكالة اختبار آلي', 'E2E Test Agency', 'E2E-TEST-0001',
-            'e2e-agency@reih.localhost', '+971500000001')
+            'e2e-agency@reih.localhost', '+963900009001')
     ON CONFLICT DO NOTHING
   `);
   return E2E_AGENCY_ID;

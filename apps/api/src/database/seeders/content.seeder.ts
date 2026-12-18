@@ -192,8 +192,19 @@ const GOVERNORATES: readonly GovernorateSeed[] = [
 const point = (lng: number, lat: number) => `SRID=4326;POINT(${lng} ${lat})`;
 const areaId = (key: string) => seedId('area', key);
 
+/**
+ * Illustrative prices of one m² in new Syrian pounds (D-02), not market prices: a unit costs from a
+ * few million to some tens of millions, less in the countryside than in the city.
+ */
+const PRICE_PER_SQM = { damascus: [90_000, 260_000], countryside: [35_000, 110_000] } as const;
+
 const DISTRICTS = GOVERNORATES.flatMap((governorate) =>
-  governorate.districts.map(([key, , , lng, lat]) => ({ id: areaId(key), lng, lat })),
+  governorate.districts.map(([key, , , lng, lat]) => ({
+    id: areaId(key),
+    lng,
+    lat,
+    pricePerSqm: PRICE_PER_SQM[governorate.key === 'damascus' ? 'damascus' : 'countryside'],
+  })),
 );
 
 /** FR-DAT-03, FR-LOC-04: the 14 governorates of Syria, and the districts of Damascus and its countryside. */
@@ -355,7 +366,17 @@ function buildFloor(random: SeedRandom) {
   if (roll < 0.03) return floorOf('B');
   if (roll < 0.08) return floorOf('G');
   if (roll < 0.11) return floorOf('M');
-  return floorOf(String(random.int(1, 40)));
+  return floorOf(String(random.int(1, 14)));
+}
+
+/** "A-3-02": building A, floor 3, the second unit there. Unique in a project. */
+function unitNumberer() {
+  const onFloor = new Map<string, number>();
+  return (floorLabel: string) => {
+    const serial = (onFloor.get(floorLabel) ?? 0) + 1;
+    onFloor.set(floorLabel, serial);
+    return `A-${floorLabel}-${String(serial).padStart(2, '0')}`;
+  };
 }
 
 function buildStatus(random: SeedRandom) {
@@ -366,27 +387,30 @@ function buildStatus(random: SeedRandom) {
   return 'on_request' as const;
 }
 
-const VIEWS = ['Sea view', 'City view', 'Garden view', 'Pool view', 'Community view'];
+const VIEWS = ['Qasioun view', 'City view', 'Garden view', 'Courtyard view', 'Street view'];
 
 function buildUnits(
   scope: string,
   projectId: string,
   count: number,
   references: ContentSeedReferences,
+  priceRange: readonly [min: number, max: number],
 ) {
   const random = createSeedRandom(`units:${scope}:${projectId}`);
-  const pricePerSqm = random.int(9_000, 30_000);
+  const pricePerSqm = random.int(...priceRange);
+  const unitNumberOn = unitNumberer();
 
   return Array.from({ length: count }, (_, index) => {
     const layout = random.pick(references.layouts);
     const internalArea = random.int(35 + layout.bedrooms * 45, 60 + layout.bedrooms * 60);
     const status = buildStatus(random);
-    // Whole thousands of SYP from whole numbers, so no float reaches a price.
-    const price = Math.round((internalArea * pricePerSqm) / 1_000) * 1_000;
+    // Whole tens of thousands of SYP from whole numbers, so no float reaches a price.
+    const price = Math.round((internalArea * pricePerSqm) / 10_000) * 10_000;
+    const floor = buildFloor(random);
     return {
       id: seedId('unit', scope, projectId, index),
       projectId,
-      unitNumber: `U-${String(index + 1).padStart(4, '0')}`,
+      unitNumber: unitNumberOn(floor.floorLabel),
       propertyTypeId: random.pick(references.propertyTypeIds),
       layoutId: layout.id,
       unitLevelId: (random.next() < 0.85
@@ -396,7 +420,7 @@ function buildUnits(
       bathrooms: layout.bedrooms + 1,
       internalAreaSqm: `${internalArea}.00`,
       totalAreaSqm: `${internalArea + random.int(0, 25)}.00`,
-      ...buildFloor(random),
+      ...floor,
       view: random.pick(VIEWS),
       priceSyp: status === 'on_request' ? null : `${price}.00`,
       status,
@@ -510,24 +534,24 @@ export const DEMO_PROJECT_COUNT = 30;
 // Invented names. The first names and the second names make 30 different pairs.
 const DEMO_DEVELOPERS = [
   ['lumera', 'Lumera Estates', 'لوميرا العقارية'],
-  ['qamar-ridge', 'Qamar Ridge Developments', 'قمر ريدج للتطوير'],
-  ['zafran-bay', 'Zafran Bay Properties', 'زعفران باي العقارية'],
-  ['tamrah', 'Tamrah Living', 'تمرة ليفينغ'],
-  ['areej-skyline', 'Areej Skyline Developments', 'أريج سكايلاين للتطوير'],
-  ['noor-vantage', 'Noor Vantage Homes', 'نور فانتج هومز'],
+  ['qamar-hills', 'Qamar Hills Developments', 'تلال القمر للتطوير'],
+  ['zafran-stone', 'Zafran Stone Properties', 'حجر الزعفران العقارية'],
+  ['rumman', 'Rumman Living', 'رمّان للسكن'],
+  ['areej-courtyard', 'Areej Courtyard Developments', 'أريج الدار للتطوير'],
+  ['noor-vantage', 'Noor Vantage Homes', 'بيوت أفق النور'],
 ] as const;
 
 const DEMO_FIRST_NAMES = [
   ['Amber', 'العنبر'],
   ['Cedar', 'الأرز'],
-  ['Coral', 'المرجان'],
-  ['Dune', 'الكثبان'],
-  ['Falcon', 'الصقر'],
+  ['Mulberry', 'التوت'],
+  ['Olive', 'الزيتون'],
+  ['Apricot', 'المشمش'],
   ['Garnet', 'العقيق'],
-  ['Harbor', 'الميناء'],
+  ['Walnut', 'الجوز'],
   ['Indigo', 'النيلي'],
   ['Jasmine', 'الياسمين'],
-  ['Lagoon', 'البحيرة'],
+  ['Damask Rose', 'الوردة الشامية'],
 ] as const;
 
 const DEMO_SECOND_NAMES = [
@@ -535,7 +559,7 @@ const DEMO_SECOND_NAMES = [
   ['Heights', 'مرتفعات'],
   ['Gardens', 'حدائق'],
   ['Towers', 'أبراج'],
-  ['Court', 'ساحة'],
+  ['Court', 'باحة'],
   ['Terraces', 'شرفات'],
 ] as const;
 
@@ -558,8 +582,8 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
       developerId: seedId('developer', 'demo', key),
       fullName: `Demo Sales Manager ${developerIndex * 2 + contactIndex + 1}`,
       title: 'Sales manager',
-      phone: `+97155500${String(developerIndex * 2 + contactIndex + 1).padStart(4, '0')}`,
-      whatsapp: `+97155500${String(developerIndex * 2 + contactIndex + 1).padStart(4, '0')}`,
+      phone: `+96390000${String(developerIndex * 2 + contactIndex + 1).padStart(4, '0')}`,
+      whatsapp: `+96390000${String(developerIndex * 2 + contactIndex + 1).padStart(4, '0')}`,
       email: `sales.${key}.${contactIndex + 1}@example.test`,
       languages: ['ar', 'en'],
       verifiedAt: isoDate(new Date()),
@@ -607,7 +631,7 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
       location: scatter(random, district, 0.005),
       ...buildLifecycle(random, index),
       ...buildOwnership(random),
-      serviceChargeSypSqm: `${random.int(10, 30)}.00`,
+      serviceChargeSypSqm: `${random.int(30, 130) * 10}.00`,
       status: 'published',
       publishedAt: verifiedAt,
       lastVerifiedAt: verifiedAt,
@@ -642,7 +666,13 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
       });
     }
 
-    const projectUnits = buildUnits('demo', id, random.int(12, 40), references);
+    const projectUnits = buildUnits(
+      'demo',
+      id,
+      random.int(12, 40),
+      references,
+      district.pricePerSqm,
+    );
     graph.units.push(...projectUnits);
     for (const unit of projectUnits) {
       if (random.next() < 0.3) {
@@ -800,7 +830,7 @@ export async function seedLoadContent(
         id,
         developerId: developerIds[index] as string,
         fullName: `Load Contact ${number}`,
-        phone: `+97155600${number}`,
+        phone: `+96390100${number}`,
         email: `load.${number}@example.test`,
         languages: ['ar', 'en'],
       };
@@ -889,7 +919,9 @@ export async function seedLoadContent(
         graph.amenities.push({ projectId: id, amenityId });
       }
       graph.contacts.push({ projectId: id, salesContactId: contactIds[developerIndex] as string });
-      graph.units.push(...buildUnits('load', id, unitCounts[index] as number, references));
+      graph.units.push(
+        ...buildUnits('load', id, unitCounts[index] as number, references, district.pricePerSqm),
+      );
     }
 
     await db.transaction(async (tx) => {

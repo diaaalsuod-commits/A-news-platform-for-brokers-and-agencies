@@ -25,7 +25,7 @@ const ADMIN_PASSWORD = 'a-long-test-password';
 const SMALL_LOAD: LoadSeedSize = { projects: 25, units: 2_000, largeProjects: 2, developers: 5 };
 // A check, not a promise that no other company shares an invented name.
 const WELL_KNOWN_DEVELOPERS =
-  /emaar|damac|nakheel|aldar|sobha|meraas|deyaar|azizi|danube|binghatti|ellington|omniyat|select group|geniemap/i;
+  /emaar|damac|nakheel|aldar|sobha|meraas|deyaar|azizi|danube|binghatti|ellington|omniyat|select group|geniemap|cham holding|marota|basilia|souria holding|bena properties/i;
 
 describe('seeds', () => {
   let container: StartedPostgreSqlContainer;
@@ -112,17 +112,16 @@ describe('seeds', () => {
       expect(await snapshot(pool)).toEqual(before);
     });
 
-    it('FR-LOC-01 SYP is enabled, and AED, USD, EUR, GBP and SAR are disabled', async () => {
+    it('FR-LOC-01 D-04 SYP is enabled; EUR, AED, SAR and TRY are the only others, disabled', async () => {
       const { rows } = await pool.query(
         'SELECT trim(code) AS code, is_enabled FROM currencies ORDER BY code',
       );
       expect(rows).toEqual([
         { code: 'AED', is_enabled: false },
         { code: 'EUR', is_enabled: false },
-        { code: 'GBP', is_enabled: false },
         { code: 'SAR', is_enabled: false },
         { code: 'SYP', is_enabled: true },
-        { code: 'USD', is_enabled: false },
+        { code: 'TRY', is_enabled: false },
       ]);
     });
 
@@ -394,16 +393,20 @@ describe('seeds', () => {
       ).toBe(0);
     });
 
-    it('FR-LOC-01 enables USD, EUR, GBP and SAR, each with a rate marked as a demo value', async () => {
+    it('FR-ADM-05 gives EUR, AED, SAR and TRY a dated rate marked as a demo value, and enables none', async () => {
       const { rows } = await pool.query(
-        `SELECT trim(c.code) AS code, c.is_enabled, a.reason
+        `SELECT trim(c.code) AS code, c.is_enabled, r.syp_per_unit, a.reason
          FROM currencies c
            JOIN exchange_rates r ON r.currency_id = c.id
            JOIN audit_logs a ON a.entity_id = r.id AND a.entity_type = 'exchange_rates'
          ORDER BY code`,
       );
-      expect(rows.map(({ code }) => code)).toEqual(['EUR', 'GBP', 'SAR', 'USD']);
-      expect(rows.every(({ is_enabled: enabled }) => enabled)).toBe(true);
+      expect(rows.map((row) => [row.code, row.syp_per_unit, row.is_enabled])).toEqual([
+        ['AED', '30.00000000', false],
+        ['EUR', '127.00000000', false],
+        ['SAR', '29.30000000', false],
+        ['TRY', '2.60000000', false],
+      ]);
       expect(rows.every(({ reason }) => /demo values/i.test(reason))).toBe(true);
       expect(await count(pool, 'exchange_rates')).toBe(4);
     });
@@ -416,29 +419,39 @@ describe('seeds', () => {
       expect(rows).toEqual([{ at: '00:00:00.000000' }]);
     });
 
-    it('does not enable again a currency an admin has disabled since', async () => {
-      await pool.query(`UPDATE currencies SET is_enabled = false WHERE code = 'GBP'`);
+    it('leaves a currency the admin has enabled since enabled', async () => {
+      await pool.query(`UPDATE currencies SET is_enabled = true WHERE code = 'TRY'`);
       await runSeedCommand('demo', env);
-      const { rows } = await pool.query(`SELECT is_enabled FROM currencies WHERE code = 'GBP'`);
-      expect(rows).toEqual([{ is_enabled: false }]);
-      await pool.query(`UPDATE currencies SET is_enabled = true WHERE code = 'GBP'`);
+      const { rows } = await pool.query(`SELECT is_enabled FROM currencies WHERE code = 'TRY'`);
+      expect(rows).toEqual([{ is_enabled: true }]);
+      await pool.query(`UPDATE currencies SET is_enabled = false WHERE code = 'TRY'`);
+    });
+
+    it('D-04 unit prices are whole Syrian pounds in the millions, and floors stay under 15', async () => {
+      const { rows } = await pool.query<{ min: string; max: string }>(
+        'SELECT min(price_syp) AS min, max(price_syp) AS max FROM units',
+      );
+      expect(Number(rows[0]?.min)).toBeGreaterThanOrEqual(1_000_000);
+      expect(Number(rows[0]?.max)).toBeLessThan(120_000_000);
+      expect(await count(pool, 'units WHERE price_syp % 10000 <> 0')).toBe(0);
+      expect(await count(pool, 'units WHERE floor_sort_key > 15')).toBe(0);
     });
 
     it('D-02 FR-AGY-01 adds two fictional agencies with branding and no logo', async () => {
       const { rows } = await pool.query(
         `SELECT a.name_en, a.status, b.marketing_name, b.primary_color, b.website, b.office_license_no, b.logo_path
          FROM agencies a JOIN agency_branding b ON b.agency_id = a.id
-         WHERE a.commercial_registration_no LIKE 'DEMO-TL-%' ORDER BY a.commercial_registration_no`,
+         WHERE a.commercial_registration_no LIKE 'DEMO-CR-%' ORDER BY a.commercial_registration_no`,
       );
       expect(rows.map((row) => row.name_en)).toEqual([
         'Sandline Realty (Demo)',
-        'Corniche Key Homes (Demo)',
+        'Barada Key Homes (Demo)',
       ]);
       for (const row of rows) {
         expect(row).toMatchObject({ status: 'active', logo_path: null });
         expect(row.primary_color).toMatch(/^#[0-9A-F]{6}$/);
         expect(row.website).toMatch(/^https:\/\//);
-        expect(row.office_license_no).toMatch(/^[0-9]{3,10}$/);
+        expect(row.office_license_no).toMatch(/^DEMO-OL-/);
       }
     });
 
@@ -447,7 +460,7 @@ describe('seeds', () => {
       expect(
         await count(
           pool,
-          `users u JOIN agencies a ON a.id = u.agency_id WHERE a.commercial_registration_no LIKE 'DEMO-TL-%'`,
+          `users u JOIN agencies a ON a.id = u.agency_id WHERE a.commercial_registration_no LIKE 'DEMO-CR-%'`,
         ),
       ).toBe(0);
     });
@@ -464,10 +477,10 @@ describe('seeds', () => {
       const { rows } = await pool.query(
         `SELECT a.commercial_registration_no, u.role, u.status, u.email, u.password_hash
          FROM users u JOIN agencies a ON a.id = u.agency_id
-         WHERE a.commercial_registration_no LIKE 'DEMO-TL-%' ORDER BY a.commercial_registration_no, u.role, u.email`,
+         WHERE a.commercial_registration_no LIKE 'DEMO-CR-%' ORDER BY a.commercial_registration_no, u.role, u.email`,
       );
       expect(rows).toHaveLength(6);
-      for (const license of ['DEMO-TL-0001', 'DEMO-TL-0002']) {
+      for (const license of ['DEMO-CR-0001', 'DEMO-CR-0002']) {
         const members = rows.filter((row) => row.commercial_registration_no === license);
         expect(members.map((row) => row.role as string).sort()).toEqual([
           'agency_admin',
@@ -493,7 +506,7 @@ describe('seeds', () => {
       });
       const messages: string[] = [];
       await runSeedCommand('demo', env, { log: (message) => messages.push(message) });
-      expect(await count(pool, `agencies WHERE commercial_registration_no LIKE 'DEMO-TL-%'`)).toBe(
+      expect(await count(pool, `agencies WHERE commercial_registration_no LIKE 'DEMO-CR-%'`)).toBe(
         0,
       );
       expect(await count(pool, `users WHERE email LIKE '%.reih-demo.test'`)).toBe(0);
