@@ -49,7 +49,7 @@ describe('publishBlockers (FR-DAT-05, UC-05.6)', () => {
   it('FR-DAT-05 names a location outside the UAE', () => {
     // Muscat, Oman.
     expect(publishBlockers({ ...complete, location: { lng: 58.4, lat: 23.6 } })).toEqual([
-      'location_outside_uae',
+      'location_outside_market',
     ]);
   });
 
@@ -91,7 +91,7 @@ describe('publishBlockers (FR-DAT-05, UC-05.6)', () => {
     };
     expect(publishBlockers(empty)).toEqual(
       publishBlockerValues.filter(
-        (code) => code !== 'developer_archived' && code !== 'location_outside_uae',
+        (code) => code !== 'developer_archived' && code !== 'location_outside_market',
       ),
     );
   });

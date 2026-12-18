@@ -23,7 +23,7 @@ describe('publishing checklist (FR-DAT-05)', () => {
 
   it('FR-DAT-05 sends each item to the tab or dialog that fixes it', () => {
     expect(PUBLISH_BLOCKER_FIX.developer_archived).toEqual({ kind: 'tab', tab: 'details' });
-    expect(PUBLISH_BLOCKER_FIX.location_outside_uae).toEqual({ kind: 'tab', tab: 'details' });
+    expect(PUBLISH_BLOCKER_FIX.location_outside_market).toEqual({ kind: 'tab', tab: 'details' });
     expect(PUBLISH_BLOCKER_FIX.expected_handover_missing).toEqual({ kind: 'tab', tab: 'details' });
     expect(PUBLISH_BLOCKER_FIX.licensed_image_missing).toEqual({ kind: 'tab', tab: 'media' });
     expect(PUBLISH_BLOCKER_FIX.verification_missing).toEqual({ kind: 'verify' });

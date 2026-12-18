@@ -271,7 +271,7 @@ export const publishBlockerValues = [
   'developer_archived',
   'community_missing',
   'location_missing',
-  'location_outside_uae',
+  'location_outside_market',
   'stage_missing',
   'expected_handover_missing',
   'licensed_image_missing',

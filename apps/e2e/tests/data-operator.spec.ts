@@ -126,7 +126,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await dialog.getByLabel(copy.lng).fill('70');
     await dialog.getByLabel(copy.lat).fill('24');
     await dialog.getByRole('button', { name: copy.create.emirate }).click();
-    await expect(dialog.getByText(en.validation.server.outside_uae)).toBeVisible();
+    await expect(dialog.getByText(en.validation.server.outside_market)).toBeVisible();
     await dialog.getByLabel(copy.lng).fill('55.3');
     await dialog.getByRole('button', { name: copy.create.emirate }).click();
     await expect(dialog).toBeHidden();

@@ -15,7 +15,7 @@ export const PUBLISH_BLOCKER_FIX: Record<PublishBlocker, BlockerFix> = {
   developer_archived: { kind: 'tab', tab: 'details' },
   community_missing: { kind: 'tab', tab: 'details' },
   location_missing: { kind: 'tab', tab: 'details' },
-  location_outside_uae: { kind: 'tab', tab: 'details' },
+  location_outside_market: { kind: 'tab', tab: 'details' },
   stage_missing: { kind: 'tab', tab: 'details' },
   expected_handover_missing: { kind: 'tab', tab: 'details' },
   licensed_image_missing: { kind: 'tab', tab: 'media' },

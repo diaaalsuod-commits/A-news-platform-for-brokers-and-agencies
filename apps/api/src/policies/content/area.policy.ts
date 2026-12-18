@@ -22,5 +22,5 @@ export function parentAreaIssue(parent: { level: AreaLevel } | null): Issue | nu
 
 /** FR-DAT-03, FR-LOC-04: the center point lies inside the UAE. */
 export function centerIssue(center: LngLat): Issue | null {
-  return isInsideMarket(center) ? null : { path: 'center', code: 'outside_uae' };
+  return isInsideMarket(center) ? null : { path: 'center', code: 'outside_market' };
 }

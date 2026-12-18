@@ -26,7 +26,13 @@ describe('server field issues (VALIDATION_FAILED) on their fields', () => {
   });
 
   it('FR-LOC-04 FR-DAT-02 FR-DAT-03 a content rule has its own message in both languages', () => {
-    for (const code of ['outside_uae', 'other_developer', 'not_emirate', 'in_future', 'archived']) {
+    for (const code of [
+      'outside_market',
+      'other_developer',
+      'not_emirate',
+      'in_future',
+      'archived',
+    ]) {
       const key = serverIssueKey(code);
       expect(key).toBe(`validation.server.${code}`);
       const name = key.split('.')[2] as keyof typeof messages.en.validation.server;

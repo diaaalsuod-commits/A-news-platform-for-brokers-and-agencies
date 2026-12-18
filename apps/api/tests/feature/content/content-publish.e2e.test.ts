@@ -119,7 +119,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
       location: { lng: 58.4, lat: 23.6 },
     });
     expectBlocked(await action(id, 'publish'), [
-      'location_outside_uae',
+      'location_outside_market',
       'expected_handover_missing',
       'licensed_image_missing',
       'verification_missing',
@@ -135,7 +135,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
 
   it('FR-DAT-05 a location outside the UAE blocks publishing', async () => {
     const id = await draft({ location: { lng: 58.4, lat: 23.6 } });
-    expectBlocked(await action(id, 'publish'), ['location_outside_uae']);
+    expectBlocked(await action(id, 'publish'), ['location_outside_market']);
   });
 
   it('FR-DAT-05 BR-05 the expected handover is needed unless the project is ready', async () => {
@@ -205,7 +205,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
 
     expectBlocked(await patch(id, { stage: 'under_construction' }), ['expected_handover_missing']);
     expectBlocked(await patch(id, { location: { lng: 58.4, lat: 23.6 } }), [
-      'location_outside_uae',
+      'location_outside_market',
     ]);
     const fine = await patch(id, {
       stage: 'under_construction',

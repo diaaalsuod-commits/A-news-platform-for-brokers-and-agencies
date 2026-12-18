@@ -43,7 +43,7 @@ export function publishBlockers(project: PublishCheck): PublishBlocker[] {
   else if (project.developerStatus !== 'active') blockers.push('developer_archived');
   if (project.communityId === null) blockers.push('community_missing');
   if (project.location === null) blockers.push('location_missing');
-  else if (!isInsideMarket(project.location)) blockers.push('location_outside_uae');
+  else if (!isInsideMarket(project.location)) blockers.push('location_outside_market');
   if (project.stage === null) blockers.push('stage_missing');
   // A ready project is handed over; the expected handover is asked for every other stage.
   if (project.stage !== 'ready' && project.expectedHandover === null) {

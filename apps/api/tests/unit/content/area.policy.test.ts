@@ -33,8 +33,8 @@ describe('area rules', () => {
     expect(centerIssue({ lng: 55.2708, lat: 25.2048 })).toBeNull();
     expect(centerIssue({ lng: 25.2048, lat: 55.2708 })).toEqual({
       path: 'center',
-      code: 'outside_uae',
+      code: 'outside_market',
     });
-    expect(centerIssue({ lng: 200, lat: 95 })).toEqual({ path: 'center', code: 'outside_uae' });
+    expect(centerIssue({ lng: 200, lat: 95 })).toEqual({ path: 'center', code: 'outside_market' });
   });
 });

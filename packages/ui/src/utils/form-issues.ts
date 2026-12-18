@@ -5,7 +5,7 @@ const SERVER_CODES = new Set(Object.keys(messages.en.validation.server));
 
 /**
  * The message key for one refused field from the API's VALIDATION_FAILED issues: a missing value
- * reads "required", a rule the content endpoints name (outside_uae, other_developer, archived…)
+ * reads "required", a rule the content endpoints name (outside_market, other_developer, archived…)
  * has its own message, and anything else reads "not in the expected format".
  */
 export function serverIssueKey(code: string): string {

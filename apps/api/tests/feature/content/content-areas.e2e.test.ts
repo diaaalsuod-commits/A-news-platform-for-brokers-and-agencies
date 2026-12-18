@@ -230,12 +230,12 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     const swapped = { lng: DUBAI.lat, lat: DUBAI.lng };
     const onCreate = await create(emirateBody({ center: swapped }));
     expect(onCreate.status).toBe(400);
-    expect(issues(onCreate)).toEqual([{ path: 'center', code: 'outside_uae' }]);
+    expect(issues(onCreate)).toEqual([{ path: 'center', code: 'outside_market' }]);
 
     const id = await createId(emirateBody());
     const onUpdate = await patch(id, { center: swapped });
     expect(onUpdate.status).toBe(400);
-    expect(issues(onUpdate)).toEqual([{ path: 'center', code: 'outside_uae' }]);
+    expect(issues(onUpdate)).toEqual([{ path: 'center', code: 'outside_market' }]);
     expect((await h.get(`/content/areas/${id}`, session)).body.center).toEqual(DUBAI);
   });
 
@@ -250,7 +250,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     ]) {
       const response = await create(emirateBody({ center }));
       expect(response.status, JSON.stringify(center)).toBe(400);
-      expect(issues(response)).toEqual([{ path: 'center', code: 'outside_uae' }]);
+      expect(issues(response)).toEqual([{ path: 'center', code: 'outside_market' }]);
     }
   });
 
