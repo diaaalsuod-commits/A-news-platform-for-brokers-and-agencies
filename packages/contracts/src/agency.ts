@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { emailSchema, phoneSchema } from './account.js';
+import { emailSchema, optionalText, phoneSchema } from './account.js';
 import { invitationSummarySchema } from './admin.js';
 import { langCodeSchema, userStatusSchema } from './enums.js';
 import { listResponseSchema, pageQuerySchema } from './lists.js';
@@ -20,11 +20,8 @@ export const hexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 /** https only, so a catalog never links to a page without TLS. */
 export const httpsUrlSchema = z.url({ protocol: /^https$/ }).max(255);
 
-/** The office license number: 3 to 10 digits (docs/decisions.md, P3.2). */
-export const officeLicenseNoSchema = z
-  .string()
-  .trim()
-  .regex(/^[0-9]{3,10}$/);
+/** SRS 1.5: the office license number, recorded as given, like the broker license number. */
+export const officeLicenseNoSchema = optionalText(30);
 
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? null : value), schema.nullable());
@@ -39,7 +36,7 @@ export const updateBrandingRequestSchema = z
     email: optional(emailSchema).default(null),
     website: optional(z.string().trim().pipe(httpsUrlSchema)).default(null),
     address: optional(z.string().trim().max(500)).default(null),
-    officeLicenseNo: optional(officeLicenseNoSchema).default(null),
+    officeLicenseNo: officeLicenseNoSchema.default(null),
   })
   .strict();
 export type UpdateBrandingRequest = z.infer<typeof updateBrandingRequestSchema>;

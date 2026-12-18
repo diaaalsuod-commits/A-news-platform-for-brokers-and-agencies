@@ -171,7 +171,6 @@ function BrandingEditor({ branding }: { branding: Branding }) {
             <TextField
               label={t('officeLicenseNo')}
               dir="ltr"
-              inputMode="numeric"
               hint={t('officeLicenseNoHint')}
               error={fieldError(errors.officeLicenseNo?.message)}
               {...form.form.register('officeLicenseNo')}

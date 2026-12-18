@@ -29,11 +29,13 @@ describe('branding rules', () => {
     }
   });
 
-  it('FR-AGY-01 the office license number is 3 to 10 digits', () => {
-    expect(officeLicenseNoSchema.safeParse('12345').success).toBe(true);
-    for (const officeLicenseNo of ['12', '12345678901', 'OL123', '12 345']) {
-      expect(officeLicenseNoSchema.safeParse(officeLicenseNo).success, officeLicenseNo).toBe(false);
+  it('FR-AGY-01 the office license number is any text up to 30 characters, recorded as given', () => {
+    for (const given of ['12', '12345678901', 'OL-123/ب', 'رخصة 12 دمشق', 'x'.repeat(30)]) {
+      expect(officeLicenseNoSchema.parse(given)).toBe(given);
     }
+    expect(officeLicenseNoSchema.parse('  OL 7 ')).toBe('OL 7');
+    expect(officeLicenseNoSchema.parse('   ')).toBeNull();
+    expect(officeLicenseNoSchema.safeParse('x'.repeat(31)).success).toBe(false);
   });
 
   it('FR-AGY-01 optional fields default to null, and an empty one clears it', () => {

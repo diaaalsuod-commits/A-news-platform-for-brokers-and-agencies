@@ -50,7 +50,8 @@ export const phoneSchema = z
   .string()
   .trim()
   .regex(/^\+[1-9]\d{7,14}$/);
-const optionalText = (max: number) =>
+/** An optional free text of up to `max` characters; blank text clears it (null). */
+export const optionalText = (max: number) =>
   z
     .string()
     .trim()

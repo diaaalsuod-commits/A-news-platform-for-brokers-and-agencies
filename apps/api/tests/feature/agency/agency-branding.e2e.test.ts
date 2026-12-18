@@ -87,13 +87,21 @@ describe('Agency branding (FR-AGY-01)', () => {
     expect(read.body.marketingName).toBe('Sandcastle Realty');
   });
 
-  it('FR-AGY-01 refuses bad colors, an http website, a bad office license number or phone, and a missing name', async () => {
+  it('FR-AGY-01 records the office license number as given, letters and spaces included', async () => {
+    const response = await h.send('put', '/agency/branding', {
+      session: adminSession,
+      body: { ...BRANDING, officeLicenseNo: ' رخصة 12/ب ' },
+    });
+    expect(response.status).toBe(200);
+    expect(response.body.officeLicenseNo).toBe('رخصة 12/ب');
+  });
+
+  it('FR-AGY-01 refuses bad colors, an http website, an office license number over 30 characters, a bad phone, and a missing name', async () => {
     for (const change of [
       { primaryColor: '#FFF' },
       { secondaryColor: 'red' },
       { website: 'http://sandcastle.example' },
-      { officeLicenseNo: 'OL-1' },
-      { officeLicenseNo: '12' },
+      { officeLicenseNo: 'x'.repeat(31) },
       { phone: '050 111 2233' },
       { marketingName: ' ' },
       { logoPath: 'agency-logos/x.png' },

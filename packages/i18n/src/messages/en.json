@@ -552,7 +552,7 @@
       "websiteHint": "Starts with <ltr>https://</ltr>",
       "address": "Address",
       "officeLicenseNo": "Office license number",
-      "officeLicenseNoHint": "3 to 10 digits. Leave empty if none.",
+      "officeLicenseNoHint": "Up to 30 characters, as written on the license. Leave empty if none.",
       "save": "Save branding",
       "saved": "The branding was saved. New catalogs use it; earlier PDFs do not change.",
       "preview": "Preview"
