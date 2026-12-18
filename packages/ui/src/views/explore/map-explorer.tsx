@@ -52,8 +52,8 @@ export function MapExplorerScreen() {
 
 /** FR-FLT-01: a picked project is shown close enough to tell it from its neighbours. */
 const PROJECT_ZOOM = 15;
-/** A picked community: the whole community on screen, roughly. */
-const COMMUNITY_ZOOM = 13;
+/** A picked district: the whole district on screen, roughly. */
+const DISTRICT_ZOOM = 13;
 
 function MapExplorer({ me }: { me: MeResponse }) {
   const t = useTranslations('explore');
@@ -183,9 +183,9 @@ function MapExplorer({ me }: { me: MeResponse }) {
             });
             selectProject(project.id);
           }}
-          onCommunity={(community) => {
-            // FR-FLT-01: the map moves to the community.
-            mapRef.current?.centerOn(community.center.lng, community.center.lat, COMMUNITY_ZOOM);
+          onDistrict={(district) => {
+            // FR-FLT-01: the map moves to the district.
+            mapRef.current?.centerOn(district.center.lng, district.center.lat, DISTRICT_ZOOM);
           }}
           onDeveloper={(developer) => {
             // Answer 3: the developer joins the developer filter; the view does not move.

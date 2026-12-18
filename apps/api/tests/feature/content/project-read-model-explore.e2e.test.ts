@@ -20,8 +20,8 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
   let readModel: ProjectReadModel;
   let operatorId: string;
   let developerId: string;
-  let emirateId: string;
-  let communityId: string;
+  let governorateId: string;
+  let districtId: string;
   let apartment: string;
   let villa: string;
   let oneBed: string;
@@ -32,8 +32,8 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
     readModel = h.app.get(ProjectReadModel);
     operatorId = (await h.createUser({ role: 'data_operator' })).id;
     developerId = await fixtures.developer();
-    emirateId = await fixtures.emirate();
-    communityId = await fixtures.community(emirateId);
+    governorateId = await fixtures.governorate();
+    districtId = await fixtures.district(governorateId);
     apartment = await fixtures.reference('property_types');
     villa = await fixtures.reference('property_types');
     oneBed = await fixtures.reference('layouts');
@@ -57,8 +57,8 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
     more: Partial<PublishedProjectFilter> = {},
   ): PublishedProjectFilter => ({
     bbox,
-    emirateIds: [],
-    communityIds: [],
+    governorateIds: [],
+    districtIds: [],
     developerIds: [],
     stages: [],
     handover: null,
@@ -78,7 +78,7 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
 
   type ProjectInput = Partial<Parameters<typeof fixtures.project>[0]>;
   const project = (at: { lng: number; lat: number }, input: ProjectInput = {}) =>
-    fixtures.project({ developerId, communityId, createdBy: operatorId, location: at, ...input });
+    fixtures.project({ developerId, districtId, createdBy: operatorId, location: at, ...input });
 
   type UnitInput = Partial<Parameters<typeof fixtures.unit>[1]>;
   const unit = (projectId: string, input: UnitInput = {}) =>
@@ -136,19 +136,21 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
     expect(markers.find((marker) => marker.id === priced)?.minPriceSyp).toBe('1450000.50');
   });
 
-  it('FR-FLT-02 location: a community, a whole emirate, or both', async () => {
+  it('FR-FLT-02 location: a district, a whole governorate, or both', async () => {
     const at = spot();
-    const otherEmirate = await fixtures.emirate();
-    const communityB = await fixtures.community(otherEmirate);
-    const communityC = await fixtures.community(otherEmirate);
+    const otherGovernorate = await fixtures.governorate();
+    const districtB = await fixtures.district(otherGovernorate);
+    const districtC = await fixtures.district(otherGovernorate);
     const inA = await project(at);
-    const inB = await project(at, { communityId: communityB });
-    const inC = await project(at, { communityId: communityC });
+    const inB = await project(at, { districtId: districtB });
+    const inC = await project(at, { districtId: districtC });
 
-    expect(await found(filter(at.bbox, { communityIds: [communityB] }))).toEqual([inB]);
-    expect(await found(filter(at.bbox, { emirateIds: [otherEmirate] }))).toEqual(sorted(inB, inC));
+    expect(await found(filter(at.bbox, { districtIds: [districtB] }))).toEqual([inB]);
+    expect(await found(filter(at.bbox, { governorateIds: [otherGovernorate] }))).toEqual(
+      sorted(inB, inC),
+    );
     expect(
-      await found(filter(at.bbox, { emirateIds: [emirateId], communityIds: [communityC] })),
+      await found(filter(at.bbox, { governorateIds: [governorateId], districtIds: [districtC] })),
     ).toEqual(sorted(inA, inC));
   });
 
@@ -304,7 +306,7 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
       expect(arabic.projects[0]).toMatchObject({
         stage: 'under_construction',
         location: { lng: at.lng, lat: at.lat },
-        community: { nameAr: expect.any(String), nameEn: expect.any(String) },
+        district: { nameAr: expect.any(String), nameEn: expect.any(String) },
         developer: { nameAr: expect.any(String), nameEn: expect.any(String) },
       });
     });
@@ -362,15 +364,15 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
       expect((await readModel.suggest(word, 8)).developers.map((item) => item.id)).toEqual([shown]);
     });
 
-    it('FR-FLT-01 communities are suggested with their emirate and centre', async () => {
+    it('FR-FLT-01 districts are suggested with their governorate and centre', async () => {
       const word = token();
-      const id = await fixtures.community(emirateId);
+      const id = await fixtures.district(governorateId);
       await h.db.query('UPDATE areas SET name_en = $1 WHERE id = $2', [`${word} Bay`, id]);
-      const [suggested] = (await readModel.suggest(word, 8)).communities;
+      const [suggested] = (await readModel.suggest(word, 8)).districts;
       expect(suggested).toMatchObject({
         id,
         nameEn: `${word} Bay`,
-        emirate: { nameEn: expect.stringContaining('Fixture Emirate') },
+        governorate: { nameEn: expect.stringContaining('Fixture Governorate') },
         center: { lng: 55.14, lat: 25.08 },
       });
     });
@@ -380,12 +382,12 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
     const deactivate = (table: 'areas' | 'layouts', id: string) =>
       h.db.query(`UPDATE ${table} SET is_active = false WHERE id = $1`, [id]);
 
-    it('FR-FLT-02 a deactivated community with a published project is offered; one without is not', async () => {
+    it('FR-FLT-02 a deactivated district with a published project is offered; one without is not', async () => {
       const word = token();
-      const emirate = await fixtures.emirate();
-      const kept = await fixtures.community(emirate);
-      const hidden = await fixtures.community(emirate);
-      const draftOnly = await fixtures.community(emirate);
+      const governorate = await fixtures.governorate();
+      const kept = await fixtures.district(governorate);
+      const hidden = await fixtures.district(governorate);
+      const draftOnly = await fixtures.district(governorate);
       for (const id of [kept, hidden, draftOnly]) {
         await h.db.query("UPDATE areas SET name_en = name_en || ' ' || $1 WHERE id = $2", [
           word,
@@ -393,29 +395,29 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
         ]);
         await deactivate('areas', id);
       }
-      await project(spot(), { communityId: kept });
-      await project(spot(), { communityId: draftOnly, status: 'draft' });
+      await project(spot(), { districtId: kept });
+      await project(spot(), { districtId: draftOnly, status: 'draft' });
 
-      const offered = (await readModel.listFilterAreas()).find((item) => item.id === emirate);
-      expect(offered?.communities.map((item) => item.id)).toEqual([kept]);
-      expect((await readModel.suggest(word, 8)).communities.map((item) => item.id)).toEqual([kept]);
+      const offered = (await readModel.listFilterAreas()).find((item) => item.id === governorate);
+      expect(offered?.districts.map((item) => item.id)).toEqual([kept]);
+      expect((await readModel.suggest(word, 8)).districts.map((item) => item.id)).toEqual([kept]);
     });
 
-    it('FR-FLT-02 a deactivated emirate stays offered while one of its communities has a published project', async () => {
-      const kept = await fixtures.emirate();
-      const keptCommunity = await fixtures.community(kept);
+    it('FR-FLT-02 a deactivated governorate stays offered while one of its districts has a published project', async () => {
+      const kept = await fixtures.governorate();
+      const keptDistrict = await fixtures.district(kept);
       await deactivate('areas', kept);
-      await deactivate('areas', keptCommunity);
-      await project(spot(), { communityId: keptCommunity });
-      const hidden = await fixtures.emirate();
-      await fixtures.community(hidden);
+      await deactivate('areas', keptDistrict);
+      await project(spot(), { districtId: keptDistrict });
+      const hidden = await fixtures.governorate();
+      await fixtures.district(hidden);
       await deactivate('areas', hidden);
 
       const ids = (await readModel.listFilterAreas()).map((item) => item.id);
       expect(ids).toContain(kept);
       expect(ids).not.toContain(hidden);
-      // An active emirate with no project at all is offered: it is active.
-      expect(ids).toContain(emirateId);
+      // An active governorate with no project at all is offered: it is active.
+      expect(ids).toContain(governorateId);
     });
 
     it('FR-FLT-07 a layout is used while an available unit of a published project has it', async () => {

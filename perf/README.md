@@ -5,7 +5,7 @@ projects), NFR-02 (search suggestions under 500 ms at p95) and NFR-03 (opening a
 units under 1.5 s). P8.2 reuses them.
 
 - `map.js`: the whole UAE, Dubai, Dubai with every filter, 1280 × 800 px views at zoom 10 to 14
-  around community centres, and the two count queries. Fails if any case has p95 ≥ 1000 ms.
+  around district centres, and the two count queries. Fails if any case has p95 ≥ 1000 ms.
 - `search.js`: 2- and 3-character queries in English and Arabic, digits and longer queries.
   Fails if any case has p95 ≥ 500 ms.
 - `project-card.js`: the project card (the opening, NFR-03), the units pages by each sort and the unit

@@ -160,15 +160,15 @@ describe('seeds', () => {
       expect(await count(pool, `${table} WHERE name_ar !~ '[؀-ۿ]'`)).toBe(0);
     });
 
-    it('FR-LOC-04 has the 7 emirates and at least 3 communities each, all in the UAE', async () => {
-      expect(await count(pool, `areas WHERE level = 'emirate'`)).toBe(7);
+    it('FR-LOC-04 has the 7 governorates and at least 3 districts each, all in the UAE', async () => {
+      expect(await count(pool, `areas WHERE level = 'governorate'`)).toBe(7);
       expect(await count(pool, `areas WHERE country_code <> 'AE'`)).toBe(0);
       const { rows } = await pool.query(
-        `SELECT e.name_en, count(c.id)::int AS communities
+        `SELECT e.name_en, count(c.id)::int AS districts
          FROM areas e LEFT JOIN areas c ON c.parent_id = e.id
-         WHERE e.level = 'emirate' GROUP BY e.name_en`,
+         WHERE e.level = 'governorate' GROUP BY e.name_en`,
       );
-      expect(rows.every(({ communities }) => communities >= 3)).toBe(true);
+      expect(rows.every(({ districts }) => districts >= 3)).toBe(true);
     });
 
     it('FR-DAT-03 every center point is inside the UAE bounding box', async () => {
@@ -305,22 +305,22 @@ describe('seeds', () => {
       ).toBe(0);
     });
 
-    it('D-02 every project sits near its own community, and Lagoon Heights is moved out of the sea', async () => {
+    it('D-02 every project sits near its own district, and Lagoon Heights is moved out of the sea', async () => {
       expect(
         await count(
           pool,
-          `projects p JOIN areas c ON c.id = p.community_id
+          `projects p JOIN areas c ON c.id = p.district_id
            WHERE ST_Distance(p.location, c.center) > 1500`,
         ),
       ).toBe(0);
       // The scattered point (55.943696, 25.79751) is in the sea on the OpenFreeMap map.
-      const { rows } = await pool.query<{ lng: number; lat: number; community: string }>(
+      const { rows } = await pool.query<{ lng: number; lat: number; district: string }>(
         `SELECT ST_X(p.location::geometry) AS lng, ST_Y(p.location::geometry) AS lat,
-                c.name_en AS community
-           FROM projects p JOIN areas c ON c.id = p.community_id
+                c.name_en AS district
+           FROM projects p JOIN areas c ON c.id = p.district_id
           WHERE p.name_en = 'Lagoon Heights'`,
       );
-      expect(rows).toEqual([{ lng: 55.9575, lat: 25.8, community: 'Julphar' }]);
+      expect(rows).toEqual([{ lng: 55.9575, lat: 25.8, district: 'Julphar' }]);
     });
 
     it('FR-PRJ-09 upcoming projects have an expected launch date', async () => {
@@ -637,19 +637,19 @@ describe('seeds', () => {
       expect(readdirSync(join(env.FILES_DIR, 'seed/load'))).toHaveLength(1);
     });
 
-    it('spreads the projects over several emirates', async () => {
+    it('spreads the projects over several governorates', async () => {
       const { rows } = await pool.query(
-        `SELECT count(DISTINCT c.parent_id)::int AS emirates
-         FROM projects p JOIN areas c ON c.id = p.community_id`,
+        `SELECT count(DISTINCT c.parent_id)::int AS governorates
+         FROM projects p JOIN areas c ON c.id = p.district_id`,
       );
-      expect(rows[0].emirates).toBeGreaterThanOrEqual(5);
+      expect(rows[0].governorates).toBeGreaterThanOrEqual(5);
     });
 
-    it('NFR-05 every project sits near the center of its own community', async () => {
+    it('NFR-05 every project sits near the center of its own district', async () => {
       expect(
         await count(
           pool,
-          `projects p JOIN areas c ON c.id = p.community_id
+          `projects p JOIN areas c ON c.id = p.district_id
            WHERE ST_Distance(p.location, c.center) > 5000`,
         ),
       ).toBe(0);

@@ -13,7 +13,7 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
   let readModel: ProjectReadModel;
   let operatorId: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
   let apartment: string;
   let villa: string;
   let oneBed: string;
@@ -23,7 +23,7 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
     readModel = h.app.get(ProjectReadModel);
     operatorId = (await h.createUser({ role: 'data_operator' })).id;
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     apartment = await fixtures.reference('property_types');
     villa = await fixtures.reference('property_types');
     oneBed = await fixtures.reference('layouts');
@@ -34,7 +34,7 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
   const project = (input: ProjectInput = {}) =>
     fixtures.project({
       developerId,
-      communityId,
+      districtId,
       createdBy: operatorId,
       verifiedAt: new Date(),
       ...input,

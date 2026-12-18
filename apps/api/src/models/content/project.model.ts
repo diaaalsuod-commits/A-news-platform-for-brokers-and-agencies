@@ -32,7 +32,7 @@ export const projects = pgTable(
   {
     id: primaryId(),
     developerId: uuid('developer_id').notNull(),
-    communityId: uuid('community_id').notNull(),
+    districtId: uuid('district_id').notNull(),
     nameAr: varchar('name_ar', { length: 200 }).notNull(),
     nameEn: varchar('name_en', { length: 200 }).notNull(),
     descriptionAr: text('description_ar'),
@@ -64,8 +64,8 @@ export const projects = pgTable(
       foreignColumns: [developers.id],
     }),
     foreignKey({
-      name: 'projects_community_id_fk',
-      columns: [t.communityId],
+      name: 'projects_district_id_fk',
+      columns: [t.districtId],
       foreignColumns: [areas.id],
     }),
     foreignKey({

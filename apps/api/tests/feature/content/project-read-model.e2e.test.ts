@@ -16,13 +16,13 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
   let operator: { id: string; email: string };
   let session: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
 
   beforeAll(async () => {
     readModel = h.app.get(ProjectReadModel);
     operator = await h.createUser({ role: 'data_operator' });
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
   });
 
   beforeEach(async () => {
@@ -39,7 +39,7 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
         nameEn: 'Gulf Star',
         descriptionEn: 'A fictional tower.',
         developerId,
-        communityId,
+        districtId,
         location: { lng: 55.2, lat: 25.1 },
         stage: 'under_construction',
         expectedHandover: { quarter: 1, year: 2030 },
@@ -86,7 +86,7 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
       nameEn: 'Gulf Star',
       descriptionEn: 'A fictional tower.',
       developer: { id: developerId },
-      community: { id: communityId },
+      district: { id: districtId },
       location: { lng: 55.2, lat: 25.1 },
       stage: 'under_construction',
       expectedHandover: { quarter: 1, year: 2030 },
@@ -143,7 +143,7 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
     const layoutId = await fixtures.reference('layouts');
     const draft = await fixtures.project({
       developerId,
-      communityId,
+      districtId,
       createdBy: operator.id,
       status: 'draft',
       nameEn: 'Draft Names',

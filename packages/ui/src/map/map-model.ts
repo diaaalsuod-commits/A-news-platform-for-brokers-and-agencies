@@ -15,7 +15,7 @@ export const MARKET_VIEW: [[number, number], [number, number]] = [
   [MARKET.bounds.east, MARKET.bounds.north],
 ];
 
-/** The zoom the map opens at on a point already set: a community, roughly. */
+/** The zoom the map opens at on a point already set: a district, roughly. */
 export const POINT_ZOOM = 13;
 
 /** Six decimals, about 0.1 m: more than a click can mean, and short enough to read and type. */

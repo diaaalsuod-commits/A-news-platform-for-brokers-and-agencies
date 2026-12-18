@@ -165,11 +165,11 @@ describe('Developers (FR-DAT-01)', () => {
 
   it('FR-DAT-01 a developer with a project cannot be deleted: 409, and it is still there', async () => {
     const id = await createId();
-    const communityId = await fixtures.community(await fixtures.emirate());
+    const districtId = await fixtures.district(await fixtures.governorate());
     // A draft: since P4.2 a developer with published projects cannot be archived (409).
     await fixtures.project({
       developerId: id,
-      communityId,
+      districtId,
       createdBy: operator.id,
       status: 'draft',
     });

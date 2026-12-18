@@ -26,7 +26,7 @@ export function InformationTab({ card }: { card: ProjectCard }) {
 
   const facts: [key: string, label: string, value: ReactNode][] = [
     ['developer', t('developer'), <bdi key="v">{card.developer.name}</bdi>],
-    ['community', t('community'), <bdi key="v">{card.community.name}</bdi>],
+    ['district', t('district'), <bdi key="v">{card.district.name}</bdi>],
     ['stage', t('stage'), tStage(card.stage)],
     [
       'expectedHandover',

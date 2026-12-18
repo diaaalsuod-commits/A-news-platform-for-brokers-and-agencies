@@ -9,14 +9,14 @@ describe('Projects (FR-DAT-04)', () => {
   let operator: { id: string; email: string };
   let session: string;
   let developerId: string;
-  let emirateId: string;
-  let communityId: string;
+  let governorateId: string;
+  let districtId: string;
 
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
     developerId = await fixtures.developer();
-    emirateId = await fixtures.emirate();
-    communityId = await fixtures.community(emirateId);
+    governorateId = await fixtures.governorate();
+    districtId = await fixtures.district(governorateId);
   });
 
   beforeEach(async () => {
@@ -27,7 +27,7 @@ describe('Projects (FR-DAT-04)', () => {
     nameAr: 'أبراج الواحة',
     nameEn: 'Oasis Towers',
     developerId,
-    communityId,
+    districtId,
     location: { lng: 55.14, lat: 25.08 },
     stage: 'under_construction',
     ownershipType: 'freehold',
@@ -76,7 +76,7 @@ describe('Projects (FR-DAT-04)', () => {
       serviceChargeSypPerSqm: '18.50',
       amenityIds: [amenityId],
       developer: { id: developerId, status: 'active' },
-      community: { id: communityId, isActive: true },
+      district: { id: districtId, isActive: true },
     });
     const read = await h.get(`/content/projects/${response.body.id}`, session);
     expect(read.status).toBe(200);
@@ -176,20 +176,20 @@ describe('Projects (FR-DAT-04)', () => {
     ).toEqual([{ path: 'developerId', code: 'not_found' }]);
   });
 
-  it('FR-DAT-03 Q7 the area is a community; a deactivated one is refused when new but kept', async () => {
-    expect(issues(await create({ ...base(), communityId: emirateId }))).toEqual([
-      { path: 'communityId', code: 'not_community' },
+  it('FR-DAT-03 Q7 the area is a district; a deactivated one is refused when new but kept', async () => {
+    expect(issues(await create({ ...base(), districtId: governorateId }))).toEqual([
+      { path: 'districtId', code: 'not_district' },
     ]);
-    const closing = await fixtures.community(emirateId);
-    const id = await createId({ ...base(), communityId: closing });
+    const closing = await fixtures.district(governorateId);
+    const id = await createId({ ...base(), districtId: closing });
     await h.db.query('UPDATE areas SET is_active = false WHERE id = $1', [closing]);
 
-    expect(issues(await create({ ...base(), communityId: closing }))).toEqual([
-      { path: 'communityId', code: 'inactive' },
+    expect(issues(await create({ ...base(), districtId: closing }))).toEqual([
+      { path: 'districtId', code: 'inactive' },
     ]);
-    const kept = await patch(id, { nameEn: 'Renamed', communityId: closing });
+    const kept = await patch(id, { nameEn: 'Renamed', districtId: closing });
     expect(kept.status).toBe(200);
-    expect(kept.body.community).toMatchObject({ id: closing, isActive: false });
+    expect(kept.body.district).toMatchObject({ id: closing, isActive: false });
   });
 
   it('FR-DAT-04 FR-ADM-04 Q7 a deactivated amenity is refused when new but stays on a project that has it', async () => {

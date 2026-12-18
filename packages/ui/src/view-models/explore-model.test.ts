@@ -5,6 +5,7 @@ import {
   clearGroup,
   compactSyp,
   EMPTY_FILTERS,
+  EXPLORE_STORAGE_KEY,
   type ExploreFilters,
   filterIssues,
   filterQuery,
@@ -16,8 +17,8 @@ import {
   parseState,
   removeTag,
   serializeState,
-  toggleCommunity,
-  toggleEmirate,
+  toggleDistrict,
+  toggleGovernorate,
 } from './explore-model';
 
 const DUBAI = '00000000-0000-4000-8000-000000000001';
@@ -41,17 +42,17 @@ describe('explore filters → API query (FR-FLT-02 to FR-FLT-07)', () => {
     expect(filterSearch(EMPTY_FILTERS, SYP)).toBe('');
   });
 
-  it('FR-FLT-02 an emirate goes alone only when none of its communities is ticked', () => {
+  it('FR-FLT-02 a governorate goes alone only when none of its districts is ticked', () => {
     const query = filterQuery(
       filters({
         location: [
-          { emirateId: DUBAI, communityIds: [MARINA, CREEK] },
-          { emirateId: SHARJAH, communityIds: [] },
+          { governorateId: DUBAI, districtIds: [MARINA, CREEK] },
+          { governorateId: SHARJAH, districtIds: [] },
         ],
       }),
       SYP,
     );
-    expect(query).toEqual({ emirateIds: SHARJAH, communityIds: `${MARINA},${CREEK}` });
+    expect(query).toEqual({ governorateIds: SHARJAH, districtIds: `${MARINA},${CREEK}` });
   });
 
   it('FR-FLT-04 BR-03 a price goes with the display currency; FR-FLT-07 BR-04 a size with the area unit', () => {
@@ -111,8 +112,8 @@ describe('explore filters checked with the contracts (FR-FLT-04, FR-FLT-05, FR-F
 describe('chips and tags (FR-FLT-09)', () => {
   const full = filters({
     location: [
-      { emirateId: DUBAI, communityIds: [MARINA, CREEK] },
-      { emirateId: SHARJAH, communityIds: [] },
+      { governorateId: DUBAI, districtIds: [MARINA, CREEK] },
+      { governorateId: SHARJAH, districtIds: [] },
     ],
     developerIds: [DEV],
     priceMin: '1000000',
@@ -138,10 +139,10 @@ describe('chips and tags (FR-FLT-09)', () => {
 
   it('FR-FLT-09 removing a tag removes that choice only', () => {
     const tags = filterTags(full);
-    const marina = tags.find((tag) => tag.kind === 'community' && tag.communityId === MARINA)!;
+    const marina = tags.find((tag) => tag.kind === 'district' && tag.districtId === MARINA)!;
     expect(removeTag(full, marina).location).toEqual([
-      { emirateId: DUBAI, communityIds: [CREEK] },
-      { emirateId: SHARJAH, communityIds: [] },
+      { governorateId: DUBAI, districtIds: [CREEK] },
+      { governorateId: SHARJAH, districtIds: [] },
     ]);
     const ready = tags.find((tag) => tag.kind === 'ready')!;
     expect(removeTag(full, ready)).toEqual({ ...full, ready: false });
@@ -161,12 +162,12 @@ describe('chips and tags (FR-FLT-09)', () => {
     });
   });
 
-  it('FR-FLT-02 unticking an emirate drops its communities; ticking a community ticks its emirate', () => {
-    const one = toggleCommunity([], DUBAI, MARINA, true);
-    expect(one).toEqual([{ emirateId: DUBAI, communityIds: [MARINA] }]);
-    expect(toggleEmirate(one, DUBAI, false)).toEqual([]);
-    expect(toggleCommunity(one, DUBAI, MARINA, false)).toEqual([
-      { emirateId: DUBAI, communityIds: [] },
+  it('FR-FLT-02 unticking a governorate drops its districts; ticking a district ticks its governorate', () => {
+    const one = toggleDistrict([], DUBAI, MARINA, true);
+    expect(one).toEqual([{ governorateId: DUBAI, districtIds: [MARINA] }]);
+    expect(toggleGovernorate(one, DUBAI, false)).toEqual([]);
+    expect(toggleDistrict(one, DUBAI, MARINA, false)).toEqual([
+      { governorateId: DUBAI, districtIds: [] },
     ]);
   });
 });
@@ -210,6 +211,13 @@ describe('kept for the tab (answer 9)', () => {
     const badView = JSON.parse(serializeState(state, USD_FT)) as Record<string, unknown>;
     badView.view = { lng: 55, lat: 25, zoom: 99 };
     expect(parseState(JSON.stringify(badView), USD_FT)).toEqual(start);
+  });
+
+  it('FR-FLT-02 a location saved before the governorates (reih.explore.v1) is not read', () => {
+    expect(EXPLORE_STORAGE_KEY).toBe('reih.explore.v2');
+    const old = JSON.parse(serializeState(state, SYP)) as { filters: object };
+    old.filters = { ...old.filters, location: [{ emirateId: DUBAI, communityIds: [MARINA] }] };
+    expect(parseState(JSON.stringify(old), SYP).filters).toEqual(EMPTY_FILTERS);
   });
 
   it('answer 9 filters the contracts refuse are dropped, the view is kept', () => {

@@ -31,9 +31,9 @@ function toArea(row: AreaRow): Area {
 }
 
 /**
- * FR-DAT-03, FR-LOC-04: emirates and communities. Every area is in the UAE: the server writes the
- * country and no request can set it. An area's level never changes, so a community's parent, once
- * checked to be an emirate, stays one.
+ * FR-DAT-03, FR-LOC-04: governorates and districts. Every area is in the UAE: the server writes the
+ * country and no request can set it. An area's level never changes, so a district's parent, once
+ * checked to be a governorate, stays one.
  */
 @Injectable()
 export class AreaService {
@@ -53,8 +53,8 @@ export class AreaService {
   async create(input: CreateAreaRequest): Promise<Area> {
     assertNoIssue(parentIssue(input.level, input.parentId));
     assertNoIssue(centerIssue(input.center));
-    const parentId = input.level === 'community' ? (input.parentId as string) : undefined;
-    if (parentId) await this.assertEmirate(parentId);
+    const parentId = input.level === 'district' ? (input.parentId as string) : undefined;
+    if (parentId) await this.assertGovernorate(parentId);
 
     const id = await this.refusingMissingParent(() =>
       this.areas.create(
@@ -74,13 +74,13 @@ export class AreaService {
     return this.get(id);
   }
 
-  /** Only the fields sent change. A community may move to another emirate; an emirate has none. */
+  /** Only the fields sent change. A district may move to another governorate; a governorate has none. */
   async update(id: string, changes: UpdateAreaRequest): Promise<Area> {
     const current = await this.areas.findById(id);
     if (!current) throw notFound();
     if (changes.parentId !== undefined) {
       assertNoIssue(parentIssue(current.level, changes.parentId));
-      await this.assertEmirate(changes.parentId);
+      await this.assertGovernorate(changes.parentId);
     }
     if (changes.center !== undefined) {
       assertNoIssue(centerIssue(changes.center));
@@ -93,8 +93,8 @@ export class AreaService {
   }
 
   /**
-   * The delete is attempted and the database's foreign keys decide: an emirate that has communities
-   * and a community that has projects answer AREA_IN_USE. Deactivate such an area instead.
+   * The delete is attempted and the database's foreign keys decide: a governorate that has districts
+   * and a district that has projects answer AREA_IN_USE. Deactivate such an area instead.
    */
   async delete(id: string): Promise<void> {
     let deleted: boolean;
@@ -109,8 +109,8 @@ export class AreaService {
     if (!deleted) throw notFound();
   }
 
-  /** FR-DAT-03: a community must belong to an emirate. */
-  private async assertEmirate(parentId: string): Promise<void> {
+  /** FR-DAT-03: a district must belong to a governorate. */
+  private async assertGovernorate(parentId: string): Promise<void> {
     assertNoIssue(parentAreaIssue(await this.areas.findById(parentId)));
   }
 

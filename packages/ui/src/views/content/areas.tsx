@@ -31,21 +31,21 @@ import { LocationFields } from './location-fields';
 import { ActiveBadge, DATA_OPERATOR } from './parts';
 
 const PATH = '/content/areas';
-const LEVELS: readonly AreaLevel[] = ['emirate', 'community'];
+const LEVELS: readonly AreaLevel[] = ['governorate', 'district'];
 
-/** A community names its emirate; the API checks it again (FR-DAT-03). */
+/** A district names its governorate; the API checks it again (FR-DAT-03). */
 const createSchema = createAreaRequestSchema.refine(
-  (value) => value.level !== 'community' || Boolean(value.parentId),
+  (value) => value.level !== 'district' || Boolean(value.parentId),
   { path: ['parentId'], message: 'validation.required' },
 );
 
 /**
- * FR-DAT-03, FR-LOC-04, UC-05.3: emirates and their communities, each with Arabic and English
+ * FR-DAT-03, FR-LOC-04, UC-05.3: governorates and their districts, each with Arabic and English
  * names and descriptions and a center point inside the UAE. The UAE is the only market (v1.0).
  */
 export function AreasScreen() {
   const t = useTranslations('content.areas');
-  const [level, setLevel] = useState<AreaLevel>('emirate');
+  const [level, setLevel] = useState<AreaLevel>('governorate');
   return (
     <AuthGate roles={DATA_OPERATOR} wide>
       {() => (
@@ -77,15 +77,15 @@ function AreaTab({ level }: { level: AreaLevel }) {
   const api = useApi();
   const refresh = useRefreshLists();
   const errorText = useErrorText();
-  const emirates = useFullList<Area>(PATH, { level: 'emirate' });
+  const governorates = useFullList<Area>(PATH, { level: 'governorate' });
   const [filters, setFilters] = useState<Record<string, string | undefined>>({});
   const [draft, setDraft] = useState({ q: '', active: '', parentId: '' });
   const [pending, setPending] = useState<Pending>(null);
   const [toggleError, setToggleError] = useState<unknown>(null);
   const list = useFullList<Area>(PATH, { level, ...filters });
-  const emirateName = (id: string | null) => {
-    const emirate = emirates.data?.find((candidate) => candidate.id === id);
-    return emirate ? localName(emirate, locale) : '';
+  const governorateName = (id: string | null) => {
+    const governorate = governorates.data?.find((candidate) => candidate.id === id);
+    return governorate ? localName(governorate, locale) : '';
   };
 
   const toggle = async (area: Area) => {
@@ -111,13 +111,13 @@ function AreaTab({ level }: { level: AreaLevel }) {
       cell: (row) => <span lang="ar">{row.nameAr}</span>,
       sortValue: (row) => row.nameAr,
     },
-    ...(level === 'community'
+    ...(level === 'district'
       ? [
           {
-            key: 'emirate',
-            header: t('columns.emirate'),
-            cell: (row: Area) => emirateName(row.parentId),
-            sortValue: (row: Area) => emirateName(row.parentId),
+            key: 'governorate',
+            header: t('columns.governorate'),
+            cell: (row: Area) => governorateName(row.parentId),
+            sortValue: (row: Area) => governorateName(row.parentId),
           },
         ]
       : []),
@@ -174,16 +174,16 @@ function AreaTab({ level }: { level: AreaLevel }) {
           value={draft.q}
           onChange={(event) => setDraft({ ...draft, q: event.target.value })}
         />
-        {level === 'community' && (
+        {level === 'district' && (
           <SelectField
-            label={t('columns.emirate')}
+            label={t('columns.governorate')}
             value={draft.parentId}
             onChange={(event) => setDraft({ ...draft, parentId: event.target.value })}
           >
-            <option value="">{t('allEmirates')}</option>
-            {(emirates.data ?? []).map((emirate) => (
-              <option key={emirate.id} value={emirate.id}>
-                {localName(emirate, locale)}
+            <option value="">{t('allGovernorates')}</option>
+            {(governorates.data ?? []).map((governorate) => (
+              <option key={governorate.id} value={governorate.id}>
+                {localName(governorate, locale)}
               </option>
             ))}
           </SelectField>
@@ -233,7 +233,7 @@ function AreaTab({ level }: { level: AreaLevel }) {
           <AreaForm
             level={level}
             area={pending.kind === 'edit' ? pending.area : undefined}
-            emirates={emirates.data ?? []}
+            governorates={governorates.data ?? []}
             onDone={() => setPending(null)}
             onCancel={() => setPending(null)}
           />
@@ -267,13 +267,13 @@ function AreaTab({ level }: { level: AreaLevel }) {
 function AreaForm({
   level,
   area,
-  emirates,
+  governorates,
   onDone,
   onCancel,
 }: {
   level: AreaLevel;
   area?: Area;
-  emirates: readonly Area[];
+  governorates: readonly Area[];
   onDone: () => void;
   onCancel: () => void;
 }) {
@@ -288,7 +288,7 @@ function AreaForm({
   const form = useApiForm(schema, {
     defaultValues: {
       ...(area ? {} : { level }),
-      ...(level === 'community' ? { parentId: area?.parentId ?? '' } : {}),
+      ...(level === 'district' ? { parentId: area?.parentId ?? '' } : {}),
       nameAr: area?.nameAr ?? '',
       nameEn: area?.nameEn ?? '',
       descriptionAr: area?.descriptionAr ?? '',
@@ -312,8 +312,10 @@ function AreaForm({
     options?: { setValueAs?: (value: unknown) => unknown },
   ) => ReturnType<typeof form.form.register>;
   const errors = form.form.formState.errors as Record<string, { message?: string } | undefined>;
-  // An inactive emirate is offered only when it is the community's own.
-  const choices = emirates.filter((emirate) => emirate.isActive || emirate.id === area?.parentId);
+  // An inactive governorate is offered only when it is the district's own.
+  const choices = governorates.filter(
+    (governorate) => governorate.isActive || governorate.id === area?.parentId,
+  );
 
   return (
     <ApiForm
@@ -326,17 +328,17 @@ function AreaForm({
         </button>
       }
     >
-      {level === 'community' && (
+      {level === 'district' && (
         <SelectField
-          label={t('columns.emirate')}
+          label={t('columns.governorate')}
           error={fieldError(errors.parentId?.message)}
           {...register('parentId', { setValueAs: (value) => value || undefined })}
         >
-          <option value="">{t('chooseEmirate')}</option>
-          {choices.map((emirate) => (
-            <option key={emirate.id} value={emirate.id}>
-              {localName(emirate, locale)}
-              {emirate.isActive ? '' : ` ${t('inactiveMark')}`}
+          <option value="">{t('chooseGovernorate')}</option>
+          {choices.map((governorate) => (
+            <option key={governorate.id} value={governorate.id}>
+              {localName(governorate, locale)}
+              {governorate.isActive ? '' : ` ${t('inactiveMark')}`}
             </option>
           ))}
         </SelectField>

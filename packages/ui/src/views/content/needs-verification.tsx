@@ -78,9 +78,9 @@ function NeedsVerificationList() {
       cell: (row) => localName(row.developer, locale),
     },
     {
-      key: 'community',
-      header: tProjects('columns.community'),
-      cell: (row) => localName(row.community, locale),
+      key: 'district',
+      header: tProjects('columns.district'),
+      cell: (row) => localName(row.district, locale),
     },
     {
       key: 'status',

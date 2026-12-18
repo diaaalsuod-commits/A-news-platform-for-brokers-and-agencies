@@ -201,8 +201,7 @@ function ProjectUnits({ projectId, me }: { projectId: string; me: MeResponse }) 
             <>
               {project.card && (
                 <p className="reih-card-place">
-                  <bdi>{project.card.developer.name}</bdi> ·{' '}
-                  <bdi>{project.card.community.name}</bdi>
+                  <bdi>{project.card.developer.name}</bdi> · <bdi>{project.card.district.name}</bdi>
                 </p>
               )}
               <div className="reih-card-badges">

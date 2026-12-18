@@ -5,27 +5,30 @@ import {
   parentIssue,
 } from '../../../src/policies/content/area.policy.js';
 
-const EMIRATE_ID = '0b0f6f0e-3c58-4a8e-9d2b-0c7a6f3f1a11';
+const GOVERNORATE_ID = '0b0f6f0e-3c58-4a8e-9d2b-0c7a6f3f1a11';
 
 describe('area rules', () => {
-  it('FR-DAT-03 a community must name its emirate', () => {
-    expect(parentIssue('community', EMIRATE_ID)).toBeNull();
-    expect(parentIssue('community', null)).toEqual({ path: 'parentId', code: 'required' });
-    expect(parentIssue('community', undefined)).toEqual({ path: 'parentId', code: 'required' });
+  it('FR-DAT-03 a district must name its governorate', () => {
+    expect(parentIssue('district', GOVERNORATE_ID)).toBeNull();
+    expect(parentIssue('district', null)).toEqual({ path: 'parentId', code: 'required' });
+    expect(parentIssue('district', undefined)).toEqual({ path: 'parentId', code: 'required' });
   });
 
-  it('FR-DAT-03 an emirate has no parent', () => {
-    expect(parentIssue('emirate', null)).toBeNull();
-    expect(parentIssue('emirate', undefined)).toBeNull();
-    expect(parentIssue('emirate', EMIRATE_ID)).toEqual({ path: 'parentId', code: 'not_allowed' });
-  });
-
-  it('FR-DAT-03 the parent must exist and be an emirate, never another community', () => {
-    expect(parentAreaIssue({ level: 'emirate' })).toBeNull();
-    expect(parentAreaIssue(null)).toEqual({ path: 'parentId', code: 'not_found' });
-    expect(parentAreaIssue({ level: 'community' })).toEqual({
+  it('FR-DAT-03 a governorate has no parent', () => {
+    expect(parentIssue('governorate', null)).toBeNull();
+    expect(parentIssue('governorate', undefined)).toBeNull();
+    expect(parentIssue('governorate', GOVERNORATE_ID)).toEqual({
       path: 'parentId',
-      code: 'not_emirate',
+      code: 'not_allowed',
+    });
+  });
+
+  it('FR-DAT-03 the parent must exist and be a governorate, never another district', () => {
+    expect(parentAreaIssue({ level: 'governorate' })).toBeNull();
+    expect(parentAreaIssue(null)).toEqual({ path: 'parentId', code: 'not_found' });
+    expect(parentAreaIssue({ level: 'district' })).toEqual({
+      path: 'parentId',
+      code: 'not_governorate',
     });
   });
 

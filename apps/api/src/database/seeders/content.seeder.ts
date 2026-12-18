@@ -39,13 +39,13 @@ interface ContentSeedContext {
   storage: FileStorage;
 }
 
-interface EmirateSeed {
+interface GovernorateSeed {
   key: string;
   nameEn: string;
   nameAr: string;
   lng: number;
   lat: number;
-  communities: readonly (readonly [
+  districts: readonly (readonly [
     key: string,
     nameEn: string,
     nameAr: string,
@@ -54,15 +54,15 @@ interface EmirateSeed {
   ])[];
 }
 
-// Approximate center points, by place name. Developer-branded community names are left out on purpose.
-const EMIRATES: readonly EmirateSeed[] = [
+// Approximate center points, by place name. Developer-branded district names are left out on purpose.
+const GOVERNORATES: readonly GovernorateSeed[] = [
   {
     key: 'abu-dhabi',
     nameEn: 'Abu Dhabi',
     nameAr: 'أبوظبي',
     lng: 54.3773,
     lat: 24.4539,
-    communities: [
+    districts: [
       ['al-reem-island', 'Al Reem Island', 'جزيرة الريم', 54.4013, 24.4975],
       ['saadiyat-island', 'Saadiyat Island', 'جزيرة السعديات', 54.4339, 24.5425],
       ['yas-island', 'Yas Island', 'جزيرة ياس', 54.607, 24.488],
@@ -75,7 +75,7 @@ const EMIRATES: readonly EmirateSeed[] = [
     nameAr: 'دبي',
     lng: 55.2708,
     lat: 25.2048,
-    communities: [
+    districts: [
       ['dubai-marina', 'Dubai Marina', 'مرسى دبي', 55.1405, 25.0805],
       ['downtown-dubai', 'Downtown Dubai', 'وسط مدينة دبي', 55.2744, 25.1972],
       ['business-bay', 'Business Bay', 'الخليج التجاري', 55.264, 25.185],
@@ -88,7 +88,7 @@ const EMIRATES: readonly EmirateSeed[] = [
     nameAr: 'الشارقة',
     lng: 55.4033,
     lat: 25.3463,
-    communities: [
+    districts: [
       ['al-khan', 'Al Khan', 'الخان', 55.38, 25.327],
       ['al-majaz', 'Al Majaz', 'المجاز', 55.388, 25.326],
       ['muwaileh', 'Muwaileh', 'مويلح', 55.445, 25.303],
@@ -101,7 +101,7 @@ const EMIRATES: readonly EmirateSeed[] = [
     nameAr: 'عجمان',
     lng: 55.44,
     lat: 25.41,
-    communities: [
+    districts: [
       ['al-nuaimiya', 'Al Nuaimiya', 'النعيمية', 55.46, 25.39],
       ['al-rashidiya', 'Al Rashidiya', 'الراشدية', 55.445, 25.4],
       ['al-jurf', 'Al Jurf', 'الجرف', 55.51, 25.4],
@@ -113,7 +113,7 @@ const EMIRATES: readonly EmirateSeed[] = [
     nameAr: 'أم القيوين',
     lng: 55.5532,
     lat: 25.5647,
-    communities: [
+    districts: [
       ['al-salamah', 'Al Salamah', 'السلمة', 55.575, 25.5],
       ['al-raas', 'Al Raas', 'الراس', 55.56, 25.575],
       ['al-humrah', 'Al Humrah', 'الحمرة', 55.57, 25.52],
@@ -125,7 +125,7 @@ const EMIRATES: readonly EmirateSeed[] = [
     nameAr: 'رأس الخيمة',
     lng: 55.9432,
     lat: 25.7895,
-    communities: [
+    districts: [
       ['al-dhait', 'Al Dhait', 'الظيت', 55.99, 25.75],
       ['julphar', 'Julphar', 'جلفار', 55.95, 25.8],
       ['al-mamourah', 'Al Mamourah', 'المعمورة', 55.965, 25.79],
@@ -137,7 +137,7 @@ const EMIRATES: readonly EmirateSeed[] = [
     nameAr: 'الفجيرة',
     lng: 56.3265,
     lat: 25.1288,
-    communities: [
+    districts: [
       ['al-faseel', 'Al Faseel', 'الفصيل', 56.355, 25.14],
       ['dibba-al-fujairah', 'Dibba Al-Fujairah', 'دبا الفجيرة', 56.27, 25.59],
       ['mirbah', 'Mirbah', 'مربح', 56.36, 25.275],
@@ -149,19 +149,19 @@ const EMIRATES: readonly EmirateSeed[] = [
 const point = (lng: number, lat: number) => `SRID=4326;POINT(${lng} ${lat})`;
 const areaId = (key: string) => seedId('area', key);
 
-const COMMUNITIES = EMIRATES.flatMap((emirate) =>
-  emirate.communities.map(([key, , , lng, lat]) => ({ id: areaId(key), lng, lat })),
+const DISTRICTS = GOVERNORATES.flatMap((governorate) =>
+  governorate.districts.map(([key, , , lng, lat]) => ({ id: areaId(key), lng, lat })),
 );
 
-/** FR-DAT-03, FR-LOC-04: the 7 emirates and their communities, all in the UAE. */
+/** FR-DAT-03, FR-LOC-04: the 7 governorates and their districts, all in the UAE. */
 export async function seedAreas(db: SeedDb): Promise<void> {
   await db.transaction(async (tx) => {
     await tx
       .insert(areas)
       .values(
-        EMIRATES.map(({ key, nameEn, nameAr, lng, lat }) => ({
+        GOVERNORATES.map(({ key, nameEn, nameAr, lng, lat }) => ({
           id: areaId(key),
-          level: 'emirate' as const,
+          level: 'governorate' as const,
           nameEn,
           nameAr,
           center: point(lng, lat),
@@ -171,11 +171,11 @@ export async function seedAreas(db: SeedDb): Promise<void> {
     await tx
       .insert(areas)
       .values(
-        EMIRATES.flatMap((emirate) =>
-          emirate.communities.map(([key, nameEn, nameAr, lng, lat]) => ({
+        GOVERNORATES.flatMap((governorate) =>
+          governorate.districts.map(([key, nameEn, nameAr, lng, lat]) => ({
             id: areaId(key),
-            parentId: areaId(emirate.key),
-            level: 'community' as const,
+            parentId: areaId(governorate.key),
+            level: 'district' as const,
             nameEn,
             nameAr,
             center: point(lng, lat),
@@ -463,7 +463,7 @@ export const DEMO_PROJECT_COUNT = 30;
 
 /**
  * Demo projects whose scattered point fell in the sea on the OpenFreeMap map, moved to land in the
- * same community (checked against OpenFreeMap's water polygons on 2026-12-06). Keyed by demo index.
+ * same district (checked against OpenFreeMap's water polygons on 2026-12-06). Keyed by demo index.
  */
 const DEMO_LOCATION_FIXES: ReadonlyMap<number, { lng: number; lat: number }> = new Map([
   // Lagoon Heights, Julphar: the scattered point (55.943696, 25.79751) is in the sea.
@@ -555,18 +555,18 @@ export async function seedDemoContent(db: SeedDb, context: ContentSeedContext): 
     const developer = DEMO_DEVELOPERS[
       index % DEMO_DEVELOPERS.length
     ] as (typeof DEMO_DEVELOPERS)[number];
-    const community = COMMUNITIES[index % COMMUNITIES.length] as (typeof COMMUNITIES)[number];
+    const district = DISTRICTS[index % DISTRICTS.length] as (typeof DISTRICTS)[number];
     // Every sixth project is past the stale threshold, so the badge can be shown (FR-PRJ-03).
     const verifiedAt = daysFromNow(index % 6 === 5 ? -STALE_DAYS : -random.int(0, 10));
 
     // Drawn even when a fix replaces it, so the project's later random values stay the same.
-    const scattered = scatter(random, community, 0.008);
+    const scattered = scatter(random, district, 0.008);
     const fixed = DEMO_LOCATION_FIXES.get(index);
 
     graph.projects.push({
       id,
       developerId: seedId('developer', 'demo', developer[0]),
-      communityId: community.id,
+      districtId: district.id,
       nameEn: `${firstEn} ${secondEn}`,
       nameAr: `${secondAr} ${firstAr}`,
       descriptionEn: `${firstEn} ${secondEn} is a fictional project created for the REIH demonstration.`,
@@ -810,15 +810,15 @@ export async function seedLoadContent(
       const number = String(index + 1).padStart(5, '0');
       const developerIndex = index % size.developers;
       const verifiedAt = daysFromNow(random.next() < 0.05 ? -STALE_DAYS : -random.int(0, 10));
-      const community = random.pick(COMMUNITIES);
+      const district = random.pick(DISTRICTS);
 
       graph.projects.push({
         id,
         developerId: developerIds[developerIndex] as string,
-        communityId: community.id,
+        districtId: district.id,
         nameEn: `Load Project ${number}`,
         nameAr: `مشروع اختبار ${number}`,
-        location: scatter(random, community, 0.02),
+        location: scatter(random, district, 0.02),
         ...buildLifecycle(random, index),
         ...buildOwnership(random),
         status: 'published',

@@ -132,7 +132,7 @@ export const projectCardSchema = z.object({
   ...named,
   description: z.string().nullable(),
   developer: z.object(named),
-  community: z.object(named),
+  district: z.object(named),
   ...stageFields,
   /** FR-PRJ-03, BR-07: the UAE day and source of the last verification. */
   verification: z.object({

@@ -16,14 +16,14 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
   const fixtures = contentFixtures(h);
   let operator: { id: string; email: string };
   let session: string;
-  let communityId: string;
+  let districtId: string;
   /** Each event as the listener saw it: its name, the project, and the status another connection read. */
   let events: { name: string; projectId: string; statusSeen: string }[] = [];
   const listeners: [string, (event: { projectId: string }) => Promise<void>][] = [];
 
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     const emitter = h.app.get(EventEmitter2);
     for (const eventClass of [ProjectPublished, ProjectUnpublished]) {
       const listener = async ({ projectId }: { projectId: string }) => {
@@ -58,7 +58,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
       nameAr: 'مرسى النخيل',
       nameEn: 'Palm Marina',
       developerId: options.developerId ?? (await fixtures.developer()),
-      communityId,
+      districtId,
       location: options.location ?? { lng: 55.14, lat: 25.08 },
       stage: options.stage ?? 'under_construction',
       ownershipType: 'freehold',

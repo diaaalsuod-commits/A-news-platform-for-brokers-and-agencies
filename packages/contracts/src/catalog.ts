@@ -191,7 +191,7 @@ export const catalogProjectItemSchema = z.object({
   details: z
     .object({
       developer: z.string(),
-      community: z.string(),
+      district: z.string(),
       stage: projectStageSchema,
       isPreliminary: z.boolean(),
       expectedLaunchDate: z.iso.date().nullable(),
@@ -296,7 +296,7 @@ export const catalogSnapshotSchema = z.object({
       description: z.string().nullable(),
       /** Null when the developer's name is hidden. */
       developer: z.object({ name: z.string(), logoKey: z.string().nullable() }).nullable(),
-      community: z.string(),
+      district: z.string(),
       location: z.object({ lng: z.number(), lat: z.number() }),
       stage: projectStageSchema,
       /** BR-06, FR-PRJ-09. */

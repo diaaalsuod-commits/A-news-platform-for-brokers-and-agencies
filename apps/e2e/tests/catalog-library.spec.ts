@@ -49,7 +49,7 @@ test.describe.serial('catalog library through the screens', () => {
       nameAr: `مشروع المكتبة ${stamp}`,
       nameEn: `E2E Library Project ${stamp}`,
       developer: { nameAr: `مطوّر المكتبة ${stamp}`, nameEn: `E2E Library Developer ${stamp}` },
-      community: { nameAr: `حي المكتبة ${stamp}`, nameEn: `E2E Library Community ${stamp}` },
+      district: { nameAr: `حي المكتبة ${stamp}`, nameEn: `E2E Library District ${stamp}` },
       location: {
         lng: Number((53.3 + Math.random() * 1.4).toFixed(4)),
         lat: Number((22.95 + Math.random() * 0.9).toFixed(4)),

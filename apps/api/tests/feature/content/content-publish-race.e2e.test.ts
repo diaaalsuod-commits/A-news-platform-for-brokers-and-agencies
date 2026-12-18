@@ -27,11 +27,11 @@ describe('Publishing under concurrency (FR-DAT-05, FR-DAT-01)', () => {
   const fixtures = contentFixtures(h);
   let operator: { id: string; email: string };
   let session: string;
-  let communityId: string;
+  let districtId: string;
 
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
   });
 
   beforeEach(async () => {
@@ -46,7 +46,7 @@ describe('Publishing under concurrency (FR-DAT-05, FR-DAT-01)', () => {
         nameAr: 'برج السباق',
         nameEn: 'Race Tower',
         developerId,
-        communityId,
+        districtId,
         location: { lng: 55.14, lat: 25.08 },
         stage: 'under_construction',
         expectedHandover: { quarter: 2, year: 2029 },

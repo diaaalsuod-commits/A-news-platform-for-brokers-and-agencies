@@ -24,18 +24,18 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
   });
 
   const mark = () => randomUUID().slice(0, 8);
-  const emirateBody = (overrides: object = {}) => ({
-    level: 'emirate',
-    nameAr: `إمارة ${mark()}`,
-    nameEn: `Emirate ${mark()}`,
+  const governorateBody = (overrides: object = {}) => ({
+    level: 'governorate',
+    nameAr: `محافظة ${mark()}`,
+    nameEn: `Governorate ${mark()}`,
     center: DUBAI,
     ...overrides,
   });
-  const communityBody = (parentId: string, overrides: object = {}) => ({
-    level: 'community',
+  const districtBody = (parentId: string, overrides: object = {}) => ({
+    level: 'district',
     parentId,
     nameAr: `منطقة ${mark()}`,
-    nameEn: `Community ${mark()}`,
+    nameEn: `District ${mark()}`,
     center: MARINA,
     ...overrides,
   });
@@ -55,37 +55,37 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
 
   // ---------------------------------------------------------------- create and edit
 
-  it('FR-DAT-03 creates an emirate and a community with names, descriptions and a center point', async () => {
-    const emirate = await create(
-      emirateBody({ descriptionAr: 'وصف الإمارة', descriptionEn: 'About the emirate' }),
+  it('FR-DAT-03 creates a governorate and a district with names, descriptions and a center point', async () => {
+    const governorate = await create(
+      governorateBody({ descriptionAr: 'وصف المحافظة', descriptionEn: 'About the governorate' }),
     );
-    expect(emirate.status).toBe(201);
-    expect(areaSchema.safeParse(emirate.body).success).toBe(true);
-    expect(emirate.body).toMatchObject({
-      level: 'emirate',
+    expect(governorate.status).toBe(201);
+    expect(areaSchema.safeParse(governorate.body).success).toBe(true);
+    expect(governorate.body).toMatchObject({
+      level: 'governorate',
       parentId: null,
       countryCode: 'AE',
-      descriptionAr: 'وصف الإمارة',
-      descriptionEn: 'About the emirate',
+      descriptionAr: 'وصف المحافظة',
+      descriptionEn: 'About the governorate',
       center: DUBAI,
       isActive: true,
     });
 
-    const community = await create(communityBody(emirate.body.id));
-    expect(community.status).toBe(201);
-    expect(community.body).toMatchObject({
-      level: 'community',
-      parentId: emirate.body.id,
+    const district = await create(districtBody(governorate.body.id));
+    expect(district.status).toBe(201);
+    expect(district.body).toMatchObject({
+      level: 'district',
+      parentId: governorate.body.id,
       countryCode: 'AE',
       descriptionAr: null,
       center: MARINA,
     });
-    const read = await h.get(`/content/areas/${community.body.id}`, session);
-    expect(read.body).toEqual(community.body);
+    const read = await h.get(`/content/areas/${district.body.id}`, session);
+    expect(read.body).toEqual(district.body);
   });
 
   it('FR-DAT-03 an edit changes only the fields sent, the center included', async () => {
-    const id = await createId(emirateBody({ descriptionEn: 'Before' }));
+    const id = await createId(governorateBody({ descriptionEn: 'Before' }));
     const moved = await patch(id, { center: { lng: 54.3773, lat: 24.4539 }, nameEn: 'Renamed' });
     expect(moved.status).toBe(200);
     expect(moved.body).toMatchObject({
@@ -107,7 +107,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
       { center: { lng: 55.27, lat: 25.2, alt: 3 } },
       { level: 'city' },
     ]) {
-      const response = await create(emirateBody(change));
+      const response = await create(governorateBody(change));
       expect(response.status, JSON.stringify(change)).toBe(400);
       expect(response.body.error.code).toBe('VALIDATION_FAILED');
     }
@@ -116,21 +116,21 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
   // ---------------------------------------------------------------- FR-LOC-04
 
   it('FR-LOC-04 every area has country_code AE, set by the server', async () => {
-    const emirateId = await createId(emirateBody());
-    const communityId = await createId(communityBody(emirateId));
+    const governorateId = await createId(governorateBody());
+    const districtId = await createId(districtBody(governorateId));
     const { rows } = await h.db.query('SELECT country_code FROM areas WHERE id = ANY($1::uuid[])', [
-      [emirateId, communityId],
+      [governorateId, districtId],
     ]);
     expect(rows.map((row: { country_code: string }) => row.country_code)).toEqual(['AE', 'AE']);
   });
 
   it('FR-LOC-04 the country is never accepted from the client', async () => {
     for (const extra of [{ countryCode: 'AE' }, { countryCode: 'SA' }, { country_code: 'SA' }]) {
-      const response = await create(emirateBody(extra));
+      const response = await create(governorateBody(extra));
       expect(response.status, JSON.stringify(extra)).toBe(400);
       expect(response.body.error.code).toBe('VALIDATION_FAILED');
     }
-    const id = await createId(emirateBody());
+    const id = await createId(governorateBody());
     expect((await patch(id, { countryCode: 'SA' })).status).toBe(400);
     const { rows } = await h.db.query('SELECT country_code FROM areas WHERE id = $1', [id]);
     expect(rows[0].country_code).toBe('AE');
@@ -138,24 +138,24 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     expect(all.rows[0].n).toBe(0);
   });
 
-  it('FR-LOC-04 the seven seeded emirates and their communities are all in the UAE', async () => {
+  it('FR-LOC-04 the seven seeded governorates and their districts are all in the UAE', async () => {
     await seedAreas(h.app.get(DATABASE));
-    const emirates = await h.get('/content/areas?level=emirate&q=Abu%20Dhabi', session);
-    expect(emirates.body.items).toHaveLength(1);
-    expect(emirates.body.items[0]).toMatchObject({
+    const governorates = await h.get('/content/areas?level=governorate&q=Abu%20Dhabi', session);
+    expect(governorates.body.items).toHaveLength(1);
+    expect(governorates.body.items[0]).toMatchObject({
       countryCode: 'AE',
       center: { lng: 54.3773, lat: 24.4539 },
     });
-    const communities = await h.get(
-      `/content/areas?level=community&parentId=${emirates.body.items[0].id}`,
+    const districts = await h.get(
+      `/content/areas?level=district&parentId=${governorates.body.items[0].id}`,
       session,
     );
-    expect(communities.body.total).toBe(4);
+    expect(districts.body.total).toBe(4);
 
     // Every seeded center passes the same check a new area does.
     const { rows } = await h.db.query(
       `SELECT id, ST_X(center::geometry) AS lng, ST_Y(center::geometry) AS lat
-       FROM areas WHERE level = 'emirate' AND name_en IN
+       FROM areas WHERE level = 'governorate' AND name_en IN
          ('Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah')`,
     );
     expect(rows).toHaveLength(7);
@@ -165,74 +165,74 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     }
   });
 
-  // ---------------------------------------------------------------- a community belongs to an emirate
+  // ---------------------------------------------------------------- a district belongs to a governorate
 
-  it('FR-DAT-03 a community must belong to an emirate', async () => {
-    const emirateId = await createId(emirateBody());
-    const communityId = await createId(communityBody(emirateId));
+  it('FR-DAT-03 a district must belong to a governorate', async () => {
+    const governorateId = await createId(governorateBody());
+    const districtId = await createId(districtBody(governorateId));
 
-    const noParent = await create(communityBody(emirateId, { parentId: undefined }));
+    const noParent = await create(districtBody(governorateId, { parentId: undefined }));
     expect(noParent.status).toBe(400);
     expect(issues(noParent)).toEqual([{ path: 'parentId', code: 'required' }]);
 
-    const nullParent = await create(communityBody(emirateId, { parentId: null }));
+    const nullParent = await create(districtBody(governorateId, { parentId: null }));
     expect(issues(nullParent)).toEqual([{ path: 'parentId', code: 'required' }]);
 
-    const underCommunity = await create(communityBody(communityId));
-    expect(underCommunity.status).toBe(400);
-    expect(issues(underCommunity)).toEqual([{ path: 'parentId', code: 'not_emirate' }]);
+    const underDistrict = await create(districtBody(districtId));
+    expect(underDistrict.status).toBe(400);
+    expect(issues(underDistrict)).toEqual([{ path: 'parentId', code: 'not_governorate' }]);
 
-    const unknownParent = await create(communityBody(randomUUID()));
+    const unknownParent = await create(districtBody(randomUUID()));
     expect(unknownParent.status).toBe(400);
     expect(issues(unknownParent)).toEqual([{ path: 'parentId', code: 'not_found' }]);
   });
 
-  it('FR-DAT-03 an emirate has no parent', async () => {
-    const emirateId = await createId(emirateBody());
-    const onCreate = await create(emirateBody({ parentId: emirateId }));
+  it('FR-DAT-03 a governorate has no parent', async () => {
+    const governorateId = await createId(governorateBody());
+    const onCreate = await create(governorateBody({ parentId: governorateId }));
     expect(onCreate.status).toBe(400);
     expect(issues(onCreate)).toEqual([{ path: 'parentId', code: 'not_allowed' }]);
 
-    const other = await createId(emirateBody());
-    const onUpdate = await patch(other, { parentId: emirateId });
+    const other = await createId(governorateBody());
+    const onUpdate = await patch(other, { parentId: governorateId });
     expect(onUpdate.status).toBe(400);
     expect(issues(onUpdate)).toEqual([{ path: 'parentId', code: 'not_allowed' }]);
   });
 
-  it('FR-DAT-03 the level never changes; a community may move to another emirate only', async () => {
-    const [first, second] = [await createId(emirateBody()), await createId(emirateBody())];
-    const communityId = await createId(communityBody(first));
-    const sibling = await createId(communityBody(first));
+  it('FR-DAT-03 the level never changes; a district may move to another governorate only', async () => {
+    const [first, second] = [await createId(governorateBody()), await createId(governorateBody())];
+    const districtId = await createId(districtBody(first));
+    const sibling = await createId(districtBody(first));
 
-    expect((await patch(communityId, { level: 'emirate' })).status).toBe(400);
-    expect((await patch(first, { level: 'community', parentId: second })).status).toBe(400);
+    expect((await patch(districtId, { level: 'governorate' })).status).toBe(400);
+    expect((await patch(first, { level: 'district', parentId: second })).status).toBe(400);
 
-    const moved = await patch(communityId, { parentId: second });
+    const moved = await patch(districtId, { parentId: second });
     expect(moved.status).toBe(200);
     expect(moved.body.parentId).toBe(second);
 
-    const underCommunity = await patch(communityId, { parentId: sibling });
-    expect(issues(underCommunity)).toEqual([{ path: 'parentId', code: 'not_emirate' }]);
-    const underItself = await patch(communityId, { parentId: communityId });
-    expect(issues(underItself)).toEqual([{ path: 'parentId', code: 'not_emirate' }]);
-    expect((await patch(communityId, { parentId: randomUUID() })).status).toBe(400);
-    expect((await patch(communityId, { parentId: null })).status).toBe(400);
+    const underDistrict = await patch(districtId, { parentId: sibling });
+    expect(issues(underDistrict)).toEqual([{ path: 'parentId', code: 'not_governorate' }]);
+    const underItself = await patch(districtId, { parentId: districtId });
+    expect(issues(underItself)).toEqual([{ path: 'parentId', code: 'not_governorate' }]);
+    expect((await patch(districtId, { parentId: randomUUID() })).status).toBe(400);
+    expect((await patch(districtId, { parentId: null })).status).toBe(400);
 
     const { rows } = await h.db.query('SELECT level, parent_id FROM areas WHERE id = $1', [
-      communityId,
+      districtId,
     ]);
-    expect(rows[0]).toEqual({ level: 'community', parent_id: second });
+    expect(rows[0]).toEqual({ level: 'district', parent_id: second });
   });
 
   // ---------------------------------------------------------------- center point
 
   it('FR-DAT-03 a center with lng and lat swapped is refused', async () => {
     const swapped = { lng: DUBAI.lat, lat: DUBAI.lng };
-    const onCreate = await create(emirateBody({ center: swapped }));
+    const onCreate = await create(governorateBody({ center: swapped }));
     expect(onCreate.status).toBe(400);
     expect(issues(onCreate)).toEqual([{ path: 'center', code: 'outside_market' }]);
 
-    const id = await createId(emirateBody());
+    const id = await createId(governorateBody());
     const onUpdate = await patch(id, { center: swapped });
     expect(onUpdate.status).toBe(400);
     expect(issues(onUpdate)).toEqual([{ path: 'center', code: 'outside_market' }]);
@@ -248,7 +248,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
       { lng: 55, lat: 91 },
       { lng: -55.27, lat: -25.2 },
     ]) {
-      const response = await create(emirateBody({ center }));
+      const response = await create(governorateBody({ center }));
       expect(response.status, JSON.stringify(center)).toBe(400);
       expect(issues(response)).toEqual([{ path: 'center', code: 'outside_market' }]);
     }
@@ -256,75 +256,80 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
 
   // ---------------------------------------------------------------- delete and deactivate
 
-  it('FR-DAT-03 an emirate that has communities cannot be deleted: 409, and it is still there', async () => {
-    const emirateId = await createId(emirateBody());
-    const communityId = await createId(communityBody(emirateId));
+  it('FR-DAT-03 a governorate that has districts cannot be deleted: 409, and it is still there', async () => {
+    const governorateId = await createId(governorateBody());
+    const districtId = await createId(districtBody(governorateId));
 
-    const response = await remove(emirateId);
+    const response = await remove(governorateId);
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('AREA_IN_USE');
-    expect((await h.get(`/content/areas/${emirateId}`, session)).status).toBe(200);
+    expect((await h.get(`/content/areas/${governorateId}`, session)).status).toBe(200);
 
-    // Once its last community is gone, the emirate can be deleted.
-    expect((await remove(communityId)).status).toBe(204);
-    expect((await remove(emirateId)).status).toBe(204);
-    expect((await h.get(`/content/areas/${emirateId}`, session)).status).toBe(404);
+    // Once its last district is gone, the governorate can be deleted.
+    expect((await remove(districtId)).status).toBe(204);
+    expect((await remove(governorateId)).status).toBe(204);
+    expect((await h.get(`/content/areas/${governorateId}`, session)).status).toBe(404);
   });
 
-  it('FR-DAT-03 a community that a project uses cannot be deleted: 409; it is deactivated instead', async () => {
-    const communityId = await createId(communityBody(await createId(emirateBody())));
+  it('FR-DAT-03 a district that a project uses cannot be deleted: 409; it is deactivated instead', async () => {
+    const districtId = await createId(districtBody(await createId(governorateBody())));
     await fixtures.project({
       developerId: await fixtures.developer(),
-      communityId,
+      districtId,
       createdBy: operator.id,
     });
 
-    const response = await remove(communityId);
+    const response = await remove(districtId);
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('AREA_IN_USE');
 
-    const deactivated = await patch(communityId, { isActive: false });
+    const deactivated = await patch(districtId, { isActive: false });
     expect(deactivated.status).toBe(200);
     expect(deactivated.body.isActive).toBe(false);
   });
 
   it('FR-DAT-03 an area that nothing uses is deleted; an unknown one is 404', async () => {
-    const id = await createId(emirateBody());
+    const id = await createId(governorateBody());
     expect((await remove(id)).status).toBe(204);
     expect((await remove(id)).status).toBe(404);
   });
 
   // ---------------------------------------------------------------- list
 
-  it('FR-DAT-03 the list is paged and filters by level, emirate, active status and name', async () => {
+  it('FR-DAT-03 the list is paged and filters by level, governorate, active status and name', async () => {
     const tag = mark();
-    const emirateId = await createId(
-      emirateBody({ nameEn: `Zeta ${tag} Emirate`, nameAr: `زيتا ${tag}` }),
+    const governorateId = await createId(
+      governorateBody({ nameEn: `Zeta ${tag} Governorate`, nameAr: `زيتا ${tag}` }),
     );
-    const first = await createId(communityBody(emirateId, { nameEn: `Zeta ${tag} Alpha` }));
+    const first = await createId(districtBody(governorateId, { nameEn: `Zeta ${tag} Alpha` }));
     const second = await createId(
-      communityBody(emirateId, { nameEn: `Zeta ${tag} Beta`, isActive: false }),
+      districtBody(governorateId, { nameEn: `Zeta ${tag} Beta`, isActive: false }),
     );
 
     const all = await h.get(`/content/areas?q=${encodeURIComponent(`zeta ${tag}`)}`, session);
     expect(all.status).toBe(200);
     expect(all.body).toMatchObject({ total: 3, page: 1, pageSize: 20 });
-    // Emirates first, then by English name.
-    expect(ids(all)).toEqual([emirateId, first, second]);
+    // Governorates first, then by English name.
+    expect(ids(all)).toEqual([governorateId, first, second]);
 
-    expect(ids(await h.get(`/content/areas?q=${tag}&level=emirate`, session))).toEqual([emirateId]);
-    expect(ids(await h.get(`/content/areas?parentId=${emirateId}`, session))).toEqual([
+    expect(ids(await h.get(`/content/areas?q=${tag}&level=governorate`, session))).toEqual([
+      governorateId,
+    ]);
+    expect(ids(await h.get(`/content/areas?parentId=${governorateId}`, session))).toEqual([
       first,
       second,
     ]);
-    expect(ids(await h.get(`/content/areas?parentId=${emirateId}&active=false`, session))).toEqual([
-      second,
-    ]);
+    expect(
+      ids(await h.get(`/content/areas?parentId=${governorateId}&active=false`, session)),
+    ).toEqual([second]);
     expect(
       ids(await h.get(`/content/areas?q=${encodeURIComponent(`زيتا ${tag}`)}`, session)),
-    ).toEqual([emirateId]);
+    ).toEqual([governorateId]);
 
-    const paged = await h.get(`/content/areas?parentId=${emirateId}&page=2&pageSize=1`, session);
+    const paged = await h.get(
+      `/content/areas?parentId=${governorateId}&page=2&pageSize=1`,
+      session,
+    );
     expect(paged.body).toMatchObject({ total: 2, page: 2, pageSize: 1 });
     expect(ids(paged)).toEqual([second]);
     expect((await h.get('/content/areas?pageSize=101', session)).status).toBe(400);

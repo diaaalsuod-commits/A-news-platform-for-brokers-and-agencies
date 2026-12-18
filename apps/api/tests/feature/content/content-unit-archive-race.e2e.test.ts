@@ -38,7 +38,7 @@ describe('Unit writes while the project is archived (FR-DAT-08, FR-DAT-04)', () 
     session = await h.sessionFor(operator.email);
     projectId = await fixtures.project({
       developerId: await fixtures.developer(),
-      communityId: await fixtures.community(await fixtures.emirate()),
+      districtId: await fixtures.district(await fixtures.governorate()),
       createdBy: operator.id,
       status: 'published',
     });

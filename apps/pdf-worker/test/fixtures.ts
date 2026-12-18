@@ -13,7 +13,7 @@ export function snapshotProject(overrides: Partial<Project> = {}): Project {
     name: 'مارينا فيستا ريزيدنسز',
     description: 'أبراج على الواجهة البحرية',
     developer: { name: 'ساحل للتطوير', logoKey: null },
-    community: 'دبي مارينا',
+    district: 'دبي مارينا',
     location: { lng: 55.1403, lat: 25.0805 },
     stage: 'under_construction',
     isPreliminary: false,
@@ -121,7 +121,7 @@ export function arabicSnapshot(overrides: Partial<CatalogSnapshot> = {}): Catalo
       snapshotProject({
         id: '5a3f4b6d-6c7e-4f8a-9b9c-0d1e2f3a4b5c',
         name: 'كريكلاين غاردنز',
-        community: 'خور دبي',
+        district: 'خور دبي',
         location: { lng: 55.3132, lat: 25.2285 },
         stage: 'upcoming',
         isPreliminary: true,
@@ -152,7 +152,7 @@ export function englishSnapshot(): CatalogSnapshot {
       name: index === 0 ? 'Marina Vista Residences' : 'Creekline Gardens',
       description: 'Waterfront towers',
       developer: { name: 'Sahil Developments', logoKey: null },
-      community: index === 0 ? 'Dubai Marina' : 'Dubai Creek',
+      district: index === 0 ? 'Dubai Marina' : 'Dubai Creek',
       note: index === 0 ? 'Both units look over the marina' : null,
       amenities: [{ name: 'Leisure', items: [{ name: 'Pool', icon: 'pool' }] }],
       units: project.units.map((unit) => ({

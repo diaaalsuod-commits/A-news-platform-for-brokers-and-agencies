@@ -4,8 +4,8 @@ import {
   MARKET_BOUNDS,
 } from '../../../src/policies/content/market-bounds.policy.js';
 
-/** The centers the reference seed gives the seven emirates (content.seeder.ts). */
-const SEEDED_EMIRATES: [name: string, lng: number, lat: number][] = [
+/** The centers the reference seed gives the seven governorates (content.seeder.ts). */
+const SEEDED_GOVERNORATES: [name: string, lng: number, lat: number][] = [
   ['Abu Dhabi', 54.3773, 24.4539],
   ['Dubai', 55.2708, 25.2048],
   ['Sharjah', 55.4033, 25.3463],
@@ -20,11 +20,11 @@ describe('UAE bounding box', () => {
     expect(MARKET_BOUNDS).toEqual({ west: 51.4, east: 56.6, south: 22.4, north: 26.5 });
   });
 
-  it.each(SEEDED_EMIRATES)('FR-LOC-04 the seeded center of %s is inside', (_name, lng, lat) => {
+  it.each(SEEDED_GOVERNORATES)('FR-LOC-04 the seeded center of %s is inside', (_name, lng, lat) => {
     expect(isInsideMarket({ lng, lat })).toBe(true);
   });
 
-  it.each(SEEDED_EMIRATES)(
+  it.each(SEEDED_GOVERNORATES)(
     'FR-DAT-03 the center of %s with lng and lat swapped is refused',
     (_name, lng, lat) => {
       expect(isInsideMarket({ lng: lat, lat: lng })).toBe(false);

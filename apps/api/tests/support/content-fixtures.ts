@@ -19,30 +19,30 @@ export function contentFixtures(h: App) {
     return id;
   }
 
-  async function emirate(): Promise<string> {
+  async function governorate(): Promise<string> {
     const id = randomUUID();
     await h.db.query(
       `INSERT INTO areas (id, level, name_ar, name_en, center)
-       VALUES ($1, 'emirate', $2, $3, ST_SetSRID(ST_MakePoint(55.27, 25.2), 4326)::geography)`,
-      [id, `إمارة ${tag()}`, `Fixture Emirate ${tag()}`],
+       VALUES ($1, 'governorate', $2, $3, ST_SetSRID(ST_MakePoint(55.27, 25.2), 4326)::geography)`,
+      [id, `محافظة ${tag()}`, `Fixture Governorate ${tag()}`],
     );
     return id;
   }
 
-  async function community(parentId: string): Promise<string> {
+  async function district(parentId: string): Promise<string> {
     const id = randomUUID();
     await h.db.query(
       `INSERT INTO areas (id, parent_id, level, name_ar, name_en, center)
-       VALUES ($1, $2, 'community', $3, $4,
+       VALUES ($1, $2, 'district', $3, $4,
          ST_SetSRID(ST_MakePoint(55.14, 25.08), 4326)::geography)`,
-      [id, parentId, `منطقة ${tag()}`, `Fixture Community ${tag()}`],
+      [id, parentId, `منطقة ${tag()}`, `Fixture District ${tag()}`],
     );
     return id;
   }
 
   async function project(input: {
     developerId: string;
-    communityId: string;
+    districtId: string;
     createdBy: string;
     status?: 'draft' | 'published' | 'archived';
     stage?: 'upcoming' | 'under_construction' | 'ready';
@@ -62,7 +62,7 @@ export function contentFixtures(h: App) {
     const id = randomUUID();
     const { lng, lat } = input.location ?? { lng: 55.14, lat: 25.08 };
     await h.db.query(
-      `INSERT INTO projects (id, developer_id, community_id, name_ar, name_en, location, stage,
+      `INSERT INTO projects (id, developer_id, district_id, name_ar, name_en, location, stage,
          ownership_type, status, created_by, updated_by, handover_quarter, handover_year,
          actual_handover_date, expected_launch_date, last_verified_at, last_verification_source,
          description_ar, description_en, service_charge_syp_sqm)
@@ -71,7 +71,7 @@ export function contentFixtures(h: App) {
       [
         id,
         input.developerId,
-        input.communityId,
+        input.districtId,
         input.nameAr ?? `مشروع ${tag()}`,
         input.nameEn ?? `Fixture Project ${tag()}`,
         input.status ?? 'published',
@@ -298,8 +298,8 @@ export function contentFixtures(h: App) {
 
   return {
     developer,
-    emirate,
-    community,
+    governorate,
+    district,
     project,
     unit,
     amenity,

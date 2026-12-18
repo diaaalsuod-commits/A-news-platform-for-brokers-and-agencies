@@ -201,7 +201,7 @@ export interface FixtureProject {
   descriptionEn?: string;
   /** A new one by its names, or an existing one by its id. */
   developer: { nameAr: string; nameEn: string } | { id: string };
-  community: { nameAr: string; nameEn: string } | { id: string };
+  district: { nameAr: string; nameEn: string } | { id: string };
   location: { lng: number; lat: number };
   stage?: 'upcoming' | 'under_construction' | 'ready';
   expectedLaunchDate?: string;
@@ -223,7 +223,7 @@ export interface FixtureProject {
 }
 
 /**
- * A published project made by a Data Operator through the API, with its own developer, community
+ * A published project made by a Data Operator through the API, with its own developer, district
  * and licensed pictures. `broker` gives the reference data a broker can already choose.
  */
 export async function publishProject(
@@ -233,7 +233,7 @@ export async function publishProject(
 ): Promise<{
   id: string;
   developerId: string;
-  communityId: string;
+  districtId: string;
   contactIds: string[];
   amenities: FixtureAmenity[];
 }> {
@@ -241,21 +241,22 @@ export async function publishProject(
     layouts: (Named & { bedrooms: number })[];
     propertyTypes: Named[];
   }>(broker, '/map/filter-options');
-  const newCommunity = async (names: { nameAr: string; nameEn: string }) => {
-    const emirates = await apiGet<{ items: Named[] }>(
+  const newDistrict = async (names: { nameAr: string; nameEn: string }) => {
+    const governorates = await apiGet<{ items: Named[] }>(
       operator,
-      '/content/areas?level=emirate&active=true&pageSize=100',
+      '/content/areas?level=governorate&active=true&pageSize=100',
     );
-    const emirate = emirates.items.find((item) => item.nameEn === 'Dubai') ?? emirates.items[0]!;
+    const governorate =
+      governorates.items.find((item) => item.nameEn === 'Dubai') ?? governorates.items[0]!;
     return created(operator, '/content/areas', {
-      level: 'community',
-      parentId: emirate.id,
+      level: 'district',
+      parentId: governorate.id,
       ...names,
       center: project.location,
     });
   };
-  const communityId =
-    'id' in project.community ? project.community.id : await newCommunity(project.community);
+  const districtId =
+    'id' in project.district ? project.district.id : await newDistrict(project.district);
   const developerId =
     'id' in project.developer
       ? project.developer.id
@@ -278,7 +279,7 @@ export async function publishProject(
     descriptionAr: project.descriptionAr,
     descriptionEn: project.descriptionEn,
     developerId,
-    communityId,
+    districtId,
     location: project.location,
     stage: project.stage ?? 'under_construction',
     expectedLaunchDate: project.expectedLaunchDate,
@@ -345,7 +346,7 @@ export async function publishProject(
   expect(verified.status, 'verify').toBe(200);
   const published = await apiCall(operator, 'post', `/content/projects/${id}/publish`);
   expect(published.status, `publish: ${JSON.stringify(published.body)}`).toBe(200);
-  return { id, developerId, communityId, contactIds, amenities };
+  return { id, developerId, districtId, contactIds, amenities };
 }
 
 /** Off the map again, so a later run never meets this one's project. */
@@ -355,7 +356,7 @@ export async function unpublishProject(operator: Page, id: string | undefined): 
   expect.soft(done.status, 'unpublish').toBe(200);
 }
 
-const STORAGE_KEY = 'reih.explore.v1';
+const STORAGE_KEY = 'reih.explore.v2';
 
 /** What the map keeps for the tab (SRS 3.1): the view, and the open card. */
 export interface SavedMap {

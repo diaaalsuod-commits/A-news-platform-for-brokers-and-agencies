@@ -62,16 +62,16 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
     await operator.goto(`${new URL(operator.url()).origin}/en`);
     const areas = await apiGet<{ items: { id: string; nameEn: string }[] }>(
       operator,
-      '/content/areas?level=community&active=true&pageSize=100&q=Dubai%20Marina',
+      '/content/areas?level=district&active=true&pageSize=100&q=Dubai%20Marina',
     );
     const developers = await apiGet<{ items: { id: string; nameEn: string }[] }>(
       operator,
       '/content/developers?active=true&pageSize=100',
     );
-    const community = areas.items.find((item) => item.nameEn === 'Dubai Marina');
+    const district = areas.items.find((item) => item.nameEn === 'Dubai Marina');
     const developer = developers.items.find((item) => !item.nameEn.startsWith('E2E'));
-    expect(community && developer, 'the demo data (pnpm db:seed:demo)').toBeTruthy();
-    const shared = { developer: { id: developer!.id }, community: { id: community!.id } };
+    expect(district && developer, 'the demo data (pnpm db:seed:demo)').toBeTruthy();
+    const shared = { developer: { id: developer!.id }, district: { id: district!.id } };
     const film = await recordedFilm(operator);
     const main = await publishProject(operator, broker, {
       ...shared,

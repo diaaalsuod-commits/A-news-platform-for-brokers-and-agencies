@@ -25,14 +25,14 @@ describe('contact reveal (FR-CNT-01, BR-10, NFR-08, NFR-09)', () => {
   const fixtures = contentFixtures(h);
   let operatorId: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
   let projectId: string;
   let contactId: string;
 
   beforeAll(async () => {
     operatorId = (await h.createUser({ role: 'data_operator' })).id;
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     projectId = await project();
     contactId = await contact([projectId]);
   });
@@ -40,7 +40,7 @@ describe('contact reveal (FR-CNT-01, BR-10, NFR-08, NFR-09)', () => {
   const project = (status: 'draft' | 'published' | 'archived' = 'published') =>
     fixtures.project({
       developerId,
-      communityId,
+      districtId,
       createdBy: operatorId,
       verifiedAt: new Date(),
       status,

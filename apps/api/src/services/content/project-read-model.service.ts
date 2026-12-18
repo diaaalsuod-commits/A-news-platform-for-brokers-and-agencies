@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { DatabaseReader } from '../../support/database/index.js';
 import {
-  type FilterEmirate,
+  type FilterGovernorate,
   type PriceAndArea,
   type PublishedMedia,
   type PublishedPaymentPlan,
@@ -16,7 +16,7 @@ import {
 } from '../../repositories/content/project-read.repository.js';
 
 export type {
-  FilterEmirate,
+  FilterGovernorate,
   PriceAndArea,
   PublishedMedia,
   PublishedPaymentPlan,
@@ -87,13 +87,13 @@ export class ProjectReadModel {
     return this.repository.countInBounds(filter);
   }
 
-  /** FR-FLT-01: projects, communities and developers matching q, at most `limit` of each. */
+  /** FR-FLT-01: projects, districts and developers matching q, at most `limit` of each. */
   suggest(q: string, limit: number): Promise<PublishedSuggestions> {
     return this.repository.suggest(q, limit);
   }
 
-  /** FR-FLT-02: the offered emirates with their offered communities. */
-  listFilterAreas(): Promise<FilterEmirate[]> {
+  /** FR-FLT-02: the offered governorates with their offered districts. */
+  listFilterAreas(): Promise<FilterGovernorate[]> {
     return this.repository.listFilterAreas();
   }
 

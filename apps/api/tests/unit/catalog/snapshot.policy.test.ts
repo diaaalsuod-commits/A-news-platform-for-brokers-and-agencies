@@ -36,7 +36,7 @@ function project(overrides: Partial<SnapshotProject['project']> = {}): SnapshotP
       descriptionAr: null,
       descriptionEn: 'Waterfront towers',
       developer: { nameAr: 'ساحل', nameEn: 'Sahil', logoKey: 'developer-logos/dev.png' },
-      community: { nameAr: 'دبي مارينا', nameEn: 'Dubai Marina' },
+      district: { nameAr: 'دبي مارينا', nameEn: 'Dubai Marina' },
       location: { lng: 55.14, lat: 25.08 },
       stage: 'under_construction',
       expectedLaunchDate: null,

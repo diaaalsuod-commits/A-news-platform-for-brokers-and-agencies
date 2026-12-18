@@ -69,7 +69,7 @@ const REFERENCE = '/content/reference';
 
 /**
  * FR-DAT-04, UC-05.4: every project, paged by the API (5,000 in the load data), with search on
- * either name and status, stage, developer and community filters.
+ * either name and status, stage, developer and district filters.
  */
 export function ProjectsScreen() {
   const t = useTranslations('content.projects');
@@ -97,7 +97,7 @@ type Filters = {
   status?: string;
   stage?: string;
   developerId?: string;
-  communityId?: string;
+  districtId?: string;
 };
 
 function ProjectList() {
@@ -110,12 +110,12 @@ function ProjectList() {
     status: '',
     stage: '',
     developerId: '',
-    communityId: '',
+    districtId: '',
   });
   const [page, setPage] = useState(1);
   const list = usePagedList<ProjectSummary>(PATH, filters, page, TABLE_PAGE_SIZE);
   const developers = useFullList<Developer>(DEVELOPERS);
-  const communities = useFullList<Area>(AREAS, { level: 'community' });
+  const districts = useFullList<Area>(AREAS, { level: 'district' });
 
   const columns: Column<ProjectSummary>[] = [
     {
@@ -129,9 +129,9 @@ function ProjectList() {
       cell: (row) => localName(row.developer, locale),
     },
     {
-      key: 'community',
-      header: t('columns.community'),
-      cell: (row) => localName(row.community, locale),
+      key: 'district',
+      header: t('columns.district'),
+      cell: (row) => localName(row.district, locale),
     },
     { key: 'stage', header: t('columns.stage'), cell: (row) => t(`stage.${row.stage}`) },
     {
@@ -208,14 +208,14 @@ function ProjectList() {
           ))}
         </SelectField>
         <SelectField
-          label={t('columns.community')}
-          value={draft.communityId}
-          onChange={(event) => setDraft({ ...draft, communityId: event.target.value })}
+          label={t('columns.district')}
+          value={draft.districtId}
+          onChange={(event) => setDraft({ ...draft, districtId: event.target.value })}
         >
-          <option value="">{t('allCommunities')}</option>
-          {(communities.data ?? []).map((community) => (
-            <option key={community.id} value={community.id}>
-              {localName(community, locale)}
+          <option value="">{t('allDistricts')}</option>
+          {(districts.data ?? []).map((district) => (
+            <option key={district.id} value={district.id}>
+              {localName(district, locale)}
             </option>
           ))}
         </SelectField>
@@ -384,7 +384,7 @@ function ProjectHeader({ project }: { project: Project }) {
 
 /**
  * The Details form waits for the developer and area lists: a select registered before its options
- * exist would show "Choose…" for the project's own developer or community, and send it empty.
+ * exist would show "Choose…" for the project's own developer or district, and send it empty.
  */
 function ProjectDetailsForm({
   project,
@@ -394,22 +394,22 @@ function ProjectDetailsForm({
   onSaved?: (project: Project) => void;
 }) {
   const developers = useFullList<Developer>(DEVELOPERS);
-  const communities = useFullList<Area>(AREAS, { level: 'community' });
-  const emirates = useFullList<Area>(AREAS, { level: 'emirate' });
-  const lists = [developers, communities, emirates];
+  const districts = useFullList<Area>(AREAS, { level: 'district' });
+  const governorates = useFullList<Area>(AREAS, { level: 'governorate' });
+  const lists = [developers, districts, governorates];
   return (
     <LoadState
       pending={lists.some((list) => list.isPending)}
       error={lists.find((list) => list.error)?.error ?? null}
       onRetry={() => lists.forEach((list) => void list.refetch())}
     >
-      {developers.data && communities.data && emirates.data && (
+      {developers.data && districts.data && governorates.data && (
         <ProjectDetailsFields
           project={project}
           onSaved={onSaved}
           developers={developers.data}
-          communities={communities.data}
-          emirates={emirates.data}
+          districts={districts.data}
+          governorates={governorates.data}
         />
       )}
     </LoadState>
@@ -417,22 +417,22 @@ function ProjectDetailsForm({
 }
 
 /**
- * FR-DAT-04: names and descriptions side by side, developer, community, stage, dates, ownership,
+ * FR-DAT-04: names and descriptions side by side, developer, district, stage, dates, ownership,
  * service charge, and the location by map or by longitude and latitude. An archived developer or a
- * deactivated community already on the project is shown, marked, but never offered to a new one.
+ * deactivated district already on the project is shown, marked, but never offered to a new one.
  */
 function ProjectDetailsFields({
   project,
   onSaved,
   developers,
-  communities,
-  emirates,
+  districts,
+  governorates,
 }: {
   project?: Project;
   onSaved?: (project: Project) => void;
   developers: readonly Developer[];
-  communities: readonly Area[];
-  emirates: readonly Area[];
+  districts: readonly Area[];
+  governorates: readonly Area[];
 }) {
   const t = useTranslations('content.projects');
   const tCommon = useTranslations('content.common');
@@ -466,16 +466,16 @@ function ProjectDetailsFields({
   const developerChoices = developers.filter(
     (developer) => developer.status === 'active' || developer.id === project?.developer.id,
   );
-  const emirateNames = useMemo(
-    () => new Map(emirates.map((emirate) => [emirate.id, emirate])),
-    [emirates],
+  const governorateNames = useMemo(
+    () => new Map(governorates.map((governorate) => [governorate.id, governorate])),
+    [governorates],
   );
-  const communityChoices = communities.filter(
-    (community) => community.isActive || community.id === project?.community.id,
+  const districtChoices = districts.filter(
+    (district) => district.isActive || district.id === project?.district.id,
   );
-  // The lists hold every developer and community, so the project's own is there; this is a guard.
+  // The lists hold every developer and district, so the project's own is there; this is a guard.
   const ownDeveloper = project && !developerChoices.some((d) => d.id === project.developer.id);
-  const ownCommunity = project && !communityChoices.some((c) => c.id === project.community.id);
+  const ownDistrict = project && !districtChoices.some((c) => c.id === project.district.id);
 
   return (
     <ApiForm
@@ -538,24 +538,26 @@ function ProjectDetailsFields({
           ))}
         </SelectField>
         <SelectField
-          label={t('columns.community')}
-          error={fieldError(errors.communityId?.message)}
-          {...register('communityId')}
+          label={t('columns.district')}
+          error={fieldError(errors.districtId?.message)}
+          {...register('districtId')}
         >
-          <option value="">{t('chooseCommunity')}</option>
-          {project && ownCommunity && (
-            <option value={project.community.id}>
-              {localName(project.community, locale)}
-              {project.community.isActive ? '' : ` ${t('inactiveMark')}`}
+          <option value="">{t('chooseDistrict')}</option>
+          {project && ownDistrict && (
+            <option value={project.district.id}>
+              {localName(project.district, locale)}
+              {project.district.isActive ? '' : ` ${t('inactiveMark')}`}
             </option>
           )}
-          {communityChoices.map((community) => {
-            const emirate = community.parentId ? emirateNames.get(community.parentId) : undefined;
+          {districtChoices.map((district) => {
+            const governorate = district.parentId
+              ? governorateNames.get(district.parentId)
+              : undefined;
             return (
-              <option key={community.id} value={community.id}>
-                {localName(community, locale)}
-                {emirate ? ` — ${localName(emirate, locale)}` : ''}
-                {community.isActive ? '' : ` ${t('inactiveMark')}`}
+              <option key={district.id} value={district.id}>
+                {localName(district, locale)}
+                {governorate ? ` — ${localName(governorate, locale)}` : ''}
+                {district.isActive ? '' : ` ${t('inactiveMark')}`}
               </option>
             );
           })}

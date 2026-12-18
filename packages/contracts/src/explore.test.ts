@@ -39,12 +39,12 @@ describe('map query (FR-MAP-04)', () => {
   });
 
   it('FR-FLT-02 FR-FLT-03 id lists: comma-separated, repeated keys, or both; empty is none', () => {
-    expect(parse({ communityIds: `${A},${B}` }).data?.communityIds).toEqual([A, B]);
+    expect(parse({ districtIds: `${A},${B}` }).data?.districtIds).toEqual([A, B]);
     expect(parse({ developerIds: [A, B] }).data?.developerIds).toEqual([A, B]);
-    expect(parse({ emirateIds: [`${A},${B}`, A] }).data?.emirateIds).toEqual([A, B, A]);
+    expect(parse({ governorateIds: [`${A},${B}`, A] }).data?.governorateIds).toEqual([A, B, A]);
     expect(parse({ layoutIds: '' }).data?.layoutIds).toEqual([]);
     expect(parse({}).data?.layoutIds).toBeUndefined();
-    expect(parse({ communityIds: 'not-a-uuid' }).success).toBe(false);
+    expect(parse({ districtIds: 'not-a-uuid' }).success).toBe(false);
     expect(parse({ developerIds: Array(FILTER_IDS_MAX + 1).fill(A) }).success).toBe(false);
   });
 

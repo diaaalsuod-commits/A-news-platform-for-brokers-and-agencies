@@ -21,14 +21,14 @@ describe('Restoring an archived project (FR-DAT-04)', () => {
   const fixtures = contentFixtures(h);
   let operator: { id: string; email: string };
   let session: string;
-  let communityId: string;
+  let districtId: string;
   let readModel: ProjectReadModel;
   const events: string[] = [];
   const listeners: [string, () => void][] = [];
 
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     readModel = h.app.get(ProjectReadModel);
     const emitter = h.app.get(EventEmitter2);
     for (const eventClass of [ProjectPublished, ProjectUnpublished]) {
@@ -58,7 +58,7 @@ describe('Restoring an archived project (FR-DAT-04)', () => {
         nameAr: 'واحة الريم',
         nameEn: `Reem Oasis ${randomUUID().slice(0, 8)}`,
         developerId: await fixtures.developer(),
-        communityId,
+        districtId,
         location: { lng: 55.14, lat: 25.08 },
         stage: 'under_construction',
         ownershipType: 'freehold',

@@ -36,7 +36,7 @@ test.describe.serial('project card', () => {
     upcoming: `E2E Card Upcoming ${stamp}`,
   };
   const developer = { nameAr: `مطوّر ${stamp}`, nameEn: `E2E Card Developer ${stamp}` };
-  const community = { nameAr: `مجتمع ${stamp}`, nameEn: `E2E Card Community ${stamp}` };
+  const district = { nameAr: `حي ${stamp}`, nameEn: `E2E Card District ${stamp}` };
   const source = `E2E price list ${stamp}`;
   let mainId: string | undefined;
   let upcomingId: string | undefined;
@@ -52,7 +52,7 @@ test.describe.serial('project card', () => {
       descriptionEn: LONG_EN,
       descriptionAr: LONG_AR,
       developer,
-      community,
+      district,
       location: spot,
       images: 3,
       serviceChargeSypPerSqm: '193.75',
@@ -75,7 +75,7 @@ test.describe.serial('project card', () => {
       nameAr: names.upcoming,
       nameEn: names.upcoming,
       developer: { nameAr: `مطوّر آخر ${stamp}`, nameEn: `E2E Card Other ${stamp}` },
-      community: { nameAr: `مجتمع آخر ${stamp}`, nameEn: `E2E Card Other Place ${stamp}` },
+      district: { nameAr: `حي آخر ${stamp}`, nameEn: `E2E Card Other Place ${stamp}` },
       location: { lng: spot.lng + 0.03, lat: spot.lat },
       stage: 'upcoming',
       expectedLaunchDate: '2027-09-01',
@@ -111,9 +111,9 @@ test.describe.serial('project card', () => {
       const before = (await savedMap(broker)).view;
       await pin(mainId).click();
 
-      // FR-PRJ-01: the name has the focus; developer, community and the short description.
+      // FR-PRJ-01: the name has the focus; developer, district and the short description.
       await expect(panel().getByRole('heading', { name: names[lang] })).toBeFocused();
-      await expect(panel()).toContainText(`${developer[name]} · ${community[name]}`);
+      await expect(panel()).toContainText(`${developer[name]} · ${district[name]}`);
       const description = panel().locator('.reih-card-description p');
       const clipped = () => description.evaluate((p) => p.scrollHeight > p.clientHeight + 1);
       expect(await clipped()).toBe(true);
@@ -145,7 +145,7 @@ test.describe.serial('project card', () => {
 
       // FR-PRJ-02: the available units only (the sold one is in no range and no count).
       await expect(fact('developer')).toHaveText(developer[name]);
-      await expect(fact('community')).toHaveText(community[name]);
+      await expect(fact('district')).toHaveText(district[name]);
       await expect(fact('stage')).toHaveText(content.stage.under_construction);
       await expect(fact('expectedHandover')).toHaveText('Q4 2027');
       await expect(fact('ownership')).toContainText(content.ownership.leasehold);

@@ -38,7 +38,7 @@ export const areas = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
-    check('areas_check', sql`(level = 'community') = (parent_id IS NOT NULL)`),
+    check('areas_check', sql`(level = 'district') = (parent_id IS NOT NULL)`),
     foreignKey({
       name: 'areas_parent_id_fk',
       columns: [t.parentId],

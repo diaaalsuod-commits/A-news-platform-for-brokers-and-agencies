@@ -34,9 +34,9 @@ import {
   groupCount,
   removeTag,
   tagKey,
-  toggleCommunity,
+  toggleDistrict,
   toggled,
-  toggleEmirate,
+  toggleGovernorate,
 } from '../../view-models/explore-model';
 
 type Options = MapFilterOptionsResponse;
@@ -44,15 +44,15 @@ type Options = MapFilterOptionsResponse;
 /** The filter options as lookups by id, for the tags' names. */
 function useLookups(options: Options | undefined) {
   return useMemo(() => {
-    const emirates = new Map(options?.emirates.map((item) => [item.id, item]));
-    const communities = new Map(
-      options?.emirates.flatMap((emirate) =>
-        emirate.communities.map((item) => [item.id, item] as const),
+    const governorates = new Map(options?.governorates.map((item) => [item.id, item]));
+    const districts = new Map(
+      options?.governorates.flatMap((governorate) =>
+        governorate.districts.map((item) => [item.id, item] as const),
       ),
     );
     return {
-      emirates,
-      communities,
+      governorates,
+      districts,
       developers: new Map(options?.developers.map((item) => [item.id, item])),
       propertyTypes: new Map(options?.propertyTypes.map((item) => [item.id, item])),
       layouts: new Map(options?.layouts.map((item) => [item.id, item])),
@@ -438,7 +438,7 @@ function Check({
   );
 }
 
-/** FR-FLT-02, FR-LOC-04: emirates, then their communities; the country is the UAE. */
+/** FR-FLT-02, FR-LOC-04: governorates, then their districts; the country is the UAE. */
 function LocationEditor({
   draft,
   onDraft,
@@ -454,45 +454,48 @@ function LocationEditor({
   return (
     <div className="reih-filter-fields">
       <p className="reih-hint">{t('locationHint')}</p>
-      {options.emirates.map((emirate) => {
-        const chosen = draft.location.find((item) => item.emirateId === emirate.id);
-        const text = find[emirate.id] ?? '';
+      {options.governorates.map((governorate) => {
+        const chosen = draft.location.find((item) => item.governorateId === governorate.id);
+        const text = find[governorate.id] ?? '';
         return (
-          <div key={emirate.id} className="reih-check-group">
+          <div key={governorate.id} className="reih-check-group">
             <Check
               checked={chosen !== undefined}
               onChange={(on) =>
-                onDraft({ ...draft, location: toggleEmirate(draft.location, emirate.id, on) })
+                onDraft({
+                  ...draft,
+                  location: toggleGovernorate(draft.location, governorate.id, on),
+                })
               }
             >
-              <bdi>{localName(emirate, locale)}</bdi>
+              <bdi>{localName(governorate, locale)}</bdi>
             </Check>
-            {chosen && emirate.communities.length > 0 && (
+            {chosen && governorate.districts.length > 0 && (
               <div className="reih-check-nested">
-                {emirate.communities.length > 6 && (
+                {governorate.districts.length > 6 && (
                   <input
                     type="search"
                     className="reih-filter-find"
-                    aria-label={t('findCommunity', { emirate: localName(emirate, locale) })}
-                    placeholder={t('findCommunityPlaceholder')}
+                    aria-label={t('findDistrict', { governorate: localName(governorate, locale) })}
+                    placeholder={t('findDistrictPlaceholder')}
                     value={text}
-                    onChange={(event) => setFind({ ...find, [emirate.id]: event.target.value })}
+                    onChange={(event) => setFind({ ...find, [governorate.id]: event.target.value })}
                   />
                 )}
-                {emirate.communities
-                  .filter((community) => matches(community, text))
-                  .map((community) => (
+                {governorate.districts
+                  .filter((district) => matches(district, text))
+                  .map((district) => (
                     <Check
-                      key={community.id}
-                      checked={chosen.communityIds.includes(community.id)}
+                      key={district.id}
+                      checked={chosen.districtIds.includes(district.id)}
                       onChange={(on) =>
                         onDraft({
                           ...draft,
-                          location: toggleCommunity(draft.location, emirate.id, community.id, on),
+                          location: toggleDistrict(draft.location, governorate.id, district.id, on),
                         })
                       }
                     >
-                      <bdi>{localName(community, locale)}</bdi>
+                      <bdi>{localName(district, locale)}</bdi>
                     </Check>
                   ))}
               </div>
@@ -835,12 +838,12 @@ function TagButton({
   let label: ReactNode;
   let plain: string;
   switch (tag.kind) {
-    case 'emirate':
-      plain = name(lookups.emirates.get(tag.emirateId));
+    case 'governorate':
+      plain = name(lookups.governorates.get(tag.governorateId));
       label = <bdi>{plain}</bdi>;
       break;
-    case 'community':
-      plain = name(lookups.communities.get(tag.communityId));
+    case 'district':
+      plain = name(lookups.districts.get(tag.districtId));
       label = <bdi>{plain}</bdi>;
       break;
     case 'developer':

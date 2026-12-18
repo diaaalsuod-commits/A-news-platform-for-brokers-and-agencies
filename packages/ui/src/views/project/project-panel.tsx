@@ -274,7 +274,7 @@ function CardView({
           <Title id={titleId} name={name} takeFocus={takeFocus} />
           {card && (
             <p className="reih-card-place">
-              <bdi>{card.developer.name}</bdi> · <bdi>{card.community.name}</bdi>
+              <bdi>{card.developer.name}</bdi> · <bdi>{card.district.name}</bdi>
             </p>
           )}
           {stage && (
@@ -376,7 +376,7 @@ function CardView({
               label={{ kind: 'project', name: card.name }}
               detail={
                 <>
-                  <bdi>{card.developer.name}</bdi> · <bdi>{card.community.name}</bdi>
+                  <bdi>{card.developer.name}</bdi> · <bdi>{card.district.name}</bdi>
                 </>
               }
             />
@@ -471,7 +471,7 @@ function MiniCard({
           <Title id={titleId} name={name} takeFocus={takeFocus} />
           {card && (
             <p className="reih-card-place">
-              <bdi>{card.community.name}</bdi>
+              <bdi>{card.district.name}</bdi>
               {handover && (
                 <>
                   {' · '}

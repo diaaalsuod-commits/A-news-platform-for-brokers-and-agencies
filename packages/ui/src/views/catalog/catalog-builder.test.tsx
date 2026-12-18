@@ -50,7 +50,7 @@ const catalog: CatalogDetail = {
       orphaned: false,
       details: {
         developer: 'Sahil Developments',
-        community: 'Dubai Marina',
+        district: 'Dubai Marina',
         stage: 'under_construction',
         isPreliminary: false,
         expectedLaunchDate: null,
@@ -101,7 +101,7 @@ const catalog: CatalogDetail = {
       orphaned: false,
       details: {
         developer: 'Noor Crest Properties',
-        community: 'Dubai Creek Harbour',
+        district: 'Dubai Creek Harbour',
         stage: 'upcoming',
         isPreliminary: true,
         expectedLaunchDate: '2027-03-01',

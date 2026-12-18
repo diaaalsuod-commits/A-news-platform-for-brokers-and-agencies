@@ -142,7 +142,7 @@ export interface ReadProjectResult {
     id: string;
     nameEn: string;
     developer: { id: string; nameEn: string };
-    community: { id: string; nameEn: string };
+    district: { id: string; nameEn: string };
     lastVerificationSource: string;
   } | null;
   media: { id: string; type: string; title: string; mimeType: string }[];

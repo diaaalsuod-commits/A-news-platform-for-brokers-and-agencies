@@ -16,13 +16,13 @@ describe('Sales contacts (FR-DAT-02, FR-CNT-01)', () => {
   let session: string;
   let developerA: string;
   let developerB: string;
-  let communityId: string;
+  let districtId: string;
 
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
     developerA = await fixtures.developer();
     developerB = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
   });
 
   beforeEach(async () => {
@@ -30,7 +30,7 @@ describe('Sales contacts (FR-DAT-02, FR-CNT-01)', () => {
   });
 
   const project = (developerId: string, status?: 'draft' | 'published' | 'archived') =>
-    fixtures.project({ developerId, communityId, createdBy: operator.id, status });
+    fixtures.project({ developerId, districtId, createdBy: operator.id, status });
   const contactBody = (overrides: object = {}) => ({
     developerId: developerA,
     fullName: 'Sara Haddad',

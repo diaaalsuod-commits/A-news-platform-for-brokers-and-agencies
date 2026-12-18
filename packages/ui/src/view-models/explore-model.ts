@@ -14,10 +14,10 @@ import { type OpenProject, openProjectSchema } from './project-model';
  * and no MapLibre here, so every rule has a unit test.
  */
 
-/** FR-FLT-02: a ticked emirate with the communities ticked under it (none: the whole emirate). */
+/** FR-FLT-02: a ticked governorate with the districts ticked under it (none: the whole governorate). */
 export interface LocationChoice {
-  emirateId: string;
-  communityIds: string[];
+  governorateId: string;
+  districtIds: string[];
 }
 
 /** The filters on screen. Amounts and areas are the text typed, '' when empty. */
@@ -73,7 +73,7 @@ export type FilterGroup = (typeof FILTER_GROUPS)[number];
 
 /**
  * The query the API gets for the filters (GET /map/projects, /count), key by key, lists joined by
- * commas. FR-FLT-02: an emirate is sent only when none of its communities is ticked. The currency
+ * commas. FR-FLT-02: a governorate is sent only when none of its districts is ticked. The currency
  * goes with a price and the area unit with a size, as nothing else uses them.
  */
 export function filterQuery(filters: ExploreFilters, prefs: DisplayPrefs): Record<string, string> {
@@ -82,12 +82,14 @@ export function filterQuery(filters: ExploreFilters, prefs: DisplayPrefs): Recor
     if (values.length > 0) query[key] = values.join(',');
   };
   list(
-    'emirateIds',
-    filters.location.filter((item) => item.communityIds.length === 0).map((item) => item.emirateId),
+    'governorateIds',
+    filters.location
+      .filter((item) => item.districtIds.length === 0)
+      .map((item) => item.governorateId),
   );
   list(
-    'communityIds',
-    filters.location.flatMap((item) => item.communityIds),
+    'districtIds',
+    filters.location.flatMap((item) => item.districtIds),
   );
   list('developerIds', filters.developerIds);
   const priceMin = filters.priceMin.trim();
@@ -154,7 +156,7 @@ export function filterIssues(filters: ExploreFilters, prefs: DisplayPrefs): Filt
 export function groupCount(filters: ExploreFilters, group: FilterGroup): number {
   switch (group) {
     case 'location':
-      return filters.location.reduce((sum, item) => sum + Math.max(1, item.communityIds.length), 0);
+      return filters.location.reduce((sum, item) => sum + Math.max(1, item.districtIds.length), 0);
     case 'developer':
       return filters.developerIds.length;
     case 'price':
@@ -196,8 +198,8 @@ export function clearGroup(filters: ExploreFilters, group: FilterGroup): Explore
 
 /** A removable tag under the chips (reference 05): one choice of one group. */
 export type FilterTag =
-  | { kind: 'emirate'; emirateId: string }
-  | { kind: 'community'; emirateId: string; communityId: string }
+  | { kind: 'governorate'; governorateId: string }
+  | { kind: 'district'; governorateId: string; districtId: string }
   | { kind: 'developer'; id: string }
   | { kind: 'price' }
   | { kind: 'handover' }
@@ -211,9 +213,11 @@ export type FilterTag =
 export function filterTags(filters: ExploreFilters): FilterTag[] {
   const tags: FilterTag[] = [];
   for (const item of filters.location) {
-    if (item.communityIds.length === 0) tags.push({ kind: 'emirate', emirateId: item.emirateId });
-    for (const communityId of item.communityIds) {
-      tags.push({ kind: 'community', emirateId: item.emirateId, communityId });
+    if (item.districtIds.length === 0) {
+      tags.push({ kind: 'governorate', governorateId: item.governorateId });
+    }
+    for (const districtId of item.districtIds) {
+      tags.push({ kind: 'district', governorateId: item.governorateId, districtId });
     }
   }
   for (const id of filters.developerIds) tags.push({ kind: 'developer', id });
@@ -231,27 +235,27 @@ export const tagKey = (tag: FilterTag): string =>
   [
     tag.kind,
     'id' in tag ? tag.id : '',
-    'emirateId' in tag ? tag.emirateId : '',
-    'communityId' in tag ? tag.communityId : '',
+    'governorateId' in tag ? tag.governorateId : '',
+    'districtId' in tag ? tag.districtId : '',
     'stage' in tag ? tag.stage : '',
   ].join(':');
 
-/** The filters without one tag. Removing the last community of an emirate keeps the emirate. */
+/** The filters without one tag. Removing the last district of a governorate keeps the governorate. */
 export function removeTag(filters: ExploreFilters, tag: FilterTag): ExploreFilters {
   const without = (values: readonly string[], value: string) =>
     values.filter((item) => item !== value);
   switch (tag.kind) {
-    case 'emirate':
+    case 'governorate':
       return {
         ...filters,
-        location: filters.location.filter((item) => item.emirateId !== tag.emirateId),
+        location: filters.location.filter((item) => item.governorateId !== tag.governorateId),
       };
-    case 'community':
+    case 'district':
       return {
         ...filters,
         location: filters.location.map((item) =>
-          item.emirateId === tag.emirateId
-            ? { ...item, communityIds: without(item.communityIds, tag.communityId) }
+          item.governorateId === tag.governorateId
+            ? { ...item, districtIds: without(item.districtIds, tag.districtId) }
             : item,
         ),
       };
@@ -280,39 +284,40 @@ export function toggled<T>(values: readonly T[], value: T, on: boolean): T[] {
   return on ? [...rest, value] : rest;
 }
 
-/** Ticks or unticks an emirate; unticking it drops its communities too. */
-export function toggleEmirate(
+/** Ticks or unticks a governorate; unticking it drops its districts too. */
+export function toggleGovernorate(
   location: readonly LocationChoice[],
-  emirateId: string,
+  governorateId: string,
   on: boolean,
 ): LocationChoice[] {
-  const rest = location.filter((item) => item.emirateId !== emirateId);
+  const rest = location.filter((item) => item.governorateId !== governorateId);
   return on
     ? [
         ...rest,
         {
-          emirateId,
-          communityIds: location.find((item) => item.emirateId === emirateId)?.communityIds ?? [],
+          governorateId,
+          districtIds:
+            location.find((item) => item.governorateId === governorateId)?.districtIds ?? [],
         },
       ]
     : rest;
 }
 
-/** Ticks or unticks a community; ticking one ticks its emirate. */
-export function toggleCommunity(
+/** Ticks or unticks a district; ticking one ticks its governorate. */
+export function toggleDistrict(
   location: readonly LocationChoice[],
-  emirateId: string,
-  communityId: string,
+  governorateId: string,
+  districtId: string,
   on: boolean,
 ): LocationChoice[] {
-  const current = location.find((item) => item.emirateId === emirateId);
-  const communityIds = toggled(current?.communityIds ?? [], communityId, on);
+  const current = location.find((item) => item.governorateId === governorateId);
+  const districtIds = toggled(current?.districtIds ?? [], districtId, on);
   if (current) {
     return location.map((item) =>
-      item.emirateId === emirateId ? { ...item, communityIds } : item,
+      item.governorateId === governorateId ? { ...item, districtIds } : item,
     );
   }
-  return on ? [...location, { emirateId, communityIds }] : [...location];
+  return on ? [...location, { governorateId, districtIds }] : [...location];
 }
 
 /* ------------------------------------------------------------------ the map view */
@@ -358,13 +363,17 @@ export function bboxParam(bounds: {
 
 /* ------------------------------------------------------------------ sessionStorage (answer 9) */
 
-export const EXPLORE_STORAGE_KEY = 'reih.explore.v1';
+/**
+ * Versioned: a change of the saved shape takes a new name, so a tab never reads a state of another
+ * shape. v2 (Phase S): the location is governorates and districts.
+ */
+export const EXPLORE_STORAGE_KEY = 'reih.explore.v2';
 
 const id = z.uuid();
 const amountText = z.string().max(20);
 const savedSchema = z.object({
   filters: z.object({
-    location: z.array(z.object({ emirateId: id, communityIds: z.array(id).max(200) })).max(50),
+    location: z.array(z.object({ governorateId: id, districtIds: z.array(id).max(200) })).max(50),
     developerIds: z.array(id).max(200),
     priceMin: amountText,
     priceMax: amountText,

@@ -412,7 +412,7 @@ test.describe.serial('keyboard review', () => {
         .poll(() =>
           broker.evaluate(
             () =>
-              (JSON.parse(sessionStorage.getItem('reih.explore.v1') ?? '{}').view?.zoom ?? 0) >= 15,
+              (JSON.parse(sessionStorage.getItem('reih.explore.v2') ?? '{}').view?.zoom ?? 0) >= 15,
           ),
         )
         .toBe(true);

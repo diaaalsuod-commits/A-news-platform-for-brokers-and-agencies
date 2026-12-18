@@ -133,8 +133,8 @@
       "not_allowed": "This field must be left empty here.",
       "in_future": "Choose today or an earlier date (UAE time).",
       "outside_market": "This point is outside the UAE. Check the longitude and the latitude.",
-      "not_emirate": "Choose an emirate.",
-      "not_community": "Choose a community, not an emirate.",
+      "not_governorate": "Choose a governorate.",
+      "not_district": "Choose a district, not a governorate.",
       "other_developer": "Choose only projects of this contact's developer.",
       "assigned_to_other_developer": "This contact is assigned to projects of its current developer. Clear those projects first, or choose projects of the new developer.",
       "inactive": "This item is deactivated. Choose an active one.",
@@ -701,35 +701,35 @@
       "title": "Areas",
       "country": "Country: <strong>United Arab Emirates</strong>, the only market in this version.",
       "tabs": {
-        "emirate": "Emirates",
-        "community": "Communities"
+        "governorate": "Governorates",
+        "district": "Districts"
       },
       "columns": {
-        "emirate": "Emirate",
+        "governorate": "Governorate",
         "center": "Center (longitude, latitude)"
       },
       "search": "Search by name",
-      "allEmirates": "All emirates",
+      "allGovernorates": "All governorates",
       "new": {
-        "emirate": "New emirate",
-        "community": "New community"
+        "governorate": "New governorate",
+        "district": "New district"
       },
       "editTitle": {
-        "emirate": "Edit emirate",
-        "community": "Edit community"
+        "governorate": "Edit governorate",
+        "district": "Edit district"
       },
       "create": {
-        "emirate": "Create emirate",
-        "community": "Create community"
+        "governorate": "Create governorate",
+        "district": "Create district"
       },
       "empty": {
-        "emirate": "There are no emirates yet.",
-        "community": "There are no communities yet."
+        "governorate": "There are no governorates yet.",
+        "district": "There are no districts yet."
       },
       "noMatch": "No area matches these filters.",
       "deleteTitle": "Delete this area?",
-      "deleteBody": "Delete <strong>{name}</strong> for good? An emirate with communities or a community with projects cannot be deleted; deactivate it instead.",
-      "chooseEmirate": "Choose an emirate",
+      "deleteBody": "Delete <strong>{name}</strong> for good? A governorate with districts or a district with projects cannot be deleted; deactivate it instead.",
+      "chooseGovernorate": "Choose a governorate",
       "inactiveMark": "(deactivated)",
       "center": "Center point",
       "centerHint": "Click the map, or type WGS 84 degrees inside the UAE: longitude <ltr>{west}</ltr> to <ltr>{east}</ltr> east, latitude <ltr>{south}</ltr> to <ltr>{north}</ltr> north.",
@@ -749,12 +749,12 @@
       "noMatch": "No project matches these filters.",
       "back": "← All projects",
       "allDevelopers": "All developers",
-      "allCommunities": "All communities",
+      "allDistricts": "All districts",
       "neverVerified": "Never verified",
       "columns": {
         "name": "Project",
         "developer": "Developer",
-        "community": "Community",
+        "district": "District",
         "stage": "Stage",
         "lastVerified": "Last verified"
       },
@@ -777,7 +777,7 @@
         "units": "Units"
       },
       "chooseDeveloper": "Choose a developer",
-      "chooseCommunity": "Choose a community",
+      "chooseDistrict": "Choose a district",
       "chooseStage": "Choose a stage",
       "archivedMark": "(archived)",
       "inactiveMark": "(deactivated)",
@@ -829,7 +829,7 @@
         "blockers": {
           "developer_missing": "The project has no developer.",
           "developer_archived": "Its developer is archived. Choose an active developer, or restore this one on the Developers screen.",
-          "community_missing": "The project has no community.",
+          "district_missing": "The project has no district.",
           "location_missing": "The project has no location.",
           "location_outside_market": "Its location is outside the UAE.",
           "stage_missing": "The project has no stage.",
@@ -1115,13 +1115,13 @@
     },
     "search": {
       "label": "Search",
-      "placeholder": "Search a project, developer or community",
+      "placeholder": "Search a project, developer or district",
       "suggestions": "Suggestions",
       "projects": "Projects",
-      "communities": "Communities",
+      "districts": "Districts",
       "developers": "Developers",
       "searching": "Searching…",
-      "noMatch": "No project, community or developer matches.",
+      "noMatch": "No project, district or developer matches.",
       "retry": "Try again"
     },
     "syp": "SYP",
@@ -1154,9 +1154,9 @@
       "showCount": "{count, plural, one {Show <ltr>{count}</ltr> project} other {Show <ltr>{count}</ltr> projects}}",
       "retry": "Try again",
       "loadingOptions": "Loading the choices…",
-      "locationHint": "Choose emirates, then their communities. Country: United Arab Emirates.",
-      "findCommunity": "Search communities of {emirate}",
-      "findCommunityPlaceholder": "Search communities",
+      "locationHint": "Choose governorates, then their districts. Country: United Arab Emirates.",
+      "findDistrict": "Search districts of {governorate}",
+      "findDistrictPlaceholder": "Search districts",
       "findDeveloper": "Search developers",
       "noDeveloper": "No developer matches.",
       "priceMin": "Minimum ({currency})",
@@ -1249,7 +1249,7 @@
     },
     "info": {
       "developer": "Developer",
-      "community": "Community",
+      "district": "District",
       "stage": "Stage",
       "expectedHandover": "Expected handover",
       "actualHandover": "Actual handover",

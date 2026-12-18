@@ -66,7 +66,7 @@ export class ExploreService {
 
   /** FR-FLT-02, FR-FLT-03, FR-FLT-07: what the filter groups offer (Phase 5 answer 1). */
   async filterOptions(): Promise<MapFilterOptionsResponse> {
-    const [emirates, developers, used] = await Promise.all([
+    const [governorates, developers, used] = await Promise.all([
       this.readModel.listFilterAreas(),
       this.readModel.listFilterDevelopers(),
       this.readModel.usedUnitReferenceIds(),
@@ -76,7 +76,7 @@ export class ExploreService {
       this.offered('layouts', used.layoutIds),
     ]);
     return {
-      emirates,
+      governorates,
       developers,
       propertyTypes: propertyTypes.map(({ id, code, nameAr, nameEn }) => ({
         id,

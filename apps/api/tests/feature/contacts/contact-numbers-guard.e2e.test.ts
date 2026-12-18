@@ -61,7 +61,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
     agencyAdmin = await h.sessionFor((await h.createUser({ role: 'agency_admin' })).email);
 
     const developerId = await fixtures.developer();
-    const communityId = await fixtures.community(await fixtures.emirate());
+    const districtId = await fixtures.district(await fixtures.governorate());
     const tag = await fixtures.reference('unit_tags');
     const unitRefs = {
       propertyTypeId: await fixtures.reference('property_types'),
@@ -73,7 +73,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
     for (const nameEn of ['Guarded Towers', 'Guarded Gardens']) {
       const id = await fixtures.project({
         developerId,
-        communityId,
+        districtId,
         createdBy: operatorId,
         verifiedAt: new Date(),
         nameEn,

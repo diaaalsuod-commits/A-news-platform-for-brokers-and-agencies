@@ -62,7 +62,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
         nameAr: project.ar,
         nameEn: project.en,
         developer: { nameAr: `مطوّر ${index} ${stamp}`, nameEn: `E2E Dev ${index} ${stamp}` },
-        community: { nameAr: `حي ${index} ${stamp}`, nameEn: `E2E Area ${index} ${stamp}` },
+        district: { nameAr: `حي ${index} ${stamp}`, nameEn: `E2E Area ${index} ${stamp}` },
         location: at(index * 0.03),
         verified: { date: uaeDay(1), source: `E2E list ${stamp}` },
         units: [

@@ -13,7 +13,7 @@ describe('catalog item foreign keys (FR-CAT-02, BR-11)', () => {
   let operator: { id: string; session: string };
   let broker: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
   let propertyTypeId: string;
   let layoutId: string;
 
@@ -22,7 +22,7 @@ describe('catalog item foreign keys (FR-CAT-02, BR-11)', () => {
     operator = { id: user.id, session: await h.sessionFor(user.email) };
     broker = (await h.createUser({ role: 'broker' })).id;
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     propertyTypeId = await fixtures.reference('property_types');
     layoutId = await fixtures.reference('layouts');
   });
@@ -55,7 +55,7 @@ describe('catalog item foreign keys (FR-CAT-02, BR-11)', () => {
     ).rows[0];
 
   it('FR-CAT-02 deleting the payment plan a broker chose keeps the item, with no plan', async () => {
-    const projectId = await fixtures.project({ developerId, communityId, createdBy: operator.id });
+    const projectId = await fixtures.project({ developerId, districtId, createdBy: operator.id });
     await fixtures.paymentPlan(projectId, { name: 'Default', isDefault: true });
     const chosen = await fixtures.paymentPlan(projectId, { name: 'Chosen' });
     const itemId = await catalogItem({ projectId, paymentPlanId: chosen });
@@ -74,7 +74,7 @@ describe('catalog item foreign keys (FR-CAT-02, BR-11)', () => {
     // catalog API never adds one; the row is written here to prove the guard.
     const projectId = await fixtures.project({
       developerId,
-      communityId,
+      districtId,
       createdBy: operator.id,
       status: 'draft',
     });

@@ -34,7 +34,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
   let otherAgencyBroker: string;
   let operatorId: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
   let apartment: string;
   let villa: string;
   let studio: string;
@@ -50,7 +50,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
     otherAgencyBroker = await h.sessionFor(other.email);
 
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     apartment = await fixtures.reference('property_types');
     villa = await fixtures.reference('property_types');
     oneBed = await fixtures.reference('layouts');
@@ -77,7 +77,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
   const project = (input: ProjectInput = {}) =>
     fixtures.project({
       developerId,
-      communityId,
+      districtId,
       createdBy: operatorId,
       verifiedAt: daysAgo(1),
       ...input,
@@ -195,7 +195,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         name: 'Pearl Gate',
         description: 'A fictional tower by the sea.',
         developer: { id: developerId },
-        community: { id: communityId },
+        district: { id: districtId },
         stage: 'under_construction',
         isPreliminary: false,
         information: {

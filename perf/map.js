@@ -35,10 +35,10 @@ const DUBAI = '54.9,24.75,55.65,25.35';
 export function setup() {
   const session = logIn();
   const options = http.get(`${API}/map/filter-options`, params(session, 'setup')).json();
-  const dubai = options.emirates.find((emirate) => emirate.nameEn === 'Dubai');
+  const dubai = options.governorates.find((governorate) => governorate.nameEn === 'Dubai');
   const layouts = options.layouts.filter((layout) => [1, 2].includes(layout.bedrooms));
   const filters = [
-    `emirateIds=${dubai.id}`,
+    `governorateIds=${dubai.id}`,
     `developerIds=${options.developers
       .slice(0, 20)
       .map((developer) => developer.id)
@@ -53,13 +53,13 @@ export function setup() {
     `layoutIds=${layouts.map((layout) => layout.id).join(',')}`,
     'sizeMin=50&sizeMax=200',
   ].join('&');
-  const centres = options.emirates.flatMap((emirate) =>
-    emirate.communities.map((community) => community.center),
+  const centres = options.governorates.flatMap((governorate) =>
+    governorate.districts.map((district) => district.center),
   );
   return { session, filters, centres };
 }
 
-/** A 1280 × 800 px view at a zoom of 10 to 14 around a community centre. */
+/** A 1280 × 800 px view at a zoom of 10 to 14 around a district centre. */
 function zoomedBox(random, centres) {
   const centre = centres[Math.floor(random() * centres.length)];
   const zoom = 10 + random() * 4;

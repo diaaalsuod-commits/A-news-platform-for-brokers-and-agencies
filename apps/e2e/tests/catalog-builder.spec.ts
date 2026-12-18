@@ -69,7 +69,7 @@ test.describe.serial('catalog builder through the screens', () => {
       nameAr: names.ar,
       nameEn: names.en,
       developer: { nameAr: `مطوّر المنشئ ${stamp}`, nameEn: `E2E Builder Developer ${stamp}` },
-      community: { nameAr: `حي المنشئ ${stamp}`, nameEn: `E2E Builder Community ${stamp}` },
+      district: { nameAr: `حي المنشئ ${stamp}`, nameEn: `E2E Builder District ${stamp}` },
       location: spot,
       verified: { date: uaeDay(1), source: `E2E list ${stamp}` },
       units: [
@@ -86,7 +86,7 @@ test.describe.serial('catalog builder through the screens', () => {
       nameAr: upcoming.ar,
       nameEn: upcoming.en,
       developer: { nameAr: `مطوّر قادم ${stamp}`, nameEn: `E2E Upcoming Developer ${stamp}` },
-      community: { nameAr: `حي قادم ${stamp}`, nameEn: `E2E Upcoming Community ${stamp}` },
+      district: { nameAr: `حي قادم ${stamp}`, nameEn: `E2E Upcoming District ${stamp}` },
       location: { lng: spot.lng + 0.01, lat: spot.lat + 0.01 },
       stage: 'upcoming',
       expectedLaunchDate: launch,

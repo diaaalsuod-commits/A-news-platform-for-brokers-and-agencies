@@ -56,7 +56,7 @@ describe('Platform Admin: reference data (FR-ADM-04)', () => {
 
   /** A project that uses an amenity, written as the content module will (FR-DAT-04). */
   async function projectUsing(amenityId: string): Promise<void> {
-    const [developer, emirate, community, project] = [
+    const [developer, governorate, district, project] = [
       randomUUID(),
       randomUUID(),
       randomUUID(),
@@ -68,16 +68,16 @@ describe('Platform Admin: reference data (FR-ADM-04)', () => {
     );
     await h.db.query(
       `INSERT INTO areas (id, parent_id, level, name_ar, name_en, center)
-       VALUES ($1, NULL, 'emirate', 'دبي', 'Dubai', ST_GeogFromText('POINT(55.27 25.20)')),
-              ($2, $1, 'community', 'مجتمع', 'Community', ST_GeogFromText('POINT(55.28 25.21)'))`,
-      [emirate, community],
+       VALUES ($1, NULL, 'governorate', 'دبي', 'Dubai', ST_GeogFromText('POINT(55.27 25.20)')),
+              ($2, $1, 'district', 'حي', 'District', ST_GeogFromText('POINT(55.28 25.21)'))`,
+      [governorate, district],
     );
     await h.db.query(
-      `INSERT INTO projects (id, developer_id, community_id, name_ar, name_en, location, stage,
+      `INSERT INTO projects (id, developer_id, district_id, name_ar, name_en, location, stage,
          ownership_type, created_by, updated_by)
        VALUES ($1, $2, $3, 'مشروع', 'Project', ST_GeogFromText('POINT(55.28 25.21)'), 'ready',
          'freehold', $4, $4)`,
-      [project, developer, community, admin.id],
+      [project, developer, district, admin.id],
     );
     await h.db.query('INSERT INTO project_amenities (project_id, amenity_id) VALUES ($1, $2)', [
       project,

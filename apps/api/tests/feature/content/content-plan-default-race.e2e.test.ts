@@ -27,12 +27,12 @@ describe('Default payment plan under concurrency (FR-DAT-07)', () => {
   let operator: { id: string; email: string };
   let session: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
 
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
   });
 
   beforeEach(async () => {
@@ -45,7 +45,7 @@ describe('Default payment plan under concurrency (FR-DAT-07)', () => {
   async function projectWithPlans(): Promise<{ projectId: string; planIds: string[] }> {
     const projectId = await fixtures.project({
       developerId,
-      communityId,
+      districtId,
       createdBy: operator.id,
       status: 'published',
     });

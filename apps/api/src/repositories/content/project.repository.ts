@@ -43,10 +43,10 @@ export interface ProjectSummaryRow {
   developerNameAr: string;
   developerNameEn: string;
   developerStatus: RecordStatus;
-  communityId: string;
-  communityNameAr: string;
-  communityNameEn: string;
-  communityIsActive: boolean;
+  districtId: string;
+  districtNameAr: string;
+  districtNameEn: string;
+  districtIsActive: boolean;
   stage: ProjectStage;
   status: PublishStatus;
   lastVerifiedAt: Date | null;
@@ -74,7 +74,7 @@ export interface ProjectRow extends ProjectSummaryRow {
 export interface LockedProject {
   status: PublishStatus;
   developerId: string;
-  communityId: string;
+  districtId: string;
   location: LngLat;
   stage: ProjectStage;
   expectedHandover: ExpectedHandover | null;
@@ -90,7 +90,7 @@ export interface ProjectValues {
   descriptionAr?: string | null;
   descriptionEn?: string | null;
   developerId?: string;
-  communityId?: string;
+  districtId?: string;
   location?: LngLat;
   stage?: ProjectStage;
   expectedLaunchDate?: string | null;
@@ -130,10 +130,10 @@ const summaryColumns = {
   developerNameAr: developers.nameAr,
   developerNameEn: developers.nameEn,
   developerStatus: developers.status,
-  communityId: projects.communityId,
-  communityNameAr: areas.nameAr,
-  communityNameEn: areas.nameEn,
-  communityIsActive: areas.isActive,
+  districtId: projects.districtId,
+  districtNameAr: areas.nameAr,
+  districtNameEn: areas.nameEn,
+  districtIsActive: areas.isActive,
   stage: projects.stage,
   status: projects.status,
   lastVerifiedAt: projects.lastVerifiedAt,
@@ -176,13 +176,13 @@ export class ProjectRepository {
     status?: PublishStatus;
     stage?: ProjectStage;
     developerId?: string;
-    communityId?: string;
+    districtId?: string;
   }): Promise<{ items: ProjectSummaryRow[]; total: number }> {
     const where = and(
       filter.status ? eq(projects.status, filter.status) : undefined,
       filter.stage ? eq(projects.stage, filter.stage) : undefined,
       filter.developerId ? eq(projects.developerId, filter.developerId) : undefined,
-      filter.communityId ? eq(projects.communityId, filter.communityId) : undefined,
+      filter.districtId ? eq(projects.districtId, filter.districtId) : undefined,
       filter.q
         ? or(
             ilike(projects.nameEn, containsPattern(filter.q)),
@@ -226,7 +226,7 @@ export class ProjectRepository {
         .select(summaryColumns)
         .from(projects)
         .innerJoin(developers, eq(developers.id, projects.developerId))
-        .innerJoin(areas, eq(areas.id, projects.communityId))
+        .innerJoin(areas, eq(areas.id, projects.districtId))
         .where(where)
         .orderBy(...order)
         .limit(filter.pageSize)
@@ -241,7 +241,7 @@ export class ProjectRepository {
       .select(detailColumns)
       .from(projects)
       .innerJoin(developers, eq(developers.id, projects.developerId))
-      .innerJoin(areas, eq(areas.id, projects.communityId))
+      .innerJoin(areas, eq(areas.id, projects.districtId))
       .where(eq(projects.id, id));
     return row ?? null;
   }
@@ -282,7 +282,7 @@ export class ProjectRepository {
       .select({
         status: projects.status,
         developerId: projects.developerId,
-        communityId: projects.communityId,
+        districtId: projects.districtId,
         lng: sql<number>`ST_X(${projects.location}::geometry)`.mapWith(Number),
         lat: sql<number>`ST_Y(${projects.location}::geometry)`.mapWith(Number),
         stage: projects.stage,
@@ -346,7 +346,7 @@ export class ProjectRepository {
   async area(
     tx: DatabaseTransaction,
     id: string,
-  ): Promise<{ level: 'emirate' | 'community'; isActive: boolean } | null> {
+  ): Promise<{ level: 'governorate' | 'district'; isActive: boolean } | null> {
     const [row] = await tx
       .select({ level: areas.level, isActive: areas.isActive })
       .from(areas)
@@ -377,7 +377,7 @@ export class ProjectRepository {
     values: Required<
       Pick<
         ProjectValues,
-        'nameAr' | 'nameEn' | 'developerId' | 'communityId' | 'location' | 'stage' | 'ownershipType'
+        'nameAr' | 'nameEn' | 'developerId' | 'districtId' | 'location' | 'stage' | 'ownershipType'
       >
     > &
       ProjectValues,
@@ -390,7 +390,7 @@ export class ProjectRepository {
         nameAr: values.nameAr,
         nameEn: values.nameEn,
         developerId: values.developerId,
-        communityId: values.communityId,
+        districtId: values.districtId,
         location: pointOf(values.location),
         stage: values.stage,
         ownershipType: values.ownershipType,

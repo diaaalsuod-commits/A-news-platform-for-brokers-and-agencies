@@ -15,7 +15,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
   let operator: { id: string; email: string };
   let session: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
   const ref = {} as {
     propertyType: string;
     otherPropertyType: string;
@@ -30,7 +30,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     ref.propertyType = await fixtures.reference('property_types');
     ref.otherPropertyType = await fixtures.reference('property_types');
     ref.layout = await fixtures.reference('layouts');
@@ -46,7 +46,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
   });
 
   const newProject = (status: 'draft' | 'published' | 'archived' = 'draft') =>
-    fixtures.project({ developerId, communityId, createdBy: operator.id, status });
+    fixtures.project({ developerId, districtId, createdBy: operator.id, status });
 
   const unitsOf = (projectId: string) => `/content/projects/${projectId}/units`;
   let counter = 0;

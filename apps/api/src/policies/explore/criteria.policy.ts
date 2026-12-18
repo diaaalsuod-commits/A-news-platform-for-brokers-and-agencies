@@ -7,8 +7,8 @@ import { convertToSyp, sqftToSqm } from '../../support/localization/index.js';
  */
 export interface ExploreCriteria {
   bbox: { minLng: number; minLat: number; maxLng: number; maxLat: number };
-  emirateIds: string[];
-  communityIds: string[];
+  governorateIds: string[];
+  districtIds: string[];
   developerIds: string[];
   stages: ProjectStage[];
   handover: { from: number | null; to: number | null; ready: boolean } | null;
@@ -75,8 +75,8 @@ export function toCriteria(
 
   return {
     bbox: query.bbox,
-    emirateIds: query.emirateIds ?? [],
-    communityIds: query.communityIds ?? [],
+    governorateIds: query.governorateIds ?? [],
+    districtIds: query.districtIds ?? [],
     developerIds: query.developerIds ?? [],
     stages: query.stages ?? [],
     handover: from !== null || to !== null || ready ? { from, to, ready } : null,

@@ -31,12 +31,12 @@ describe('Payment plans (FR-DAT-07, BR-02)', () => {
   let operator: { id: string; email: string };
   let session: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
 
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
   });
 
   beforeEach(async () => {
@@ -44,7 +44,7 @@ describe('Payment plans (FR-DAT-07, BR-02)', () => {
   });
 
   const newProject = (status: 'draft' | 'published' | 'archived' = 'draft') =>
-    fixtures.project({ developerId, communityId, createdBy: operator.id, status });
+    fixtures.project({ developerId, districtId, createdBy: operator.id, status });
 
   const plansOf = (projectId: string) => `/content/projects/${projectId}/payment-plans`;
 

@@ -53,7 +53,7 @@ export function AddToCatalogButton({
   projectId: string;
   unitId?: string;
   label: CatalogTargetLabel;
-  /** A line under the dialog's title: the developer and community, or the unit's project and price. */
+  /** A line under the dialog's title: the developer and district, or the unit's project and price. */
   detail?: ReactNode;
 }) {
   const t = useTranslations('project');

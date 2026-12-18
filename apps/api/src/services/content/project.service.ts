@@ -34,11 +34,11 @@ export function toProjectSummary(row: ProjectSummaryRow): ProjectSummary {
       nameEn: row.developerNameEn,
       status: row.developerStatus,
     },
-    community: {
-      id: row.communityId,
-      nameAr: row.communityNameAr,
-      nameEn: row.communityNameEn,
-      isActive: row.communityIsActive,
+    district: {
+      id: row.districtId,
+      nameAr: row.districtNameAr,
+      nameEn: row.districtNameEn,
+      isActive: row.districtIsActive,
     },
     stage: row.stage,
     status: row.status,
@@ -114,7 +114,7 @@ export class ProjectService {
 
     const id = await this.projects.transaction(async (tx) => {
       await this.assertSelectableDeveloper(tx, input.developerId);
-      await this.assertSelectableCommunity(tx, input.communityId);
+      await this.assertSelectableDistrict(tx, input.districtId);
       const projectId = await this.projects.insert(
         tx,
         {
@@ -122,7 +122,7 @@ export class ProjectService {
           nameAr: input.nameAr,
           nameEn: input.nameEn,
           developerId: input.developerId,
-          communityId: input.communityId,
+          districtId: input.districtId,
           location: input.location,
           stage: input.stage,
           ownershipType: input.ownershipType,
@@ -163,9 +163,9 @@ export class ProjectService {
         // Read FOR SHARE in this transaction, after the project row lock (P4.2, addition A).
         await this.assertSelectableDeveloper(tx, developerId);
       }
-      const communityId = changes.communityId ?? current.communityId;
-      if (communityId !== current.communityId) {
-        await this.assertSelectableCommunity(tx, communityId);
+      const districtId = changes.districtId ?? current.districtId;
+      if (districtId !== current.districtId) {
+        await this.assertSelectableDistrict(tx, districtId);
       }
       if (changes.amenityIds !== undefined) {
         const kept = new Set(await this.projects.amenityIds(id, tx));
@@ -175,7 +175,7 @@ export class ProjectService {
       await this.gate.assertStillPublishable(tx, id, {
         status: current.status,
         developerId,
-        communityId,
+        districtId,
         location: changes.location ?? current.location,
         stage: changes.stage ?? current.stage,
         expectedHandover:
@@ -200,14 +200,14 @@ export class ProjectService {
     if (status !== 'active') throw validationFailed({ path: 'developerId', code: 'archived' });
   }
 
-  /** FR-DAT-03: a project's area is a community; a deactivated one is refused in a new choice. */
-  private async assertSelectableCommunity(tx: DatabaseTransaction, communityId: string) {
-    const area = await this.projects.area(tx, communityId);
-    if (!area) throw validationFailed({ path: 'communityId', code: 'not_found' });
-    if (area.level !== 'community') {
-      throw validationFailed({ path: 'communityId', code: 'not_community' });
+  /** FR-DAT-03: a project's area is a district; a deactivated one is refused in a new choice. */
+  private async assertSelectableDistrict(tx: DatabaseTransaction, districtId: string) {
+    const area = await this.projects.area(tx, districtId);
+    if (!area) throw validationFailed({ path: 'districtId', code: 'not_found' });
+    if (area.level !== 'district') {
+      throw validationFailed({ path: 'districtId', code: 'not_district' });
     }
-    if (!area.isActive) throw validationFailed({ path: 'communityId', code: 'inactive' });
+    if (!area.isActive) throw validationFailed({ path: 'districtId', code: 'inactive' });
   }
 
   /** FR-ADM-04: a new amenity must be active; one the project already has may stay. */

@@ -157,21 +157,21 @@ describe('database schema', () => {
     const developerId = await insert(
       `INSERT INTO developers (name_ar, name_en) VALUES ('مطور', 'Developer')`,
     );
-    const emirateId = await insert(
+    const governorateId = await insert(
       `INSERT INTO areas (level, name_ar, name_en, center)
-       VALUES ('emirate', 'دبي', 'Dubai', 'SRID=4326;POINT(55.27 25.2)')`,
+       VALUES ('governorate', 'دبي', 'Dubai', 'SRID=4326;POINT(55.27 25.2)')`,
     );
-    const communityId = await insert(
+    const districtId = await insert(
       `INSERT INTO areas (parent_id, level, name_ar, name_en, center)
-       VALUES ($1, 'community', 'مجتمع', 'Community', 'SRID=4326;POINT(55.27 25.2)')`,
-      [emirateId],
+       VALUES ($1, 'district', 'حي', 'District', 'SRID=4326;POINT(55.27 25.2)')`,
+      [governorateId],
     );
     const projectId = await insert(
-      `INSERT INTO projects (developer_id, community_id, name_ar, name_en, location, stage,
+      `INSERT INTO projects (developer_id, district_id, name_ar, name_en, location, stage,
          ownership_type, created_by, updated_by)
        VALUES ($1, $2, 'مشروع', 'Project', 'SRID=4326;POINT(55.27 25.2)', 'upcoming',
          'freehold', $3, $3)`,
-      [developerId, communityId, userId],
+      [developerId, districtId, userId],
     );
     const propertyTypeId = await insert(
       `INSERT INTO property_types (code, name_ar, name_en) VALUES ('apartment', 'شقة', 'Apartment')`,

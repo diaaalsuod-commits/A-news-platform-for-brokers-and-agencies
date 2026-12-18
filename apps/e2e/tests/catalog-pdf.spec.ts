@@ -30,7 +30,7 @@ test.describe.serial('catalog PDF through the API and the worker', () => {
       nameAr: `برج الكتالوج ${stamp}`,
       nameEn: `E2E Catalog Tower ${stamp}`,
       developer: { nameAr: `مطوّر الكتالوج ${stamp}`, nameEn: `E2E Catalog Developer ${stamp}` },
-      community: { nameAr: `حي الكتالوج ${stamp}`, nameEn: `E2E Catalog Community ${stamp}` },
+      district: { nameAr: `حي الكتالوج ${stamp}`, nameEn: `E2E Catalog District ${stamp}` },
       location: { lng: 55.2708, lat: 25.2048 },
       verified: { date: '2026-12-01', source: `E2E list ${stamp}` },
       units: [

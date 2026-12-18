@@ -25,8 +25,8 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
   let otherAgencyBroker: string;
   let operatorId: string;
   let developerId: string;
-  let emirateId: string;
-  let communityId: string;
+  let governorateId: string;
+  let districtId: string;
   let apartment: string;
   let oneBed: string;
   let spots = 0;
@@ -41,8 +41,8 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
     otherAgencyBroker = await h.sessionFor(other.email);
 
     developerId = await fixtures.developer();
-    emirateId = await fixtures.emirate();
-    communityId = await fixtures.community(emirateId);
+    governorateId = await fixtures.governorate();
+    districtId = await fixtures.district(governorateId);
     apartment = await fixtures.reference('property_types');
     oneBed = await fixtures.reference('layouts');
 
@@ -72,7 +72,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
 
   type ProjectInput = Partial<Parameters<typeof fixtures.project>[0]>;
   const project = (at: { lng: number; lat: number }, input: ProjectInput = {}) =>
-    fixtures.project({ developerId, communityId, createdBy: operatorId, location: at, ...input });
+    fixtures.project({ developerId, districtId, createdBy: operatorId, location: at, ...input });
   const unit = (projectId: string, input: Partial<Parameters<typeof fixtures.unit>[1]> = {}) =>
     fixtures.unit(projectId, { propertyTypeId: apartment, layoutId: oneBed, ...input });
 
@@ -181,15 +181,15 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
 
     it('FR-FLT-02 to FR-FLT-07 each filter parameter narrows the map', async () => {
       const at = spot();
-      const otherEmirate = await fixtures.emirate();
-      const otherCommunity = await fixtures.community(otherEmirate);
+      const otherGovernorate = await fixtures.governorate();
+      const otherDistrict = await fixtures.district(otherGovernorate);
       const otherDeveloper = await fixtures.developer();
       const twoBed = await fixtures.reference('layouts');
       const villa = await fixtures.reference('property_types');
 
       const base = await project(at, { handover: { quarter: 2, year: 2027 } });
       await unit(base, { priceSyp: '900000', internalAreaSqm: '60.00' });
-      const elsewhere = await project(at, { communityId: otherCommunity, stage: 'ready' });
+      const elsewhere = await project(at, { districtId: otherDistrict, stage: 'ready' });
       const byOther = await project(at, {
         developerId: otherDeveloper,
         stage: 'upcoming',
@@ -202,8 +202,8 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
         internalAreaSqm: '180.00',
       });
 
-      expect(await ids(at.bbox, `&communityIds=${otherCommunity}`)).toEqual([elsewhere]);
-      expect(await ids(at.bbox, `&emirateIds=${otherEmirate}`)).toEqual([elsewhere]);
+      expect(await ids(at.bbox, `&districtIds=${otherDistrict}`)).toEqual([elsewhere]);
+      expect(await ids(at.bbox, `&governorateIds=${otherGovernorate}`)).toEqual([elsewhere]);
       expect(await ids(at.bbox, `&developerIds=${otherDeveloper}`)).toEqual([byOther]);
       expect(await ids(at.bbox, '&priceMin=2000000')).toEqual([byOther]);
       expect(await ids(at.bbox, '&handoverFrom=2027Q1&handoverTo=2027Q4')).toEqual([base]);
@@ -298,11 +298,11 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
             nameAr: expect.any(String),
             stage: 'upcoming',
             developer: { nameAr: expect.any(String), nameEn: expect.any(String) },
-            community: { nameAr: expect.any(String), nameEn: expect.any(String) },
+            district: { nameAr: expect.any(String), nameEn: expect.any(String) },
             location: { lng: at.lng, lat: at.lat },
           },
         ],
-        communities: [],
+        districts: [],
         developers: [],
       });
     });
@@ -315,18 +315,20 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
   });
 
   describe('filter options (FR-FLT-02, FR-FLT-03, FR-FLT-07)', () => {
-    it('FR-FLT-02 emirates come with their communities; a deactivated one is offered only with a published project', async () => {
-      const emirate = await fixtures.emirate();
-      const kept = await fixtures.community(emirate);
-      const hidden = await fixtures.community(emirate);
-      const active = await fixtures.community(emirate);
+    it('FR-FLT-02 governorates come with their districts; a deactivated one is offered only with a published project', async () => {
+      const governorate = await fixtures.governorate();
+      const kept = await fixtures.district(governorate);
+      const hidden = await fixtures.district(governorate);
+      const active = await fixtures.district(governorate);
       await h.db.query('UPDATE areas SET is_active = false WHERE id = ANY($1)', [[kept, hidden]]);
-      await project(spot(), { communityId: kept });
+      await project(spot(), { districtId: kept });
 
       const response = await get('/map/filter-options');
       expect(response.status).toBe(200);
-      const offered = response.body.emirates.find((item: { id: string }) => item.id === emirate);
-      expect(offered.communities.map((item: { id: string }) => item.id).sort()).toEqual(
+      const offered = response.body.governorates.find(
+        (item: { id: string }) => item.id === governorate,
+      );
+      expect(offered.districts.map((item: { id: string }) => item.id).sort()).toEqual(
         [kept, active].sort(),
       );
       expect(offered).toMatchObject({ center: { lng: 55.27, lat: 25.2 } });

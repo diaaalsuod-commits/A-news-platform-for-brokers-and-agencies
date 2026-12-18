@@ -77,7 +77,7 @@ export interface SnapshotProject extends SnapshotNote {
     descriptionAr: string | null;
     descriptionEn: string | null;
     developer: Names & { logoKey: string | null };
-    community: Names;
+    district: Names;
     location: { lng: number; lat: number };
     stage: ProjectStage;
     expectedLaunchDate: string | null;
@@ -235,7 +235,7 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
       developer: settings.showDeveloper
         ? { name: name(project.developer), logoKey: keep(project.developer.logoKey) }
         : null,
-      community: name(project.community),
+      district: name(project.district),
       location: project.location,
       stage: project.stage,
       isPreliminary: project.stage === 'upcoming',

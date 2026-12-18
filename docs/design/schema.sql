@@ -12,7 +12,7 @@ CREATE TYPE user_status AS ENUM ('invited', 'active', 'deactivated');
 CREATE TYPE agency_status AS ENUM ('active', 'suspended');
 CREATE TYPE lang_code AS ENUM ('ar', 'en');
 CREATE TYPE area_unit AS ENUM ('sqm', 'sqft');
-CREATE TYPE area_level AS ENUM ('emirate', 'community');
+CREATE TYPE area_level AS ENUM ('governorate', 'district');
 CREATE TYPE record_status AS ENUM ('active', 'archived');
 CREATE TYPE project_stage AS ENUM ('upcoming', 'under_construction', 'ready');
 CREATE TYPE publish_status AS ENUM ('draft', 'published', 'archived');
@@ -146,7 +146,7 @@ CREATE TABLE areas (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (id),
-  CHECK ((level = 'community') = (parent_id IS NOT NULL))
+  CHECK ((level = 'district') = (parent_id IS NOT NULL))
 );
 
 CREATE TABLE property_types (
@@ -316,7 +316,7 @@ CREATE TABLE sales_contacts (
 CREATE TABLE projects (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   developer_id uuid NOT NULL,
-  community_id uuid NOT NULL,
+  district_id uuid NOT NULL,
   name_ar varchar(200) NOT NULL,
   name_en varchar(200) NOT NULL,
   description_ar text,
@@ -563,7 +563,7 @@ ALTER TABLE exchange_rates ADD CONSTRAINT exchange_rates_entered_by_fk FOREIGN K
 ALTER TABLE settings ADD CONSTRAINT settings_updated_by_fk FOREIGN KEY (updated_by) REFERENCES users (id);
 ALTER TABLE sales_contacts ADD CONSTRAINT sales_contacts_developer_id_fk FOREIGN KEY (developer_id) REFERENCES developers (id);
 ALTER TABLE projects ADD CONSTRAINT projects_developer_id_fk FOREIGN KEY (developer_id) REFERENCES developers (id);
-ALTER TABLE projects ADD CONSTRAINT projects_community_id_fk FOREIGN KEY (community_id) REFERENCES areas (id);
+ALTER TABLE projects ADD CONSTRAINT projects_district_id_fk FOREIGN KEY (district_id) REFERENCES areas (id);
 ALTER TABLE projects ADD CONSTRAINT projects_created_by_fk FOREIGN KEY (created_by) REFERENCES users (id);
 ALTER TABLE projects ADD CONSTRAINT projects_updated_by_fk FOREIGN KEY (updated_by) REFERENCES users (id);
 ALTER TABLE project_verifications ADD CONSTRAINT project_verifications_project_id_fk FOREIGN KEY (project_id) REFERENCES projects (id);

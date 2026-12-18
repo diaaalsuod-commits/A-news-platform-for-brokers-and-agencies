@@ -17,7 +17,7 @@ import {
 
 const en = messages.en;
 const copy = en.explore;
-const STORAGE_KEY = 'reih.explore.v1';
+const STORAGE_KEY = 'reih.explore.v2';
 
 /** A UAE calendar day (UTC+4) as YYYY-MM-DD (NFR-06). */
 function marketToday(): string {
@@ -43,7 +43,7 @@ test.describe.serial('map explorer', () => {
   const stamp = `${Date.now()}`;
   const number = Number(stamp.slice(-6));
   /**
-   * The Empty Quarter, inside the UAE: no demo project, no community. Moved in beforeAll to a
+   * The Empty Quarter, inside the UAE: no demo project, no district. Moved in beforeAll to a
    * place with no published project nearby, since every run leaves its projects behind.
    */
   const spot = {
@@ -51,7 +51,7 @@ test.describe.serial('map explorer', () => {
     lat: Number((22.95 + Math.floor(number / 1000) * 0.0009).toFixed(4)),
   };
   const names = {
-    community: `E2E Map Community ${stamp}`,
+    district: `E2E Map District ${stamp}`,
     developer: `E2E Map Developer ${stamp}`,
     a: `E2E Map Alpha ${stamp}`,
     b: `E2E Map Bravo ${stamp}`,
@@ -63,8 +63,8 @@ test.describe.serial('map explorer', () => {
     dragSouth: `E2E Map Drag South ${stamp}`,
   };
   const ids: Record<string, string> = {};
-  let communityId = '';
-  let emirateName = '';
+  let districtId = '';
+  let governorateName = '';
   let developerId = '';
   let twoBedrooms = { id: '', nameEn: '' };
 
@@ -87,7 +87,7 @@ test.describe.serial('map explorer', () => {
       nameAr: `مشروع ${names[key as keyof typeof names]}`,
       nameEn: names[key as keyof typeof names],
       developerId,
-      communityId,
+      districtId,
       location: at,
       stage,
       expectedHandover: { quarter: 4, year: 2028 },
@@ -160,7 +160,7 @@ test.describe.serial('map explorer', () => {
     type Options = {
       layouts: { id: string; nameEn: string; bedrooms: number }[];
       propertyTypes: { id: string; nameEn: string }[];
-      emirates: { id: string; nameEn: string }[];
+      governorates: { id: string; nameEn: string }[];
     };
     const options = await json<Options>(broker, '/map/filter-options');
     await admin.goto(`${OPS}/en`);
@@ -198,24 +198,25 @@ test.describe.serial('map explorer', () => {
       type = made.body as unknown as Options['propertyTypes'][number];
     }
 
-    // Content: a community under an existing emirate, a developer, six published projects.
+    // Content: a district under an existing governorate, a developer, six published projects.
     await operator.goto(`${OPS}/en`);
-    const emirates = await json<{ items: { id: string; nameEn: string }[] }>(
+    const governorates = await json<{ items: { id: string; nameEn: string }[] }>(
       operator,
-      '/content/areas?level=emirate&active=true&pageSize=100',
+      '/content/areas?level=governorate&active=true&pageSize=100',
     );
-    const emirate = emirates.items.find((item) => item.nameEn === 'Abu Dhabi') ?? emirates.items[0];
-    expect(emirate, 'an active emirate').toBeTruthy();
-    emirateName = emirate!.nameEn;
-    const community = await apiCall(operator, 'post', '/content/areas', {
-      level: 'community',
-      parentId: emirate!.id,
-      nameAr: `مجتمع ${stamp}`,
-      nameEn: names.community,
+    const governorate =
+      governorates.items.find((item) => item.nameEn === 'Abu Dhabi') ?? governorates.items[0];
+    expect(governorate, 'an active governorate').toBeTruthy();
+    governorateName = governorate!.nameEn;
+    const district = await apiCall(operator, 'post', '/content/areas', {
+      level: 'district',
+      parentId: governorate!.id,
+      nameAr: `حي ${stamp}`,
+      nameEn: names.district,
       center: spot,
     });
-    expect(community.status).toBe(201);
-    communityId = community.body.id as string;
+    expect(district.status).toBe(201);
+    districtId = district.body.id as string;
     const developer = await apiCall(operator, 'post', '/content/developers', {
       nameAr: `مطوّر ${stamp}`,
       nameEn: names.developer,
@@ -588,7 +589,7 @@ test.describe.serial('map explorer', () => {
     expect((await saved()).view).toEqual(before);
   });
 
-  test('FR-FLT-01 BR-06 search suggests projects, communities and developers; a pick moves the map or adds the filter', async () => {
+  test('FR-FLT-01 BR-06 search suggests projects, districts and developers; a pick moves the map or adds the filter', async () => {
     await openAt({ ...spot, zoom: 11 });
     const box = broker.getByRole('combobox', { name: copy.search.label });
     const list = broker.getByRole('listbox', { name: copy.search.suggestions });
@@ -616,10 +617,10 @@ test.describe.serial('map explorer', () => {
     );
     await broker.keyboard.press('Escape');
 
-    // A community: the map moves to it.
+    // A district: the map moves to it.
     await openAt({ lng: spot.lng + 1, lat: spot.lat + 1, zoom: 9 });
-    await box.fill(names.community);
-    await list.getByRole('option', { name: new RegExp(names.community) }).click();
+    await box.fill(names.district);
+    await list.getByRole('option', { name: new RegExp(names.district) }).click();
     await expect
       .poll(async () => Math.abs((await saved()).view!.lng - spot.lng))
       .toBeLessThan(0.001);
@@ -704,10 +705,10 @@ test.describe.serial('map explorer', () => {
     await expect(tags).toBeHidden();
     await expect.poll(() => matchCount()).toBe(6);
 
-    // FR-FLT-02 and FR-FLT-03: an emirate, its community and the developer.
+    // FR-FLT-02 and FR-FLT-03: a governorate, its district and the developer.
     await chip('location').click();
-    await popover('location').getByRole('checkbox', { name: emirateName, exact: true }).check();
-    await popover('location').getByRole('checkbox', { name: names.community }).check();
+    await popover('location').getByRole('checkbox', { name: governorateName, exact: true }).check();
+    await popover('location').getByRole('checkbox', { name: names.district }).check();
     await show('location').click();
     await chip('developer').click();
     await popover('developer').getByLabel(f.findDeveloper).fill(names.developer);
@@ -715,7 +716,7 @@ test.describe.serial('map explorer', () => {
     await show('developer').click();
     await expect.poll(() => matchCount()).toBe(6);
     await expect(tags.getByRole('listitem')).toHaveCount(2);
-    await expect(tags).toContainText(names.community);
+    await expect(tags).toContainText(names.district);
     await expect(tags).toContainText(names.developer);
 
     // NFR-12: no match under the filters; "Clear all filters" brings the projects back.

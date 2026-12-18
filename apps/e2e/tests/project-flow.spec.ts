@@ -109,7 +109,7 @@ test.describe.serial('project card, full flow', () => {
       nameAr: names.ar,
       nameEn: names.en,
       developer,
-      community: { nameAr: `حي الرحلة ${stamp}`, nameEn: `E2E Flow Community ${stamp}` },
+      district: { nameAr: `حي الرحلة ${stamp}`, nameEn: `E2E Flow District ${stamp}` },
       location: spot,
       verified: { date: uaeDay(20), source },
       amenities: 3,
@@ -192,7 +192,7 @@ test.describe.serial('project card, full flow', () => {
       // No Arabic text: the Arabic card shows this one (FR-LOC-03).
       descriptionEn: onlyEnglish,
       developer: { id: main.developerId },
-      community: { id: main.communityId },
+      district: { id: main.districtId },
       location: { lng: Number((spot.lng + 0.03).toFixed(4)), lat: spot.lat },
       stage: 'upcoming',
       expectedLaunchDate: '2027-09-01',

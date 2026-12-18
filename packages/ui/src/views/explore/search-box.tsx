@@ -14,12 +14,12 @@ import { localName } from '../../utils/names';
 import { moveActive } from '../../view-models/explore-model';
 
 export type ProjectSuggestion = SearchResponse['projects'][number];
-export type CommunitySuggestion = SearchResponse['communities'][number];
+export type DistrictSuggestion = SearchResponse['districts'][number];
 export type DeveloperSuggestion = SearchResponse['developers'][number];
 
 type Option =
   | { kind: 'project'; item: ProjectSuggestion }
-  | { kind: 'community'; item: CommunitySuggestion }
+  | { kind: 'district'; item: DistrictSuggestion }
   | { kind: 'developer'; item: DeveloperSuggestion };
 
 /** Waits for a pause in typing before asking the API. */
@@ -27,17 +27,17 @@ const TYPING_PAUSE_MS = 200;
 
 /**
  * FR-FLT-01: the search in the top bar (reference 05b). Suggestions come after 2 characters,
- * grouped Projects, Communities and Developers, as an ARIA combobox with a listbox: arrows move,
+ * grouped Projects, Districts and Developers, as an ARIA combobox with a listbox: arrows move,
  * Enter picks, Esc closes (and then clears). An upcoming project shows Preliminary (BR-06, change
  * B). The page decides what a pick does (answer 3).
  */
 export function SearchBox({
   onProject,
-  onCommunity,
+  onDistrict,
   onDeveloper,
 }: {
   onProject: (project: ProjectSuggestion) => void;
-  onCommunity: (community: CommunitySuggestion) => void;
+  onDistrict: (district: DistrictSuggestion) => void;
   onDeveloper: (developer: DeveloperSuggestion) => void;
 }) {
   const t = useTranslations('explore.search');
@@ -74,7 +74,7 @@ export function SearchBox({
       data
         ? [
             ...data.projects.map((item) => ({ kind: 'project' as const, item })),
-            ...data.communities.map((item) => ({ kind: 'community' as const, item })),
+            ...data.districts.map((item) => ({ kind: 'district' as const, item })),
             ...data.developers.map((item) => ({ kind: 'developer' as const, item })),
           ]
         : [],
@@ -91,7 +91,7 @@ export function SearchBox({
     setText('');
     setQ('');
     if (option.kind === 'project') onProject(option.item);
-    else if (option.kind === 'community') onCommunity(option.item);
+    else if (option.kind === 'district') onDistrict(option.item);
     else onDeveloper(option.item);
   };
 
@@ -124,7 +124,7 @@ export function SearchBox({
 
   const groups: { kind: Option['kind']; label: string }[] = [
     { kind: 'project', label: t('projects') },
-    { kind: 'community', label: t('communities') },
+    { kind: 'district', label: t('districts') },
     { kind: 'developer', label: t('developers') },
   ];
 
@@ -255,17 +255,17 @@ function SuggestionText({
         </span>
         <span className="reih-suggestion-meta">
           <bdi>{localName(item.developer, locale)}</bdi> ·{' '}
-          <bdi>{localName(item.community, locale)}</bdi>
+          <bdi>{localName(item.district, locale)}</bdi>
         </span>
       </span>
     );
   }
-  if (option.kind === 'community') {
+  if (option.kind === 'district') {
     return (
       <span className="reih-suggestion-name">
         <bdi>{localName(option.item, locale)}</bdi>
         <span className="reih-suggestion-meta">
-          , <bdi>{localName(option.item.emirate, locale)}</bdi>
+          , <bdi>{localName(option.item.governorate, locale)}</bdi>
         </span>
       </span>
     );

@@ -29,7 +29,7 @@ describe('server field issues (VALIDATION_FAILED) on their fields', () => {
     for (const code of [
       'outside_market',
       'other_developer',
-      'not_emirate',
+      'not_governorate',
       'in_future',
       'archived',
     ]) {

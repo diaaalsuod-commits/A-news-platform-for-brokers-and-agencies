@@ -192,7 +192,7 @@ export class CatalogService {
           orphaned: published === null,
           details: published && {
             developer: pickName(published.developer, language),
-            community: pickName(published.community, language),
+            district: pickName(published.district, language),
             stage: published.stage,
             isPreliminary: published.stage === 'upcoming',
             expectedLaunchDate: published.expectedLaunchDate,

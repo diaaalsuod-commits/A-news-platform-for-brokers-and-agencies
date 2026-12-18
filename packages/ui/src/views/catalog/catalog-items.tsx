@@ -160,7 +160,7 @@ export function ProjectItem({
   const sectionId = `catalog-item-${item.itemId}`;
   const details = item.details;
   const place = details
-    ? [details.developer, details.community]
+    ? [details.developer, details.district]
         .filter(Boolean)
         .map((part) => <bdi key={part}>{part}</bdi>)
     : [];

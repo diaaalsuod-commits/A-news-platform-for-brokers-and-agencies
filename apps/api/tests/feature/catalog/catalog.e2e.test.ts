@@ -26,7 +26,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
   let operator: { id: string; session: string };
   let admin: string;
   let developerId: string;
-  let communityId: string;
+  let districtId: string;
   let apartment: string;
   let oneBed: string;
 
@@ -43,7 +43,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
     operator = await signedIn('data_operator');
     admin = (await signedIn('platform_admin')).session;
     developerId = await fixtures.developer();
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     apartment = await fixtures.reference('property_types');
     oneBed = await fixtures.reference('layouts');
     await h.db.query(
@@ -66,7 +66,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
   const project = (input: Partial<Parameters<typeof fixtures.project>[0]> = {}) =>
     fixtures.project({
       developerId,
-      communityId,
+      districtId,
       createdBy: operator.id,
       verifiedAt: new Date('2026-12-01T08:00:00Z'),
       ...input,

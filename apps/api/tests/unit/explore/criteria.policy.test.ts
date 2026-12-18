@@ -17,8 +17,8 @@ describe('toCriteria', () => {
   it('FR-FLT-09 no filter: every group is empty or null', () => {
     expect(toCriteria(query(), null)).toEqual({
       bbox: { minLng: 55, minLat: 25, maxLng: 55.5, maxLat: 25.5 },
-      emirateIds: [],
-      communityIds: [],
+      governorateIds: [],
+      districtIds: [],
       developerIds: [],
       stages: [],
       handover: null,
@@ -75,12 +75,12 @@ describe('toCriteria', () => {
 
   it('FR-FLT-02 FR-FLT-03 FR-FLT-06 lists pass through', () => {
     const criteria = toCriteria(
-      query({ emirateIds: A, communityIds: A, developerIds: A, stages: 'upcoming' }),
+      query({ governorateIds: A, districtIds: A, developerIds: A, stages: 'upcoming' }),
       null,
     );
     expect(criteria).toMatchObject({
-      emirateIds: [A],
-      communityIds: [A],
+      governorateIds: [A],
+      districtIds: [A],
       developerIds: [A],
       stages: ['upcoming'],
     });

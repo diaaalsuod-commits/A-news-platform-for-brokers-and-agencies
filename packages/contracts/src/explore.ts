@@ -101,9 +101,9 @@ const trueFalse = z
 
 /** FR-FLT-02 to FR-FLT-07: the Must filter groups. Groups combine with AND. */
 const filterFields = {
-  /** FR-FLT-02: whole emirates. The screen sends an emirate only when none of its communities is ticked. */
-  emirateIds: idList,
-  communityIds: idList,
+  /** FR-FLT-02: whole governorates. The screen sends a governorate only when none of its districts is ticked. */
+  governorateIds: idList,
+  districtIds: idList,
   /** FR-FLT-03 */
   developerIds: idList,
   /** FR-FLT-04: in the display currency (BR-03), converted to SYP with the latest rate. */
@@ -216,17 +216,17 @@ export type MapProjectsCountResponse = z.infer<typeof mapProjectsCountResponseSc
 const lngLatSchema = z.object({ lng: z.number(), lat: z.number() });
 const bilingual = { nameAr: z.string(), nameEn: z.string() };
 
-export const filterCommunitySchema = z.object({ id: z.uuid(), ...bilingual, center: lngLatSchema });
-export const filterEmirateSchema = z.object({
+export const filterDistrictSchema = z.object({ id: z.uuid(), ...bilingual, center: lngLatSchema });
+export const filterGovernorateSchema = z.object({
   id: z.uuid(),
   ...bilingual,
   center: lngLatSchema,
-  communities: z.array(filterCommunitySchema),
+  districts: z.array(filterDistrictSchema),
 });
 
 /** GET /map/filter-options (FR-FLT-02, FR-FLT-03, FR-FLT-07). */
 export const mapFilterOptionsResponseSchema = z.object({
-  emirates: z.array(filterEmirateSchema),
+  governorates: z.array(filterGovernorateSchema),
   developers: z.array(z.object({ id: z.uuid(), ...bilingual })),
   propertyTypes: z.array(z.object({ id: z.uuid(), code: z.string().nullable(), ...bilingual })),
   layouts: z.array(
@@ -254,12 +254,17 @@ export const searchResponseSchema = z.object({
       /** BR-06: an upcoming project carries the Preliminary label in the suggestions too. */
       stage: projectStageSchema,
       developer: z.object(bilingual),
-      community: z.object(bilingual),
+      district: z.object(bilingual),
       location: lngLatSchema,
     }),
   ),
-  communities: z.array(
-    z.object({ id: z.uuid(), ...bilingual, emirate: z.object(bilingual), center: lngLatSchema }),
+  districts: z.array(
+    z.object({
+      id: z.uuid(),
+      ...bilingual,
+      governorate: z.object(bilingual),
+      center: lngLatSchema,
+    }),
   ),
   developers: z.array(z.object({ id: z.uuid(), ...bilingual })),
 });

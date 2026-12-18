@@ -34,7 +34,7 @@ const shape = createProjectRequestSchema.shape;
  */
 export const projectDetailsSchema = createProjectRequestSchema.omit({ amenityIds: true }).extend({
   developerId: emptyAsMissing(shape.developerId),
-  communityId: emptyAsMissing(shape.communityId),
+  districtId: emptyAsMissing(shape.districtId),
   stage: emptyAsMissing(shape.stage),
   expectedHandover: handoverField,
 });
@@ -50,7 +50,7 @@ export function projectDetailsDefaults(project?: Project): ProjectDetailsInput {
     descriptionAr: project?.descriptionAr ?? '',
     descriptionEn: project?.descriptionEn ?? '',
     developerId: project?.developer.id ?? '',
-    communityId: project?.community.id ?? '',
+    districtId: project?.district.id ?? '',
     location: { lng: project?.location.lng, lat: project?.location.lat } as never,
     stage: project?.stage ?? ('' as never),
     expectedLaunchDate: project?.expectedLaunchDate ?? '',

@@ -102,7 +102,7 @@ function projectPage(
 ): string {
   const { language } = snapshot;
   const total = snapshot.projects.length;
-  const subtitle = [project.developer?.name, project.community]
+  const subtitle = [project.developer?.name, project.district]
     .filter(Boolean)
     .map((part) => escapeHtml(part as string));
   const [first, ...more] = project.images;

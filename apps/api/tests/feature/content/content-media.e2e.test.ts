@@ -88,12 +88,12 @@ describe('Media (FR-DAT-06, BR-14)', () => {
   const fixtures = contentFixtures(h);
   let operator: { id: string; email: string };
   let session: string;
-  let communityId: string;
+  let districtId: string;
   let port: number;
 
   beforeAll(async () => {
     operator = await h.createUser({ role: 'data_operator' });
-    communityId = await fixtures.community(await fixtures.emirate());
+    districtId = await fixtures.district(await fixtures.governorate());
     // Uploads stream through a real socket, so a 200 MB body is never built in memory here.
     const server = h.server();
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -118,7 +118,7 @@ describe('Media (FR-DAT-06, BR-14)', () => {
         nameAr: 'دار الوسائط',
         nameEn: 'Media House',
         developerId: await fixtures.developer(),
-        communityId,
+        districtId,
         location: { lng: 55.14, lat: 25.08 },
         stage: options.stage ?? 'ready',
         ownershipType: 'freehold',

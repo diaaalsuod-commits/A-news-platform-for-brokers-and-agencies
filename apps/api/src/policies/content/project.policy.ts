@@ -16,7 +16,7 @@ import type { Issue } from './issues.js';
 import { isInsideMarket, type LngLat } from './market-bounds.policy.js';
 
 /**
- * What FR-DAT-05 looks at. The database makes the developer, community, location and stage
+ * What FR-DAT-05 looks at. The database makes the developer, district, location and stage
  * mandatory, so through the API only an archived developer, a location outside the UAE, a missing
  * expected handover, no licensed image and no verification can occur; the other codes keep the
  * rule complete in one place.
@@ -24,7 +24,7 @@ import { isInsideMarket, type LngLat } from './market-bounds.policy.js';
 export interface PublishCheck {
   /** The developer's status, or null when there is none. */
   developerStatus: RecordStatus | null;
-  communityId: string | null;
+  districtId: string | null;
   location: LngLat | null;
   stage: ProjectStage | null;
   expectedHandover: ExpectedHandover | null;
@@ -41,7 +41,7 @@ export function publishBlockers(project: PublishCheck): PublishBlocker[] {
   const blockers: PublishBlocker[] = [];
   if (project.developerStatus === null) blockers.push('developer_missing');
   else if (project.developerStatus !== 'active') blockers.push('developer_archived');
-  if (project.communityId === null) blockers.push('community_missing');
+  if (project.districtId === null) blockers.push('district_missing');
   if (project.location === null) blockers.push('location_missing');
   else if (!isInsideMarket(project.location)) blockers.push('location_outside_market');
   if (project.stage === null) blockers.push('stage_missing');

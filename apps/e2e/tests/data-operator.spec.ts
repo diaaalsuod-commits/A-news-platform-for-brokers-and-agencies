@@ -32,8 +32,8 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
   let admin: Page;
   const stamp = `${Date.now()}`;
   const developerName = `E2E Developer ${stamp}`;
-  const emirateName = `E2E Emirate ${stamp}`;
-  const communityName = `E2E Community ${stamp}`;
+  const governorateName = `E2E Governorate ${stamp}`;
+  const districtName = `E2E District ${stamp}`;
   const contactName = `E2E Contact ${stamp}`;
   const projectName = `E2E Project ${stamp}`;
   const amenityName = `E2E Amenity ${stamp}`;
@@ -111,49 +111,49 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(operator.getByRole('row', { name: new RegExp(developerName) })).toBeVisible();
   });
 
-  test('FR-DAT-03 FR-LOC-04 an emirate and its community, with a center inside the UAE', async () => {
+  test('FR-DAT-03 FR-LOC-04 a governorate and its district, with a center inside the UAE', async () => {
     const copy = en.content.areas;
     await operator.getByRole('link', { name: en.nav.areas }).click();
     await expect(operator.getByRole('heading', { name: copy.title, level: 1 })).toBeVisible();
     // FR-LOC-04: the UAE is shown as the only market.
     await expect(operator.getByText('United Arab Emirates')).toBeVisible();
 
-    await operator.getByRole('button', { name: copy.new.emirate }).click();
+    await operator.getByRole('button', { name: copy.new.governorate }).click();
     const dialog = operator.getByRole('dialog');
-    await dialog.getByLabel(en.content.common.nameAr).fill(`إمارة تجريبية ${stamp}`);
-    await dialog.getByLabel(en.content.common.nameEn).fill(emirateName);
+    await dialog.getByLabel(en.content.common.nameAr).fill(`محافظة تجريبية ${stamp}`);
+    await dialog.getByLabel(en.content.common.nameEn).fill(governorateName);
     // A point outside the UAE is refused by the API with its own message, on the center.
     await dialog.getByLabel(copy.lng).fill('70');
     await dialog.getByLabel(copy.lat).fill('24');
-    await dialog.getByRole('button', { name: copy.create.emirate }).click();
+    await dialog.getByRole('button', { name: copy.create.governorate }).click();
     await expect(dialog.getByText(en.validation.server.outside_market)).toBeVisible();
     await dialog.getByLabel(copy.lng).fill('55.3');
-    await dialog.getByRole('button', { name: copy.create.emirate }).click();
+    await dialog.getByRole('button', { name: copy.create.governorate }).click();
     await expect(dialog).toBeHidden();
-    await searchFor(emirateName);
-    await expect(operator.getByRole('row', { name: new RegExp(emirateName) })).toBeVisible();
+    await searchFor(governorateName);
+    await expect(operator.getByRole('row', { name: new RegExp(governorateName) })).toBeVisible();
 
-    await operator.getByRole('tab', { name: copy.tabs.community, exact: true }).click();
-    await operator.getByRole('button', { name: copy.new.community }).click();
-    // A community needs its emirate (FR-DAT-03).
-    await dialog.getByLabel(en.content.common.nameAr).fill(`مجتمع تجريبي ${stamp}`);
-    await dialog.getByLabel(en.content.common.nameEn).fill(communityName);
+    await operator.getByRole('tab', { name: copy.tabs.district, exact: true }).click();
+    await operator.getByRole('button', { name: copy.new.district }).click();
+    // A district needs its governorate (FR-DAT-03).
+    await dialog.getByLabel(en.content.common.nameAr).fill(`حي تجريبي ${stamp}`);
+    await dialog.getByLabel(en.content.common.nameEn).fill(districtName);
     await dialog.getByLabel(copy.lng).fill('55.31');
     await dialog.getByLabel(copy.lat).fill('25.21');
-    await dialog.getByRole('button', { name: copy.create.community }).click();
+    await dialog.getByRole('button', { name: copy.create.district }).click();
     await expect(dialog.getByText(en.validation.required)).toBeVisible();
-    await dialog.getByLabel(copy.columns.emirate).selectOption({ label: emirateName });
-    await dialog.getByRole('button', { name: copy.create.community }).click();
+    await dialog.getByLabel(copy.columns.governorate).selectOption({ label: governorateName });
+    await dialog.getByRole('button', { name: copy.create.district }).click();
     await expect(dialog).toBeHidden();
-    await searchFor(communityName);
-    const row = operator.getByRole('row', { name: new RegExp(communityName) });
-    await expect(row).toContainText(emirateName);
+    await searchFor(districtName);
+    const row = operator.getByRole('row', { name: new RegExp(districtName) });
+    await expect(row).toContainText(governorateName);
 
-    // An emirate with a community is in use: deleting it is refused with its message.
-    await operator.getByRole('tab', { name: copy.tabs.emirate, exact: true }).click();
-    await searchFor(emirateName);
+    // A governorate with a district is in use: deleting it is refused with its message.
+    await operator.getByRole('tab', { name: copy.tabs.governorate, exact: true }).click();
+    await searchFor(governorateName);
     await operator
-      .getByRole('row', { name: new RegExp(emirateName) })
+      .getByRole('row', { name: new RegExp(governorateName) })
       .getByRole('button', { name: en.content.common.delete })
       .click();
     await dialog.getByRole('button', { name: en.content.common.delete }).click();
@@ -226,8 +226,8 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await operator.getByLabel(en.content.common.nameEn).fill(projectName);
     await operator.getByLabel(projectCopy.columns.developer).selectOption({ label: developerName });
     await operator
-      .getByLabel(projectCopy.columns.community)
-      .selectOption({ label: `${communityName} — ${emirateName}` });
+      .getByLabel(projectCopy.columns.district)
+      .selectOption({ label: `${districtName} — ${governorateName}` });
     await operator
       .getByLabel(projectCopy.columns.stage)
       .selectOption({ label: projectCopy.stage.under_construction });
@@ -872,25 +872,25 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(operator.getByLabel(en.content.common.nameEn)).toBeEnabled();
   });
 
-  test('FR-DAT-04 FR-ADM-04 an archived developer and a deactivated community stay on the project, marked', async () => {
+  test('FR-DAT-04 FR-ADM-04 an archived developer and a deactivated district stay on the project, marked', async () => {
     await operator.goto(`${OPS}/en${projectPath}?tab=details`);
     const read = await operator.request.get(`${OPS}/api/v1/content${projectPath}`);
     expect(read.status()).toBe(200);
-    const project = (await read.json()) as { developer: { id: string }; community: { id: string } };
+    const project = (await read.json()) as { developer: { id: string }; district: { id: string } };
     const developerPath = `/content/developers/${project.developer.id}`;
-    const communityPath = `/content/areas/${project.community.id}`;
+    const districtPath = `/content/areas/${project.district.id}`;
     expect((await apiCall(operator, 'patch', developerPath, { status: 'archived' })).status).toBe(
       200,
     );
-    expect((await apiCall(operator, 'patch', communityPath, { isActive: false })).status).toBe(200);
+    expect((await apiCall(operator, 'patch', districtPath, { isActive: false })).status).toBe(200);
     try {
       await operator.reload();
       await expect(
         operator.getByLabel(projectCopy.columns.developer).locator('option:checked'),
       ).toHaveText(`${developerName} ${projectCopy.archivedMark}`);
       await expect(
-        operator.getByLabel(projectCopy.columns.community).locator('option:checked'),
-      ).toHaveText(`${communityName} — ${emirateName} ${projectCopy.inactiveMark}`);
+        operator.getByLabel(projectCopy.columns.district).locator('option:checked'),
+      ).toHaveText(`${districtName} — ${governorateName} ${projectCopy.inactiveMark}`);
       // Kept on the project: the form still saves with them (Q7 of P4.2).
       await operator.getByRole('button', { name: en.content.common.save }).click();
       await expect(operator.getByText(projectCopy.saved)).toBeVisible();
@@ -898,7 +898,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
       // A new project is never offered them.
       await operator.goto(`${OPS}/en/projects/new`);
       // Once both lists have loaded (more than the "Choose…" option).
-      for (const label of [projectCopy.columns.developer, projectCopy.columns.community]) {
+      for (const label of [projectCopy.columns.developer, projectCopy.columns.district]) {
         await expect
           .poll(() => operator.getByLabel(label).locator('option').count())
           .toBeGreaterThan(1);
@@ -910,12 +910,12 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
       ).toHaveCount(0);
       await expect(
         operator
-          .getByLabel(projectCopy.columns.community)
-          .getByRole('option', { name: new RegExp(communityName) }),
+          .getByLabel(projectCopy.columns.district)
+          .getByRole('option', { name: new RegExp(districtName) }),
       ).toHaveCount(0);
     } finally {
       await apiCall(operator, 'patch', developerPath, { status: 'active' });
-      await apiCall(operator, 'patch', communityPath, { isActive: true });
+      await apiCall(operator, 'patch', districtPath, { isActive: true });
     }
   });
 
@@ -977,9 +977,9 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
       }
       // The area form with its map picker.
       await operator
-        .getByRole('tab', { name: copy.content.areas.tabs.emirate, exact: true })
+        .getByRole('tab', { name: copy.content.areas.tabs.governorate, exact: true })
         .click();
-      await operator.getByRole('button', { name: copy.content.areas.new.emirate }).click();
+      await operator.getByRole('button', { name: copy.content.areas.new.governorate }).click();
       await expect(
         operator.getByRole('dialog').getByRole('group', { name: copy.content.areas.centerMap }),
       ).toBeVisible();

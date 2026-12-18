@@ -1,7 +1,7 @@
 export { OperatorNamesPort } from './ports.js';
 export { isStale } from '../../policies/content/project.policy.js';
 export {
-  type FilterEmirate,
+  type FilterGovernorate,
   type PriceAndArea,
   type PublishedMedia,
   type PublishedPaymentPlan,

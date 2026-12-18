@@ -56,12 +56,12 @@ function toColumns({ center, ...values }: AreaValues) {
   return { ...values, ...(center ? { center: pointOf(center) } : {}) };
 }
 
-/** FR-DAT-03, FR-LOC-04: emirates and their communities. */
+/** FR-DAT-03, FR-LOC-04: governorates and their districts. */
 @Injectable()
 export class AreaRepository {
   constructor(@Inject(DATABASE) private readonly db: NodePgDatabase) {}
 
-  /** Emirates first, then by English name and id, so pages are stable. q matches either name. */
+  /** Governorates first, then by English name and id, so pages are stable. q matches either name. */
   async list(filter: {
     page: number;
     pageSize: number;
@@ -132,7 +132,7 @@ export class AreaRepository {
   }
 
   /**
-   * Returns false when no area has this id. An emirate with communities and a community with
+   * Returns false when no area has this id. A governorate with districts and a district with
    * projects fail on a foreign key; the caller turns it into AREA_IN_USE.
    */
   async delete(id: string): Promise<boolean> {

@@ -186,7 +186,7 @@ export type GeoPoint = z.infer<typeof geoPointSchema>;
 export const areaSchema = z.object({
   id: z.uuid(),
   level: areaLevelSchema,
-  /** The emirate of a community; null for an emirate. */
+  /** The governorate of a district; null for a governorate. */
   parentId: z.uuid().nullable(),
   countryCode: z.literal(COUNTRY_CODE),
   nameAr: z.string(),
@@ -220,13 +220,13 @@ const areaFields = {
   isActive: z.boolean().optional(),
 };
 
-/** FR-DAT-03: a community names its emirate in parentId; an emirate has none. */
+/** FR-DAT-03: a district names its governorate in parentId; a governorate has none. */
 export const createAreaRequestSchema = z
   .object({ level: areaLevelSchema, parentId: z.uuid().nullable().optional(), ...areaFields })
   .strict();
 export type CreateAreaRequest = z.infer<typeof createAreaRequestSchema>;
 
-/** The level is fixed once created. A community may move to another emirate. */
+/** The level is fixed once created. A district may move to another governorate. */
 export const updateAreaRequestSchema = z
   .object({ parentId: z.uuid(), ...areaFields })
   .partial()
@@ -269,7 +269,7 @@ const amenityIdsSchema = z
 export const publishBlockerValues = [
   'developer_missing',
   'developer_archived',
-  'community_missing',
+  'district_missing',
   'location_missing',
   'location_outside_market',
   'stage_missing',
@@ -285,7 +285,7 @@ const projectRefFields = {
   nameAr: z.string(),
   nameEn: z.string(),
   developer: namedRefSchema.extend({ status: recordStatusSchema }),
-  community: namedRefSchema.extend({ isActive: z.boolean() }),
+  district: namedRefSchema.extend({ isActive: z.boolean() }),
   stage: projectStageSchema,
   status: publishStatusSchema,
   /** The UAE calendar day of the latest verification (FR-DAT-10, BR-07). */
@@ -326,7 +326,7 @@ export const projectListQuerySchema = pageQuerySchema.extend({
   status: publishStatusSchema.optional(),
   stage: projectStageSchema.optional(),
   developerId: z.uuid().optional(),
-  communityId: z.uuid().optional(),
+  districtId: z.uuid().optional(),
 });
 export type ProjectListQuery = z.infer<typeof projectListQuerySchema>;
 
@@ -342,7 +342,7 @@ const projectFields = {
   descriptionAr: clearable(descriptionSchema),
   descriptionEn: clearable(descriptionSchema),
   developerId: z.uuid(),
-  communityId: z.uuid(),
+  districtId: z.uuid(),
   location: wgs84PointSchema,
   stage: projectStageSchema,
   expectedLaunchDate: clearable(z.iso.date()),

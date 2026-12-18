@@ -15,7 +15,7 @@ import {
 /** A project that may be published: every check passes. */
 const complete: PublishCheck = {
   developerStatus: 'active',
-  communityId: 'community-1',
+  districtId: 'district-1',
   location: { lng: 55.27, lat: 25.2 },
   stage: 'under_construction',
   expectedHandover: { quarter: 4, year: 2028 },
@@ -38,8 +38,8 @@ describe('publishBlockers (FR-DAT-05, UC-05.6)', () => {
     ]);
   });
 
-  it('FR-DAT-05 names a missing community', () => {
-    expect(publishBlockers({ ...complete, communityId: null })).toEqual(['community_missing']);
+  it('FR-DAT-05 names a missing district', () => {
+    expect(publishBlockers({ ...complete, districtId: null })).toEqual(['district_missing']);
   });
 
   it('FR-DAT-05 names a missing location', () => {
@@ -82,7 +82,7 @@ describe('publishBlockers (FR-DAT-05, UC-05.6)', () => {
   it('FR-DAT-05 lists every missing item, in the stable order', () => {
     const empty: PublishCheck = {
       developerStatus: null,
-      communityId: null,
+      districtId: null,
       location: null,
       stage: null,
       expectedHandover: null,

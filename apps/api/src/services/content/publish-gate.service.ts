@@ -26,13 +26,13 @@ export class PublishGate {
     projectId: string,
     project: Pick<
       LockedProject,
-      'developerId' | 'communityId' | 'location' | 'stage' | 'expectedHandover' | 'lastVerifiedAt'
+      'developerId' | 'districtId' | 'location' | 'stage' | 'expectedHandover' | 'lastVerifiedAt'
     >,
     licensedImageCount?: number,
   ): Promise<PublishBlocker[]> {
     return publishBlockers({
       developerStatus: await this.projects.developerStatus(tx, project.developerId),
-      communityId: project.communityId,
+      districtId: project.districtId,
       location: project.location,
       stage: project.stage,
       expectedHandover: project.expectedHandover,

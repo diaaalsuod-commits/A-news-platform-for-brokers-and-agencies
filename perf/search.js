@@ -5,7 +5,7 @@ import { API, logIn, params } from './lib.js';
 
 const ITERATIONS = Number(__ENV.ITERATIONS || 400);
 // 2- and 3-character queries in English and Arabic, digits, and longer ones, matching the load
-// data's names ("Load Project 1234", "مشروع اختبار 1234", "Load Developer 12", the UAE communities).
+// data's names ("Load Project 1234", "مشروع اختبار 1234", "Load Developer 12", the UAE districts).
 // "Lo" and "مش" match all 5,000 projects: the worst case for ranking.
 const QUERIES = {
   en2: ['Lo', 'Pr', 'De', 'Du', 'Ma', 'Al', 'Ju', 'Ba'],

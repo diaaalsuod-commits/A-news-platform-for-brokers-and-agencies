@@ -43,7 +43,7 @@ export interface PublishedProject {
   descriptionEn: string | null;
   /** logoKey is for a signed link (FR-PRJ-07). */
   developer: { id: string; nameAr: string; nameEn: string; logoKey: string | null };
-  community: { id: string; nameAr: string; nameEn: string };
+  district: { id: string; nameAr: string; nameEn: string };
   location: { lng: number; lat: number };
   stage: ProjectStage;
   expectedLaunchDate: string | null;
@@ -153,9 +153,9 @@ export interface PublishedPaymentPlan {
 export interface PublishedProjectFilter {
   /** WGS 84, west-south-east-north; compared as the flat lng/lat rectangle the map shows. */
   bbox: { minLng: number; minLat: number; maxLng: number; maxLat: number };
-  /** FR-FLT-02: a project matches its community, or any community of a listed emirate. */
-  emirateIds: readonly string[];
-  communityIds: readonly string[];
+  /** FR-FLT-02: a project matches its district, or any district of a listed governorate. */
+  governorateIds: readonly string[];
+  districtIds: readonly string[];
   developerIds: readonly string[];
   stages: readonly ProjectStage[];
   /**
@@ -202,22 +202,22 @@ export interface PublishedSuggestions {
     id: string;
     stage: ProjectStage;
     developer: Bilingual;
-    community: Bilingual;
+    district: Bilingual;
     location: Point;
   })[];
-  communities: (Bilingual & { id: string; emirate: Bilingual; center: Point })[];
+  districts: (Bilingual & { id: string; governorate: Bilingual; center: Point })[];
   developers: (Bilingual & { id: string })[];
 }
 
-/** FR-FLT-02: an emirate with its communities, as the location filter offers them. */
-export interface FilterEmirate extends Bilingual {
+/** FR-FLT-02: a governorate with its districts, as the location filter offers them. */
+export interface FilterGovernorate extends Bilingual {
   id: string;
   center: Point;
-  communities: (Bilingual & { id: string; center: Point })[];
+  districts: (Bilingual & { id: string; center: Point })[];
 }
 
-const community = alias(areas, 'community');
-const emirate = alias(areas, 'emirate');
+const district = alias(areas, 'district');
+const governorate = alias(areas, 'governorate');
 const published = eq(projects.status, 'published');
 const lng = (column: SQL | typeof projects.location) =>
   sql<number>`ST_X(${column}::geometry)`.mapWith(Number);
@@ -226,13 +226,13 @@ const lat = (column: SQL | typeof projects.location) =>
 
 /**
  * Answer 1 of the Phase 5 plan: an area is offered in the filters and in search while it is active
- * or still has a published project; an emirate counts the projects of all its communities.
+ * or still has a published project; a governorate counts the projects of all its districts.
  */
-const offeredCommunity = sql`(${community.isActive} OR EXISTS (
-  SELECT 1 FROM projects pp WHERE pp.community_id = ${community.id} AND pp.status = 'published'))`;
-const offeredEmirate = sql`(${emirate.isActive} OR EXISTS (
-  SELECT 1 FROM projects pp JOIN areas cc ON cc.id = pp.community_id
-  WHERE cc.parent_id = ${emirate.id} AND pp.status = 'published'))`;
+const offeredDistrict = sql`(${district.isActive} OR EXISTS (
+  SELECT 1 FROM projects pp WHERE pp.district_id = ${district.id} AND pp.status = 'published'))`;
+const offeredGovernorate = sql`(${governorate.isActive} OR EXISTS (
+  SELECT 1 FROM projects pp JOIN areas cc ON cc.id = pp.district_id
+  WHERE cc.parent_id = ${governorate.id} AND pp.status = 'published'))`;
 const developerHasPublished = sql`EXISTS (
   SELECT 1 FROM projects pp WHERE pp.developer_id = ${developers.id} AND pp.status = 'published')`;
 
@@ -303,7 +303,7 @@ function sortValue({ sort, layoutOrder }: PublishedUnitsQuery): SQL {
   }
 }
 
-/** Everything a project must meet to be on the map (FR-MAP-04, BR-08); needs the community join. */
+/** Everything a project must meet to be on the map (FR-MAP-04, BR-08); needs the district join. */
 function markerConditions(filter: PublishedProjectFilter): SQL[] {
   const { bbox } = filter;
   const conditions: SQL[] = [
@@ -313,10 +313,11 @@ function markerConditions(filter: PublishedProjectFilter): SQL[] {
   ];
 
   const location: SQL[] = [];
-  if (filter.communityIds.length) {
-    location.push(inArray(projects.communityId, [...filter.communityIds]));
+  if (filter.districtIds.length) {
+    location.push(inArray(projects.districtId, [...filter.districtIds]));
   }
-  if (filter.emirateIds.length) location.push(inArray(community.parentId, [...filter.emirateIds]));
+  if (filter.governorateIds.length)
+    location.push(inArray(district.parentId, [...filter.governorateIds]));
   if (location.length) conditions.push(or(...location) as SQL);
 
   if (filter.developerIds.length) {
@@ -369,9 +370,9 @@ export class ProjectReadRepository {
         developerNameAr: developers.nameAr,
         developerNameEn: developers.nameEn,
         developerLogoKey: developers.logoPath,
-        communityId: community.id,
-        communityNameAr: community.nameAr,
-        communityNameEn: community.nameEn,
+        districtId: district.id,
+        districtNameAr: district.nameAr,
+        districtNameEn: district.nameEn,
         lng: sql<number>`ST_X(${projects.location}::geometry)`.mapWith(Number),
         lat: sql<number>`ST_Y(${projects.location}::geometry)`.mapWith(Number),
         stage: projects.stage,
@@ -388,7 +389,7 @@ export class ProjectReadRepository {
       })
       .from(projects)
       .innerJoin(developers, eq(developers.id, projects.developerId))
-      .innerJoin(community, eq(community.id, projects.communityId))
+      .innerJoin(district, eq(district.id, projects.districtId))
       .where(and(eq(projects.id, projectId), published));
     if (!row) return null;
 
@@ -410,7 +411,7 @@ export class ProjectReadRepository {
         nameEn: row.developerNameEn,
         logoKey: row.developerLogoKey,
       },
-      community: { id: row.communityId, nameAr: row.communityNameAr, nameEn: row.communityNameEn },
+      district: { id: row.districtId, nameAr: row.districtNameAr, nameEn: row.districtNameEn },
       location: { lng: row.lng, lat: row.lat },
       stage: row.stage,
       expectedLaunchDate: row.expectedLaunchDate,
@@ -596,7 +597,7 @@ export class ProjectReadRepository {
           WHERE ${and(...unitConditions(filter.unit))})`,
       })
       .from(projects)
-      .innerJoin(community, eq(community.id, projects.communityId))
+      .innerJoin(district, eq(district.id, projects.districtId))
       .where(and(...markerConditions(filter)))
       .orderBy(asc(projects.id));
   }
@@ -606,7 +607,7 @@ export class ProjectReadRepository {
     const [row] = await this.db
       .select({ total: count() })
       .from(projects)
-      .innerJoin(community, eq(community.id, projects.communityId))
+      .innerJoin(district, eq(district.id, projects.districtId))
       .where(and(...markerConditions(filter)));
     return row?.total ?? 0;
   }
@@ -614,7 +615,7 @@ export class ProjectReadRepository {
   /**
    * FR-FLT-01: partial, case-insensitive matches in Arabic and English (LIKE wildcards in q are
    * taken literally), names that start with q first, then by trigram similarity. Published projects
-   * only (BR-08), developers with a published project, offered communities (answer 1).
+   * only (BR-08), developers with a published project, offered districts (answer 1).
    */
   async suggest(q: string, limit: number): Promise<PublishedSuggestions> {
     const contains = containsPattern(q);
@@ -625,7 +626,7 @@ export class ProjectReadRepository {
       sql`${nameEn}`,
     ];
 
-    const [projectRows, communityRows, developerRows] = await Promise.all([
+    const [projectRows, districtRows, developerRows] = await Promise.all([
       this.db
         .select({
           id: projects.id,
@@ -634,14 +635,14 @@ export class ProjectReadRepository {
           stage: projects.stage,
           developerNameAr: developers.nameAr,
           developerNameEn: developers.nameEn,
-          communityNameAr: community.nameAr,
-          communityNameEn: community.nameEn,
+          districtNameAr: district.nameAr,
+          districtNameEn: district.nameEn,
           lng: lng(projects.location),
           lat: lat(projects.location),
         })
         .from(projects)
         .innerJoin(developers, eq(developers.id, projects.developerId))
-        .innerJoin(community, eq(community.id, projects.communityId))
+        .innerJoin(district, eq(district.id, projects.districtId))
         .where(
           and(published, or(ilike(projects.nameEn, contains), ilike(projects.nameAr, contains))),
         )
@@ -649,24 +650,24 @@ export class ProjectReadRepository {
         .limit(limit),
       this.db
         .select({
-          id: community.id,
-          nameAr: community.nameAr,
-          nameEn: community.nameEn,
-          emirateNameAr: emirate.nameAr,
-          emirateNameEn: emirate.nameEn,
-          lng: lng(sql`${community.center}`),
-          lat: lat(sql`${community.center}`),
+          id: district.id,
+          nameAr: district.nameAr,
+          nameEn: district.nameEn,
+          governorateNameAr: governorate.nameAr,
+          governorateNameEn: governorate.nameEn,
+          lng: lng(sql`${district.center}`),
+          lat: lat(sql`${district.center}`),
         })
-        .from(community)
-        .innerJoin(emirate, eq(emirate.id, community.parentId))
+        .from(district)
+        .innerJoin(governorate, eq(governorate.id, district.parentId))
         .where(
           and(
-            eq(community.level, 'community'),
-            offeredCommunity,
-            or(ilike(community.nameEn, contains), ilike(community.nameAr, contains)),
+            eq(district.level, 'district'),
+            offeredDistrict,
+            or(ilike(district.nameEn, contains), ilike(district.nameAr, contains)),
           ),
         )
-        .orderBy(...rank(sql`${community.nameEn}`, sql`${community.nameAr}`), asc(community.id))
+        .orderBy(...rank(sql`${district.nameEn}`, sql`${district.nameAr}`), asc(district.id))
         .limit(limit),
       this.db
         .select({ id: developers.id, nameAr: developers.nameAr, nameEn: developers.nameEn })
@@ -688,14 +689,14 @@ export class ProjectReadRepository {
         nameEn: row.nameEn,
         stage: row.stage,
         developer: { nameAr: row.developerNameAr, nameEn: row.developerNameEn },
-        community: { nameAr: row.communityNameAr, nameEn: row.communityNameEn },
+        district: { nameAr: row.districtNameAr, nameEn: row.districtNameEn },
         location: { lng: row.lng, lat: row.lat },
       })),
-      communities: communityRows.map((row) => ({
+      districts: districtRows.map((row) => ({
         id: row.id,
         nameAr: row.nameAr,
         nameEn: row.nameEn,
-        emirate: { nameAr: row.emirateNameAr, nameEn: row.emirateNameEn },
+        governorate: { nameAr: row.governorateNameAr, nameEn: row.governorateNameEn },
         center: { lng: row.lng, lat: row.lat },
       })),
       developers: developerRows,
@@ -703,43 +704,43 @@ export class ProjectReadRepository {
   }
 
   /**
-   * FR-FLT-02: the offered emirates (answer 1), each with its offered communities, by English name.
-   * A community is listed under its emirate only, so one under an emirate that is not offered is
+   * FR-FLT-02: the offered governorates (answer 1), each with its offered districts, by English name.
+   * A district is listed under its governorate only, so one under a governorate that is not offered is
    * not listed (it then has no published project either).
    */
-  async listFilterAreas(): Promise<FilterEmirate[]> {
-    const [emirateRows, communityRows] = await Promise.all([
+  async listFilterAreas(): Promise<FilterGovernorate[]> {
+    const [governorateRows, districtRows] = await Promise.all([
       this.db
         .select({
-          id: emirate.id,
-          nameAr: emirate.nameAr,
-          nameEn: emirate.nameEn,
-          lng: lng(sql`${emirate.center}`),
-          lat: lat(sql`${emirate.center}`),
+          id: governorate.id,
+          nameAr: governorate.nameAr,
+          nameEn: governorate.nameEn,
+          lng: lng(sql`${governorate.center}`),
+          lat: lat(sql`${governorate.center}`),
         })
-        .from(emirate)
-        .where(and(eq(emirate.level, 'emirate'), offeredEmirate))
-        .orderBy(asc(emirate.nameEn), asc(emirate.id)),
+        .from(governorate)
+        .where(and(eq(governorate.level, 'governorate'), offeredGovernorate))
+        .orderBy(asc(governorate.nameEn), asc(governorate.id)),
       this.db
         .select({
-          id: community.id,
-          parentId: community.parentId,
-          nameAr: community.nameAr,
-          nameEn: community.nameEn,
-          lng: lng(sql`${community.center}`),
-          lat: lat(sql`${community.center}`),
+          id: district.id,
+          parentId: district.parentId,
+          nameAr: district.nameAr,
+          nameEn: district.nameEn,
+          lng: lng(sql`${district.center}`),
+          lat: lat(sql`${district.center}`),
         })
-        .from(community)
-        .where(and(eq(community.level, 'community'), offeredCommunity))
-        .orderBy(asc(community.nameEn), asc(community.id)),
+        .from(district)
+        .where(and(eq(district.level, 'district'), offeredDistrict))
+        .orderBy(asc(district.nameEn), asc(district.id)),
     ]);
 
-    return emirateRows.map((row) => ({
+    return governorateRows.map((row) => ({
       id: row.id,
       nameAr: row.nameAr,
       nameEn: row.nameEn,
       center: { lng: row.lng, lat: row.lat },
-      communities: communityRows
+      districts: districtRows
         .filter((item) => item.parentId === row.id)
         .map((item) => ({
           id: item.id,

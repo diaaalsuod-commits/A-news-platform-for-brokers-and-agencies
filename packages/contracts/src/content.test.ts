@@ -115,15 +115,15 @@ describe('sales contact requests', () => {
 });
 
 describe('area requests', () => {
-  const emirate = {
-    level: 'emirate',
+  const governorate = {
+    level: 'governorate',
     nameAr: 'دبي',
     nameEn: 'Dubai',
     center: { lng: 55.27, lat: 25.2 },
   };
 
   it('FR-DAT-03 an area has both names and a center point', () => {
-    expect(createAreaRequestSchema.safeParse(emirate).success).toBe(true);
+    expect(createAreaRequestSchema.safeParse(governorate).success).toBe(true);
     for (const change of [
       { nameAr: '' },
       { center: undefined },
@@ -133,24 +133,24 @@ describe('area requests', () => {
       { level: 'city' },
     ]) {
       expect(
-        createAreaRequestSchema.safeParse({ ...emirate, ...change }).success,
+        createAreaRequestSchema.safeParse({ ...governorate, ...change }).success,
         JSON.stringify(change),
       ).toBe(false);
     }
   });
 
   it('FR-LOC-04 the country is never accepted from the client', () => {
-    expect(createAreaRequestSchema.safeParse({ ...emirate, countryCode: 'AE' }).success).toBe(
+    expect(createAreaRequestSchema.safeParse({ ...governorate, countryCode: 'AE' }).success).toBe(
       false,
     );
-    expect(createAreaRequestSchema.safeParse({ ...emirate, country_code: 'SA' }).success).toBe(
+    expect(createAreaRequestSchema.safeParse({ ...governorate, country_code: 'SA' }).success).toBe(
       false,
     );
     expect(updateAreaRequestSchema.safeParse({ countryCode: 'SA' }).success).toBe(false);
   });
 
   it('FR-DAT-03 the level cannot be sent in an update', () => {
-    expect(updateAreaRequestSchema.safeParse({ level: 'community' }).success).toBe(false);
+    expect(updateAreaRequestSchema.safeParse({ level: 'district' }).success).toBe(false);
     expect(updateAreaRequestSchema.parse({ nameEn: 'Dubai' })).toEqual({ nameEn: 'Dubai' });
   });
 });
@@ -160,13 +160,13 @@ describe('project requests', () => {
     nameAr: 'أبراج الواحة',
     nameEn: 'Oasis Towers',
     developerId: DEVELOPER_ID,
-    communityId: DEVELOPER_ID,
+    districtId: DEVELOPER_ID,
     location: { lng: 55.14, lat: 25.08 },
     stage: 'under_construction',
     ownershipType: 'freehold',
   };
 
-  it('FR-DAT-04 a new project names its developer, community, location, stage and ownership', () => {
+  it('FR-DAT-04 a new project names its developer, district, location, stage and ownership', () => {
     expect(createProjectRequestSchema.safeParse(project).success).toBe(true);
     for (const key of Object.keys(project)) {
       const without = { ...project, [key]: undefined };

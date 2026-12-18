@@ -129,19 +129,19 @@ test.describe.serial('design review screens', () => {
       operator,
       '/content/areas',
       'Dubai',
-      { level: 'emirate', nameAr: 'دبي', nameEn: 'Dubai', center: { lng: 55.27, lat: 25.2 } },
-      '&level=emirate',
+      { level: 'governorate', nameAr: 'دبي', nameEn: 'Dubai', center: { lng: 55.27, lat: 25.2 } },
+      '&level=governorate',
     );
-    const community = async (nameEn: string, nameAr: string, lng: number, lat: number) =>
+    const district = async (nameEn: string, nameAr: string, lng: number, lat: number) =>
       ensure(
         operator,
         '/content/areas',
         nameEn,
-        { level: 'community', parentId: dubai.id, nameAr, nameEn, center: { lng, lat } },
-        '&level=community',
+        { level: 'district', parentId: dubai.id, nameAr, nameEn, center: { lng, lat } },
+        '&level=district',
       );
-    const creek = await community('Dubai Creek Harbour', 'خور دبي', 55.345, 25.2);
-    const marina = await community('Dubai Marina', 'دبي مارينا', 55.14, 25.08);
+    const creek = await district('Dubai Creek Harbour', 'خور دبي', 55.345, 25.2);
+    const marina = await district('Dubai Marina', 'دبي مارينا', 55.14, 25.08);
     const developer = async (nameEn: string, nameAr: string, website: string) =>
       ensure(operator, '/content/developers', nameEn, {
         nameEn,
@@ -165,7 +165,7 @@ test.describe.serial('design review screens', () => {
       descriptionEn: 'A 42-storey residential tower on the creek.',
       descriptionAr: 'برج سكني من 42 طابقًا على الخور.',
       developerId: noor.id,
-      communityId: creek.id,
+      districtId: creek.id,
       location: { lng: 55.3455, lat: 25.2005 },
       stage: 'upcoming',
       expectedHandover: { quarter: 4, year: 2029 },
@@ -176,7 +176,7 @@ test.describe.serial('design review screens', () => {
       nameEn: 'Marina Vista Residences',
       nameAr: 'مارينا فيستا ريزيدنسز',
       developerId: sahil.id,
-      communityId: marina.id,
+      districtId: marina.id,
       location: { lng: 55.141, lat: 25.081 },
       stage: 'under_construction',
       expectedHandover: { quarter: 2, year: 2028 },
@@ -427,9 +427,9 @@ test.describe.serial('design review screens', () => {
       await operator.keyboard.press('Escape');
 
       await operator.goto(`${OPS}/${lang}/areas`);
-      await shot(operator, 'areas-emirates', lang);
-      await operator.getByRole('tab', { name: content.areas.tabs.community, exact: true }).click();
-      await shot(operator, 'areas-communities', lang);
+      await shot(operator, 'areas-governorates', lang);
+      await operator.getByRole('tab', { name: content.areas.tabs.district, exact: true }).click();
+      await shot(operator, 'areas-districts', lang);
 
       await operator.goto(`${OPS}/${lang}/projects`);
       await shot(operator, 'projects', lang);

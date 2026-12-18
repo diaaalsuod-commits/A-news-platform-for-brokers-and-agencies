@@ -41,8 +41,8 @@ test.describe.serial('content: a project from draft to published', () => {
   let admin: Page;
   const stamp = `${Date.now()}`;
   const developerName = `E2E CP Developer ${stamp}`;
-  const emirateName = `E2E CP Emirate ${stamp}`;
-  const communityName = `E2E CP Community ${stamp}`;
+  const governorateName = `E2E CP Governorate ${stamp}`;
+  const districtName = `E2E CP District ${stamp}`;
   const projectName = `E2E CP Project ${stamp}`;
   const imageTitle = `E2E CP Lobby ${stamp}`;
   const verificationSource = 'Call with the developer sales office';
@@ -89,8 +89,8 @@ test.describe.serial('content: a project from draft to published', () => {
     await operator.getByLabel(en.content.common.nameEn).fill(nameEn);
     await operator.getByLabel(copy.columns.developer).selectOption({ label: developer });
     await operator
-      .getByLabel(copy.columns.community)
-      .selectOption({ label: `${communityName} — ${emirateName}` });
+      .getByLabel(copy.columns.district)
+      .selectOption({ label: `${districtName} — ${governorateName}` });
     await operator
       .getByLabel(copy.columns.stage)
       .selectOption({ label: copy.stage.under_construction });
@@ -110,27 +110,27 @@ test.describe.serial('content: a project from draft to published', () => {
     return checklist().getByRole('listitem');
   }
 
-  test('FR-DAT-01 FR-DAT-03 FR-DAT-04 a developer, a community and a project from the screens; the new project is a draft', async () => {
+  test('FR-DAT-01 FR-DAT-03 FR-DAT-04 a developer, a district and a project from the screens; the new project is a draft', async () => {
     developerId = await createDeveloper(developerName);
 
     const areas = en.content.areas;
     await operator.getByRole('link', { name: en.nav.areas }).click();
-    await operator.getByRole('button', { name: areas.new.emirate }).click();
+    await operator.getByRole('button', { name: areas.new.governorate }).click();
     const dialog = operator.getByRole('dialog');
-    await dialog.getByLabel(en.content.common.nameAr).fill(`إمارة ${stamp}`);
-    await dialog.getByLabel(en.content.common.nameEn).fill(emirateName);
+    await dialog.getByLabel(en.content.common.nameAr).fill(`محافظة ${stamp}`);
+    await dialog.getByLabel(en.content.common.nameEn).fill(governorateName);
     await dialog.getByLabel(areas.lng).fill('55.3');
     await dialog.getByLabel(areas.lat).fill('25.2');
-    await dialog.getByRole('button', { name: areas.create.emirate }).click();
+    await dialog.getByRole('button', { name: areas.create.governorate }).click();
     await expect(dialog).toBeHidden();
-    await operator.getByRole('tab', { name: areas.tabs.community, exact: true }).click();
-    await operator.getByRole('button', { name: areas.new.community }).click();
-    await dialog.getByLabel(en.content.common.nameAr).fill(`مجتمع ${stamp}`);
-    await dialog.getByLabel(en.content.common.nameEn).fill(communityName);
-    await dialog.getByLabel(areas.columns.emirate).selectOption({ label: emirateName });
+    await operator.getByRole('tab', { name: areas.tabs.district, exact: true }).click();
+    await operator.getByRole('button', { name: areas.new.district }).click();
+    await dialog.getByLabel(en.content.common.nameAr).fill(`حي ${stamp}`);
+    await dialog.getByLabel(en.content.common.nameEn).fill(districtName);
+    await dialog.getByLabel(areas.columns.governorate).selectOption({ label: governorateName });
     await dialog.getByLabel(areas.lng).fill('55.27');
     await dialog.getByLabel(areas.lat).fill('25.2');
-    await dialog.getByRole('button', { name: areas.create.community }).click();
+    await dialog.getByRole('button', { name: areas.create.district }).click();
     await expect(dialog).toBeHidden();
 
     projectId = await createProject(projectName, developerName);
@@ -375,7 +375,7 @@ test.describe.serial('content: a project from draft to published', () => {
     expect(read.project?.id).toBe(projectId);
     expect(read.project?.nameEn).toBe(projectName);
     expect(read.project?.developer.nameEn).toBe(developerName);
-    expect(read.project?.community.nameEn).toBe(communityName);
+    expect(read.project?.district.nameEn).toBe(districtName);
     expect(read.project?.lastVerificationSource).toBe(verificationSource);
     expect(read.media).toHaveLength(1);
     expect(read.media[0]).toMatchObject({
@@ -485,7 +485,7 @@ test.describe.serial('content: a project from draft to published', () => {
     expect(response.status()).toBe(200);
     const base = (await response.json()) as {
       developer: { id: string };
-      community: { id: string };
+      district: { id: string };
       location: { lng: number; lat: number };
       stage: string;
       expectedHandover: { quarter: number; year: number } | null;
@@ -502,7 +502,7 @@ test.describe.serial('content: a project from draft to published', () => {
         nameAr: `مشروع ${nameEn}`,
         nameEn,
         developerId: base.developer.id,
-        communityId: base.community.id,
+        districtId: base.district.id,
         location: base.location,
         stage: base.stage,
         expectedHandover: base.expectedHandover,

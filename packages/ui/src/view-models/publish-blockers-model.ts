@@ -13,7 +13,7 @@ export type BlockerFix = { kind: 'tab'; tab: ProjectTab } | { kind: 'verify' };
 export const PUBLISH_BLOCKER_FIX: Record<PublishBlocker, BlockerFix> = {
   developer_missing: { kind: 'tab', tab: 'details' },
   developer_archived: { kind: 'tab', tab: 'details' },
-  community_missing: { kind: 'tab', tab: 'details' },
+  district_missing: { kind: 'tab', tab: 'details' },
   location_missing: { kind: 'tab', tab: 'details' },
   location_outside_market: { kind: 'tab', tab: 'details' },
   stage_missing: { kind: 'tab', tab: 'details' },

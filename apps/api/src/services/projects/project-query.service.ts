@@ -112,7 +112,7 @@ export class ProjectQueryService {
         ...projectHeader(project, language),
         description: pickDescription(project, language),
         developer: name(project.developer),
-        community: name(project.community),
+        district: name(project.district),
         verification: {
           date: marketDate(project.lastVerifiedAt),
           source: project.lastVerificationSource,

@@ -10,14 +10,14 @@ import {
 } from './project-form-model';
 
 const DEVELOPER = '0b9a7c1e-6a3e-4f43-9a51-4d6f9b1d2a01';
-const COMMUNITY = '1c8b6d2f-7b4f-4e54-8b62-5e7a0c2e3b02';
+const DISTRICT = '1c8b6d2f-7b4f-4e54-8b62-5e7a0c2e3b02';
 
 const project: Project = {
   id: '2d7c5e3a-8c5a-4f65-9c73-6f8b1d3f4c03',
   nameAr: 'مرسى النخيل',
   nameEn: 'Palm Marina',
   developer: { id: DEVELOPER, nameAr: 'م', nameEn: 'D', status: 'active' },
-  community: { id: COMMUNITY, nameAr: 'م', nameEn: 'C', isActive: true },
+  district: { id: DISTRICT, nameAr: 'م', nameEn: 'C', isActive: true },
   stage: 'under_construction',
   status: 'draft',
   lastVerifiedAt: null,
@@ -45,7 +45,7 @@ describe('project Details form (FR-DAT-04)', () => {
       descriptionAr: null,
       descriptionEn: 'A fictional tower.',
       developerId: DEVELOPER,
-      communityId: COMMUNITY,
+      districtId: DISTRICT,
       location: { lng: 55.14, lat: 25.08 },
       stage: 'under_construction',
       expectedLaunchDate: null,
@@ -62,7 +62,7 @@ describe('project Details form (FR-DAT-04)', () => {
     const paths = result.error!.issues.map((issue) => issue.path.join('.')).sort();
     expect(paths).toEqual(
       [
-        'communityId',
+        'districtId',
         'developerId',
         'location.lat',
         'location.lng',
