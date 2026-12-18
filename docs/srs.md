@@ -1,12 +1,12 @@
 <!-- Converted from docs/srs/REIH_SRS_v3.1.pdf (48 pages). Page headers and footers are omitted. -->
 
-> **Change note.** v3.2 (2026-12-15): NFR-13 reworded for the layered MVC layout; no FR, BR or acceptance criterion changed.
+> **Change note.** v4.0 (2026-12-18): the market moves from the UAE to Syria (all governorates, Damascus first): the Syrian pound (SYP) is the base currency, square metres are the only area unit, areas are governorates and districts, times are shown in Syria time, and the interface opens in Arabic. Section 1.7 and decision D-04 list the changes. The counts of requirements, rules, and use cases are unchanged. v3.2 (2026-12-15): NFR-13 reworded for the layered MVC layout.
 
-# REIH SRS v3.2
+# REIH SRS v4.0
 
-15 December 2026 · Deaa Al-Deen Al-Soud
+18 December 2026 · Deaa Al-Deen Al-Soud
 
-REIH SRS v3.2 is the baseline (v3.1 as presented in Seminar 1, with only NFR-13 reworded in 3.2) of the graduation project: the analysis ends with it, and the design and the code start from it. It covers the GenieMap core for developers' off-plan projects in the UAE that one student can build between October 2026 and January 2027. It defines 78 functional requirements (64 Must, 14 Should), 17 non-functional requirements, and 16 business rules, organized into 6 high-level and 50 detailed use cases. Four roles use the system (Broker, Agency Admin, Data Operator, Platform Admin), with two external services (map tiles and email). It covers 31 of the 32 requirements observed in GenieMap's interface; only places nearby is deferred.
+REIH SRS v4.0 is the baseline of the graduation project (v3.1 as presented in Seminar 1, retargeted to the Syrian market in 4.0): the analysis ends with it, and the design and the code start from it. It covers the GenieMap core for developers' off-plan projects in Syria, starting with Damascus, that one student can build between October 2026 and January 2027. It defines 78 functional requirements (64 Must, 14 Should), 17 non-functional requirements, and 16 business rules, organized into 6 high-level and 50 detailed use cases. Four roles use the system (Broker, Agency Admin, Data Operator, Platform Admin), with two external services (map tiles and email). It covers 31 of the 32 requirements observed in GenieMap's interface; only places nearby is deferred.
 
 ## 1. Introduction
 
@@ -18,12 +18,12 @@ This SRS is the baseline for building REIH v1.0 as a graduation project between 
 | --- | --- |
 | Product | REIH (Real Estate Intelligence Hub) |
 | Document | Software Requirements Specification |
-| Version | 3.2 (graduation scope, baseline) |
-| Date | 15 December 2026 |
+| Version | 4.0 (graduation scope, baseline, Syrian market) |
+| Date | 18 December 2026 |
 | Prepared by | Deaa Al-Deen Al-Soud |
 | Supervisor | Dr. Modar Kewan |
 | University | Syrian Private University (SPU) |
-| Status | Baseline: final version of the analysis, submitted to the supervisor for approval. Later changes are made only through a new version recorded in Section 1.7. |
+| Status | Baseline: final version of the analysis; v4.0 retargets the market to Syria and is submitted to the supervisor for approval. Later changes are made only through a new version recorded in Section 1.7. |
 | Relation to v2.3 | Replaces SRS v2.3 as the baseline of the graduation project. v2.3 remains the long-term product vision. |
 
 ### 1.2 Purpose
@@ -32,7 +32,7 @@ This document defines what REIH v1.0 must do and how well it must do it. It is t
 
 ### 1.3 Product scope
 
-REIH is a business-to-business web platform for real estate brokers and agencies in the United Arab Emirates. Brokers explore developers' off-plan projects on an interactive map, filter them, and read project and unit details with payment plans. They reveal developer sales contacts and turn their selection into a branded PDF catalog for a client. A data team keeps the information current, and a platform administrator manages agencies and settings. REIH is an information and marketing tool only: no purchase, reservation, or payment happens in it. It covers the primary market only, meaning projects sold by their developers; resale and rental listings are excluded (Section 9).
+REIH is a business-to-business web platform for real estate brokers and agencies in Syria, starting with Damascus. Brokers explore developers' off-plan projects on an interactive map, filter them, and read project and unit details with payment plans. They reveal developer sales contacts and turn their selection into a branded PDF catalog for a client. A data team keeps the information current, and a platform administrator manages agencies and settings. REIH is an information and marketing tool only: no purchase, reservation, or payment happens in it. It covers the primary market only, meaning projects sold by their developers; resale and rental listings are excluded (Section 9).
 
 v1.0 includes:
 
@@ -68,15 +68,17 @@ Every functional requirement names its source, so the scope stays close to what 
 | Agency | Real estate brokerage company that uses REIH |
 | Developer | Company that builds and sells real estate projects. In REIH a developer is data, not a user. |
 | Off-plan project | Project sold by its developer before or during construction. v1.0 shows developers' projects in three stages: upcoming (announced, not launched yet), under construction (sold off-plan), and ready (completed, with units still sold by the developer). |
-| Community | Named district inside an emirate, such as Dubai Marina |
+| Governorate | First-level administrative division of Syria (محافظة), such as Damascus or Rural Damascus |
+| District | Named neighborhood or district inside a governorate (حي أو منطقة), such as Mezzeh in Damascus |
 | Handover | Delivery of finished units to buyers, expressed as a quarter and a year |
 | Payment plan | Schedule of payments for a unit, made of milestones whose percentages total 100% |
 | Sales contact | Developer sales manager whose phone number brokers can reveal |
 | Catalog | Branded PDF of selected projects and units that a broker prepares for a client |
 | Verification | Confirmation of a project's prices and availability, recorded with a date and a source |
 | Stale data | Data whose last verification is older than the configured threshold |
-| BRN / ORN | Broker Registration Number / Office Registration Number issued by the regulator |
-| AED | United Arab Emirates dirham, the base currency |
+| Broker licence number / office licence number | Optional licence numbers of a broker and of a brokerage office, recorded as given |
+| SYP | Syrian pound, the base currency: the new pound issued from 1 January 2026 (1 new pound = 100 old pounds) |
+| m² | Square metre, the only area unit |
 | RTL | Right-to-left layout used for Arabic |
 | Must / Should | Must: required for the January 2027 delivery. Should: planned, and delivered if time allows (MoSCoW). |
 
@@ -98,6 +100,7 @@ Every functional requirement names its source, so the scope stays close to what 
 | 3.0 | 21 October 2026 | Graduation scope: 78 functional requirements, 17 non-functional requirements, 16 business rules, 6 high-level use cases; actors corrected (Section 2.2) | Deaa Al-Deen Al-Soud |
 | 3.1 | 27 October 2026 | Audit and baseline. Off-plan, primary-market scope stated. Gaps closed: resending staff and first-admin invitations, session timeout, password length, upload limits, time zone, catalog items whose project is unpublished, and backups outside the application. Exact table list (Section 8). Decisions D-01 to D-03 taken (Section 10.3). The counts of requirements, rules, and use cases are unchanged. | Deaa Al-Deen Al-Soud |
 | 3.2 | 15 December 2026 | NFR-13 reworded for the layered MVC layout; no FR, BR or acceptance criterion changed | Deaa Al-Deen Al-Soud |
+| 4.0 | 18 December 2026 | Market changed from the UAE to Syria (decision D-04): Syrian pound (SYP) as the base currency (BR-03, FR-LOC-01, FR-UNT-02, FR-DAT-08); square metres only (BR-04, FR-LOC-02, FR-ACC-06, FR-CAT-03, FR-CAT-08); governorates and districts instead of emirates and communities (FR-DAT-03, FR-FLT-01, FR-FLT-02, FR-DAT-11); map of Syria opening on Damascus (FR-MAP-01); location inside Syria (FR-DAT-05, FR-LOC-04); Syria time (NFR-06, FR-CNT-02); Arabic as the default interface language (FR-ACC-06); licence and registration numbers instead of the UAE BRN, ORN, and trade licence (FR-ACC-05, FR-AGY-01, FR-ADM-01); ownership types of the Syrian market and no lease term (FR-DAT-04). The counts of requirements, rules, and use cases are unchanged. | Deaa Al-Deen Al-Soud |
 
 ## 2. Overall description
 
@@ -166,7 +169,7 @@ v2.3 used the abstract actors Authenticated User and Organization Member for log
 - **Browsers:** the latest two versions of Chrome, Edge, Firefox, and Safari, on desktop (1280 px and wider) and tablet (768 px and wider). Phones are supported for the map and the project card.
 - **Server:** one Linux server (4 vCPU, 8 GB RAM, 100 GB disk) running Docker Compose, reachable over HTTPS.
 - **Languages:** Arabic (right to left) and English (left to right) in the interface and in catalogs.
-- **Market:** United Arab Emirates, with AED as the base currency.
+- **Market:** Syria (all governorates, Damascus first), with the Syrian pound (SYP) as the base currency and square metres as the only area unit.
 
 ### 2.5 Design and implementation constraints
 
@@ -184,7 +187,7 @@ v2.3 used the abstract actors Authenticated User and Organization Member for log
 - The Platform Admin onboards agencies after an agreement made outside the system; there is no online payment.
 - A transactional email account is available for invitations and password resets.
 - OpenFreeMap tiles stay available; otherwise the map provider is replaced behind the map layer.
-- The UAE is the only market, and AED is the base currency.
+- Syria is the only market, and the Syrian pound (SYP) is the base currency.
 
 ## 3. External interface requirements
 
@@ -197,7 +200,7 @@ Rules for every screen:
 - Every screen exists in Arabic (right to left) and English (left to right). Switching the language keeps the current screen.
 - Layouts are designed for desktop first and work on tablets. The map explorer and the project card also work on phones.
 - Loading, empty, and error states are always visible, and a failed load offers a retry.
-- A converted price always shows the AED price beside it.
+- A converted price always shows the SYP price beside it.
 
 | Screen | Interface | Users | Main contents | Requirements |
 | --- | --- | --- | --- | --- |
@@ -208,7 +211,7 @@ Rules for every screen:
 | Catalog builder | Broker Web App | Broker, Agency Admin | Items and their order, notes, settings, generation status | FR-CAT-01 to FR-CAT-06 |
 | Catalog library | Broker Web App | Broker, Agency Admin | The user's catalogs with their versions and actions | FR-CAT-07 |
 | Presentation mode (Should) | Broker Web App | Broker, Agency Admin | Full-screen branded view of a catalog | FR-CAT-08 |
-| Profile and preferences | Both | All roles | Profile fields, language, currency, area unit, password change | FR-ACC-03, FR-ACC-05, FR-ACC-06 |
+| Profile and preferences | Both | All roles | Profile fields, language, currency, password change | FR-ACC-03, FR-ACC-05, FR-ACC-06 |
 | Agency settings | Broker Web App | Agency Admin | Branding with a preview; members and invitations | FR-AGY |
 | Content lists and forms | Operations Dashboard | Data Operator | Developers, sales contacts, areas, projects, media, payment plans, units | FR-DAT-01 to FR-DAT-09 |
 | Needs verification | Operations Dashboard | Data Operator | Projects sorted by oldest verification, with a verify action | FR-DAT-10 |
@@ -265,14 +268,14 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 | FR-ACC-02 | Users shall log in with email and password and log out. Sessions use secure, HTTP-only cookies, a session ends after 8 hours without activity, and five failed attempts lock the account for 15 minutes. | Logging out ends the session on the server; the login error does not reveal whether the email exists. | Must | S |
 | FR-ACC-03 | The system shall offer a password reset through a single-use emailed link valid for 60 minutes, and a password change that requires the current password; new passwords follow the rule of FR-ACC-01. | The reset form answers the same way for known and unknown emails; a used link fails. | Must | S |
 | FR-ACC-04 | The system shall enforce four roles on the server for every request: Broker, Agency Admin (all Broker rights plus agency management), Data Operator, and Platform Admin. | A request outside the user's role returns 403 and is logged. | Must | S |
-| FR-ACC-05 | Users shall manage a profile: name, mobile, WhatsApp number, job title, photo (JPEG or PNG up to 2 MB), and an optional BRN. A broker's profile appears on the catalogs they generate. | A changed mobile number appears in the next generated catalog. | Must | S |
-| FR-ACC-06 | Users shall choose the interface language (Arabic or English), the display currency, and the area unit (m² or ft²); the choices are saved and applied at every login. | Choosing Arabic switches the whole interface to right to left; the choices survive logout. | Must | V~ FR-30 to FR-32, P |
+| FR-ACC-05 | Users shall manage a profile: name, mobile, WhatsApp number, job title, photo (JPEG or PNG up to 2 MB), and an optional broker licence number. A broker's profile appears on the catalogs they generate. | A changed mobile number appears in the next generated catalog. | Must | S |
+| FR-ACC-06 | Users shall choose the interface language (Arabic or English) and the display currency; the interface opens in Arabic until the user chooses otherwise, and the choices are saved and applied at every login. | Choosing Arabic switches the whole interface to right to left; the choices survive logout. | Must | V~ FR-30 to FR-32, P |
 
 ### 4.2 Agency and team (AGY)
 
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
-| FR-AGY-01 | The Agency Admin shall manage the agency branding: marketing name, logo (PNG or SVG up to 2 MB), primary and secondary colors, phone, email, website, address, and ORN. | A catalog generated after the change uses the new branding; earlier PDFs do not change. | Must | P |
+| FR-AGY-01 | The Agency Admin shall manage the agency branding: marketing name, logo (PNG or SVG up to 2 MB), primary and secondary colors, phone, email, website, address, and office licence number. | A catalog generated after the change uses the new branding; earlier PDFs do not change. | Must | P |
 | FR-AGY-02 | The Agency Admin shall invite members by email as Broker or Agency Admin, and resend or cancel pending invitations. A user belongs to one agency. | Inviting an email that is already active in another agency is refused. | Must | S |
 | FR-AGY-03 | The Agency Admin shall see the agency's members (name, email, role, status, last login) and its pending invitations. | The list contains only members of the admin's own agency. | Must | S |
 | FR-AGY-04 | The Agency Admin shall change a member's role and deactivate or reactivate a member. An admin cannot deactivate themselves, and the agency always keeps one active Agency Admin. | A deactivated member's sessions end immediately. | Must | S |
@@ -281,7 +284,7 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
-| FR-MAP-01 | The system shall show an interactive map of the UAE that opens on Dubai and supports zoom and pan with mouse, touch, and buttons. | The map opens with base tiles and the markers of the visible area. | Must | V FR-01, FR-02 |
+| FR-MAP-01 | The system shall show an interactive map of Syria that opens on Damascus and supports zoom and pan with mouse, touch, and buttons. | The map opens with base tiles and the markers of the visible area. | Must | V FR-01, FR-02 |
 | FR-MAP-02 | The map shall show a marker for each published project at its location, with a distinct marker for upcoming projects; selecting a marker opens the project card. | Selecting a marker opens the matching project; draft projects never appear. | Must | V FR-03, P |
 | FR-MAP-03 | Nearby markers shall be grouped into clusters that show a count at low zoom; selecting a cluster zooms into it. | A cluster's count equals the matching projects inside it, and no project appears twice. | Must | V~ FR-04 |
 | FR-MAP-04 | The map shall load only the projects inside the visible area that match the active filters, and reload when the view or the filters change. | After a pan, the markers of the new area appear within the time in NFR-01. | Must | S |
@@ -292,8 +295,8 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
-| FR-FLT-01 | The system shall search project, developer, and community names in Arabic and English and suggest matches after 2 characters. Choosing a project centers the map on it and opens its card; choosing a community moves the map to it. | Partial, case-insensitive matches are suggested within the time in NFR-02. | Must | V FR-05 |
-| FR-FLT-02 | The location filter shall offer emirates, then the communities of the selected emirates. | Selecting Dubai lists only Dubai communities. | Must | V FR-06, P |
+| FR-FLT-01 | The system shall search project, developer, and district names in Arabic and English and suggest matches after 2 characters. Choosing a project centers the map on it and opens its card; choosing a district moves the map to it. | Partial, case-insensitive matches are suggested within the time in NFR-02. | Must | V FR-05 |
+| FR-FLT-02 | The location filter shall offer governorates, then the districts of the selected governorates. | Selecting Damascus lists only Damascus districts. | Must | V FR-06, P |
 | FR-FLT-03 | The developer filter shall offer a searchable list of developers with multiple selection. | Only projects of the selected developers remain. | Must | V FR-07, P |
 | FR-FLT-04 | The price filter shall take a minimum and a maximum in the display currency. | A project remains when at least one available unit is in the range (BR-09). | Must | P |
 | FR-FLT-05 | The handover filter shall take a from–to quarter and year, with a "Ready" option. | Only projects whose expected handover is in the range remain; "Ready" keeps only ready projects. | Must | P |
@@ -306,8 +309,8 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
-| FR-PRJ-01 | The project card shall show an image gallery, the name, developer, and community, a short description with "Show more", and a close action. It opens as a side panel on large screens and full screen on small ones. | Closing the card returns to the same map view. | Must | V FR-09, FR-10, FR-14 |
-| FR-PRJ-02 | The Information tab shall show the developer, community, stage, expected handover, ownership type, property types, price range and price per area range of the available units, number of available units, and service charge when known. | Prices and areas follow the user's currency and area unit. | Must | V FR-11 |
+| FR-PRJ-01 | The project card shall show an image gallery, the name, developer, and district, a short description with "Show more", and a close action. It opens as a side panel on large screens and full screen on small ones. | Closing the card returns to the same map view. | Must | V FR-09, FR-10, FR-14 |
+| FR-PRJ-02 | The Information tab shall show the developer, district, stage, expected handover, ownership type, property types, price range and price per area range of the available units, number of available units, and service charge when known. | Prices follow the user's currency, and areas are in m². | Must | V FR-11 |
 | FR-PRJ-03 | Every project shall show the date and source of its last verification, and a "Stale data" badge when that date is older than the threshold (default 14 days). | A project verified 20 days ago shows the badge. | Must | P, R |
 | FR-PRJ-04 | The Amenities tab shall list the project's amenities by category, in groups that expand and collapse. | Only amenities linked to the project appear. | Must | V FR-22 to FR-24 |
 | FR-PRJ-05 | The Payment Plans tab shall show each plan as a table of milestones (label, percentage, date or event), with the default plan first and a switch between plans. | Every plan shown totals 100% (BR-02). | Must | Proto |
@@ -321,7 +324,7 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
 | FR-UNT-01 | The Units tab shall group units by layout (studio, 1 bedroom, and so on), showing each group's count and lowest price; groups expand and collapse. | Counts and lowest prices use available units only. | Must | V FR-16, V~ FR-17 |
-| FR-UNT-02 | The unit card shall show the floor plan or image, unit number, property type, layout, size, floor, view, price in AED and in the display currency, price per area, status, and tags. | The AED price always appears next to a converted price (BR-03). | Must | V FR-18 to FR-20 |
+| FR-UNT-02 | The unit card shall show the floor plan or image, unit number, property type, layout, size, floor, view, price in SYP and in the display currency, price per area, status, and tags. | The SYP price always appears next to a converted price (BR-03). | Must | V FR-18 to FR-20 |
 | FR-UNT-03 | The full units list shall sort by price, size, floor, and layout, filter by status, and order floors correctly (B, G, M, 1, 2, and so on). | Sorting by floor puts basement and ground floors first. | Must | V~ FR-13 |
 | FR-UNT-04 | The unit card shall offer "Add to catalog" and "Contact", which opens the sales contact reveal (FR-CNT-01). | The added unit appears in the catalog under its project. | Must | V~ FR-21 |
 | FR-UNT-05 | The unit card shall show the unit's price history from the recorded changes (FR-DAT-09). | Each change shows its date and the old and new prices. | Should | R |
@@ -331,7 +334,7 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
 | FR-CNT-01 | A sales manager's phone, WhatsApp, and email shall appear only after the user selects "Reveal"; every reveal is logged with the user, agency, contact, project, and time. | No list or card response contains a phone number before a reveal. | Must | P |
-| FR-CNT-02 | Each user shall have a daily reveal limit (default 30, set by the Platform Admin), counted per calendar day in UAE time; reaching it shows a clear message. | The 31st reveal of the day is refused. | Should | R |
+| FR-CNT-02 | Each user shall have a daily reveal limit (default 30, set by the Platform Admin), counted per calendar day in Syria time; reaching it shows a clear message. | The 31st reveal of the day is refused. | Should | R |
 | FR-CNT-03 | After a reveal, the user shall be able to call, open WhatsApp, or copy the number. | The call and WhatsApp actions use the revealed number. | Must | P |
 
 ### 4.8 Catalogs and presentation (CAT)
@@ -340,12 +343,12 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 | --- | --- | --- | --- | --- |
 | FR-CAT-01 | Brokers shall create a catalog with a title and an optional client name, and add projects and units to it from the project card, the unit card, and the full units list; a counter shows the number of items. | An added unit appears under its project in the catalog. | Must | V~ FR-12, V~ FR-29, P |
 | FR-CAT-02 | Brokers shall remove items, reorder them by drag and drop, choose the payment plan shown for each project, and add a note to each item marked "for the client" or "internal". | Internal notes never appear in the PDF. | Must | V~ FR-29 |
-| FR-CAT-03 | Catalog settings shall include the language (Arabic or English), currency, and area unit, and whether to show prices, payment plans, amenities, the developer's name, and the broker's contact details. | A hidden section is absent from the PDF. | Must | P |
+| FR-CAT-03 | Catalog settings shall include the language (Arabic or English) and currency, and whether to show prices, payment plans, amenities, the developer's name, and the broker's contact details. | A hidden section is absent from the PDF. | Must | P |
 | FR-CAT-04 | The system shall generate a branded A4 PDF: a cover with the agency's branding and the broker's details, a section for each project (images, key information, selected units, payment plan, amenities, location map), a contact page, and a disclaimer with the verification dates and the exchange rate used. Arabic catalogs are right to left with an Arabic font. An item whose project is no longer published is marked in the builder and left out of new versions. | A two-project Arabic catalog renders right to left with correct Arabic text. | Must | P |
 | FR-CAT-05 | Generation shall run in the background and show its status (queued, generating, ready, failed) and progress; the broker may leave the page and can retry a failed generation. | Leaving the page does not stop the generation. | Must | S |
 | FR-CAT-06 | Each generated PDF shall be a frozen version that keeps the prices, statuses, branding, and exchange rate of its generation time; generating again creates a new version. | A price changed after generation does not change the existing PDF. | Must | R |
 | FR-CAT-07 | The catalog library shall list the broker's catalogs with search, rename, duplicate, delete, generate again, and download, showing the last generation date and status. | Another user cannot see or open the catalog (BR-12). | Must | P |
-| FR-CAT-08 | Presentation mode shall show a catalog's projects full screen in the agency's branding, without internal data (sales contacts, internal notes), with quick switching of language, currency, and area unit, for screen sharing in online meetings. | No sales contact or internal note is visible in presentation mode. | Should | P |
+| FR-CAT-08 | Presentation mode shall show a catalog's projects full screen in the agency's branding, without internal data (sales contacts, internal notes), with quick switching of language and currency, for screen sharing in online meetings. | No sales contact or internal note is visible in presentation mode. | Should | P |
 | FR-CAT-09 | Catalogs shall offer several color themes, managed by the Platform Admin, with a preview before generation. | A theme added by the Platform Admin appears in the catalog settings. | Should | R |
 
 ### 4.9 Favorites (FAV)
@@ -358,10 +361,10 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
-| FR-LOC-01 | Prices shall be stored in AED and shown, when the user chooses, in USD, EUR, GBP, or SAR (a list managed by the Platform Admin) using the latest entered rate, always next to the AED price. | A converted price shows the AED price and the date of the rate. | Must | V~ FR-31, P |
-| FR-LOC-02 | Areas shall be stored in m² and shown in m² or ft², and the price per area shall follow the chosen unit. | 100 m² is shown as 1,076 ft². | Must | V~ FR-32, P |
-| FR-LOC-03 | Names and descriptions of projects, developers, communities, and amenities shall be kept in Arabic and English; a missing translation falls back to the other language. | In the Arabic interface, the Arabic name appears when it exists. | Must | S |
-| FR-LOC-04 | The UAE shall be the only market in v1.0 and shall be shown in the interface; every area keeps its country so that other markets can be added later. | Every area belongs to the UAE. | Must | V~ FR-30 |
+| FR-LOC-01 | Prices shall be stored in Syrian pounds (SYP) and shown, when the user chooses, in EUR, AED, SAR, or TRY (a list managed by the Platform Admin) using the latest entered rate, always next to the SYP price. | A converted price shows the SYP price and the date of the rate. | Must | V~ FR-31, P |
+| FR-LOC-02 | Areas shall be stored and shown in square metres (m²) only, and the price per area shall be per m². | Every area and price per area on the screens and in catalogs is in m². | Must | V~ FR-32, P |
+| FR-LOC-03 | Names and descriptions of projects, developers, districts, and amenities shall be kept in Arabic and English; a missing translation falls back to the other language. | In the Arabic interface, the Arabic name appears when it exists. | Must | S |
+| FR-LOC-04 | Syria shall be the only market in v1.0 and shall be shown in the interface; every area keeps its country so that other markets can be added later. | Every area belongs to Syria. | Must | V~ FR-30 |
 
 ### 4.11 Content management (DAT)
 
@@ -369,22 +372,22 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 | --- | --- | --- | --- | --- |
 | FR-DAT-01 | Data Operators shall create, edit, and archive developers with Arabic and English names, logo, description, and website. | An archived developer's projects cannot be published. | Must | S |
 | FR-DAT-02 | Data Operators shall manage sales contacts: name, title, phone, WhatsApp, email, languages, developer, assigned projects, verification date and source, and active status. | An inactive contact never appears in the Seller tab. | Must | P, S |
-| FR-DAT-03 | Data Operators shall manage emirates and communities with Arabic and English names, descriptions, and a center point. | A community must belong to an emirate. | Must | S |
-| FR-DAT-04 | Data Operators shall create and edit projects: Arabic and English names and descriptions, developer, community, location picked on the map, stage, expected launch date for upcoming projects, expected and actual handover, ownership type and lease term, service charge, amenities, and status (draft, published, archived). | A new project starts as a draft. | Must | S |
-| FR-DAT-05 | A project shall be published only when it has a developer, a community, a location inside the UAE, a stage, an expected handover unless it is ready, at least one licensed image, and a verification date; otherwise the missing items are listed. | Publishing a project without a verification date is refused, and the missing item is named. | Must | S |
+| FR-DAT-03 | Data Operators shall manage governorates and districts with Arabic and English names, descriptions, and a center point. | A district must belong to a governorate. | Must | S |
+| FR-DAT-04 | Data Operators shall create and edit projects: Arabic and English names and descriptions, developer, district, location picked on the map, stage, expected launch date for upcoming projects, expected and actual handover, ownership type (such as green title deed or court ruling), service charge, amenities, and status (draft, published, archived). | A new project starts as a draft. | Must | S |
+| FR-DAT-05 | A project shall be published only when it has a developer, a district, a location inside Syria, a stage, an expected handover unless it is ready, at least one licensed image, and a verification date; otherwise the missing items are listed. | Publishing a project without a verification date is refused, and the missing item is named. | Must | S |
 | FR-DAT-06 | Data Operators shall upload images, floor plans, brochures and master plans (PDF), and videos with a title, type, display order, and a mandatory source and license note. Limits: images (JPEG, PNG, WebP) up to 10 MB, PDFs up to 25 MB, and videos (MP4) up to 200 MB. | A file without a license note cannot be saved. | Must | S |
 | FR-DAT-07 | Data Operators shall manage payment plans: a named plan made of milestones (label, percentage, and timing: on booking, on a date, at a construction stage, on handover, or months after handover), with one default plan per project. | A plan whose percentages do not total 100% cannot be saved. | Must | Proto |
-| FR-DAT-08 | Data Operators shall manage units: unit number, property type, layout, bathrooms, internal and total area, floor, view, furnishing, levels, price in AED, status (available, reserved, sold, on request), tags, and floor plan. | A unit number is unique within its project. | Must | S |
+| FR-DAT-08 | Data Operators shall manage units: unit number, property type, layout, bathrooms, internal and total area, floor, view, furnishing, levels, price in SYP, status (available, reserved, sold, on request), tags, and floor plan. | A unit number is unique within its project. | Must | S |
 | FR-DAT-09 | Every change of a unit's price or status shall be stored with the old and new values, the user, and the time, and can never be edited or deleted. | One price change adds exactly one history record. | Must | R |
 | FR-DAT-10 | Data Operators shall verify a project by confirming its prices and availability and recording the verification date and source; a "Needs verification" list sorts projects by oldest verification. | Verifying a project updates its last-verified date at once. | Must | P, R |
-| FR-DAT-11 | Data Operators shall upload a community boundary as GeoJSON, validated before saving, and the map shall highlight the boundary when the community is selected. | An invalid polygon is refused with an error. | Should | R |
+| FR-DAT-11 | Data Operators shall upload a district boundary as GeoJSON, validated before saving, and the map shall highlight the boundary when the district is selected. | An invalid polygon is refused with an error. | Should | R |
 | FR-DAT-12 | Data Operators shall import units from a CSV or XLSX template, with a validation report before applying; existing units are matched by unit number within the project. | Importing the same file twice creates no duplicates. | Should | S |
 
 ### 4.12 Platform administration (ADM)
 
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
-| FR-ADM-01 | The Platform Admin shall create and edit agencies (Arabic and English names, trade license number, contact email and phone) and invite each agency's first Agency Admin, resending or cancelling that invitation while it is pending. | The first Agency Admin receives an invitation email. | Must | S |
+| FR-ADM-01 | The Platform Admin shall create and edit agencies (Arabic and English names, commercial registration number, contact email and phone) and invite each agency's first Agency Admin, resending or cancelling that invitation while it is pending. | The first Agency Admin receives an invitation email. | Must | S |
 | FR-ADM-02 | The Platform Admin shall suspend or reactivate an agency with a mandatory reason; members of a suspended agency cannot log in, and their sessions end. | A suspension without a reason is refused. | Must | S |
 | FR-ADM-03 | The Platform Admin shall invite Data Operators and Platform Admins, resend or cancel their pending invitations, change their role, and deactivate or reactivate them; at least one active Platform Admin always remains. | Deactivating the last active Platform Admin is refused. | Must | S |
 | FR-ADM-04 | The Platform Admin shall manage reference data: property types, layouts, amenity categories and amenities (Arabic and English names, icon), unit tags, furnishing types, and unit levels. Items in use can be deactivated but not deleted. | A deactivated amenity no longer appears in new selections. | Must | S |
@@ -488,7 +491,7 @@ v1.0 has 17 non-functional requirements, each with the way it will be checked. T
 | NFR-03 | Performance | A project card with up to 500 units shall open within 1.5 s at the 95th percentile. | Load test |
 | NFR-04 | Performance | A PDF catalog of up to 10 projects shall be ready within 60 s. | Timed generation of a 10-project catalog |
 | NFR-05 | Capacity | The system shall hold 5,000 projects and 250,000 units and serve 100 concurrent users while meeting NFR-01 to NFR-03. | Load test with 100 virtual users |
-| NFR-06 | Localization | The interface and PDFs shall be complete in Arabic (right to left) and English (left to right), with local formats for numbers, dates, and currencies, and an Arabic font. Times are stored in UTC and shown in UAE time (UTC+4). | Review of every screen and one catalog in both languages |
+| NFR-06 | Localization | The interface and PDFs shall be complete in Arabic (right to left) and English (left to right), with local formats for dates and currencies, Latin digits for numbers, and an Arabic font. Times are stored in UTC and shown in Syria time (UTC+3, Asia/Damascus). | Review of every screen and one catalog in both languages |
 | NFR-07 | Compatibility | The interfaces shall work in the latest two versions of Chrome, Edge, Firefox, and Safari, on desktop (1280 px and wider) and tablet (768 px and wider); the map and project card shall also work on phones. | Manual test matrix |
 | NFR-08 | Security | HTTPS only; passwords hashed with Argon2id; secure, HTTP-only, SameSite cookies; CSRF protection; validation of all input; rate limits on login, password reset, and reveals; uploads checked by file type and size, with SVG logos sanitized; protection against the OWASP Top 10. | Security checklist and an automated baseline scan |
 | NFR-09 | Security | Authorization shall be checked on the server for every request, including the scoping of data to the user and to the agency. | Automated tests for every role and endpoint |
@@ -509,8 +512,8 @@ Sixteen rules hold everywhere in the system; the code enforces each one in the p
 | --- | --- | --- |
 | BR-01 | A project contains units, and the price and status belong to the unit. v1.0 has no separate listings or resale offers. | Data model (Section 8) |
 | BR-02 | The percentages of a payment plan total exactly 100%; amounts are calculated for display only. | FR-DAT-07, FR-PRJ-05 |
-| BR-03 | Prices are stored in AED. Converted prices are for display only, the AED price is always shown, and sorting and filtering use AED (an amount entered in another currency is converted first). | FR-LOC-01, FR-FLT-04 |
-| BR-04 | Areas are stored in m² and converted only for display (1 m² = 10.7639 ft²). | FR-LOC-02 |
+| BR-03 | Prices are stored in Syrian pounds (SYP). Converted prices are for display only, the SYP price is always shown, and sorting and filtering use SYP (an amount entered in another currency is converted first). | FR-LOC-01, FR-FLT-04 |
+| BR-04 | Areas are stored and shown in m² only; no other area unit is offered. | FR-LOC-02 |
 | BR-05 | Expected handover and actual handover are separate fields; one never replaces the other. | FR-DAT-04 |
 | BR-06 | Upcoming projects carry a "Preliminary" label wherever they appear, including PDF catalogs. | FR-PRJ-09, FR-CAT-04 |
 | BR-07 | Data is never presented as live: every project shows its last verification date, and data older than the threshold is marked stale. | FR-PRJ-03, FR-DAT-10 |
@@ -526,25 +529,25 @@ Sixteen rules hold everywhere in the system; the code enforces each one in the p
 
 ## 8. Data requirements
 
-v1.0 needs 36 tables in six groups: the 33 entity tables below and 3 join tables for the many-to-many links (project_amenities, project_sales_contacts, and unit_tag_links). The ERD and the SQL migrations will be built from this list. All tables use UUID keys and creation and update times; every price is stored in AED, every area in m², and every time in UTC.
+v1.0 needs 36 tables in six groups: the 33 entity tables below and 3 join tables for the many-to-many links (project_amenities, project_sales_contacts, and unit_tag_links). The ERD and the SQL migrations will be built from this list. All tables use UUID keys and creation and update times; every price is stored in SYP, every area in m², and every time in UTC.
 
 | Group | Entity | Holds | Main relationships |
 | --- | --- | --- | --- |
-| Accounts | users | Email, password hash, role, status, profile fields, preferences (language, currency, area unit), accepted terms version and time, last login | Belongs to one agency; staff belong to none |
+| Accounts | users | Email, password hash, role, status, profile fields, preferences (language, currency), accepted terms version and time, last login | Belongs to one agency; staff belong to none |
 | Accounts | invitations | Email, role, token hash, expiry, acceptance or cancellation time | For one agency or for staff; sent by a user |
 | Accounts | sessions | Token hash, last activity, expiry, end time | Belongs to a user |
 | Accounts | password_reset_tokens | Token hash, expiry, time of use | Belongs to a user |
-| Agencies | agencies | Arabic and English names, trade license number, contacts, status, suspension reason, member limit | Has users and one branding |
-| Agencies | agency_branding | Marketing name, logo, colors, contacts, ORN | One per agency |
-| Reference | areas | Level (emirate or community), names, description, center point, optional boundary, country | A community belongs to an emirate |
+| Agencies | agencies | Arabic and English names, commercial registration number, contacts, status, suspension reason, member limit | Has users and one branding |
+| Agencies | agency_branding | Marketing name, logo, colors, contacts, office licence number | One per agency |
+| Reference | areas | Level (governorate or district), names, description, center point, optional boundary, country | A district belongs to a governorate |
 | Reference | property_types, layouts, unit_levels, furnishing_types, unit_tags | Arabic and English names, active flag | Used by units; tags link to units many-to-many |
 | Reference | amenity_categories, amenities | Arabic and English names, icon, active flag | An amenity belongs to a category |
-| Reference | currencies, exchange_rates | Currency code and enabled flag; dated rate to AED | A rate belongs to a currency |
+| Reference | currencies, exchange_rates | Currency code and enabled flag; dated rate in SYP (SYP per one unit) | A rate belongs to a currency |
 | Reference | catalog_themes (Should) | Name and colors | Used by catalogs |
 | Reference | settings | Stale-data threshold, invitation validity, daily reveal limit | One record |
 | Content | developers | Arabic and English names, logo, description, website, status | Has projects and sales contacts |
 | Content | sales_contacts | Name, title, phone, WhatsApp, email, languages, verification date and source, active flag | Belongs to a developer; assigned to projects many-to-many |
-| Content | projects | Names and descriptions, location point, stage, launch date, expected and actual handover, ownership type, lease term, service charge, status, last verification date and source | Belongs to a developer and a community; linked to amenities many-to-many |
+| Content | projects | Names and descriptions, location point, stage, launch date, expected and actual handover, ownership type, service charge, status, last verification date and source | Belongs to a developer and a district; linked to amenities many-to-many |
 | Content | project_verifications | Date, source, user | Belongs to a project |
 | Content | media_files | File, type, title, display order, source and license note | Belongs to a project; a floor plan may belong to a unit |
 | Content | payment_plans, payment_plan_milestones | Plan name and default flag; milestone order, label, percentage, timing | A plan belongs to a project; a milestone belongs to a plan |
@@ -576,7 +579,7 @@ The features below are part of the long-term vision in SRS v2.3 but are not buil
 | Market transactions and knowledge center | Need licensed data sources. | Later |
 | Map tools: layers, 3D buildings, drawing a search area | Not needed for the core flow. | Later |
 | CRM integration and mobile apps | Outside the graduation timeline. | Later |
-| Markets other than the UAE | The data model keeps a country on every area, so they can be added later. | Later |
+| Markets other than Syria | The data model keeps a country on every area, so they can be added later. | Later |
 
 ## 10. Traceability and decisions
 
@@ -622,8 +625,8 @@ v1.0 covers 31 of the 32 requirements observed in GenieMap's interface: 29 as Mu
 | Q-05 Main filters | Price, handover, stage, and unit filters (FR-FLT-04 to FR-FLT-08). |
 | Q-06 Map tools (layers, chart icon) | Out of scope in v1.0. |
 | Q-07 Extra tabs | Documents & Videos and Seller are kept; Places nearby is out of scope. |
-| Q-08 Country, currency, and area unit | The UAE only; currency and area unit change the display only (FR-LOC-01 to FR-LOC-04). |
-| Q-09 Supported market | The UAE, with emirates and communities managed by Data Operators (FR-DAT-03). |
+| Q-08 Country, currency, and area unit | Syria only; the currency changes the display only, and areas are always in m² (FR-LOC-01 to FR-LOC-04). |
+| Q-09 Supported market | Syria, with governorates and districts managed by Data Operators (FR-DAT-03). |
 | Q-10 Login and permissions | Every feature needs an account, with four roles (FR-ACC-04). |
 | Q-11 Result of a search | Centers the map on the project and opens its card (FR-FLT-01). |
 | Q-12 Mandatory fields and outdated data | Publication rules (FR-DAT-05) and the stale data badge (FR-PRJ-03). |
@@ -635,3 +638,4 @@ v1.0 covers 31 of the 32 requirements observed in GenieMap's interface: 29 as Mu
 | D-01 | Which Should requirements enter the January delivery | Should requirements are built only after every Must requirement passes its acceptance criterion, in this order: FR-MAP-05, FR-CAT-08, FR-FAV-01, FR-UNT-05, FR-CNT-02, then the rest. A Should requirement not finished when final testing starts is reported as future work. | Phase 6 (21 to 31 January 2027) |
 | D-02 | Source of the demonstration data | Fictional sample data created by the team: invented developers, projects, and units, with self-made or freely licensed images whose license is recorded (BR-14). Real data is used only with written permission, and GenieMap data never (BR-15). | Data entry |
 | D-03 | Email provider | Provider-independent SMTP configured by environment variables (NFR-10). Mailpit catches all mail in development; the demonstration uses any transactional provider with SMTP and a verified sender domain. | Invitations |
+| D-04 | Target market | Syria, all governorates, with Damascus first: the map opens on Damascus and the demonstration data covers Damascus and Rural Damascus. The base currency is the Syrian pound (SYP, the new pound issued from 1 January 2026), and every price and rate is expressed against it. Areas are in square metres only. The interface opens in Arabic, and English stays complete. Replaces the UAE market of v3.x. | Phase S (December 2026) |

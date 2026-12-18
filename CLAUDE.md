@@ -1,7 +1,7 @@
 # REIH v1.0 — rules for AI coding assistants
 
 ## What this is
-REIH (Real Estate Intelligence Hub) is a B2B web platform for real-estate brokers in the UAE:
+REIH (Real Estate Intelligence Hub) is a B2B web platform for real-estate brokers in Syria (Damascus first; SRS v4.0, D-04):
 a map of developers' off-plan projects, filters, project and unit details, sales-contact reveal,
 and branded PDF catalogs. Graduation project, one developer, deadline 31 January 2027.
 Source of truth: docs/srs.md (SRS v3.2). Every feature traces to an ID: FR-XXX-nn, NFR-nn, BR-nn, UC-nn.n, D-nn.
@@ -73,10 +73,13 @@ Rules:
 - Reference design: docs/design/schema.sql (36 tables). The Drizzle schema must produce the same database.
 - After pnpm db:generate, check that geography(...) types are not quoted in the new migration; drizzle-kit quotes them,
   so remove the quotes before it is applied. apps/api/tests/feature/database/migrations.test.ts fails if any remain.
-- Money: AED in numeric(14,2); in TypeScript use decimal strings or decimal.js, never float math.
-  Converted prices are display only; the AED price is always shown next to them (BR-03).
-- Areas in m²; ft² = m² × 10.7639 for display only (BR-04).
-- Times: timestamptz in UTC, shown in Asia/Dubai (UTC+4). Daily limits use the UAE calendar day (NFR-06).
+- Money: Syrian pounds (SYP) in numeric(14,2); in TypeScript use decimal strings or decimal.js, never float math.
+  Converted prices are display only; the SYP price is always shown next to them (BR-03).
+  The US dollar is never seeded, offered, printed or used in tests (owner decision, D-04).
+- Areas in m² only; there is no other area unit (BR-04).
+- Times: timestamptz in UTC, shown in Asia/Damascus (UTC+3). Daily limits use the Syria calendar day (NFR-06).
+- Market: Syria; areas are governorates and districts; the map opens on Damascus; the interface opens in Arabic.
+- Until Phase S (docs/plans/phase-s-syria.md) is done, the code still has the UAE values; that plan moves it.
 - Bilingual fields *_ar / *_en; a missing translation falls back to the other language (FR-LOC-03).
 - Versioned migrations only; never edit an applied migration. DB rules stay in SQL migrations:
   BR-02 plan total = 100, BR-16 append-only unit_history, unit price/status history trigger
