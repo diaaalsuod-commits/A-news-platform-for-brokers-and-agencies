@@ -6,8 +6,9 @@ import { describe, expect, it } from 'vitest';
 const ROOT = join(import.meta.dirname, '../../../../..');
 const BINARY = /\.(png|jpe?g|ico|woff2?|ttf|pdf|mp4)$/i;
 
-// In pieces, so that this file does not find itself. The code also counts inside a name (toUsd, usd_rate).
-const DOLLAR = new RegExp(
+// Written in pieces, so that this file, which is tracked too, does not find itself. The currency code
+// also counts inside a name (camelCase or snake_case).
+const FORBIDDEN = new RegExp(
   [`(?<![a-z])${'us' + 'd'}(?![a-z])`, 'U' + 'sd(?![a-z])', 'dol' + 'lar', 'دول' + 'ار'].join('|'),
   'i',
 );
@@ -28,7 +29,7 @@ describe('no US currency in the code, the seeds, the messages or the tests (D-04
     const found = files.flatMap((file) =>
       readFileSync(join(ROOT, file), 'utf8')
         .split('\n')
-        .flatMap((line, index) => (DOLLAR.test(line) ? [`${file}:${index + 1}`] : [])),
+        .flatMap((line, index) => (FORBIDDEN.test(line) ? [`${file}:${index + 1}`] : [])),
     );
     expect(found).toEqual([]);
   });
@@ -36,15 +37,15 @@ describe('no US currency in the code, the seeds, the messages or the tests (D-04
   it('the pattern finds the code, the word and the Arabic word, and no other currency', () => {
     for (const text of [
       'US' + 'D',
-      'in' + 'Usd',
-      'card_' + 'usd',
+      'in' + 'U' + 'sd',
+      'card_' + 'us' + 'd',
       '3 dol' + 'lars',
       'الدول' + 'ار',
     ]) {
-      expect(DOLLAR.test(text), text).toBe(true);
+      expect(FORBIDDEN.test(text), text).toBe(true);
     }
     for (const text of ['EUR', 'SYP', 'TRY', 'AED', 'SAR']) {
-      expect(DOLLAR.test(text), text).toBe(false);
+      expect(FORBIDDEN.test(text), text).toBe(false);
     }
   });
 });
