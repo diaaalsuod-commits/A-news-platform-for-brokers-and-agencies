@@ -4,6 +4,20 @@ Static HTML screens that the code must match. They follow `docs/design/ui-protot
 
 These files are a **visual and behavioural reference**, not production code: rebuild them with the shared components in `packages/ui` and the i18n messages, never copy the HTML into the apps.
 
+## Market of these files (SRS v4.0, D-04)
+
+The HTML files were drawn for the UAE market of SRS v3.x and were not redrawn. Their layout, states and behaviour still hold; read their example content with these terms:
+
+| In the files | In the product |
+|---|---|
+| Emirate, community | Governorate (محافظة), district (حي) |
+| AED, with USD or EUR beside it | Syrian pound (SYP, ل.س) in whole pounds, with EUR, AED, SAR or TRY beside it |
+| m² or ft², and the area unit switch | m² only, and no switch |
+| ORN, BRN, trade license | Office license number, broker license number, commercial registration number |
+| Freehold, leasehold with a lease term | Green title deed, court ruling, regulatory shares, temporary register; no lease term |
+| UAE time, a map of the UAE opening on Dubai | Syria time (UTC+3), a map of Syria opening on Damascus |
+| English drawn first, Arabic as a variant | The interface opens in Arabic until the user chooses otherwise |
+
 ## Tokens (from the prototype, contrast-checked)
 
 | Role | Value | Contrast |
@@ -28,7 +42,7 @@ Type: IBM Plex Sans (Latin) and IBM Plex Sans Arabic (Arabic), tabular figures. 
 1. **Seller tab (FR-PRJ-07).** The project panel has six tabs: Information, Units, Amenities, Payment plans, Documents & videos, Seller. The Seller tab uses the seller card of PDF page 2.
 2. **Should items are marked.** The "In this area" list (FR-MAP-05), the reveal counter (FR-CNT-02), favorites (FR-FAV-01), presentation mode (FR-CAT-08), price history (FR-UNT-05), units import (FR-DAT-12), catalog themes (FR-CAT-09), member limit (FR-ADM-09), overview and logs (FR-ADM-07/08/10) carry a "Should" badge. They are built in Phase 9 (D-01).
 3. **Operations keeps the current structure.** Data Operator: Developers, Sales contacts, Areas, Projects, Needs verification. Units, payment plans and media are tabs of the project editor (approved and tested in P4.4), not sidebar pages as in PDF page 6.
-4. **Needs verification** lists never-verified projects first, then the oldest verification (API order), and names the stale threshold as a setting (default 14 days), never a fixed text. The Verify panel uses the implemented fields: date (UAE today, not in the future), source, optional notes.
+4. **Needs verification** lists never-verified projects first, then the oldest verification (API order), and names the stale threshold as a setting (default 14 days), never a fixed text. The Verify panel uses the implemented fields: date (today in Syria, not in the future), source, optional notes.
 5. **Password rule:** 10 characters (SRS FR-ACC-01). The PDF said 12.
 6. **Copy:** button labels say the action, no trailing arrows; every screen exists in Arabic (RTL) and English (LTR); numbers and dates inside Arabic text are wrapped left-to-right.
 
@@ -55,7 +69,7 @@ Type: IBM Plex Sans (Latin) and IBM Plex Sans Arabic (Arabic), tabular figures. 
 | 14-agency.html | Agency branding with preview + team (PDF p5) | FR-AGY-01–04 |
 | 15-developers.html, 15b-developer.html | Developers list and page | FR-DAT-01 |
 | 16-sales-contacts.html | Sales contacts list and dialog | FR-DAT-02 |
-| 17-areas.html | Emirates and communities | FR-DAT-03, FR-LOC-04 |
+| 17-areas.html | Governorates and districts | FR-DAT-03, FR-LOC-04 |
 | 18-projects.html | Projects list (server paging) | FR-DAT-04 |
 | 19-project-details.html … 19e-project-units.html | Project editor tabs + publish checklist | FR-DAT-04–09 |
 | 20-needs-verification.html | Needs verification + Verify (PDF p6) | FR-DAT-10 |
@@ -80,7 +94,7 @@ Places where the built screen differs from these files on purpose.
 | Project panel | 05, 05-ar | The panel floats over the map at the inline end instead of taking its own column, so the map never moves or resizes when a project opens (FR-PRJ-01) | Approved (P5.2) |
 | Phone top bar and the "Filters · N" button | 06b | The top bar is taller than in 06b, and "Filters · N" sits in the filter row instead of the top bar | Accepted for now; revisit in P8 |
 | Full units list by layout | 07 | One flat table with a Layout column, status, sort and order controls and pages of 20, instead of one table per layout: FR-UNT-03 asks for one list sorted by floor, price, size or layout, and a sort across layouts needs one list. The groups by layout of FR-UNT-01 are the Units tab of the project panel | Approved (P6.3, question 5) |
-| Exchange rate in a list of units | 07 | The rate and its date are shown once above the rows; every row still has the converted price with the AED price beside it (BR-03) | Approved (P6.3, question 3) |
+| Exchange rate in a list of units | 07 | The rate and its date are shown once above the rows; every row still has the converted price with the SYP price beside it (BR-03) | Approved (P6.3, question 3) |
 | Unit card picture | 07 | The project's first image with a "Floor plan (PDF)" button when one is linked: floor plans are PDF files, so there is no picture of one to show | Approved (Phase 6, answer 10) |
 | "Add to catalog" | 05, 06, 07 | Shown but not active, with a note, until catalogs exist (Phase 7) | Done in P7.3: the buttons of the project card and the unit card are active |
 | Project picture in the catalog builder | 10 | No picture beside a project: the catalog's API gives none, and phase P7.3 adds no API field | Approved (P7.3, owner's answer 2) |
@@ -88,11 +102,11 @@ Places where the built screen differs from these files on purpose.
 | "⋯" in the catalog library | 09 | Rename, Duplicate and Delete open in a small dialog, not a menu under the button: the table scrolls inside its box, which would cut a menu off | P7.3 |
 | Download in the catalog library | 09 | Active only when the newest version is ready; an older ready PDF is downloaded from the builder's versions | Approved (P7.3, owner's answer 1) |
 | Catalogs in the broker top bar | 08 to 10 | A plain "Catalogs" link, with no count, as Needs verification has none | Approved (P7.3, owner's answer 4) |
-| Dates in the catalog screens | 09, 10 | "2026-10-21 14:10" (UAE time) as on every other screen, not "21 Oct 2026, 14:10" | Open item for P8.3 (NFR-06) |
+| Dates in the catalog screens | 09, 10 | "2026-10-21 14:10" (Syria time) as on every other screen, not "21 Oct 2026, 14:10" | Open item for P8.3 (NFR-06) |
 | Units table of the PDF | 11 | A Status column (Available, Reserved, Sold, On request) beside Unit, Type, Size, Floor and view and Price: a client sees at once which units are still free | Approved (owner, after the P7.3 report) |
 | Price history of a unit, "Reveals today: 4 of 30" | 07 | Should items, not built | Phase 9 (FR-UNT-05, FR-CNT-02) |
 | Dates | 05–07 | ISO dates ("2026-10-17") as on every other screen, not "17 Oct 2026" | Open item for P8.3 (NFR-06) |
-| Masked phone number | 06 | Dots only, without "+971": no digit of a number is sent before a reveal, so the real country code is not known to the page (FR-CNT-01) | Built in P6.3d |
+| Masked phone number | 06 | Dots only, without "+963": no digit of a number is sent before a reveal, so the real country code is not known to the page (FR-CNT-01) | Built in P6.3d |
 | Documents: View | 06 | A PDF opens in a new browser tab and a video in a dialog; both have Download | Approved (P6.3 plan) |
 
 ## Not yet built
@@ -104,9 +118,9 @@ Reference elements of the screens restyled in design phase D (files 01–04, 14�
 | Favorites in the broker top bar | 04, 14 | The screen does not exist yet (Map came in P5.2, Catalogs in P7.3, without a count) | Phase 9 (Should) |
 | The Needs verification count in the ops sidebar | 15–20 | One more request on every page | No phase yet |
 | Log in subtitle ("Use the email … invited") and the "logged out after 8 hours" line | 01 | New texts, not approved (D2a) | No phase yet |
-| Counts: Projects on Developers and Areas, the emirate and community counts on the Areas tabs, Units on Projects, the Media / Payment plans / Units counters on the editor tabs, Members on Agencies, "N members, 1 invitation" and "N staff, 1 invitation" headings | 14, 15, 17, 18, 19, 22, 23 | The list responses carry no such counts; phase D changes no API or contract | No phase yet (needs API fields) |
+| Counts: Projects on Developers and Areas, the governorate and district counts on the Areas tabs, Units on Projects, the Media / Payment plans / Units counters on the editor tabs, Members on Agencies, "N members, 1 invitation" and "N staff, 1 invitation" headings | 14, 15, 17, 18, 19, 22, 23 | The list responses carry no such counts; phase D changes no API or contract | No phase yet (needs API fields) |
 | Developer logos (initials) in the developers list | 15 | Not taken into D3a | No phase yet |
-| "Developer · community" line under a project's name (list and editor header) | 18, 19 | The list has its own Developer and Community columns; the editor header follows the owner's D3 note 2 (name, status, last verified, actions) | No phase yet |
+| "Developer · district" line under a project's name (list and editor header) | 18, 19 | The list has its own Developer and District columns; the editor header follows the owner's D3 note 2 (name, status, last verified, actions) | No phase yet |
 | The publish checklist as a panel always beside the editor | 19b–19e | The checklist opens from Publish, as approved and tested in P4.4 | No phase yet |
 | Areas: the edit panel with its centre map beside the list | 17 | Areas are edited in a dialog, as built in P4.4 | No phase yet |
 | Area boundary (GeoJSON) upload | 17 | Should item | Phase 9 (FR-DAT-11) |

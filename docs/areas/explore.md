@@ -25,7 +25,7 @@ All paths are under `apps/api/`.
 | --- | --- | --- |
 | `src/controllers/explore/` | `explore.controller.ts` | HTTP only: routes, roles, validation, language |
 | `src/services/explore/` | `explore.service.ts` | Reads the rate, builds the criteria, shapes the answer |
-| `src/policies/explore/` | `criteria.policy.ts` | Turns a query into criteria in AED and m² (BR-03, BR-04, BR-09) |
+| `src/policies/explore/` | `criteria.policy.ts` | Turns a query into criteria in SYP and m² (BR-03, BR-04, BR-09) |
 | `src/providers/` | `explore.module.ts` | Nest wiring: `ExploreModule` |
 
 ## What it calls in other areas
@@ -37,7 +37,7 @@ Only through their public `services/<area>/index.ts`:
 | `content` | `ProjectReadModel`    | `findInBounds`, `countInBounds`                                   | The projects of the box and their number                 |
 | `content` | `ProjectReadModel`    | `listFilterAreas`, `listFilterDevelopers`, `usedUnitReferenceIds` | What the filters offer                                   |
 | `content` | `ProjectReadModel`    | `suggest`                                                         | Search suggestions                                       |
-| `admin`   | `RatesReader`         | `latest`                                                          | BR-03: converts a price typed in another currency to AED |
+| `admin`   | `RatesReader`         | `latest`                                                          | BR-03: converts a price typed in another currency to SYP |
 | `admin`   | `ReferenceDataReader` | `listActive`, `findByIds`                                         | Names of property types and layouts                      |
 
 No other area calls this one, so it has no `services/explore/index.ts`; `app.module.ts` imports
@@ -45,18 +45,18 @@ No other area calls this one, so it has no `services/explore/index.ts`; `app.mod
 
 ## One request through the files
 
-A broker moves the map with a price filter in USD: `GET /api/v1/map/projects?bbox=…&priceMax=…&currency=USD`.
+A broker moves the map with a price filter in EUR: `GET /api/v1/map/projects?bbox=…&priceMax=…&currency=EUR`.
 
 1. The global guards in `middleware/guards.ts` check the session and the role.
 2. `controllers/explore/explore.controller.ts` validates the query with the zod schema of
    `packages/contracts` and reads the language from `Accept-Language`.
-3. `services/explore/explore.service.ts` asks `RatesReader` for the latest USD rate. A currency that is not
+3. `services/explore/explore.service.ts` asks `RatesReader` for the latest EUR rate. A currency that is not
    enabled answers 400 `CURRENCY_NOT_ENABLED`.
-4. `policies/explore/criteria.policy.ts` converts the price to AED and the size to m², and groups the unit
+4. `policies/explore/criteria.policy.ts` converts the price to SYP, keeps the size in m² (the only area unit), and groups the unit
    filters.
 5. The service calls `ProjectReadModel.findInBounds`; the SQL runs in `content`.
 6. The service returns a GeoJSON `FeatureCollection` with each project's name in the caller's
-   language, its lowest price in AED, the total, and the price filter as it was applied.
+   language, its lowest price in SYP, the total, and the price filter as it was applied.
 
 ## Tests
 

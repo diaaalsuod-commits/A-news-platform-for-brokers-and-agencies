@@ -1,5 +1,10 @@
 # Phase S — S0 inventory
 
+> **Closed, 18 December 2026.** Phase S is done (status, commits and results: `docs/plans/phase-s-syria.md`). This
+> file stays as the record of what the code held before S1. The matches that remain outside `docs/` on purpose: AED as
+> a display currency, the applied migrations, the tests that check the old values are refused or ignored, the
+> experiments in `spikes/`, and the font licenses.
+
 Step S0 of `docs/plans/phase-s-syria.md`. It lists every place that holds a value or a name of the UAE
 market, as of commit 1635c07 (branch `phase-s`, 2026-12-18). Docs only: no code changed.
 

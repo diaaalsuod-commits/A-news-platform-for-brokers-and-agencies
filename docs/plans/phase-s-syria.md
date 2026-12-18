@@ -1,5 +1,11 @@
 # Phase S — retarget REIH to Syria (Damascus first)
 
+> **Status: done, 18 December 2026.** Steps S0 to S10 are finished on branch `phase-s`; the last code commit is
+> `7a2dc48`, followed by docs commits only. Full `pnpm test` on `d728b38`: 1,945 of 1,945. Full `pnpm e2e` on
+> `344f534`: 92 of 92. After those runs only the seeded phone numbers changed (`7a2dc48`), checked with the
+> tests of the affected files (486 passed), not with the full suites. The details are in `docs/decisions.md`.
+> Open: the supervisor's approval of the market change, and the diagrams of section 6.
+
 Inserted by the project owner on 2026-12-18, after Phase 7 closed (64/64 Must FRs) and before Phase 8.
 Requirements: `docs/srs.md` v4.0 (decision D-04). Supervisor approval of the market change is pending; the
 owner asks for it in parallel. Nothing here adds or removes a requirement: the counts stay 78 FR, 17 NFR, 16 BR.
@@ -72,3 +78,29 @@ Deir ez-Zor 40.1408, 35.3359 · Raqqa 39.0130, 35.9528 · Al-Hasakah 40.7480, 36
 ## 5. Estimate
 
 About 4 to 6 working days of Claude Code sessions, one step per session from S2 on. Phase 8 starts after S10.
+
+## 6. Diagrams to redraw (report material, P10)
+
+These files in `docs/design/` still show the names of the UAE market. The reference is `docs/design/schema.sql`, which
+matches the database. They are redrawn with the report, not before:
+
+- `erd.svg`, `db_1_accounts.svg`, `db_2_content.svg`, `db_3_broker_work.svg`
+- `class_all.svg` and `class_5_enums.svg` (`class_4_services.svg` has no old name in its text)
+- `architecture.svg`, which has one old term
+- `REIH_Activity_Sequence_Diagrams.pdf`, where a step names a currency, an area unit or an area
+
+| Old name | New name |
+|---|---|
+| `units.price_aed` | `units.price_syp` |
+| `exchange_rates.aed_per_unit` | `exchange_rates.syp_per_unit` |
+| `catalog_versions.aed_per_unit_used` | `catalog_versions.syp_per_unit_used` |
+| `projects.service_charge_aed_sqm` | `projects.service_charge_syp_sqm` |
+| `projects.community_id` | `projects.district_id` |
+| `agencies.trade_license_no` | `agencies.commercial_registration_no` |
+| `agency_branding.orn` | `agency_branding.office_license_no` |
+| `users.brn` | `users.broker_license_no` |
+| `users.pref_area_unit`, `catalogs.area_unit`, type `area_unit` | removed |
+| `projects.lease_term_years` | removed |
+| `area_level`: emirate, community | governorate, district |
+| `ownership_type`: freehold, leasehold | green_title_deed, court_ruling, regulatory_shares, temporary_register |
+| Defaults `'AED'`, `'en'`, `'AE'` | `'SYP'`, `'ar'`, `'SY'` |

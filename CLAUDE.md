@@ -79,7 +79,6 @@ Rules:
 - Areas in m² only; there is no other area unit (BR-04).
 - Times: timestamptz in UTC, shown in Asia/Damascus (UTC+3). Daily limits use the Syria calendar day (NFR-06).
 - Market: Syria; areas are governorates and districts; the map opens on Damascus; the interface opens in Arabic.
-- Until Phase S (docs/plans/phase-s-syria.md) is done, the code still has the UAE values; that plan moves it.
 - Bilingual fields *_ar / *_en; a missing translation falls back to the other language (FR-LOC-03).
 - Versioned migrations only; never edit an applied migration. DB rules stay in SQL migrations:
   BR-02 plan total = 100, BR-16 append-only unit_history, unit price/status history trigger

@@ -102,7 +102,9 @@ Run `pnpm db:migrate` first. Each seed can run again and changes nothing the sec
 | `pnpm db:seed:load`  | 5,000 published projects and 250,000 units for the load tests                                                   |
 
 `db:seed:demo` refuses to run in production unless `ALLOW_DEMO_SEED=true`. The exchange rates it adds
-are demo values, not market rates; an entry in `audit_logs` marks each one.
+are demo values, not market rates; an entry in `audit_logs` marks each one. The display currencies
+(EUR, AED, SAR, TRY) start disabled: before a live demo, the Platform Admin enables one, for example
+EUR, to show converted prices (FR-LOC-01).
 
 `db:seed:load` has no undo, so it refuses to run in production and on any database whose name does not
 end with `_load`. Give it a database of its own. A `DATABASE_URL` in the environment takes priority

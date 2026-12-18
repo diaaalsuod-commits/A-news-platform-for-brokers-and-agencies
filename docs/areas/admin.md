@@ -8,7 +8,7 @@ FR-ADM-06, UC-06).
 
 | Table                                                                       | What a row is                                             |
 | --------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `currencies`, `exchange_rates`                                              | A display currency; one dated rate of it, in AED per unit |
+| `currencies`, `exchange_rates`                                              | A display currency; one dated rate of it, in SYP per unit |
 | `settings`                                                                  | The single row of platform settings                       |
 | `property_types`, `layouts`, `unit_levels`, `furnishing_types`, `unit_tags` | One option of the units' reference lists                  |
 | `amenity_categories`, `amenities`                                           | One amenity and its category                              |
@@ -69,14 +69,14 @@ depend on an `auth` service.
 
 ## One request through the files
 
-The Platform Admin adds today's USD rate: `POST /api/v1/admin/currencies/USD/rates`.
+The Platform Admin adds today's EUR rate: `POST /api/v1/admin/currencies/EUR/rates`.
 
 1. The global guards in `middleware/guards.ts` check the session, the CSRF token and the role.
 2. `controllers/admin/admin-currencies.controller.ts` validates the code and the body.
-3. `services/admin/currency.service.ts` (`addRate`) finds the currency and refuses AED, whose rate is fixed,
+3. `services/admin/currency.service.ts` (`addRate`) finds the currency and refuses SYP, the base currency,
    and a future date.
 4. `policies/admin/rates.policy.ts` checks the rate with decimal.js, never a float, and gives the start of
-   its UAE day.
+   its day in Syria.
 5. `repositories/admin/currency.repository.ts` adds the row to `exchange_rates`
    (`models/admin/exchange-rate.model.ts`). Earlier rates stay as history.
 6. The next price conversion reads it through `services/admin/rates-reader.service.ts`.

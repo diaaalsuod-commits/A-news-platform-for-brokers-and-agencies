@@ -8,7 +8,7 @@ FR-DAT-10, UC-05). Other areas read published projects through it.
 
 | Table                                      | What a row is                                                       |
 | ------------------------------------------ | ------------------------------------------------------------------- |
-| `developers`, `areas`                      | A developer; an emirate or a community                              |
+| `developers`, `areas`                      | A developer; a governorate or a district                              |
 | `sales_contacts`, `project_sales_contacts` | A sales manager; the projects they are assigned to                  |
 | `projects`, `project_amenities`            | A project; its amenities                                            |
 | `project_verifications`                    | One recorded check of a project's data                              |
@@ -26,7 +26,7 @@ All are for `data_operator` only. Content is global: it belongs to no agency.
 | `/developers`, `/developers/:id`                                         | GET, POST, PATCH, DELETE | Developers                             |
 | `/developers/:id/logo`                                                   | GET, PUT, DELETE         | A developer's logo                     |
 | `/sales-contacts`, `/sales-contacts/:id`                                 | GET, POST, PATCH         | Sales contacts and their projects      |
-| `/areas`, `/areas/:id`                                                   | GET, POST, PATCH, DELETE | Emirates and communities               |
+| `/areas`, `/areas/:id`                                                   | GET, POST, PATCH, DELETE | Governorates and districts               |
 | `/projects`, `/projects/:id`                                             | GET, POST, PATCH         | Projects; a new one is a draft         |
 | `/projects/needs-verification`                                           | GET                      | Projects whose last check is too old   |
 | `/projects/:id/verify`, `/publish`, `/unpublish`, `/archive`, `/restore` | POST                     | Verification and status                |
@@ -49,7 +49,7 @@ All paths are under `apps/api/`.
 |  | `project-read-model.service.ts`, `sales-contact-reader.service.ts` | The public services for other areas |
 |  | `ports.ts`, `errors.ts` | What content needs from `auth`; shared errors |
 |  | `index.ts` | The area's public API |
-| `src/policies/content/` | `area`, `developer`, `floor`, `media`, `payment-plan`, `project`, `sales-contact`, `uae-bounds`, `unit` (`.policy.ts`), `issues.ts` | The rules, in pure TypeScript; `issues.ts` is the type of a refused field |
+| `src/policies/content/` | `area`, `developer`, `floor`, `media`, `payment-plan`, `project`, `sales-contact`, `market-bounds`, `unit` (`.policy.ts`), `issues.ts` | The rules, in pure TypeScript; `issues.ts` is the type of a refused field |
 | `src/repositories/content/` | `area`, `developer`, `sales-contact`, `project`, `unit`, `payment-plan`, `media` (`.repository.ts`) | The SQL of each resource |
 |  | `project-read.repository.ts` | The SQL of `ProjectReadModel`: published projects only, except the names and unit numbers a catalog item still shows (FR-CAT-04) |
 | `src/models/content/` | `area`, `developer`, `media-file`, `payment-plan`, `payment-plan-milestone`, `project`, `project-amenity`, `project-sales-contact`, `project-verification`, `sales-contact`, `unit`, `unit-history`, `unit-tag-link` (`.model.ts`) | One table in Drizzle per file |

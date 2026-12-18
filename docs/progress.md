@@ -1,6 +1,6 @@
 # REIH v1.0 progress
 
-One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update its module counter and the total.
+One box per FR and NFR in docs/srs.md (SRS v4.0). When you tick an ID, update its module counter and the total.
 
 **Total: 64 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
 
@@ -13,7 +13,7 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 - [x] FR-ACC-03 (Must) Password reset and password change
 - [x] FR-ACC-04 (Must) Enforce four roles on the server
 - [x] FR-ACC-05 (Must) Manage profile
-- [x] FR-ACC-06 (Must) Choose language, display currency and area unit
+- [x] FR-ACC-06 (Must) Choose language and display currency, Arabic until chosen otherwise
 
 ## AGY: Agency and team
 
@@ -28,7 +28,7 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 **4 / 6 done** (4 Must, 2 Should)
 
-- [x] FR-MAP-01 (Must) Interactive UAE map with zoom and pan
+- [x] FR-MAP-01 (Must) Interactive map of Syria, opening on Damascus, with zoom and pan
 - [x] FR-MAP-02 (Must) Project markers, distinct marker for upcoming projects
 - [x] FR-MAP-03 (Must) Marker clusters with counts
 - [x] FR-MAP-04 (Must) Load only visible projects that match the filters
@@ -105,10 +105,10 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 **4 / 4 done** (4 Must, 0 Should)
 
-- [x] FR-LOC-01 (Must) Prices in AED, converted display beside AED
-- [x] FR-LOC-02 (Must) Areas in m² or ft²
+- [x] FR-LOC-01 (Must) Prices in SYP, converted display beside SYP
+- [x] FR-LOC-02 (Must) Areas and price per area in m² only
 - [x] FR-LOC-03 (Must) Arabic and English names, with fallback
-- [x] FR-LOC-04 (Must) UAE as the only market, every area keeps its country
+- [x] FR-LOC-04 (Must) Syria as the only market, every area keeps its country
 
 ## DAT: Content management
 
@@ -116,7 +116,7 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 - [x] FR-DAT-01 (Must) Manage developers
 - [x] FR-DAT-02 (Must) Manage sales contacts
-- [x] FR-DAT-03 (Must) Manage emirates and communities
+- [x] FR-DAT-03 (Must) Manage governorates and districts
 - [x] FR-DAT-04 (Must) Create and edit projects
 - [x] FR-DAT-05 (Must) Publish only complete projects
 - [x] FR-DAT-06 (Must) Upload media and documents with source and license note
@@ -124,7 +124,7 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 - [x] FR-DAT-08 (Must) Manage units
 - [x] FR-DAT-09 (Must) Permanent unit price and status history
 - [x] FR-DAT-10 (Must) Verify project, "Needs verification" list
-- [ ] FR-DAT-11 (Should) Upload community boundary as GeoJSON
+- [ ] FR-DAT-11 (Should) Upload district boundary as GeoJSON
 - [ ] FR-DAT-12 (Should) Import units from CSV or XLSX
 
 ## ADM: Platform administration
@@ -151,7 +151,7 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 - [ ] NFR-03 (Performance) Project card within 1.5 s at the 95th percentile
 - [ ] NFR-04 (Performance) PDF catalog of up to 10 projects within 60 s
 - [ ] NFR-05 (Capacity) 5,000 projects, 250,000 units, 100 concurrent users
-- [ ] NFR-06 (Localization) Complete Arabic and English, local formats, UAE time
+- [ ] NFR-06 (Localization) Complete Arabic and English, local formats, Syria time
 - [ ] NFR-07 (Compatibility) Supported browsers, desktop and tablet, phones for map and card
 - [ ] NFR-08 (Security) Security baseline: HTTPS, Argon2id, CSRF, rate limits, upload checks
 - [ ] NFR-09 (Security) Server-side authorization and data scoping on every request

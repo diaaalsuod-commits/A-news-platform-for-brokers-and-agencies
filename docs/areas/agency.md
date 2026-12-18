@@ -7,7 +7,7 @@
 
 | Table             | What a row is                                                       |
 | ----------------- | ------------------------------------------------------------------- |
-| `agencies`        | One agency: names, trade license number, contact details and status |
+| `agencies`        | One agency: names, commercial registration number, contact details and status |
 | `agency_branding` | Its branding: marketing name, colors, contact details and logo      |
 
 Users and invitations are `auth`'s tables, so the team screens go through `auth`'s services.

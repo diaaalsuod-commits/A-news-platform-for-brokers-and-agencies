@@ -3,7 +3,7 @@
 The area named `project-query` before the layered layout; its Nest module is still `ProjectQueryModule`.
 
 **Purpose.** What a broker sees of one project: the project card, the list of its units and the unit
-card, in the chosen language, currency and area unit (SRS 4.5 and 4.6: FR-PRJ, FR-UNT, UC-02.4 to
+card, in the chosen language and currency, with areas in m² (SRS 4.5 and 4.6: FR-PRJ, FR-UNT, UC-02.4 to
 UC-02.7).
 
 ## Tables it owns
@@ -52,7 +52,7 @@ No other area calls this one, so it has no `services/projects/index.ts`; `app.mo
 
 ## One request through the files
 
-A broker opens a project from the map: `GET /api/v1/projects/:projectId?currency=USD&areaUnit=sqft`.
+A broker opens a project from the map: `GET /api/v1/projects/:projectId?currency=EUR`.
 
 1. The global guards in `middleware/guards.ts` check the session and the role.
 2. `controllers/projects/project-query.controller.ts` validates the id and the display choices and reads the
@@ -62,7 +62,7 @@ A broker opens a project from the map: `GET /api/v1/projects/:projectId?currency
 4. Inside it, the service asks `ProjectReadModel` for the project, its unit summary, licensed media and
    payment plans, `SalesContactReader` for the contacts, and `admin`'s readers for names, rate and
    settings.
-5. `support/localization/display.ts` converts prices and areas (BR-03, BR-04), and admin's `byListOrder` sorts
+5. `support/localization/display.ts` converts prices and gives the price per m² (BR-03, BR-04), and admin's `byListOrder` sorts
    the reference items.
 6. The service signs the links of images and documents (`SignedUrls` of `support/files`) and returns the
    card.

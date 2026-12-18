@@ -39,7 +39,7 @@ one and an unknown id are the same 404.
 
 | Method and path                                 | What it does                                                     | IDs                 |
 | ----------------------------------------------- | ---------------------------------------------------------------- | ------------------- |
-| `POST /catalogs`                                | New catalog; language, currency, area unit from the preferences  | FR-CAT-01           |
+| `POST /catalogs`                                | New catalog; language and currency from the preferences  | FR-CAT-01           |
 | `GET /catalogs?q&page&pageSize`                 | The library: counts and the last version; `q` on title and client | FR-CAT-07           |
 | `GET /catalogs/:id`                             | The builder: settings, items by project (orphans marked), versions | FR-CAT-01 to 06    |
 | `PATCH /catalogs/:id`                           | Rename, client name and settings                                 | FR-CAT-03, FR-CAT-07 |
@@ -118,7 +118,7 @@ Routes: `/catalogs` (library, reference 09) and `/catalogs/[id]` (builder, refer
 | `catalog-dialogs.tsx`   | new catalog, rename, duplicate, delete (soft delete: the PDFs stay, unreachable)  |
 | `catalog-builder.tsx`   | title row, items by project, settings and versions; reorder and notices           |
 | `catalog-items.tsx`     | one project and its units: drag handle, up and down buttons, plan, notes          |
-| `catalog-settings.tsx`  | language, currency, area unit and the five sections of the PDF (FR-CAT-03)        |
+| `catalog-settings.tsx`  | language, currency and the five sections of the PDF (FR-CAT-03)        |
 | `catalog-versions.tsx`  | Generate, the versions with progress, Retry and Download (FR-CAT-05, FR-CAT-06)   |
 | `parts.tsx`             | the roles, the `<user>` rich-text tag, the status badge                           |
 

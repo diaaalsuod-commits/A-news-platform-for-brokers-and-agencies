@@ -25,7 +25,7 @@ UC-01; NFR-08, NFR-09).
 | `POST /api/v1/auth/activate`            | public     | Activates an invited account                     |
 | `POST /api/v1/auth/forgot`, `…/reset`   | public     | Asks for a reset link; sets a new password       |
 | `GET`, `PATCH /api/v1/me`               | every role | Reads or changes the caller's own profile        |
-| `PATCH /api/v1/me/preferences`          | every role | Language, currency and area unit                 |
+| `PATCH /api/v1/me/preferences`          | every role | Language and display currency                 |
 | `POST /api/v1/me/password`              | every role | Changes the password and ends the other sessions |
 | `GET`, `PUT`, `DELETE /api/v1/me/photo` | every role | The caller's own photo                           |
 
