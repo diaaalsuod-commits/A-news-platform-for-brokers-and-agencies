@@ -43,7 +43,7 @@ function toCurrency(row: CurrencyRow, latest: RateRow | undefined): AdminCurrenc
 const baseCurrencyFixed = () => new AppError('BASE_CURRENCY_FIXED', HttpStatus.CONFLICT);
 
 /**
- * FR-ADM-05, FR-LOC-01, UC-06.5: display currencies and dated rates. AED is always enabled and has
+ * FR-ADM-05, FR-LOC-01, UC-06.5: display currencies and dated rates. SYP is always enabled and has
  * no rate. Rates are decimal strings throughout; nothing here is a float.
  */
 @Injectable()
@@ -69,7 +69,7 @@ export class CurrencyService {
 
   /**
    * Enabling needs a stored rate, so an enabled currency always has one. Disabling keeps the users
-   * who chose it: they see AED until it is enabled again (GET /me, RatesReader.latest).
+   * who chose it: they see SYP until it is enabled again (GET /me, RatesReader.latest).
    */
   async setEnabled(code: string, isEnabled: boolean): Promise<AdminCurrency> {
     const currency = await this.find(code);

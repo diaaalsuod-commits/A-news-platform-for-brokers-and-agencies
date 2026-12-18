@@ -127,7 +127,7 @@ export const catalogVersionSchema = z.object({
   requestedAt: isoDateTime,
   generatedAt: isoDateTime.nullable(),
   language: langCodeSchema,
-  /** FR-ADM-05: the rate this version used, null for AED. */
+  /** FR-ADM-05: the rate this version used, null for SYP. */
   rate: displayRateSchema.nullable(),
   /** A signed link (SRS 3.2) while the version is ready, else null. */
   downloadUrl: z.string().nullable(),
@@ -256,7 +256,7 @@ export const catalogSnapshotSchema = z.object({
   requestedAt: isoDateTime,
   language: langCodeSchema,
   areaUnit: areaUnitSchema,
-  /** FR-ADM-05: the rate used, with its UAE day; null for AED. */
+  /** FR-ADM-05: the rate used, with its UAE day; null for SYP. */
   rate: displayRateSchema.nullable(),
   show: z.object({
     prices: z.boolean(),

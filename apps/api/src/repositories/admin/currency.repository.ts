@@ -50,7 +50,7 @@ const latestFirst = [desc(exchangeRates.effectiveAt), desc(exchangeRates.created
 export class CurrencyRepository {
   constructor(@Inject(DATABASE) private readonly db: NodePgDatabase) {}
 
-  /** AED first, then by code. */
+  /** SYP first, then by code. */
   async list(page: number, pageSize: number): Promise<{ items: CurrencyRow[]; total: number }> {
     const [items, [totals]] = await Promise.all([
       this.db

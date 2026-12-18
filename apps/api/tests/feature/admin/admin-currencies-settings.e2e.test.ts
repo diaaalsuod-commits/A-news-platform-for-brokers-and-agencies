@@ -18,7 +18,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
   let session: string;
 
   beforeAll(async () => {
-    // The reference seed adds USD, EUR, GBP and SAR, disabled; migration 0002 adds AED.
+    // The reference seed adds AED, USD, EUR, GBP and SAR, disabled; migration 0006 adds SYP.
     await seedAdminReference(drizzle({ client: h.db }));
     admin = await h.createUser({ role: 'platform_admin' });
   });
@@ -33,10 +33,11 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
     h.send('patch', `/admin/currencies/${code}`, { session, body: { isEnabled } });
 
   describe('FR-ADM-05 display currencies', () => {
-    it('FR-ADM-05 lists AED first and every currency with its state and latest rate', async () => {
+    it('FR-ADM-05 lists SYP first and every currency with its state and latest rate', async () => {
       const response = await h.get('/admin/currencies', session);
       expect(response.status).toBe(200);
       expect(response.body.items.map((item: { code: string }) => item.code)).toEqual([
+        'SYP',
         'AED',
         'EUR',
         'GBP',
@@ -44,14 +45,14 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
         'USD',
       ]);
       expect(response.body.items[0]).toMatchObject({ isEnabled: true, latestRate: null });
-      expect(response.body).toMatchObject({ total: 5, page: 1, pageSize: 20 });
+      expect(response.body).toMatchObject({ total: 6, page: 1, pageSize: 20 });
     });
 
-    it('FR-ADM-05 AED is always enabled and takes no rate', async () => {
-      const disable = await setEnabled('AED', false);
+    it('FR-ADM-05 SYP is always enabled and takes no rate', async () => {
+      const disable = await setEnabled('SYP', false);
       expect(disable.status).toBe(409);
       expect(disable.body.error.code).toBe('BASE_CURRENCY_FIXED');
-      const rate = await addRate('aed', { sypPerUnit: '1', effectiveDate: uaeDay() });
+      const rate = await addRate('syp', { sypPerUnit: '1', effectiveDate: uaeDay() });
       expect(rate.body.error.code).toBe('BASE_CURRENCY_FIXED');
     });
 
@@ -138,12 +139,12 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
       const latest = await h.app.get(RatesReader).latest('gbp');
       expect(latest).toMatchObject({ code: 'GBP', sypPerUnit: '4.65', effectiveDate: today });
       expect(latest?.effectiveAt).toBeInstanceOf(Date);
-      expect(await h.app.get(RatesReader).latest('AED')).toBeNull();
+      expect(await h.app.get(RatesReader).latest('SYP')).toBeNull();
     });
   });
 
   describe('FR-LOC-01 disabling a currency that users chose', () => {
-    it('FR-LOC-01 keeps the saved preference but shows AED while the currency is disabled', async () => {
+    it('FR-LOC-01 keeps the saved preference but shows SYP while the currency is disabled', async () => {
       await addRate('SAR', { sypPerUnit: '0.9793', effectiveDate: uaeDay() });
       const broker = await h.createUser({ role: 'broker' });
       const brokerSession = await h.sessionFor(broker.email);
@@ -155,7 +156,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
       expect((await h.get('/me', brokerSession)).body.preferences.currency).toBe('SAR');
 
       expect((await setEnabled('SAR', false)).status).toBe(200);
-      expect((await h.get('/me', brokerSession)).body.preferences.currency).toBe('AED');
+      expect((await h.get('/me', brokerSession)).body.preferences.currency).toBe('SYP');
       const saved = await h.db.query('SELECT pref_currency FROM users WHERE id = $1', [broker.id]);
       expect(saved.rows[0].pref_currency).toBe('SAR');
       expect(await h.app.get(RatesReader).latest('SAR')).toBeNull();

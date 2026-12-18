@@ -3,7 +3,7 @@ import { convertToSyp, sqftToSqm } from '../../support/localization/index.js';
 
 /**
  * What the map asks content for (FR-MAP-04, FR-FLT-02 to FR-FLT-07): the same shape as content's
- * PublishedProjectFilter, with amounts already in AED and m² (BR-03, BR-04).
+ * PublishedProjectFilter, with amounts already in SYP and m² (BR-03, BR-04).
  */
 export interface ExploreCriteria {
   bbox: { minLng: number; minLat: number; maxLng: number; maxLat: number };
@@ -22,7 +22,7 @@ export interface ExploreCriteria {
   } | null;
 }
 
-/** The latest rate of the display currency (RatesReader.latest), null for AED. */
+/** The latest rate of the display currency (RatesReader.latest), null for SYP. */
 export interface RateForFilter {
   code: string;
   sypPerUnit: string;
@@ -40,7 +40,7 @@ export function hasPriceFilter(filters: Pick<MapFilters, 'priceMin' | 'priceMax'
 }
 
 /**
- * The criteria for a query. A price typed in another currency is converted to AED exactly with the
+ * The criteria for a query. A price typed in another currency is converted to SYP exactly with the
  * given rate (BR-03, no rounding before the comparison); a size typed in ft² to m² (BR-04).
  * A unit filter group exists only when one of its fields is given (BR-09).
  */

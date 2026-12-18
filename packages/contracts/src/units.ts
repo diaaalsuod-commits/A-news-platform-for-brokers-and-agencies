@@ -13,7 +13,7 @@ export const UNIT_FLOOR_LABEL_MAX = 10;
 export const UNIT_BATHROOMS_MAX = 20;
 export const UNIT_TAGS_MAX = 20;
 
-/** AED, numeric(14,2): up to 12 digits, then up to 2 decimals, as a string, never a float. */
+/** SYP, numeric(14,2): up to 12 digits, then up to 2 decimals, as a string, never a float. */
 export const priceSypSchema = z
   .string()
   .trim()
@@ -77,7 +77,7 @@ export const unitSortValues = ['floor', 'price', 'unitNumber'] as const;
 
 /**
  * q matches the unit number. sort=floor orders by the floor's key, then the unit number; price by
- * the AED price, then the unit number. Units without a floor or a price come last in both
+ * the SYP price, then the unit number. Units without a floor or a price come last in both
  * directions.
  */
 export const unitListQuerySchema = pageQuerySchema.extend({

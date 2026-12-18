@@ -16,8 +16,12 @@ import { unitTags } from '../../models/admin/unit-tag.model.js';
 
 type Lookup = readonly [code: string, nameEn: string, nameAr: string];
 
+/**
+ * Display currencies (FR-ADM-05), disabled until the Platform Admin enables them. The base currency,
+ * SYP, is not here: migration 0006 inserts it. AED is an ordinary display currency since S2c (D-04).
+ */
 const CURRENCIES = [
-  { code: 'AED', symbol: 'د.إ', nameEn: 'UAE Dirham', nameAr: 'درهم إماراتي', isEnabled: true },
+  { code: 'AED', symbol: 'د.إ', nameEn: 'UAE Dirham', nameAr: 'درهم إماراتي', isEnabled: false },
   { code: 'USD', symbol: '$', nameEn: 'US Dollar', nameAr: 'دولار أمريكي', isEnabled: false },
   { code: 'EUR', symbol: '€', nameEn: 'Euro', nameAr: 'يورو', isEnabled: false },
   { code: 'GBP', symbol: '£', nameEn: 'British Pound', nameAr: 'جنيه إسترليني', isEnabled: false },

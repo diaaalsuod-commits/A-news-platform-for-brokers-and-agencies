@@ -222,11 +222,11 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
       const at = spot();
       const id = await project(at);
       await unit(id, { priceSyp: '367.29' });
-      // 100.01 USD × 3.6725 = 367.286725 AED. Rounded to 367.29 first, the unit would match.
+      // 100.01 USD × 3.6725 = 367.286725 SYP. Rounded to 367.29 first, the unit would match.
       expect(await ids(at.bbox, '&currency=USD&priceMax=100.01')).toEqual([]);
       expect(await ids(at.bbox, '&currency=USD&priceMax=100.02')).toEqual([id]);
       expect(await ids(at.bbox, '&currency=USD&priceMin=100.01')).toEqual([id]);
-      // At the older rate of 3.60, 102 USD would be 367.20 AED and leave the unit out.
+      // At the older rate of 3.60, 102 USD would be 367.20 SYP and leave the unit out.
       expect(await ids(at.bbox, '&currency=usd&priceMin=100&priceMax=102')).toEqual([id]);
 
       const response = await get(`/map/projects?bbox=${at.bbox}&currency=USD&priceMax=100.02`);

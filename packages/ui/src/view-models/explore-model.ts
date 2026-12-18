@@ -24,7 +24,7 @@ export interface LocationChoice {
 export interface ExploreFilters {
   location: LocationChoice[];
   developerIds: string[];
-  /** FR-FLT-04: in the display currency (BR-03); converted to AED on the server. */
+  /** FR-FLT-04: in the display currency (BR-03); converted to SYP on the server. */
   priceMin: string;
   priceMax: string;
   /** FR-FLT-05: "2027Q1", or ''. */
@@ -448,7 +448,7 @@ export const clearSize = (filters: ExploreFilters): ExploreFilters => ({
 
 /* ------------------------------------------------------------------ prices on the pins (answer 2) */
 
-/** AED amounts in fils (hundredths), as BigInt. */
+/** SYP amounts in hundredths, as BigInt. */
 const SYP_THOUSAND = 100_000n;
 const SYP_MILLION = 100_000_000n;
 const SYP_BILLION = 100_000_000_000n;
@@ -459,21 +459,21 @@ const twoDecimals = (hundredths: bigint) =>
   `${hundredths / 100n}.${String(hundredths % 100n).padStart(2, '0')}`;
 
 /**
- * An AED price for a pin ("1450000.00" → "1.45M", "850000" → "850K", "1100000" → "1.10M"): the
- * decimal string is read as whole fils with BigInt, so no float math touches the amount (CLAUDE.md
- * data rules). Millions and billions keep two decimals and thousands none, rounded half up; a
+ * An SYP price for a pin ("1450000.00" → "1.45M", "850000" → "850K", "1100000" → "1.10M"): the
+ * decimal string is read as whole hundredths with BigInt, so no float math touches the amount
+ * (CLAUDE.md data rules). Millions and billions keep two decimals and thousands none, rounded half up; a
  * value that rounds to 1,000 of a unit is shown in the next one ("1.00M", not "1000K"). Null when
  * the text is not a price.
  */
 export function compactSyp(text: string): string | null {
   const match = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(text.trim());
   if (!match) return null;
-  const fils = BigInt(match[1]!) * 100n + BigInt((match[2] ?? '').padEnd(2, '0'));
-  const millions = roundedDiv(fils, SYP_MILLION / 100n);
-  if (millions >= 100_000n) return `${twoDecimals(roundedDiv(fils, SYP_BILLION / 100n))}B`;
+  const hundredths = BigInt(match[1]!) * 100n + BigInt((match[2] ?? '').padEnd(2, '0'));
+  const millions = roundedDiv(hundredths, SYP_MILLION / 100n);
+  if (millions >= 100_000n) return `${twoDecimals(roundedDiv(hundredths, SYP_BILLION / 100n))}B`;
   if (millions >= 100n) return `${twoDecimals(millions)}M`;
-  if (fils >= SYP_THOUSAND) return `${roundedDiv(fils, SYP_THOUSAND)}K`;
-  return String(roundedDiv(fils, 100n));
+  if (hundredths >= SYP_THOUSAND) return `${roundedDiv(hundredths, SYP_THOUSAND)}K`;
+  return String(roundedDiv(hundredths, 100n));
 }
 
 /* ------------------------------------------------------------------ search (FR-FLT-01) */

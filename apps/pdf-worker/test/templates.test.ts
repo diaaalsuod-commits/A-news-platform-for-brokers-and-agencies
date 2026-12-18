@@ -58,7 +58,7 @@ describe('catalog page (FR-CAT-04)', () => {
 
   it('NFR-06 numbers, amounts and Latin tokens inside Arabic text are isolated left to right', () => {
     const html = catalogHtml(arabicSnapshot(), assets);
-    expect(html).toContain('<bdi dir="ltr">2,180,000</bdi> درهم');
+    expect(html).toContain('<bdi dir="ltr">2,180,000</bdi> ل.س');
     expect(html).toContain('<bdi dir="ltr">1407</bdi>');
     expect(html).toContain('<bdi dir="ltr">omar@goldenkey.example</bdi>');
     expect(html).toContain('<bdi dir="ltr">94</bdi> م²');
@@ -124,12 +124,12 @@ describe('catalog page (FR-CAT-04)', () => {
     expect(html).not.toContain('سرّي للوسيط');
   });
 
-  it('FR-ADM-05 the disclaimer names the rate used and its date; an AED catalog names none', () => {
+  it('FR-ADM-05 the disclaimer names the rate used and its date; an SYP catalog names none', () => {
     expect(textOf(catalogHtml(arabicSnapshot(), assets))).not.toContain('3.6725');
     const usd = englishSnapshot();
     usd.rate = { currency: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
     const text = textOf(catalogHtml(usd, assets));
-    expect(text).toMatch(/3\.6725 AED per USD\s*, the rate of 21 October 2026/);
+    expect(text).toMatch(/3\.6725 SYP per USD\s*, the rate of 21 October 2026/);
     expect(text).toContain(
       'Marina Vista Residences 17 October 2026, Creekline Gardens 14 October 2026',
     );
@@ -145,14 +145,14 @@ describe('catalog page (FR-CAT-04)', () => {
     expect(arabic).toContain(
       `${ar.disclaimerVerified} مارينا فيستا ريزيدنسز 17 أكتوبر 2026، كريكلاين غاردنز 14 أكتوبر 2026.`,
     );
-    expect(arabic).toMatch(/سعر صرف 3\.6725 درهم لكل USD بتاريخ 21 أكتوبر 2026\./);
+    expect(arabic).toMatch(/سعر صرف 3\.6725 ل.س لكل USD بتاريخ 21 أكتوبر 2026\./);
 
     const english = contactPage(catalogHtml({ ...englishSnapshot(), rate }, assets));
     expect(english).toContain(en.disclaimerTitle);
     expect(english).toContain(
       `${en.disclaimerVerified.replace("'", '&#39;')} Marina Vista Residences 17 October 2026, Creekline Gardens 14 October 2026.`,
     );
-    expect(english).toMatch(/3\.6725 AED per USD\s*, the rate of 21 October 2026\./);
+    expect(english).toMatch(/3\.6725 SYP per USD\s*, the rate of 21 October 2026\./);
   });
 
   it('NFR-08 every value from the snapshot is escaped, so a name cannot add markup or script', () => {

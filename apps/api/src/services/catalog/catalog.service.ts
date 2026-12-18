@@ -224,7 +224,7 @@ export class CatalogService {
     });
   }
 
-  /** FR-CAT-03, FR-CAT-07: rename and settings. A currency must be enabled (or AED). */
+  /** FR-CAT-03, FR-CAT-07: rename and settings. A currency must be enabled (or SYP). */
   async update(
     user: RequestUser,
     catalogId: string,
@@ -591,7 +591,7 @@ export class CatalogService {
     return summaryOf(catalog, counts.get(catalogId) ?? { projects: 0, units: 0 }, latest ?? null);
   }
 
-  /** AED, or a currency the Platform Admin enabled (FR-ADM-05). */
+  /** SYP, or a currency the Platform Admin enabled (FR-ADM-05). */
   private async isUsableCurrency(code: string): Promise<boolean> {
     return code === BASE_CURRENCY || this.rates.isEnabledCurrency(code);
   }

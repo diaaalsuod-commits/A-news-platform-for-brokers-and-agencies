@@ -3,6 +3,7 @@ import { ApiError } from '../api/errors';
 import {
   displaySearch,
   formatAmount,
+  formatMoneyAmount,
   formatPercent,
   formatRate,
   handoverText,
@@ -33,6 +34,18 @@ describe('amounts on the project card (FR-LOC-01, BR-03)', () => {
     expect(formatAmount('1076', l)).toBe('1,076');
     expect(formatAmount('0.00', l)).toBe('0');
   });
+
+  it.each(['en', 'ar'])(
+    'BR-03 SYP is shown in whole pounds, rounded half up; others keep decimals (%s)',
+    (l) => {
+      expect(formatMoneyAmount('1450000.00', 'SYP', l)).toBe('1,450,000');
+      expect(formatMoneyAmount('1450000.50', 'SYP', l)).toBe('1,450,001');
+      expect(formatMoneyAmount('1450000.49', 'SYP', l)).toBe('1,450,000');
+      expect(formatMoneyAmount('999999999999.99', 'SYP', l)).toBe('1,000,000,000,000');
+      expect(formatMoneyAmount('394826.41', 'EUR', l)).toBe('394,826.41');
+      expect(formatMoneyAmount('394826.00', 'EUR', l)).toBe('394,826');
+    },
+  );
 
   it('BR-03 the largest stored amount keeps every digit (no float)', () => {
     expect(formatAmount('999999999999.99', 'en')).toBe('999,999,999,999.99');

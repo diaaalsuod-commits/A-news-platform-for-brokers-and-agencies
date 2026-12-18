@@ -51,7 +51,7 @@ export class MeService {
   }
 
   /**
-   * FR-LOC-01: a saved currency that the Platform Admin has since disabled is kept, but AED is shown
+   * FR-LOC-01: a saved currency that the Platform Admin has since disabled is kept, but SYP is shown
    * until it is enabled again (docs/decisions.md, P3.1).
    */
   private async displayCurrency(saved: string): Promise<string> {

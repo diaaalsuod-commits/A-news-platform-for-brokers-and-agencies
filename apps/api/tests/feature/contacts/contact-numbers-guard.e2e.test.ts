@@ -126,7 +126,7 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
       catalogs.push(catalogId);
     }
 
-    const displays = ['currency=AED&areaUnit=sqm', 'currency=USD&areaUnit=sqft'];
+    const displays = ['currency=SYP&areaUnit=sqm', 'currency=USD&areaUnit=sqft'];
     const bbox = 'bbox=51.4,22.4,56.6,26.5';
     const searched = [
       'Guarda',

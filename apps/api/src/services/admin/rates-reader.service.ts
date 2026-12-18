@@ -11,7 +11,7 @@ export interface LatestRate {
   /** catalog_versions.exchange_rate_id records it (FR-ADM-05, FR-CAT-06). */
   rateId: string;
   code: string;
-  /** AED per unit as a decimal string; use it with decimal.js, never as a float. */
+  /** SYP per unit as a decimal string; use it with decimal.js, never as a float. */
   sypPerUnit: string;
   effectiveAt: Date;
   /** The UAE calendar day the rate applies from. */
@@ -39,8 +39,8 @@ export class RatesReader {
 
   /**
    * FR-LOC-01, FR-ADM-05: the latest rate of an enabled currency, read fresh so a new rate applies
-   * at once. Null for AED (prices are stored in it), for a disabled currency and for one without a
-   * rate: the caller then shows the AED price only.
+   * at once. Null for SYP (prices are stored in it), for a disabled currency and for one without a
+   * rate: the caller then shows the SYP price only.
    */
   async latest(code: string, reader?: DatabaseReader): Promise<LatestRate | null> {
     const normalised = code.trim().toUpperCase();

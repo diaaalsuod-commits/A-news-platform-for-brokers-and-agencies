@@ -335,7 +335,7 @@ function buildUnits(
     const layout = random.pick(references.layouts);
     const internalArea = random.int(35 + layout.bedrooms * 45, 60 + layout.bedrooms * 60);
     const status = buildStatus(random);
-    // Whole thousands of AED from whole numbers, so no float reaches a price.
+    // Whole thousands of SYP from whole numbers, so no float reaches a price.
     const price = Math.round((internalArea * pricePerSqm) / 1_000) * 1_000;
     return {
       id: seedId('unit', scope, projectId, index),

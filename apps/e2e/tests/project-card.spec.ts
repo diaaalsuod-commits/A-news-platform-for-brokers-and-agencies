@@ -106,7 +106,7 @@ test.describe.serial('project card', () => {
       const t = messages[lang].project;
       const content = messages[lang].content.projects;
       const name = lang === 'ar' ? 'nameAr' : 'nameEn';
-      const syp = (amount: string) => (lang === 'ar' ? `${amount} درهم` : `AED ${amount}`);
+      const syp = (amount: string) => (lang === 'ar' ? `${amount} ل.س` : `SYP ${amount}`);
       await openMapAt(broker, { ...spot, zoom: 13 }, lang);
       const before = (await savedMap(broker)).view;
       await pin(mainId).click();
@@ -150,16 +150,17 @@ test.describe.serial('project card', () => {
       await expect(fact('expectedHandover')).toHaveText('Q4 2027');
       await expect(fact('ownership')).toContainText(content.ownership.leasehold);
       await expect(fact('ownership')).toContainText('99');
-      await expect(fact('priceRange')).toHaveText(syp('1,450,000 – 3,200,000.50'));
+      await expect(fact('priceRange')).toHaveText(syp('1,450,000 – 3,200,001'));
       await expect(fact('pricePerArea')).toHaveText(syp('14,500 – 16,000'));
       await expect(fact('availableUnits')).toHaveText(
         shown(t.info.availableOf, { available: 2, total: 3 }),
       );
-      await expect(fact('serviceCharge')).toHaveText(syp('193.75'));
+      // BR-03: SYP in whole pounds, rounded half up (193.75 per m² → 194).
+      await expect(fact('serviceCharge')).toHaveText(syp('194'));
       // NFR-06, change of 2026-12-05: numbers inside Arabic text are isolated, left to right.
       await expect(fact('priceRange').locator('bdi[dir="ltr"]')).toHaveText([
         '1,450,000',
-        '3,200,000.50',
+        '3,200,001',
       ]);
 
       // FR-PRJ-01: closing returns to the same map view, with the focus on the pin.
@@ -171,7 +172,7 @@ test.describe.serial('project card', () => {
     });
   }
 
-  test('FR-LOC-01 FR-LOC-02 BR-03 USD and ft²: the AED price beside each converted one, with the rate and its date', async () => {
+  test('FR-LOC-01 FR-LOC-02 BR-03 USD and ft²: the SYP price beside each converted one, with the rate and its date', async () => {
     try {
       await prefer({ currency: 'USD', areaUnit: 'sqft' });
       await openMapAt(broker, { ...spot, zoom: 13 });
@@ -190,17 +191,17 @@ test.describe.serial('project card', () => {
       });
       for (const key of ['priceRange', 'pricePerArea', 'serviceCharge']) {
         await expect(fact(key)).toContainText('USD ');
-        await expect(fact(key).locator('.reih-price-syp')).toContainText('AED ');
+        await expect(fact(key).locator('.reih-price-syp')).toContainText('SYP ');
         await expect(fact(key).locator('.reih-price-syp')).toContainText(rate);
       }
       const usd = Number(card.information.priceRange.min.converted.amount);
       expect(Math.abs(usd * Number(card.rate.sypPerUnit) - 1_450_000)).toBeLessThan(1);
-      await expect(fact('priceRange')).toContainText('AED 1,450,000 – 3,200,000.50');
+      await expect(fact('priceRange')).toContainText('SYP 1,450,000 – 3,200,001');
       // BR-04: 193.75 per m² ÷ 10.7639 = 18.00 per ft².
-      await expect(fact('serviceCharge').locator('.reih-price-syp')).toContainText('AED 18 ·');
+      await expect(fact('serviceCharge').locator('.reih-price-syp')).toContainText('SYP 18 ·');
       await expect(panel()).toContainText('Price per ft²');
     } finally {
-      await prefer({ currency: 'AED', areaUnit: 'sqm' });
+      await prefer({ currency: 'SYP', areaUnit: 'sqm' });
     }
   });
 

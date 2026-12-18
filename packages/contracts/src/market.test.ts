@@ -6,17 +6,18 @@ import {
   marketDayStart,
   marketToday,
   marketWallClock,
+  wholeBaseAmount,
 } from './market.js';
 
 describe('the market module (Phase S, D-04)', () => {
-  it('S1 keeps the UAE values until S6 switches them', () => {
+  it('S1 keeps the UAE values until S6 switches them; S2c makes SYP the base currency', () => {
     expect(MARKET).toEqual({
       countryCode: 'AE',
       timeZone: 'Asia/Dubai',
       utcOffsetMinutes: 240,
       bounds: { west: 51.4, east: 56.6, south: 22.4, north: 26.5 },
       startView: { lng: 55.2708, lat: 25.2048, zoom: 10 },
-      baseCurrency: 'AED',
+      baseCurrency: 'SYP',
       defaultLanguage: 'en',
       intlLocales: { ar: 'ar-AE-u-nu-latn', en: 'en-AE' },
       phoneExample: '+971501234567',
@@ -55,5 +56,18 @@ describe('the market module (Phase S, D-04)', () => {
     expect(marketToday(now)).toBe(marketDate(now));
     expect(isFutureMarketDate(marketToday(now), now)).toBe(false);
     expect(isFutureMarketDate('2026-11-09', now)).toBe(true);
+  });
+
+  it('BR-03 the base currency is shown in whole pounds, rounded half up from the exact string', () => {
+    expect(wholeBaseAmount('1250000.00')).toBe('1250000');
+    expect(wholeBaseAmount('1250000.50')).toBe('1250001');
+    expect(wholeBaseAmount('1250000.49')).toBe('1250000');
+    expect(wholeBaseAmount('99.5')).toBe('100');
+    expect(wholeBaseAmount('0.40')).toBe('0');
+    expect(wholeBaseAmount('750000')).toBe('750000');
+    // Past 2^53, where a float would lose the last digits.
+    expect(wholeBaseAmount('9007199254740993.50')).toBe('9007199254740994');
+    expect(wholeBaseAmount('3672500.12345678')).toBe('3672500');
+    expect(wholeBaseAmount('not a price')).toBe('not a price');
   });
 });

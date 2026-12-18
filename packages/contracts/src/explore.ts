@@ -3,7 +3,7 @@ import { areaUnitSchema, projectStageSchema } from './enums.js';
 import { MARKET } from './market.js';
 
 // Map and search (SRS 4.3, 4.4): what the Broker and the Agency Admin read to explore published
-// projects, under /api/v1/map and /api/v1/search. Prices are AED decimal strings (BR-03), areas m²
+// projects, under /api/v1/map and /api/v1/search. Prices are SYP decimal strings (BR-03), areas m²
 // (BR-04); a filter amount may be entered in the display currency or in ft² and is converted on the
 // server.
 
@@ -106,7 +106,7 @@ const filterFields = {
   communityIds: idList,
   /** FR-FLT-03 */
   developerIds: idList,
-  /** FR-FLT-04: in the display currency (BR-03), converted to AED with the latest rate. */
+  /** FR-FLT-04: in the display currency (BR-03), converted to SYP with the latest rate. */
   priceMin: filterAmountSchema.optional(),
   priceMax: filterAmountSchema.optional(),
   currency: z
@@ -183,7 +183,7 @@ export const mapProjectFeatureSchema = z.object({
     name: z.string(),
     stage: projectStageSchema,
     /**
-     * The lowest price in AED of an available unit that matches the unit filters (BR-03, BR-09);
+     * The lowest price in SYP of an available unit that matches the unit filters (BR-03, BR-09);
      * null when there is none.
      */
     minPriceSyp: z.string().nullable(),

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fromHundredths,
   groupDecimal,
+  groupWhole,
   PLAN_TOTAL_HUNDREDTHS,
   sumHundredths,
   toHundredths,
@@ -37,7 +38,7 @@ describe('decimal strings in hundredths (CLAUDE.md, Data rules)', () => {
     expect(fromHundredths(-150)).toBe('-1.50');
   });
 
-  it('groups AED by thousands with two decimals, from the string', () => {
+  it('groups SYP by thousands with two decimals, from the string', () => {
     expect(groupDecimal('1250000')).toBe('1,250,000.00');
     expect(groupDecimal('1250000.5')).toBe('1,250,000.50');
     expect(groupDecimal('999.99')).toBe('999.99');
@@ -45,5 +46,14 @@ describe('decimal strings in hundredths (CLAUDE.md, Data rules)', () => {
     expect(groupDecimal('999999999999.99')).toBe('999,999,999,999.99');
     expect(groupDecimal('0.10')).toBe('0.10');
     expect(groupDecimal('n/a')).toBe('n/a');
+  });
+
+  it('BR-03 groups SYP in whole pounds, rounded half up from the string', () => {
+    expect(groupWhole('1250000.00')).toBe('1,250,000');
+    expect(groupWhole('1250000.50')).toBe('1,250,001');
+    expect(groupWhole('1250000.49')).toBe('1,250,000');
+    expect(groupWhole('3672500.12345678')).toBe('3,672,500');
+    expect(groupWhole('999')).toBe('999');
+    expect(groupWhole('n/a')).toBe('n/a');
   });
 });

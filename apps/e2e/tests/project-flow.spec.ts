@@ -248,7 +248,7 @@ test.describe.serial('project card, full flow', () => {
     panel(page).getByRole('tab', {
       name: new RegExp(`^${shown(messages[lang].project.tabs[key], { count: '' }).trim()}`),
     });
-  const syp = (lang: Lang, amount: string) => (lang === 'ar' ? `${amount} درهم` : `AED ${amount}`);
+  const syp = (lang: Lang, amount: string) => (lang === 'ar' ? `${amount} ل.س` : `SYP ${amount}`);
   const openCard = async (lang: Lang = 'en', project = id, page: Page = broker) => {
     await openMapAt(page, { ...spot, zoom: 13 }, lang);
     await pin(project, page).click();
@@ -621,7 +621,7 @@ test.describe.serial('project card, full flow', () => {
       await openCard();
       const range = panel().locator('[data-fact="priceRange"] dd');
       await expect(range).toContainText('SAR 600,000 – 1,000,009');
-      await expect(range.locator('.reih-price-syp')).toContainText('AED 1,200,000 – 2,000,018');
+      await expect(range.locator('.reih-price-syp')).toContainText('SYP 1,200,000 – 2,000,018');
       await expect(range).toContainText(usedRate('2'));
 
       // Lists: the rate once above the rows, both prices in every row.
@@ -630,17 +630,17 @@ test.describe.serial('project card, full flow', () => {
       await panel().locator('button.reih-group').first().click();
       const row = panel().locator('button.reih-unit-row').filter({ hasText: '0101' });
       await expect(row).toContainText('SAR 800,000');
-      await expect(row).toContainText('AED 1,600,000');
+      await expect(row).toContainText('SYP 1,600,000');
       await expect(row).not.toContainText('rate');
       await row.click();
       await expect(panel().locator('.reih-unit-price')).toContainText('SAR 800,000');
       await expect(panel().locator('.reih-unit-price')).toContainText(
-        `AED 1,600,000 · ${usedRate('2')}`,
+        `SYP 1,600,000 · ${usedRate('2')}`,
       );
       await openUnits();
       await expect(broker.locator('.reih-list-rate')).toContainText(usedRate('2'));
       const converted = await broker.locator('tbody tr').allTextContents();
-      for (const text of converted) expect(text).toMatch(/SAR [\d,.]+.*AED [\d,.]+/);
+      for (const text of converted) expect(text).toMatch(/SAR [\d,.]+.*SYP [\d,.]+/);
 
       await addRate('4');
       await openCard();
@@ -648,7 +648,7 @@ test.describe.serial('project card, full flow', () => {
       await expect(range).toContainText(usedRate('4'));
     } finally {
       await addRate(rate.sypPerUnit);
-      await prefer({ currency: 'AED' });
+      await prefer({ currency: 'SYP' });
     }
     expect((await latestRate())?.sypPerUnit).toBe(rate.sypPerUnit);
   });

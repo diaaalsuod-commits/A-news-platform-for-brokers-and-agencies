@@ -16,7 +16,7 @@ describe('catalog profile (FR-ACC-05, FR-ACC-06, FR-CAT-04)', () => {
       mobile: null,
       brn: null,
       photoKey: null,
-      preferences: { language: 'en', currency: 'AED', areaUnit: 'sqm' },
+      preferences: { language: 'en', currency: 'SYP', areaUnit: 'sqm' },
     });
 
     const profile = await h.send('patch', '/me', {
@@ -44,7 +44,7 @@ describe('catalog profile (FR-ACC-05, FR-ACC-06, FR-CAT-04)', () => {
       email: user.email,
       brn: 'BRN-123',
       photoKey: null,
-      preferences: { language: 'ar', currency: 'AED', areaUnit: 'sqft' },
+      preferences: { language: 'ar', currency: 'SYP', areaUnit: 'sqft' },
     });
   });
 

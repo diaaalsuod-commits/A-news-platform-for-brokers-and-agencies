@@ -112,15 +112,16 @@ describe('seeds', () => {
       expect(await snapshot(pool)).toEqual(before);
     });
 
-    it('FR-LOC-01 AED is enabled, and USD, EUR, GBP and SAR are disabled', async () => {
+    it('FR-LOC-01 SYP is enabled, and AED, USD, EUR, GBP and SAR are disabled', async () => {
       const { rows } = await pool.query(
         'SELECT trim(code) AS code, is_enabled FROM currencies ORDER BY code',
       );
       expect(rows).toEqual([
-        { code: 'AED', is_enabled: true },
+        { code: 'AED', is_enabled: false },
         { code: 'EUR', is_enabled: false },
         { code: 'GBP', is_enabled: false },
         { code: 'SAR', is_enabled: false },
+        { code: 'SYP', is_enabled: true },
         { code: 'USD', is_enabled: false },
       ]);
     });

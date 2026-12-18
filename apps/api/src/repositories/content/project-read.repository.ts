@@ -51,7 +51,7 @@ export interface PublishedProject {
   actualHandoverDate: string | null;
   ownershipType: OwnershipType;
   leaseTermYears: number | null;
-  /** AED per m², a decimal string (BR-03). */
+  /** SYP per m², a decimal string (BR-03). */
   serviceChargeSypPerSqm: string | null;
   amenityIds: string[];
   publishedAt: Date;
@@ -147,7 +147,7 @@ export interface PublishedPaymentPlan {
 
 /**
  * What the map and its filters ask for (FR-MAP-04, FR-FLT-02 to FR-FLT-07). Groups combine with
- * AND; an empty list or a null group does not filter. Amounts are already in AED and m² (BR-03,
+ * AND; an empty list or a null group does not filter. Amounts are already in SYP and m² (BR-03,
  * BR-04), as exact decimal strings.
  */
 export interface PublishedProjectFilter {
@@ -182,7 +182,7 @@ export interface PublishedProjectMarker {
   stage: ProjectStage;
   lng: number;
   lat: number;
-  /** The lowest AED price of an available unit matching the unit filters, or null (BR-09). */
+  /** The lowest SYP price of an available unit matching the unit filters, or null (BR-09). */
   minPriceSyp: string | null;
 }
 

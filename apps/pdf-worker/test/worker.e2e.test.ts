@@ -199,7 +199,7 @@ describe('pdf worker (FR-CAT-05, FR-CAT-06, SRS 3.2)', () => {
     ).pages
       .map((page) => page.text)
       .join(' ');
-    expect(firstText).toContain('AED 2,180,000');
+    expect(firstText).toContain('SYP 2,180,000');
 
     // As the API's retry does: back to queued, same snapshot, a new job.
     await db.query("UPDATE catalog_versions SET status = 'queued', progress = 0 WHERE id = $1", [
@@ -217,7 +217,7 @@ describe('pdf worker (FR-CAT-05, FR-CAT-06, SRS 3.2)', () => {
     ).pages
       .map((page) => page.text)
       .join(' ');
-    expect(secondText).toContain('AED 2,180,000');
+    expect(secondText).toContain('SYP 2,180,000');
     expect(secondText.replace(/\s+/g, ' ')).toBe(firstText.replace(/\s+/g, ' '));
   });
 

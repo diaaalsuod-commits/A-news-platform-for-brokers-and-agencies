@@ -1,6 +1,6 @@
 -- REIH v1.0 — physical schema (PostgreSQL 16 + PostGIS 3.4 + pg_trgm)
 -- Generated from SRS v3.1 Section 8: 33 entity tables + 3 join tables = 36 tables.
--- Prices in AED, areas in m², times in UTC (timestamptz).
+-- Prices in SYP (D-04, BR-03), areas in m², times in UTC (timestamptz).
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -40,7 +40,7 @@ CREATE TABLE users (
   photo_path text,
   brn varchar(30),
   pref_language lang_code NOT NULL DEFAULT 'en',
-  pref_currency char(3) NOT NULL DEFAULT 'AED',
+  pref_currency char(3) NOT NULL DEFAULT 'SYP',
   pref_area_unit area_unit NOT NULL DEFAULT 'sqm',
   terms_version varchar(20),
   terms_accepted_at timestamptz,
@@ -441,7 +441,7 @@ CREATE TABLE catalogs (
   title varchar(200) NOT NULL,
   client_name varchar(150),
   language lang_code NOT NULL DEFAULT 'en',
-  currency_code char(3) NOT NULL DEFAULT 'AED',
+  currency_code char(3) NOT NULL DEFAULT 'SYP',
   area_unit area_unit NOT NULL DEFAULT 'sqm',
   show_prices boolean NOT NULL DEFAULT true,
   show_payment_plans boolean NOT NULL DEFAULT true,
@@ -660,5 +660,5 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER units_history AFTER UPDATE ON units FOR EACH ROW EXECUTE FUNCTION log_unit_change();
 
 -- Seed: base currency and the single settings row
-INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled) VALUES ('AED', 'د.إ', 'درهم إماراتي', 'UAE Dirham', true);
+INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled) VALUES ('SYP', 'ل.س', 'ليرة سورية', 'Syrian Pound', true);
 INSERT INTO settings DEFAULT VALUES;

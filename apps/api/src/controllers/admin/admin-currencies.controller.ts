@@ -24,7 +24,7 @@ const code = new ZodValidationPipe(currencyCodeParamSchema);
 export class AdminCurrenciesController {
   constructor(private readonly currencies: CurrencyService) {}
 
-  /** Every currency, AED first, with its latest rate. */
+  /** Every currency, SYP first, with its latest rate. */
   @Get()
   list(
     @Query(new ZodValidationPipe(pageQuerySchema)) query: PageQuery,
@@ -32,7 +32,7 @@ export class AdminCurrenciesController {
     return this.currencies.list(query);
   }
 
-  /** Enable or disable a currency. AED is always on; enabling needs a stored rate. */
+  /** Enable or disable a currency. SYP is always on; enabling needs a stored rate. */
   @Patch(':code')
   update(
     @Param('code', code) currencyCode: string,

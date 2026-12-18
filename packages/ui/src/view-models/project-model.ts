@@ -1,10 +1,12 @@
 import {
+  BASE_CURRENCY,
   MARKET,
   type Money,
   type MoneyRange,
   projectUnitSortValues,
   type UnitStatus,
   unitStatusSchema,
+  wholeBaseAmount,
 } from '@reih/contracts';
 import { z } from 'zod';
 import { ApiError } from '../api/errors';
@@ -42,6 +44,14 @@ export function formatAmount(text: string, locale: string): string {
     minimumFractionDigits: digits,
     maximumFractionDigits: Math.max(digits, text.split('.')[1]?.length ?? 0),
   }).format(text as Intl.StringNumericLiteral);
+}
+
+/**
+ * BR-03: an amount in its currency. The base currency is shown in whole pounds (wholeBaseAmount,
+ * rounded half up: "1450000.50" → "1,450,001"); a converted amount keeps its decimals.
+ */
+export function formatMoneyAmount(text: string, currency: string, locale: string): string {
+  return formatAmount(currency === BASE_CURRENCY ? wholeBaseAmount(text) : text, locale);
 }
 
 /** A rate as the Platform Admin entered it: "3.67250000" → "3.6725". */

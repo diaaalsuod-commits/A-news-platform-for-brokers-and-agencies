@@ -396,7 +396,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
         expect(refused.status).toBe(400);
         expect(refused.body.error.code).toBe('CURRENCY_NOT_ENABLED');
       }
-      expect((await patch({ currency: 'AED' })).status).toBe(200);
+      expect((await patch({ currency: 'SYP' })).status).toBe(200);
       expect((await patch({})).status).toBe(400);
     });
   });
@@ -652,7 +652,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       expect(next?.agency.marketingName).toBe('Renamed Realty');
     });
 
-    it('FR-ADM-05 each version records the rate it used and its date; AED records none', async () => {
+    it('FR-ADM-05 each version records the rate it used and its date; SYP records none', async () => {
       const { session } = await signedIn();
       const { catalog } = await filled(session);
       await generate(session, catalog.id);

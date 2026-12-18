@@ -781,19 +781,19 @@ describe('identity: invitations, activation, password, profile and preferences',
       const response = await patch(session, { areaUnit: 'sqft' });
       expect(response.body.preferences).toEqual({
         language: 'en',
-        currency: 'AED',
+        currency: 'SYP',
         areaUnit: 'sqft',
       });
     });
 
-    it('FR-ACC-06 GET /currencies lists the enabled currencies, AED first, for every role', async () => {
+    it('FR-ACC-06 GET /currencies lists the enabled currencies, SYP first, for every role', async () => {
       for (const role of ['broker', 'agency_admin', 'data_operator', 'platform_admin'] as const) {
         const user = await createUser({ role });
         const response = await get('/currencies', await sessionFor(user.email));
         expect(response.status, role).toBe(200);
         expect(currencyListResponseSchema.parse(response.body)).toEqual({
           items: [
-            { code: 'AED', symbol: 'د.إ', nameAr: 'درهم إماراتي', nameEn: 'UAE Dirham' },
+            { code: 'SYP', symbol: 'ل.س', nameAr: 'ليرة سورية', nameEn: 'Syrian Pound' },
             { code: 'USD', symbol: '$', nameAr: 'دولار أمريكي', nameEn: 'US Dollar' },
           ],
           total: 2,
@@ -830,7 +830,7 @@ describe('identity: invitations, activation, password, profile and preferences',
         expect(errorOf(response)).toBe('CURRENCY_NOT_ENABLED');
       }
       expect(errorOf(await patch(session, { language: 'fr' }))).toBe('VALIDATION_FAILED');
-      expect((await get('/me', session).expect(200)).body.preferences.currency).toBe('AED');
+      expect((await get('/me', session).expect(200)).body.preferences.currency).toBe('SYP');
     });
   });
 

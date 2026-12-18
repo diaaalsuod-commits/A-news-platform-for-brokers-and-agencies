@@ -20,15 +20,25 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
     expect(formatDecimal('1012', 'en', 0)).toBe('1,012');
   });
 
-  it('BR-03 the AED amount always comes first, the converted one beside it', () => {
+  it('BR-03 the SYP amount always comes first, the converted one beside it', () => {
     const money = { syp: '2180000.00', converted: { currency: 'USD', amount: '593601.09' } };
-    expect(formatMoney(money, 'en', 'AED')).toBe(
-      'AED 2,180,000 <span class="converted">≈ USD 593,601.09</span>',
+    expect(formatMoney(money, 'en', 'SYP')).toBe(
+      'SYP 2,180,000 <span class="converted">≈ USD 593,601.09</span>',
     );
-    expect(formatMoney(money, 'ar', 'درهم')).toBe(
-      '<bdi dir="ltr">2,180,000</bdi> درهم <span class="converted">≈ <bdi dir="ltr">USD 593,601.09</bdi></span>',
+    expect(formatMoney(money, 'ar', 'ل.س')).toBe(
+      '<bdi dir="ltr">2,180,000</bdi> ل.س <span class="converted">≈ <bdi dir="ltr">USD 593,601.09</bdi></span>',
     );
-    expect(formatMoney({ syp: '5', converted: null }, 'en', 'AED')).toBe('AED 5');
+    expect(formatMoney({ syp: '5', converted: null }, 'en', 'SYP')).toBe('SYP 5');
+  });
+
+  it('BR-03 SYP is printed in whole pounds, rounded half up; the converted amount keeps decimals', () => {
+    const money = { syp: '2180000.50', converted: { currency: 'EUR', amount: '15571.43' } };
+    expect(formatMoney(money, 'en', 'SYP')).toBe(
+      'SYP 2,180,001 <span class="converted">≈ EUR 15,571.43</span>',
+    );
+    expect(formatMoney({ syp: '2180000.49', converted: null }, 'ar', 'ل.س')).toBe(
+      '<bdi dir="ltr">2,180,000</bdi> ل.س',
+    );
   });
 
   it('BR-04 areas show in the catalog unit: m² with decimals when needed, ft² whole', () => {

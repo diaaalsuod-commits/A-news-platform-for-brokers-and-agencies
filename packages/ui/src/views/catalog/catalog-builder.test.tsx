@@ -30,7 +30,7 @@ const catalog: CatalogDetail = {
   clientName: 'Khalid Mansour',
   settings: {
     language: 'ar',
-    currency: 'AED',
+    currency: 'SYP',
     areaUnit: 'sqft',
     showPrices: false,
     showPaymentPlans: true,
@@ -144,7 +144,7 @@ describe('Catalog builder (FR-CAT-01 to FR-CAT-04, reference 10)', () => {
     const marina = textOf(panelOf(html, 'Marina Vista Residences'));
     expect(marina).toContain('1 · Marina Vista Residences');
     expect(marina).toContain('Unit 1407 · 1 bedroom · 1,012 ft² · Sea view');
-    expect(marina).toContain('AED 2,180,000');
+    expect(marina).toContain('SYP 2,180,000');
     expect(marina).toContain('Unit 0812');
     expect(marina).toContain('Price on request');
     expect(textOf(panelOf(html, 'Creekline Gardens'))).not.toContain('Unit 1407');

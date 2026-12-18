@@ -571,7 +571,7 @@ describe('identity: login, sessions, CSRF and roles', () => {
           nameAr: `وكالة ${h.agencies.active.slice(0, 8)}`,
           nameEn: `Agency ${h.agencies.active.slice(0, 8)}`,
         },
-        preferences: { language: 'ar', currency: 'AED', areaUnit: 'sqft' },
+        preferences: { language: 'ar', currency: 'SYP', areaUnit: 'sqft' },
       });
 
       const theirs = (await get('/me', await sessionFor(other.email)).expect(200)).body;

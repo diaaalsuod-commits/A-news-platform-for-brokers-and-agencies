@@ -27,7 +27,7 @@ const CREEK = '00000000-0000-4000-8000-000000000012';
 const DEV = '00000000-0000-4000-8000-000000000021';
 const STUDIO = '00000000-0000-4000-8000-000000000031';
 const APARTMENT = '00000000-0000-4000-8000-000000000041';
-const AED = { currency: 'AED', areaUnit: 'sqm' as const };
+const SYP = { currency: 'SYP', areaUnit: 'sqm' as const };
 const USD_FT = { currency: 'USD', areaUnit: 'sqft' as const };
 
 const filters = (patch: Partial<ExploreFilters>): ExploreFilters => ({
@@ -37,8 +37,8 @@ const filters = (patch: Partial<ExploreFilters>): ExploreFilters => ({
 
 describe('explore filters → API query (FR-FLT-02 to FR-FLT-07)', () => {
   it('FR-FLT-09 no filter sends nothing but the box', () => {
-    expect(filterQuery(EMPTY_FILTERS, AED)).toEqual({});
-    expect(filterSearch(EMPTY_FILTERS, AED)).toBe('');
+    expect(filterQuery(EMPTY_FILTERS, SYP)).toEqual({});
+    expect(filterSearch(EMPTY_FILTERS, SYP)).toBe('');
   });
 
   it('FR-FLT-02 an emirate goes alone only when none of its communities is ticked', () => {
@@ -49,7 +49,7 @@ describe('explore filters → API query (FR-FLT-02 to FR-FLT-07)', () => {
           { emirateId: SHARJAH, communityIds: [] },
         ],
       }),
-      AED,
+      SYP,
     );
     expect(query).toEqual({ emirateIds: SHARJAH, communityIds: `${MARINA},${CREEK}` });
   });
@@ -74,37 +74,37 @@ describe('explore filters → API query (FR-FLT-02 to FR-FLT-07)', () => {
           ready: true,
           stages: ['upcoming'],
         }),
-        AED,
+        SYP,
       ),
     ).toEqual({ handoverFrom: '2027Q1', handoverTo: '2028Q4', ready: 'true', stages: 'upcoming' });
   });
 
   it('equal filters give the same search text, keys in a fixed order (one cache entry)', () => {
     const one = filters({ developerIds: [DEV], stages: ['ready'], layoutIds: [STUDIO] });
-    expect(filterSearch(one, AED)).toBe(`developerIds=${DEV}&layoutIds=${STUDIO}&stages=ready`);
+    expect(filterSearch(one, SYP)).toBe(`developerIds=${DEV}&layoutIds=${STUDIO}&stages=ready`);
   });
 });
 
 describe('explore filters checked with the contracts (FR-FLT-04, FR-FLT-05, FR-FLT-07)', () => {
   it('FR-FLT-04 a minimum above the maximum and a malformed amount are refused, as the API would', () => {
-    expect(filterIssues(filters({ priceMin: '3000000', priceMax: '1000000' }), AED)).toEqual({
+    expect(filterIssues(filters({ priceMin: '3000000', priceMax: '1000000' }), SYP)).toEqual({
       priceMax: 'less_than_min',
     });
-    expect(filterIssues(filters({ priceMin: '1,000' }), AED)).toEqual({ priceMin: 'invalid' });
-    expect(filterIssues(filters({ priceMin: '1000.555' }), AED)).toEqual({ priceMin: 'invalid' });
+    expect(filterIssues(filters({ priceMin: '1,000' }), SYP)).toEqual({ priceMin: 'invalid' });
+    expect(filterIssues(filters({ priceMin: '1000.555' }), SYP)).toEqual({ priceMin: 'invalid' });
   });
 
   it('FR-FLT-05 a handover range that ends before it starts is refused', () => {
-    expect(filterIssues(filters({ handoverFrom: '2028Q1', handoverTo: '2027Q4' }), AED)).toEqual({
+    expect(filterIssues(filters({ handoverFrom: '2028Q1', handoverTo: '2027Q4' }), SYP)).toEqual({
       handoverTo: 'before_from',
     });
   });
 
   it('FR-FLT-07 sizes follow the same rules', () => {
-    expect(filterIssues(filters({ sizeMin: '200', sizeMax: '100' }), AED)).toEqual({
+    expect(filterIssues(filters({ sizeMin: '200', sizeMax: '100' }), SYP)).toEqual({
       sizeMax: 'less_than_min',
     });
-    expect(filterIssues(filters({ sizeMin: '80.5', sizeMax: '120' }), AED)).toEqual({});
+    expect(filterIssues(filters({ sizeMin: '80.5', sizeMax: '120' }), SYP)).toEqual({});
   });
 });
 
@@ -204,9 +204,9 @@ describe('kept for the tab (answer 9)', () => {
 
   it('answer 9 nothing saved, broken JSON or invalid data starts with no filter and no view', () => {
     const start = { filters: EMPTY_FILTERS, view: null, project: null };
-    expect(parseState(null, AED)).toEqual(start);
-    expect(parseState('{not json', AED)).toEqual(start);
-    expect(parseState(JSON.stringify({ filters: { location: 'Dubai' } }), AED)).toEqual(start);
+    expect(parseState(null, SYP)).toEqual(start);
+    expect(parseState('{not json', SYP)).toEqual(start);
+    expect(parseState(JSON.stringify({ filters: { location: 'Dubai' } }), SYP)).toEqual(start);
     const badView = JSON.parse(serializeState(state, USD_FT)) as Record<string, unknown>;
     badView.view = { lng: 55, lat: 25, zoom: 99 };
     expect(parseState(JSON.stringify(badView), USD_FT)).toEqual(start);
@@ -215,13 +215,13 @@ describe('kept for the tab (answer 9)', () => {
   it('answer 9 filters the contracts refuse are dropped, the view is kept', () => {
     const reversed = serializeState(
       { ...state, filters: filters({ priceMin: '9', priceMax: '1' }) },
-      AED,
+      SYP,
     );
-    expect(parseState(reversed, AED)).toEqual({ ...state, filters: EMPTY_FILTERS });
+    expect(parseState(reversed, SYP)).toEqual({ ...state, filters: EMPTY_FILTERS });
   });
 
   it('answer 8 a price saved in another currency and a size in the other unit are dropped', () => {
-    const restored = parseState(serializeState(state, USD_FT), AED);
+    const restored = parseState(serializeState(state, USD_FT), SYP);
     expect(restored.filters).toEqual({ ...state.filters, priceMax: '', sizeMin: '' });
   });
 });

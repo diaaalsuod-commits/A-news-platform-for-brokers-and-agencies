@@ -696,9 +696,9 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     // A price is required unless the unit is on request (docs/decisions.md 2026-11-14, Q4).
     await create('E2E-201', '2', '', 'on_request');
     await expect(rows).toHaveCount(3);
-    // AED from the decimal string, grouped, never through a float.
-    await expect(row('E2E-101')).toContainText('AED 1,250,000.00');
-    await expect(row('E2E-102')).toContainText('AED 1,400,000.50');
+    // SYP in whole pounds from the decimal string, rounded half up, never through a float (BR-03).
+    await expect(row('E2E-101')).toContainText('SYP 1,250,000');
+    await expect(row('E2E-102')).toContainText('SYP 1,400,001');
     await expect(row('E2E-201')).toContainText(units.noPrice);
     await expect(row('E2E-101')).toContainText(typeName);
 
@@ -711,7 +711,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await priceField.press('Escape');
     await expect(priceField).toBeHidden();
     await expect(row('E2E-101').getByRole('button', { name: units.editPrice })).toBeFocused();
-    await expect(row('E2E-101')).toContainText('AED 1,250,000.00');
+    await expect(row('E2E-101')).toContainText('SYP 1,250,000');
     expect(patches).toBe(0);
     // A price cannot be removed once set: said at once, nothing sent.
     await row('E2E-101').getByRole('button', { name: units.editPrice }).click();
@@ -725,13 +725,13 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await row('E2E-101').getByRole('button', { name: units.editPrice }).click();
     await priceField.fill('1300000');
     await priceField.press('Enter');
-    await expect(row('E2E-101')).toContainText('AED 1,300,000.00');
+    await expect(row('E2E-101')).toContainText('SYP 1,300,000');
     expect(patches).toBe(1);
     let history = await openHistory('E2E-101');
     await expect(history).toHaveCount(1);
     await expect(history.nth(0)).toContainText(units.history.fields.price);
-    await expect(history.nth(0)).toContainText('AED 1,250,000.00');
-    await expect(history.nth(0)).toContainText('AED 1,300,000.00');
+    await expect(history.nth(0)).toContainText('SYP 1,250,000');
+    await expect(history.nth(0)).toContainText('SYP 1,300,000');
     await expect(history.nth(0)).toContainText(units.history.you);
     await dialog.getByRole('button', { name: en.dialog.close }).click();
     await expect(dialog).toBeHidden();
@@ -1054,7 +1054,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
             .getByRole('table', { name: units.title })
             .locator('tbody tr')
             .filter({ hasText: 'E2E-101' });
-          await expect(unitRow).toContainText('AED 1,300,000.00');
+          await expect(unitRow).toContainText('SYP 1,300,000');
           await unitRow.getByRole('button', { name: units.history.open }).click();
           const dialog = operator.getByRole('dialog');
           await expect(

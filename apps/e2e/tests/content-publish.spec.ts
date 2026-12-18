@@ -313,13 +313,13 @@ test.describe.serial('content: a project from draft to published', () => {
     const priceField = operator.getByLabel(shown(units.priceOf, { unit: 'CP-302' }));
     await priceField.fill('1025000');
     await priceField.press('Enter');
-    await expect(row('CP-302')).toContainText('AED 1,025,000.00');
+    await expect(row('CP-302')).toContainText('SYP 1,025,000');
     await row('CP-302').getByRole('button', { name: units.history.open }).click();
     const history = dialog.getByRole('table', { name: units.history.caption }).locator('tbody tr');
     await expect(history).toHaveCount(1);
     await expect(history.nth(0)).toContainText(units.history.fields.price);
-    await expect(history.nth(0)).toContainText('AED 1,015,000.00');
-    await expect(history.nth(0)).toContainText('AED 1,025,000.00');
+    await expect(history.nth(0)).toContainText('SYP 1,015,000');
+    await expect(history.nth(0)).toContainText('SYP 1,025,000');
     await expect(history.nth(0)).toContainText(units.history.you);
     await dialog.getByRole('button', { name: en.dialog.close }).click();
     await expect(dialog).toBeHidden();

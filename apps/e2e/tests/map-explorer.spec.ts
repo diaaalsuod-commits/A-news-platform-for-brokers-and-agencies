@@ -308,7 +308,7 @@ test.describe.serial('map explorer', () => {
     await page.goto(`${origin}/${lang}/profile`);
     await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), [
       STORAGE_KEY,
-      JSON.stringify({ filters: emptyFilters(), currency: 'AED', areaUnit: 'sqm', view }),
+      JSON.stringify({ filters: emptyFilters(), currency: 'SYP', areaUnit: 'sqm', view }),
     ] as const);
     await page.goto(`${origin}/${lang}/map`);
     await expect(region(page)).toHaveAttribute('aria-busy', 'false');
@@ -479,8 +479,8 @@ test.describe.serial('map explorer', () => {
     await openAt({ ...spot, zoom: 13 });
     await expect(pin(names.a)).toBeVisible();
     // The amount sits between Unicode isolates, the text form of <bdi dir="ltr">.
-    await expect(pin(names.a)).toHaveText(/^AED \u2066?1\.20M\u2069?$/);
-    await expect(pin(names.b)).toHaveText(/^AED \u2066?900K\u2069?$/);
+    await expect(pin(names.a)).toHaveText(/^SYP \u2066?1\.20M\u2069?$/);
+    await expect(pin(names.b)).toHaveText(/^SYP \u2066?900K\u2069?$/);
     // Each pin sits on its own spot: B in the middle of the map, A and C the same distance either
     // side on the same line, the upcoming one straight above B.
     const middle = async (name: string) => {
@@ -569,7 +569,7 @@ test.describe.serial('map explorer', () => {
     await expect(panel.getByRole('heading', { name: names.a })).toBeFocused();
     await expect(panel).toContainText('Under construction');
     // FR-PRJ-02: the whole card, with the price range of its available units.
-    await expect(panel).toContainText('AED 1,200,000');
+    await expect(panel).toContainText('SYP 1,200,000');
     await expect(pin(names.a)).toHaveAttribute('aria-pressed', 'true');
     await panel.getByRole('button', { name: copy.panel.close }).click();
     await expect(panel).toBeHidden();
@@ -682,12 +682,12 @@ test.describe.serial('map explorer', () => {
     await expect.poll(() => matchCount()).toBe(2);
     await chip('price').click();
     await popover('price')
-      .getByLabel(shown(f.priceMax, { currency: 'AED' }))
+      .getByLabel(shown(f.priceMax, { currency: 'SYP' }))
       .fill('2000000');
     await show('price').click();
     await expect.poll(() => matchCount()).toBe(1);
     await expect(pin(names.a)).toBeVisible();
-    await expect(tags.getByRole('button', { name: /Price up to AED 2,000,000/ })).toBeVisible();
+    await expect(tags.getByRole('button', { name: /Price up to SYP 2,000,000/ })).toBeVisible();
 
     // FR-FLT-05: a refused range says why and cannot be applied.
     await chip('handover').click();
@@ -731,7 +731,7 @@ test.describe.serial('map explorer', () => {
   test('FR-ACC-06 FR-LOC-01 FR-LOC-02 the display currency and the area unit; a change clears the price or size filter', async () => {
     const f = copy.filters;
     const p = copy.prefs;
-    // A currency other than AED with a stored rate; enabled for this test if it was not.
+    // A currency other than SYP with a stored rate; enabled for this test if it was not.
     await admin.goto(`${OPS}/en`);
     type Currency = {
       code: string;
@@ -739,9 +739,9 @@ test.describe.serial('map explorer', () => {
       latestRate: { sypPerUnit: string; effectiveDate: string } | null;
     };
     const list = await json<{ items: Currency[] }>(admin, '/admin/currencies?pageSize=100');
-    const rated = list.items.filter((item) => item.code !== 'AED' && item.latestRate);
+    const rated = list.items.filter((item) => item.code !== 'SYP' && item.latestRate);
     const other = rated.find((item) => item.isEnabled) ?? rated[0];
-    expect(other, 'a currency other than AED with an exchange rate').toBeTruthy();
+    expect(other, 'a currency other than SYP with an exchange rate').toBeTruthy();
     const enabledHere = !other!.isEnabled;
     if (enabledHere) {
       const enabled = await apiCall(admin, 'patch', `/admin/currencies/${other!.code}`, {
@@ -763,14 +763,14 @@ test.describe.serial('map explorer', () => {
 
       await chip('price').click();
       await popover('price')
-        .getByLabel(shown(f.priceMax, { currency: 'AED' }))
+        .getByLabel(shown(f.priceMax, { currency: 'SYP' }))
         .fill('2000000');
       await show('price').click();
       await expect.poll(() => matchCount()).toBe(4);
 
-      // FR-ACC-06: the currency is saved; the price typed in AED is cleared (answer 8).
+      // FR-ACC-06: the currency is saved; the price typed in SYP is cleared (answer 8).
       await prefs
-        .getByRole('button', { name: shown(p.currencyButton, { currency: 'AED' }) })
+        .getByRole('button', { name: shown(p.currencyButton, { currency: 'SYP' }) })
         .click();
       await broker
         .getByRole('dialog', { name: p.currencyTitle })
@@ -784,7 +784,7 @@ test.describe.serial('map explorer', () => {
       const me = await json<{ preferences: { currency: string } }>(broker, '/me');
       expect(me.preferences.currency).toBe(other!.code);
 
-      // FR-LOC-01: a price typed in that currency shows the AED range and the rate's date.
+      // FR-LOC-01: a price typed in that currency shows the SYP range and the rate's date.
       await chip('price').click();
       await popover('price')
         .getByLabel(shown(f.priceMax, { currency: other!.code }))
@@ -792,7 +792,7 @@ test.describe.serial('map explorer', () => {
       await show('price').click();
       const priceTag = tags.getByRole('button', { name: new RegExp(`Price up to ${other!.code}`) });
       await expect(priceTag).toContainText(`rate of ${other!.latestRate!.effectiveDate}`);
-      await expect(priceTag).toContainText('AED');
+      await expect(priceTag).toContainText('SYP');
 
       // FR-LOC-02: internal area in ft² (110 m² is 1,184 ft², 70 m² is 753 ft²).
       await tags.getByRole('button', { name: new RegExp(`Price up to ${other!.code}`) }).click();
@@ -815,16 +815,16 @@ test.describe.serial('map explorer', () => {
       await expect(tags).toBeHidden();
       await expect.poll(() => matchCount()).toBe(6);
 
-      // Back to AED for the tests that follow.
+      // Back to SYP for the tests that follow.
       await prefs
         .getByRole('button', { name: shown(p.currencyButton, { currency: other!.code }) })
         .click();
       await broker
         .getByRole('dialog', { name: p.currencyTitle })
-        .getByRole('button', { name: /^AED/ })
+        .getByRole('button', { name: /^SYP/ })
         .click();
       await expect(
-        prefs.getByRole('button', { name: shown(p.currencyButton, { currency: 'AED' }) }),
+        prefs.getByRole('button', { name: shown(p.currencyButton, { currency: 'SYP' }) }),
       ).toBeVisible();
     } finally {
       if (enabledHere) {
@@ -896,9 +896,9 @@ test.describe.serial('map explorer', () => {
       expect(saved.status).toBe(200);
       await openAt({ ...spot, zoom: 13 }, broker, lang);
       await expect(broker.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-      // Answer 2: the pins show AED in both languages (درهم in Arabic, after the amount).
+      // Answer 2: the pins show SYP in both languages (ل.س in Arabic, after the amount).
       await expect(pin(names.a)).toHaveText(
-        lang === 'ar' ? /^\u2066?1\.20M\u2069? درهم$/ : /^AED \u2066?1\.20M\u2069?$/,
+        lang === 'ar' ? /^\u2066?1\.20M\u2069? ل\.س$/ : /^SYP \u2066?1\.20M\u2069?$/,
       );
       // NFR-15: the legend never covers the map credits (both are at the right in Arabic).
       const legend = (await region().getByRole('list', { name: text.legend.title }).boundingBox())!;

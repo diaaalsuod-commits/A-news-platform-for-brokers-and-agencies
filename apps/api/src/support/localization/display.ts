@@ -2,10 +2,10 @@ import type { AreaUnit, Money, MoneyRange } from '@reih/contracts';
 import { Decimal } from 'decimal.js';
 import { convertFromSyp, sqmToSqft } from './conversions.js';
 
-// FR-LOC-01, FR-LOC-02, BR-03, BR-04: how stored AED amounts and m² are shown. Amounts are decimal
+// FR-LOC-01, FR-LOC-02, BR-03, BR-04: how stored SYP amounts and m² are shown. Amounts are decimal
 // strings; every result is computed from the stored values and rounded once, at the end.
 
-/** The user's display choice, with the rate to convert with (null: AED only). */
+/** The user's display choice, with the rate to convert with (null: SYP only). */
 export interface Display {
   areaUnit: AreaUnit;
   rate: { code: string; sypPerUnit: string } | null;
@@ -14,7 +14,7 @@ export interface Display {
 // A price × 100, an area and a rate of 18 digits each need more than the default 20 digits.
 const Precise = Decimal.clone({ precision: 60 });
 
-/** BR-03: the AED price, with the converted one next to it. */
+/** BR-03: the SYP price, with the converted one next to it. */
 export function money(syp: string, { rate }: Display): Money {
   return {
     syp,
@@ -38,7 +38,7 @@ export function area(sqm: string, unit: AreaUnit): string {
 }
 
 /**
- * FR-LOC-02: an AED amount per m² or per ft². amountSyp is for the whole of areaSqm: a unit's price
+ * FR-LOC-02: an SYP amount per m² or per ft². amountSyp is for the whole of areaSqm: a unit's price
  * and its internal area, or a service charge and 1 m².
  */
 export function moneyPerArea(

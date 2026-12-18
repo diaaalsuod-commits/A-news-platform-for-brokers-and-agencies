@@ -176,7 +176,7 @@ describe('catalog snapshot policy (FR-CAT-04, FR-CAT-06, BR-11)', () => {
     expect(clientNote({ note: 'x', noteVisibility: 'client' })).toBe('x');
   });
 
-  it('FR-LOC-01 BR-03 prices carry the AED amount and the converted one, from the frozen rate', () => {
+  it('FR-LOC-01 BR-03 prices carry the SYP amount and the converted one, from the frozen rate', () => {
     const snapshot = buildSnapshot(input());
     expect(snapshot.rate).toEqual({
       currency: 'USD',

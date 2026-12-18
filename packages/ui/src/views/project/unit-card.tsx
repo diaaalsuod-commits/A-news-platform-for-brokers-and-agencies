@@ -15,7 +15,7 @@ import { AddToCatalogButton } from '../catalog/add-to-catalog';
 
 /**
  * FR-UNT-02, FR-UNT-04 (reference 07): one unit, in the Units tab of the panel and beside the full
- * list. The AED price is always next to a converted one (BR-03), and the project's Preliminary label
+ * list. The SYP price is always next to a converted one (BR-03), and the project's Preliminary label
  * shows here too (BR-06). Contact opens the Seller section; it never reveals a number by itself.
  */
 export function UnitCard({

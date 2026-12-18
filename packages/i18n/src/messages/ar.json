@@ -43,7 +43,7 @@
     "CODE_TAKEN": "يوجد عنصر آخر يستخدم هذا الرمز.",
     "REFERENCE_IN_USE": "هذا العنصر مستخدم ولا يمكن حذفه. ألغِ تفعيله بدلًا من ذلك.",
     "AMENITY_CATEGORY_INACTIVE": "فئة المرافق هذه غير نشطة. اختر فئة نشطة.",
-    "BASE_CURRENCY_FIXED": "الدرهم الإماراتي مفعّل دائمًا وليس له سعر صرف.",
+    "BASE_CURRENCY_FIXED": "الليرة السورية مفعّلة دائمًا وليس لها سعر صرف.",
     "CURRENCY_HAS_NO_RATE": "أدخل سعر صرف لهذه العملة قبل تفعيلها.",
     "RATE_DATE_IN_FUTURE": "لا يمكن أن يكون تاريخ السعر بعد اليوم (بتوقيت الإمارات).",
     "LAST_AGENCY_ADMIN": "يجب أن يبقى للوكالة مسؤول وكالة نشط واحد على الأقل، وهذا التغيير لا يُبقي أحدًا.",
@@ -280,7 +280,7 @@
       "title": "التفضيلات",
       "language": "اللغة",
       "currency": "عملة العرض",
-      "currencyHint": "تُعرض الأسعار بالدرهم الإماراتي دائمًا أيضًا.",
+      "currencyHint": "تُعرض الأسعار بالليرة السورية دائمًا أيضًا.",
       "currenciesEmpty": "لا توجد عملات عرض متاحة بعد.",
       "currenciesError": "تعذّر تحميل العملات.",
       "areaUnit": "وحدة المساحة",
@@ -493,7 +493,7 @@
     "currencies": {
       "title": "العملات والإعدادات",
       "currenciesTitle": "عملات العرض",
-      "intro": "تبقى الأسعار بالدرهم الإماراتي. تحتاج العملة إلى سعر قبل تفعيلها، وأول سعر يفعّلها. يُطبَّق السعر الجديد فورًا.",
+      "intro": "تبقى الأسعار بالليرة السورية. تحتاج العملة إلى سعر قبل تفعيلها، وأول سعر يفعّلها. يُطبَّق السعر الجديد فورًا.",
       "columns": {
         "code": "الرمز",
         "name": "العملة",
@@ -501,15 +501,15 @@
         "latest": "أحدث سعر",
         "actions": "الإجراءات",
         "effectiveDate": "تاريخ السريان",
-        "sypPerUnit": "درهم لكل وحدة",
+        "sypPerUnit": "ليرة سورية لكل وحدة",
         "enteredAt": "تاريخ الإدخال"
       },
-      "rateValue": "<ltr>{value}</ltr> درهم لكل <ltr>1 {code}</ltr>",
+      "rateValue": "<ltr>{value}</ltr> ل.س لكل <ltr>1 {code}</ltr>",
       "rateDate": "اعتبارًا من <ltr>{date}</ltr>",
       "alwaysOn": "مفعّلة دائمًا",
       "enabled": "مفعّلة",
       "disabled": "معطّلة",
-      "baseCurrency": "تُحفظ الأسعار بالدرهم الإماراتي",
+      "baseCurrency": "تُحفظ الأسعار بالليرة السورية",
       "noRate": "لا يوجد سعر بعد",
       "enable": "تفعيل",
       "disable": "تعطيل",
@@ -518,7 +518,7 @@
       "ratesTitle": "أسعار <ltr>{code}</ltr>، الأحدث أولًا",
       "addRate": "إضافة سعر",
       "rateSaved": "تم حفظ السعر ويُطبَّق فورًا.",
-      "sypPerUnitLabel": "درهم لكل <ltr>1 {code}</ltr>",
+      "sypPerUnitLabel": "ليرة سورية لكل <ltr>1 {code}</ltr>",
       "sypPerUnitHint": "أكبر من صفر، حتى 8 منازل عشرية، مثل 3.6725.",
       "effectiveDateHint": "اليوم أو يوم سابق، بتوقيت الإمارات.",
       "historyCaption": "سجل أسعار <ltr>{code}</ltr>",
@@ -790,7 +790,7 @@
       "quarterOption": "الربع {quarter}",
       "year": "السنة",
       "actualHandoverDate": "تاريخ التسليم الفعلي",
-      "serviceCharge": "رسوم الخدمة (درهم لكل م²)",
+      "serviceCharge": "رسوم الخدمة (ل.س لكل م²)",
       "serviceChargeHint": "اختياري. حتى منزلتين عشريتين، مثل <ltr>15.50</ltr>.",
       "ownershipType": "نوع التملّك",
       "ownership": {
@@ -1002,13 +1002,13 @@
           "price": "السعر"
         },
         "sqm": "<ltr>{area} m²</ltr>",
-        "syp": "<ltr>AED {price}</ltr>",
+        "syp": "<ltr>SYP {price}</ltr>",
         "noPrice": "بلا سعر (عند الطلب)",
         "editPrice": "تعديل السعر",
         "editPriceOf": "تعديل السعر للوحدة {unit}",
-        "priceOf": "السعر بالدرهم للوحدة {unit}",
+        "priceOf": "السعر بالليرة السورية للوحدة {unit}",
         "savePrice": "حفظ",
-        "priceInvalid": "أدخل السعر بالدرهم أكبر من <ltr>0</ltr>، بمنزلتين عشريتين على الأكثر ودون فواصل.",
+        "priceInvalid": "أدخل السعر بالليرة السورية أكبر من <ltr>0</ltr>، بمنزلتين عشريتين على الأكثر ودون فواصل.",
         "priceCannotClear": "لا يمكن حذف السعر بعد تحديده. لإخفائه عن الوسطاء، غيّر الحالة إلى «عند الطلب».",
         "statusOf": "حالة الوحدة {unit}",
         "status": {
@@ -1026,7 +1026,7 @@
           "furnishingTypeId": "التأثيث",
           "internalAreaSqm": "المساحة الداخلية (م²)",
           "totalAreaSqm": "المساحة الإجمالية (م²)",
-          "priceSyp": "السعر (درهم)",
+          "priceSyp": "السعر (ل.س)",
           "bathrooms": "دورات المياه",
           "floorLabel": "الطابق",
           "view": "الإطلالة",
@@ -1090,7 +1090,7 @@
     "preliminary": "مبدئي",
     "marker": {
       "cluster": "{count, plural, zero {مجموعة بلا مشاريع} one {مجموعة من مشروع واحد، للتكبير} two {مجموعة من مشروعين، للتكبير} few {مجموعة من {count} مشاريع، للتكبير} many {مجموعة من {count} مشروعًا، للتكبير} other {مجموعة من {count} مشروع، للتكبير}}",
-      "price": "<ltr>{amount}</ltr> درهم",
+      "price": "<ltr>{amount}</ltr> ل.س",
       "project": "{name}، ابتداءً من {price}",
       "noPrice": "{name}، لا يوجد سعر لوحدة متاحة",
       "upcoming": "مشروع قادم: {name}، مبدئي"
@@ -1124,7 +1124,7 @@
       "noMatch": "لا يوجد مشروع أو مجتمع أو مطوّر مطابق.",
       "retry": "حاول مرة أخرى"
     },
-    "syp": "درهم",
+    "syp": "ل.س",
     "filters": {
       "label": "المرشحات",
       "all": "المرشحات",
@@ -1161,8 +1161,8 @@
       "noDeveloper": "لا يوجد مطوّر مطابق.",
       "priceMin": "الحد الأدنى ({currency})",
       "priceMax": "الحد الأقصى ({currency})",
-      "priceHintSyp": "الأسعار بالدرهم، بحد أقصى منزلتين عشريتين.",
-      "priceHintConverted": "تُكتب بعملة {currency} وتُحوَّل إلى الدرهم بآخر سعر صرف، ويظهر السعر بالدرهم بجانبها دائمًا.",
+      "priceHintSyp": "الأسعار بالليرة السورية، بحد أقصى منزلتين عشريتين.",
+      "priceHintConverted": "تُكتب بعملة {currency} وتُحوَّل إلى الليرة السورية بآخر سعر صرف، ويظهر السعر بالليرة السورية بجانبها دائمًا.",
       "handoverFrom": "من",
       "handoverTo": "إلى",
       "anyQuarter": "أي ربع",
@@ -1185,7 +1185,7 @@
       "priceTagMinPlain": "السعر من {min} {currency}",
       "priceTagMax": "حتى <ltr>{max}</ltr> {currency}",
       "priceTagMaxPlain": "السعر حتى {max} {currency}",
-      "sypShort": "درهم",
+      "sypShort": "ل.س",
       "priceTagSyp": "(<ltr>{min}</ltr> – <ltr>{max}</ltr> {syp}، سعر صرف <ltr>{date}</ltr>)",
       "handoverTag": "التسليم <ltr>{from}</ltr> – <ltr>{to}</ltr>",
       "handoverTagPlain": "التسليم {from} – {to}",
@@ -1210,7 +1210,7 @@
     },
     "panel": {
       "close": "إغلاق المشروع",
-      "from": "ابتداءً من <ltr>{price}</ltr> درهم",
+      "from": "ابتداءً من <ltr>{price}</ltr> ل.س",
       "noPrice": "لا يوجد سعر لوحدة متاحة"
     }
   },
@@ -1579,7 +1579,7 @@
     "whatsapp": "واتساب",
     "brn": "رقم تسجيل الوسيط",
     "orn": "رقم تسجيل المكتب",
-    "syp": "درهم",
+    "syp": "ل.س",
     "areaUnits": {
       "sqm": "م²",
       "sqft": "قدم²"
@@ -1587,8 +1587,8 @@
     "disclaimerTitle": "إخلاء مسؤولية",
     "disclaimerPrices": "الأسعار والتوفر استرشادية وقد تتغير.",
     "disclaimerVerified": "تاريخ آخر تحقق من بيانات كل مشروع:",
-    "disclaimerSyp": "الأسعار بالدرهم الإماراتي.",
-    "disclaimerRate": "تستخدم المبالغ المحوّلة سعر صرف {rate} درهم لكل {currency} بتاريخ {date}.",
+    "disclaimerSyp": "الأسعار بالليرة السورية (ل.س).",
+    "disclaimerRate": "تستخدم المبالغ المحوّلة سعر صرف {rate} ل.س لكل {currency} بتاريخ {date}.",
     "disclaimerFrozen": "أُنشئ هذا الكتالوج في {date} ولا يتغير بعد إنشائه.",
     "disclaimerPreliminary": "المشاريع القادمة تحمل وسم «مبدئي»: تفاصيلها غير نهائية."
   }

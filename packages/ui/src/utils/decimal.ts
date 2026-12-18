@@ -4,7 +4,9 @@
  * here, never 0.30000000000000004. The API checks every value again with decimal.js.
  */
 
-/** Up to 12 digits, then up to 2 decimals: AED numeric(14,2), and percentages numeric(5,2). */
+import { wholeBaseAmount } from '@reih/contracts';
+
+/** Up to 12 digits, then up to 2 decimals: SYP numeric(14,2), and percentages numeric(5,2). */
 const DECIMAL = /^(\d{1,12})(?:\.(\d{1,2}))?$/;
 
 /** A decimal string as a whole number of hundredths ("33.3" → 3330), or null when it is not one. */
@@ -54,4 +56,14 @@ export function groupDecimal(text: string): string {
   if (hundredths === null) return text;
   const [whole, fraction] = fromHundredths(hundredths).split('.') as [string, string];
   return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${fraction}`;
+}
+
+/**
+ * BR-03: an amount of the base currency in whole pounds, grouped by thousands ("1250000.50" →
+ * "1,250,001"), rounded half up from the string (wholeBaseAmount). A string that is not a decimal is
+ * returned as it is.
+ */
+export function groupWhole(text: string): string {
+  const whole = wholeBaseAmount(text);
+  return /^-?\d+$/.test(whole) ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : text;
 }

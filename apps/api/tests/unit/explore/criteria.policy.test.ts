@@ -26,7 +26,7 @@ describe('toCriteria', () => {
     });
   });
 
-  it('FR-FLT-04 BR-03 a price in AED is kept as typed', () => {
+  it('FR-FLT-04 BR-03 a price in SYP is kept as typed', () => {
     const criteria = toCriteria(query({ priceMax: '2000000' }), null);
     expect(criteria.unit).toMatchObject({ priceMinSyp: null, priceMaxSyp: '2000000' });
   });

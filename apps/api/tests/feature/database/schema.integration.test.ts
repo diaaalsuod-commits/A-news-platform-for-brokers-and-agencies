@@ -282,7 +282,7 @@ describe('database schema', () => {
       );
       const rateId = await insert(
         `INSERT INTO exchange_rates (currency_id, syp_per_unit, effective_at, entered_by)
-         VALUES ((SELECT id FROM currencies WHERE code = 'AED'), 1, now(), $1)`,
+         VALUES ((SELECT id FROM currencies WHERE code = 'SYP'), 1, now(), $1)`,
         [fixture.userId],
       );
       const catalogId = await insert(`INSERT INTO catalogs (owner_id, title) VALUES ($1, $2)`, [

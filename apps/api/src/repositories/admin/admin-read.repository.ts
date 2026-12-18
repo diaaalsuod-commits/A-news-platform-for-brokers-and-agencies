@@ -36,7 +36,7 @@ export class AdminReadRepository {
     return row;
   }
 
-  /** AED first, then by code; the page is one of { page, pageSize }. */
+  /** SYP first, then by code; the page is one of { page, pageSize }. */
   async enabledCurrencies(
     page: number,
     pageSize: number,

@@ -311,7 +311,7 @@ export const currencyCodeParamSchema = z
   .transform((code) => code.toUpperCase());
 
 /**
- * AED for one unit of the currency, as a decimal string: greater than 0, at most 10 digits before
+ * SYP for one unit of the currency, as a decimal string: greater than 0, at most 10 digits before
  * the point and 8 after (numeric(18,8)). Never a JSON number, so no float rounding.
  */
 export const sypPerUnitSchema = z

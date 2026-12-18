@@ -97,7 +97,7 @@ describe('PDF rendering (FR-CAT-04)', () => {
       'كريكلاين غاردنز',
       'أكتوبر',
       'سعر صرف',
-      'درهم لكل',
+      'ل.س لكل',
     ]) {
       expect(containsWords(arabicLast, words), words).toBe(true);
     }
@@ -113,7 +113,7 @@ describe('PDF rendering (FR-CAT-04)', () => {
     expect(englishLast).toContain(en.disclaimerTitle);
     expect(englishLast).toContain('Marina Vista Residences 17 October 2026');
     expect(englishLast).toContain('Creekline Gardens 14 October 2026');
-    expect(englishLast).toMatch(/3\.6725 AED per USD\s?, the rate of 21 October 2026/);
+    expect(englishLast).toMatch(/3\.6725 SYP per USD\s?, the rate of 21 October 2026/);
   });
 
   it('BR-06 FR-PRJ-09 the upcoming project carries Preliminary in the PDF', async () => {

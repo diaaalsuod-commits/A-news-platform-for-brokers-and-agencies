@@ -48,10 +48,10 @@ describe('map query (FR-MAP-04)', () => {
     expect(parse({ developerIds: Array(FILTER_IDS_MAX + 1).fill(A) }).success).toBe(false);
   });
 
-  it('FR-FLT-04 BR-03 amounts are decimal strings in the display currency, AED by default', () => {
+  it('FR-FLT-04 BR-03 amounts are decimal strings in the display currency, SYP by default', () => {
     const data = parse({ priceMin: '1000000', priceMax: '2500000.50', currency: 'usd' }).data;
     expect(data).toMatchObject({ priceMin: '1000000', priceMax: '2500000.50', currency: 'USD' });
-    expect(parse({}).data?.currency).toBe('AED');
+    expect(parse({}).data?.currency).toBe('SYP');
     expect(parse({ priceMin: '1.234' }).success).toBe(false);
     expect(parse({ priceMin: '-1' }).success).toBe(false);
     expect(parse({ priceMin: '1e6' }).success).toBe(false);

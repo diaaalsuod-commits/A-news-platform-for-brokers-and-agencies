@@ -43,6 +43,13 @@
       "when": 1797597133032,
       "tag": "0005_syp_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797602156241,
+      "tag": "0006_syp_base_currency",
+      "breakpoints": true
     }
   ]
 }

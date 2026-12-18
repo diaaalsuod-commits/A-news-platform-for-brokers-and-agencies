@@ -43,7 +43,7 @@
     "CODE_TAKEN": "Another item already uses this code.",
     "REFERENCE_IN_USE": "This item is in use and cannot be deleted. Deactivate it instead.",
     "AMENITY_CATEGORY_INACTIVE": "This amenity category is not active. Choose an active category.",
-    "BASE_CURRENCY_FIXED": "AED is always enabled and has no exchange rate.",
+    "BASE_CURRENCY_FIXED": "SYP is always enabled and has no exchange rate.",
     "CURRENCY_HAS_NO_RATE": "Enter an exchange rate for this currency before enabling it.",
     "RATE_DATE_IN_FUTURE": "The rate date cannot be later than today (UAE time).",
     "LAST_AGENCY_ADMIN": "The agency must keep at least one active Agency Admin. This change would leave none.",
@@ -280,7 +280,7 @@
       "title": "Preferences",
       "language": "Language",
       "currency": "Display currency",
-      "currencyHint": "Prices are always shown in AED as well.",
+      "currencyHint": "Prices are always shown in SYP as well.",
       "currenciesEmpty": "No display currencies are available yet.",
       "currenciesError": "The currencies could not be loaded.",
       "areaUnit": "Area unit",
@@ -493,7 +493,7 @@
     "currencies": {
       "title": "Currencies and settings",
       "currenciesTitle": "Display currencies",
-      "intro": "Prices stay in AED. A currency needs a rate before it can be enabled; the first rate enables it. A new rate applies at once.",
+      "intro": "Prices stay in SYP. A currency needs a rate before it can be enabled; the first rate enables it. A new rate applies at once.",
       "columns": {
         "code": "Code",
         "name": "Currency",
@@ -501,15 +501,15 @@
         "latest": "Latest rate",
         "actions": "Actions",
         "effectiveDate": "Effective date",
-        "sypPerUnit": "AED per unit",
+        "sypPerUnit": "SYP per unit",
         "enteredAt": "Entered"
       },
-      "rateValue": "<ltr>{value}</ltr> AED per <ltr>1 {code}</ltr>",
+      "rateValue": "<ltr>{value}</ltr> SYP per <ltr>1 {code}</ltr>",
       "rateDate": "from <ltr>{date}</ltr>",
       "alwaysOn": "Always on",
       "enabled": "Enabled",
       "disabled": "Disabled",
-      "baseCurrency": "Prices are stored in AED",
+      "baseCurrency": "Prices are stored in SYP",
       "noRate": "No rate yet",
       "enable": "Enable",
       "disable": "Disable",
@@ -518,7 +518,7 @@
       "ratesTitle": "Rates of <ltr>{code}</ltr>, newest first",
       "addRate": "Add rate",
       "rateSaved": "The rate was saved and applies at once.",
-      "sypPerUnitLabel": "AED per 1 <ltr>{code}</ltr>",
+      "sypPerUnitLabel": "SYP per 1 <ltr>{code}</ltr>",
       "sypPerUnitHint": "Greater than 0, up to 8 decimals, for example 3.6725.",
       "effectiveDateHint": "Today or an earlier day, UAE time.",
       "historyCaption": "Rate history of <ltr>{code}</ltr>",
@@ -790,7 +790,7 @@
       "quarterOption": "Q{quarter}",
       "year": "Year",
       "actualHandoverDate": "Actual handover date",
-      "serviceCharge": "Service charge (AED per m²)",
+      "serviceCharge": "Service charge (SYP per m²)",
       "serviceChargeHint": "Optional. Up to two decimals, for example <ltr>15.50</ltr>.",
       "ownershipType": "Ownership",
       "ownership": {
@@ -1002,13 +1002,13 @@
           "price": "Price"
         },
         "sqm": "<ltr>{area} m²</ltr>",
-        "syp": "<ltr>AED {price}</ltr>",
+        "syp": "<ltr>SYP {price}</ltr>",
         "noPrice": "No price (on request)",
         "editPrice": "Edit price",
         "editPriceOf": "Edit price of unit {unit}",
-        "priceOf": "Price in AED of unit {unit}",
+        "priceOf": "Price in SYP of unit {unit}",
         "savePrice": "Save",
-        "priceInvalid": "Enter a price in AED greater than 0, with up to two decimals and no commas.",
+        "priceInvalid": "Enter a price in SYP greater than 0, with up to two decimals and no commas.",
         "priceCannotClear": "A price cannot be removed once set. To hide it from brokers, change the status to On request.",
         "statusOf": "Status of unit {unit}",
         "status": {
@@ -1026,7 +1026,7 @@
           "furnishingTypeId": "Furnishing",
           "internalAreaSqm": "Internal area (m²)",
           "totalAreaSqm": "Total area (m²)",
-          "priceSyp": "Price (AED)",
+          "priceSyp": "Price (SYP)",
           "bathrooms": "Bathrooms",
           "floorLabel": "Floor",
           "view": "View",
@@ -1090,7 +1090,7 @@
     "preliminary": "Preliminary",
     "marker": {
       "cluster": "{count, plural, one {Cluster of {count} project, zoom in} other {Cluster of {count} projects, zoom in}}",
-      "price": "AED <ltr>{amount}</ltr>",
+      "price": "SYP <ltr>{amount}</ltr>",
       "project": "{name}, from {price}",
       "noPrice": "{name}, no available unit price",
       "upcoming": "Upcoming project: {name}, Preliminary"
@@ -1124,7 +1124,7 @@
       "noMatch": "No project, community or developer matches.",
       "retry": "Try again"
     },
-    "syp": "AED",
+    "syp": "SYP",
     "filters": {
       "label": "Filters",
       "all": "Filters",
@@ -1161,8 +1161,8 @@
       "noDeveloper": "No developer matches.",
       "priceMin": "Minimum ({currency})",
       "priceMax": "Maximum ({currency})",
-      "priceHintSyp": "Prices in AED, up to two decimals.",
-      "priceHintConverted": "Typed in {currency} and converted to AED at the latest rate; AED is always shown beside it.",
+      "priceHintSyp": "Prices in SYP, up to two decimals.",
+      "priceHintConverted": "Typed in {currency} and converted to SYP at the latest rate; SYP is always shown beside it.",
       "handoverFrom": "From",
       "handoverTo": "To",
       "anyQuarter": "Any quarter",
@@ -1185,7 +1185,7 @@
       "priceTagMinPlain": "Price from {currency} {min}",
       "priceTagMax": "Up to {currency} <ltr>{max}</ltr>",
       "priceTagMaxPlain": "Price up to {currency} {max}",
-      "sypShort": "AED",
+      "sypShort": "SYP",
       "priceTagSyp": "({syp} <ltr>{min}</ltr> – <ltr>{max}</ltr>, rate of <ltr>{date}</ltr>)",
       "handoverTag": "Handover <ltr>{from}</ltr> – <ltr>{to}</ltr>",
       "handoverTagPlain": "Handover {from} – {to}",
@@ -1210,7 +1210,7 @@
     },
     "panel": {
       "close": "Close project",
-      "from": "From AED <ltr>{price}</ltr>",
+      "from": "From SYP <ltr>{price}</ltr>",
       "noPrice": "No available unit price"
     }
   },
@@ -1579,7 +1579,7 @@
     "whatsapp": "WhatsApp",
     "brn": "BRN",
     "orn": "ORN",
-    "syp": "AED",
+    "syp": "SYP",
     "areaUnits": {
       "sqm": "m²",
       "sqft": "ft²"
@@ -1587,8 +1587,8 @@
     "disclaimerTitle": "Disclaimer",
     "disclaimerPrices": "Prices and availability are indicative and may change.",
     "disclaimerVerified": "Last verification of each project's data:",
-    "disclaimerSyp": "Prices are in UAE dirhams (AED).",
-    "disclaimerRate": "Converted amounts use {rate} AED per {currency}, the rate of {date}.",
+    "disclaimerSyp": "Prices are in Syrian pounds (SYP).",
+    "disclaimerRate": "Converted amounts use {rate} SYP per {currency}, the rate of {date}.",
     "disclaimerFrozen": "This catalog was generated on {date} and does not change after generation.",
     "disclaimerPreliminary": "Upcoming projects are marked Preliminary: their details are not final."
   }

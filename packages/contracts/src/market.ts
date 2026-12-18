@@ -2,7 +2,8 @@
  * D-04, FR-LOC-04, NFR-06: the one market of v1.0. Every value that depends on the market lives here,
  * so the API, the web apps and the PDF worker read the same ones (Phase S, docs/plans/phase-s-syria.md).
  *
- * S1 moved the values here unchanged: they are still the UAE's until S6 switches them to Syria.
+ * S1 moved the values here unchanged: they are still the UAE's until S6 switches them to Syria,
+ * except the base currency, which is the Syrian pound since S2c.
  */
 export const MARKET = {
   /** ISO 3166-1 alpha-2 code written on every area (FR-LOC-04). */
@@ -21,7 +22,7 @@ export const MARKET = {
   /** FR-MAP-01: where the map explorer opens when no view is saved. */
   startView: { lng: 55.2708, lat: 25.2048, zoom: 10 },
   /** BR-03: prices are stored in this currency, which needs no rate. */
-  baseCurrency: 'AED',
+  baseCurrency: 'SYP',
   /** The language of a new user and a new catalog. */
   defaultLanguage: 'en',
   /** NFR-06: Intl locales of the two languages; digits are Latin (0-9) in both. */
@@ -29,6 +30,21 @@ export const MARKET = {
   /** The phone number the forms show as an example of the international format (E.164). */
   phoneExample: '+971501234567',
 } as const;
+
+/**
+ * BR-03 (owner decision of 2026-12-18): an amount of the base currency as the screens and the PDF
+ * show it, in whole pounds. The decimal string is rounded half up to a whole number as text, so no
+ * float math touches it ("1250000.50" -> "1250001", "99.49" -> "99"). Storage, sorting and
+ * filtering keep the exact value; converted currencies keep their 2 decimals. A string that is not
+ * a decimal is returned as it is.
+ */
+export function wholeBaseAmount(text: string): string {
+  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text.trim());
+  if (!match) return text;
+  const [, sign = '', whole = '0', fraction = ''] = match;
+  const rounded = BigInt(whole) + (fraction.charAt(0) >= '5' ? 1n : 0n);
+  return rounded === 0n ? '0' : `${sign}${rounded}`;
+}
 
 const OFFSET_MS = MARKET.utcOffsetMinutes * 60_000;
 const DAY_MS = 24 * 60 * 60_000;

@@ -13,7 +13,7 @@ const usdSqm: Display = { areaUnit: 'sqm', rate: usd };
 const usdSqft: Display = { areaUnit: 'sqft', rate: usd };
 
 describe('how amounts and areas are shown', () => {
-  it('BR-03 FR-LOC-01 a converted price always comes with its AED price', () => {
+  it('BR-03 FR-LOC-01 a converted price always comes with its SYP price', () => {
     expect(money('1500000.00', usdSqm)).toEqual({
       syp: '1500000.00',
       converted: { currency: 'USD', amount: '408441.12' },
@@ -46,8 +46,8 @@ describe('how amounts and areas are shown', () => {
     });
   });
 
-  it('BR-03 a converted price per area is rounded once, not from the rounded AED one', () => {
-    // 100 ÷ 3 = 33.333…; at 0.01 AED a unit the rounded 33.33 would give 3333.00.
+  it('BR-03 a converted price per area is rounded once, not from the rounded SYP one', () => {
+    // 100 ÷ 3 = 33.333…; at 0.01 SYP a unit the rounded 33.33 would give 3333.00.
     expect(
       moneyPerArea(
         { amountSyp: '100.00', areaSqm: '3.00' },

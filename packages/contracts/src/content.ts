@@ -251,7 +251,7 @@ export type ExpectedHandover = z.infer<typeof expectedHandoverSchema>;
 
 /** A leasehold term in whole years. */
 export const LEASE_TERM_MAX_YEARS = 99;
-/** AED per m², numeric(10,2): up to 8 digits, then up to 2 decimals, as a string, never a float. */
+/** SYP per m², numeric(10,2): up to 8 digits, then up to 2 decimals, as a string, never a float. */
 export const serviceChargeSchema = z
   .string()
   .trim()

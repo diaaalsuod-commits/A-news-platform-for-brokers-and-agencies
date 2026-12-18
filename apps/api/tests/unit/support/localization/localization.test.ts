@@ -35,7 +35,7 @@ describe('areas', () => {
 });
 
 describe('convertFromSyp', () => {
-  it('BR-03 divides the AED price by the rate and rounds to two places', () => {
+  it('BR-03 divides the SYP price by the rate and rounds to two places', () => {
     expect(convertFromSyp('1000000.00', '3.67250000')).toBe('272294.08');
   });
 

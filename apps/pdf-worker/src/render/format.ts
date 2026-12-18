@@ -1,4 +1,11 @@
-import { type AreaUnit, BASE_CURRENCY, type LangCode, MARKET, type Money } from '@reih/contracts';
+import {
+  type AreaUnit,
+  BASE_CURRENCY,
+  type LangCode,
+  MARKET,
+  type Money,
+  wholeBaseAmount,
+} from '@reih/contracts';
 
 // NFR-06: numbers, amounts and dates of a catalog in its language. Digits are 0-9 in both languages
 // (decision of 2026-12-05), times are shown in the market's time (MARKET.timeZone). The API has already done the money
@@ -49,21 +56,28 @@ export function formatPercent(value: string, language: LangCode): string {
   return `${formatDecimal(value, language, 2)}%`;
 }
 
-/** An amount with its currency: "AED 2,180,000" in English, "2,180,000 درهم" in Arabic. */
+/**
+ * An amount with its currency: "SYP 2,180,000" in English, "2,180,000 ل.س" in Arabic. The base
+ * currency is printed in whole pounds (wholeBaseAmount, rounded half up, BR-03); a converted amount
+ * keeps its decimals.
+ */
 export function formatAmount(
   amount: string,
   currency: string,
   language: LangCode,
   sypLabel: string,
 ): string {
-  const number = formatDecimal(amount, language);
+  const number = formatDecimal(
+    currency === BASE_CURRENCY ? wholeBaseAmount(amount) : amount,
+    language,
+  );
   if (language === 'en') return escapeHtml(`${currency} ${number}`);
   return currency === BASE_CURRENCY
     ? `${ltr(number)} ${escapeHtml(sypLabel)}`
     : ltr(`${currency} ${number}`);
 }
 
-/** BR-03: the AED amount, with the converted one beside it. */
+/** BR-03: the SYP amount, with the converted one beside it. */
 export function formatMoney(money: Money, language: LangCode, sypLabel: string): string {
   const syp = formatAmount(money.syp, BASE_CURRENCY, language, sypLabel);
   if (!money.converted) return syp;

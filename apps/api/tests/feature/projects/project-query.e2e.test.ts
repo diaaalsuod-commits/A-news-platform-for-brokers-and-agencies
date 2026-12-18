@@ -531,7 +531,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       await unit(id, { layoutId: studio, priceSyp: '1765432.10', status: 'on_request' });
 
       const answers: unknown[] = [];
-      for (const currency of ['AED', 'USD']) {
+      for (const currency of ['SYP', 'USD']) {
         for (const areaUnit of ['sqm', 'sqft']) {
           const query = `currency=${currency}&areaUnit=${areaUnit}`;
           answers.push(await card(id, `?${query}`), await unitCard(id, hidden, `?${query}`));
@@ -557,7 +557,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
   });
 
   describe('currency, area unit and language', () => {
-    it('FR-LOC-01 BR-03 a USD user sees the latest rate with its date, next to the AED price', async () => {
+    it('FR-LOC-01 BR-03 a USD user sees the latest rate with its date, next to the SYP price', async () => {
       const id = await project();
       const unitId = await unit(id, { priceSyp: '3672500', internalAreaSqm: '100' });
       const rate = {
@@ -576,10 +576,10 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       expect((await unitCard(id, unitId, '?currency=USD')).price).toEqual(price);
     });
 
-    it('FR-LOC-01 a currency that is disabled, unknown or without a rate shows AED only, with no error', async () => {
+    it('FR-LOC-01 a currency that is disabled, unknown or without a rate shows SYP only, with no error', async () => {
       const id = await project();
       await unit(id, { priceSyp: '3672500' });
-      for (const currency of ['AED', 'EUR', 'SAR', 'XXX']) {
+      for (const currency of ['SYP', 'EUR', 'SAR', 'XXX']) {
         const found = await card(id, `?currency=${currency}`);
         expect(found.rate, currency).toBeNull();
         expect(found.information.priceRange?.min, currency).toEqual({

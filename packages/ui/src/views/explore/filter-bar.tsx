@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useApi, useErrorText } from '../../api/hooks';
 import { Dialog } from '../../components/dialog';
+import { groupWhole } from '../../utils/decimal';
 import { marketToday } from '../../utils/format';
 import { localName } from '../../utils/names';
 import { Popover } from '../../components/popover';
@@ -605,7 +606,7 @@ function RangeFields({
   );
 }
 
-/** FR-FLT-04, BR-03: in the display currency; the server converts to AED at the latest rate. */
+/** FR-FLT-04, BR-03: in the display currency; the server converts to SYP at the latest rate. */
 function PriceEditor({
   draft,
   onDraft,
@@ -906,12 +907,12 @@ function TagButton({
             ? 'priceTagMin'
             : 'priceTagMax';
       plain = t(`${key}Plain`, values);
-      // FR-LOC-01: a price typed in another currency shows the AED range and the rate's date.
+      // FR-LOC-01: a price typed in another currency shows the SYP range (whole pounds) and the rate's date.
       const converted =
         priceFilter && priceFilter.currency === prefs.currency
           ? t.rich('priceTagSyp', {
-              min: priceFilter.minSyp ? groupAmount(priceFilter.minSyp) : '—',
-              max: priceFilter.maxSyp ? groupAmount(priceFilter.maxSyp) : '—',
+              min: priceFilter.minSyp ? groupWhole(priceFilter.minSyp) : '—',
+              max: priceFilter.maxSyp ? groupWhole(priceFilter.maxSyp) : '—',
               syp: t('sypShort'),
               date: priceFilter.effectiveDate,
               ...richTags,

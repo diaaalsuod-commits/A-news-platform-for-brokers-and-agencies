@@ -308,7 +308,7 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
       await expect(broker.getByRole('button', { name: t.state.retry })).toBeVisible();
       await broker.screenshot({ path: join(OUT, `units-error-${lang}.png`) });
       await broker.unroute(list);
-      await prefer({ currency: 'AED', areaUnit: 'sqm' });
+      await prefer({ currency: 'SYP', areaUnit: 'sqm' });
 
       await openMapAt(broker, MARINA, lang);
       await pin(upcoming.id).click();

@@ -2429,7 +2429,7 @@ button.reih-link-button:hover {
 }
 
 /* Facts in two columns (reference .dl). A price takes the whole row: the amounts are shown in full,
-   and with a converted price, the AED price and the rate beside it. */
+   and with a converted price, the SYP price and the rate beside it. */
 .reih-card-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

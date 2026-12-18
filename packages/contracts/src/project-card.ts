@@ -19,7 +19,7 @@ const named = { id: z.uuid(), name: z.string() };
 
 /**
  * FR-LOC-01, FR-LOC-02: the display currency and area unit. A currency that is not enabled, or has
- * no rate, gives AED prices only.
+ * no rate, gives SYP prices only.
  */
 const displayFields = {
   currency: z
@@ -36,8 +36,8 @@ export const projectDisplayQuerySchema = z.object(displayFields);
 export type ProjectDisplayQuery = z.infer<typeof projectDisplayQuerySchema>;
 
 /**
- * BR-03: a price is its AED amount, with the converted one next to it when the display currency has
- * a rate. The AED amount is required, so a converted amount never travels alone.
+ * BR-03: a price is its SYP amount, with the converted one next to it when the display currency has
+ * a rate. The SYP amount is required, so a converted amount never travels alone.
  */
 export const moneySchema = z.object({
   syp: z.string(),

@@ -28,7 +28,7 @@ import {
   useApiForm,
   useFieldErrorText,
 } from '../../components/forms';
-import { groupDecimal } from '../../utils/decimal';
+import { groupDecimal, groupWhole } from '../../utils/decimal';
 import { localName } from '../../utils/names';
 import { LoadState } from '../../components/shell';
 import { Ltr, richTags } from '../../components/text';
@@ -278,7 +278,7 @@ function PriceCell({ path, unit, readOnly }: { path: string; unit: Unit; readOnl
   }, [editing]);
 
   const shown = unit.priceSyp ? (
-    t.rich('syp', { price: groupDecimal(unit.priceSyp), ...richTags })
+    t.rich('syp', { price: groupWhole(unit.priceSyp), ...richTags })
   ) : (
     <span className="reih-muted">{t('noPrice')}</span>
   );
@@ -440,7 +440,7 @@ function UnitHistory({ path }: { path: string }) {
   const value = (entry: UnitHistoryEntry, raw: string | null) => {
     if (raw === null) return <span className="reih-muted">{t('history.none')}</span>;
     return entry.field === 'price'
-      ? t.rich('syp', { price: groupDecimal(raw), ...richTags })
+      ? t.rich('syp', { price: groupWhole(raw), ...richTags })
       : t(`status.${raw as UnitStatus}`);
   };
   const who = (entry: UnitHistoryEntry) => {

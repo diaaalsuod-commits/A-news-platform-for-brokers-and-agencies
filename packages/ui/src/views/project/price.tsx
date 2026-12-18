@@ -4,7 +4,7 @@ import { BASE_CURRENCY, type DisplayRate, type Money, type MoneyRange } from '@r
 import { useLocale, useTranslations } from 'next-intl';
 import { richTags } from '../../components/text';
 import { useCurrencyLabel } from '../explore/filter-bar';
-import { formatAmount, formatRate, rangeEnds } from '../../view-models/project-model';
+import { formatMoneyAmount, formatRate, rangeEnds } from '../../view-models/project-model';
 
 /** An amount, or the two ends of a range, in one currency. */
 function Amount({ currency, min, max }: { currency: string; min: string; max?: string }) {
@@ -13,14 +13,18 @@ function Amount({ currency, min, max }: { currency: string; min: string; max?: s
   const label = useCurrencyLabel(currency);
   return max === undefined ? (
     <span className="reih-amount">
-      {t.rich('one', { currency: label, amount: formatAmount(min, locale), ...richTags })}
+      {t.rich('one', {
+        currency: label,
+        amount: formatMoneyAmount(min, currency, locale),
+        ...richTags,
+      })}
     </span>
   ) : (
     <span className="reih-amount">
       {t.rich('range', {
         currency: label,
-        min: formatAmount(min, locale),
-        max: formatAmount(max, locale),
+        min: formatMoneyAmount(min, currency, locale),
+        max: formatMoneyAmount(max, currency, locale),
         ...richTags,
       })}
     </span>
@@ -42,9 +46,9 @@ export function RateNote({ rate }: { rate: DisplayRate }) {
 }
 
 /**
- * BR-03: a price or a range in the display currency, with the AED amount always beside it; in AED
+ * BR-03: a price or a range in the display currency, with the SYP amount always beside it; in SYP
  * alone when that is the display currency or it has no rate. rate adds the rate and its date after
- * the AED amount (FR-LOC-01); a list that shows them once above its rows leaves it out.
+ * the SYP amount (FR-LOC-01); a list that shows them once above its rows leaves it out.
  */
 export function Price({ value, rate }: { value: Money | MoneyRange; rate?: DisplayRate | null }) {
   const shown = 'min' in value ? rangeEnds(value) : value;

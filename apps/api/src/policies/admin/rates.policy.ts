@@ -7,7 +7,7 @@ export function effectiveAtOf(effectiveDate: string): Date {
 }
 
 /**
- * FR-ADM-05: AED per unit as a canonical decimal string, or null when it is not greater than 0.
+ * FR-ADM-05: SYP per unit as a canonical decimal string, or null when it is not greater than 0.
  * decimal.js, never a float: "3.67250000" becomes "3.6725".
  */
 export function normaliseRate(sypPerUnit: string): string | null {
