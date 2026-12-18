@@ -144,7 +144,7 @@ describe('identity: login, sessions, CSRF and roles', () => {
       const expected = {
         error: {
           code: 'INVALID_CREDENTIALS',
-          message: messages.en.errors.INVALID_CREDENTIALS,
+          message: messages.ar.errors.INVALID_CREDENTIALS,
           details: {},
         },
       };
@@ -155,10 +155,10 @@ describe('identity: login, sessions, CSRF and roles', () => {
         expect(setCookie(response, SESSION_COOKIE), name).toBeUndefined();
       }
 
-      const arabic = await login('nobody@reih.test', PASSWORD, { language: 'ar' });
-      expect(arabic.body.error.message).toBe(messages.ar.errors.INVALID_CREDENTIALS);
-      const arabicKnown = await login(known.email, 'wrong-password-123', { language: 'ar' });
-      expect(arabicKnown.body).toEqual(arabic.body);
+      const english = await login('nobody@reih.test', PASSWORD, { language: 'en' });
+      expect(english.body.error.message).toBe(messages.en.errors.INVALID_CREDENTIALS);
+      const englishKnown = await login(known.email, 'wrong-password-123', { language: 'en' });
+      expect(englishKnown.body).toEqual(english.body);
     });
 
     it('FR-ACC-02 five failed attempts lock the account for 15 minutes', async () => {

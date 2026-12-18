@@ -127,8 +127,8 @@ describe('localeFromAcceptLanguage', () => {
     expect(localeFromAcceptLanguage(header)).toBe(expected);
   });
 
-  it('falls back to English when nothing matches or the header is missing', () => {
-    expect(localeFromAcceptLanguage('fr')).toBe('en');
-    expect(localeFromAcceptLanguage(undefined)).toBe('en');
+  it('D-04 falls back to Arabic when nothing matches or the header is missing', () => {
+    expect(localeFromAcceptLanguage('fr')).toBe('ar');
+    expect(localeFromAcceptLanguage(undefined)).toBe('ar');
   });
 });

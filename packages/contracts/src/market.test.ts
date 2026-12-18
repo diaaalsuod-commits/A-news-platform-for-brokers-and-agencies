@@ -12,13 +12,13 @@ import {
 describe('the market module (Phase S, D-04)', () => {
   it('D-04 holds the values of the Syrian market', () => {
     expect(MARKET).toEqual({
-      countryCode: 'AE',
+      countryCode: 'SY',
       timeZone: 'Asia/Damascus',
       utcOffsetMinutes: 180,
       bounds: { west: 51.4, east: 56.6, south: 22.4, north: 26.5 },
       startView: { lng: 55.2708, lat: 25.2048, zoom: 10 },
       baseCurrency: 'SYP',
-      defaultLanguage: 'en',
+      defaultLanguage: 'ar',
       intlLocales: { ar: 'ar-SY-u-nu-latn', en: 'en-GB' },
       phoneExample: '+971501234567',
     });

@@ -40,7 +40,7 @@ export class AreasController {
     return this.areas.list(query);
   }
 
-  /** The country is not part of the request: the server sets it to AE. */
+  /** The country is not part of the request: the server sets it to SY. */
   @Post()
   create(
     @Body(new ZodValidationPipe(createAreaRequestSchema)) body: CreateAreaRequest,

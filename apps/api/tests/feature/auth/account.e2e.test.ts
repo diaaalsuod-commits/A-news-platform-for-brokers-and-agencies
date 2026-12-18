@@ -311,16 +311,17 @@ describe('identity: invitations, activation, password, profile and preferences',
         `UPDATE invitations SET expires_at = now() - interval '1 second' WHERE id = $1`,
         [invitationId],
       );
-      const checked = await get(`/auth/invitations/${token}`).set('Accept-Language', 'ar');
+      const checked = await get(`/auth/invitations/${token}`).set('Accept-Language', 'en');
       expect(checked.status).toBe(410);
       expect(checked.body.error).toEqual({
         code: 'INVITATION_EXPIRED',
-        message: messages.ar.errors.INVITATION_EXPIRED,
+        message: messages.en.errors.INVITATION_EXPIRED,
         details: {},
       });
       const activated = await activate(token);
       expect(activated.status).toBe(410);
-      expect(activated.body.error.message).toBe(messages.en.errors.INVITATION_EXPIRED);
+      // No Accept-Language: the API answers in Arabic (D-04).
+      expect(activated.body.error.message).toBe(messages.ar.errors.INVITATION_EXPIRED);
       expect((await userRow(userId)).status).toBe('invited');
     });
 

@@ -1,7 +1,6 @@
-import { routing } from '@reih/ui/routing';
-import createMiddleware from 'next-intl/middleware';
+import { languageProxy } from '@reih/ui/proxy';
 
-export default createMiddleware(routing);
+export default languageProxy;
 
 export const config = {
   // Everything except the API, Next.js internals and files with an extension.

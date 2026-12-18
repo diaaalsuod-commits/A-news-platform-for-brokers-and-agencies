@@ -64,7 +64,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     expect(governorate.body).toMatchObject({
       level: 'governorate',
       parentId: null,
-      countryCode: 'AE',
+      countryCode: 'SY',
       descriptionAr: 'وصف المحافظة',
       descriptionEn: 'About the governorate',
       center: DUBAI,
@@ -76,7 +76,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     expect(district.body).toMatchObject({
       level: 'district',
       parentId: governorate.body.id,
-      countryCode: 'AE',
+      countryCode: 'SY',
       descriptionAr: null,
       center: MARINA,
     });
@@ -115,17 +115,17 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
 
   // ---------------------------------------------------------------- FR-LOC-04
 
-  it('FR-LOC-04 every area has country_code AE, set by the server', async () => {
+  it('FR-LOC-04 every area has country_code SY, set by the server', async () => {
     const governorateId = await createId(governorateBody());
     const districtId = await createId(districtBody(governorateId));
     const { rows } = await h.db.query('SELECT country_code FROM areas WHERE id = ANY($1::uuid[])', [
       [governorateId, districtId],
     ]);
-    expect(rows.map((row: { country_code: string }) => row.country_code)).toEqual(['AE', 'AE']);
+    expect(rows.map((row: { country_code: string }) => row.country_code)).toEqual(['SY', 'SY']);
   });
 
   it('FR-LOC-04 the country is never accepted from the client', async () => {
-    for (const extra of [{ countryCode: 'AE' }, { countryCode: 'SA' }, { country_code: 'SA' }]) {
+    for (const extra of [{ countryCode: 'SY' }, { countryCode: 'SA' }, { country_code: 'SA' }]) {
       const response = await create(governorateBody(extra));
       expect(response.status, JSON.stringify(extra)).toBe(400);
       expect(response.body.error.code).toBe('VALIDATION_FAILED');
@@ -133,8 +133,8 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     const id = await createId(governorateBody());
     expect((await patch(id, { countryCode: 'SA' })).status).toBe(400);
     const { rows } = await h.db.query('SELECT country_code FROM areas WHERE id = $1', [id]);
-    expect(rows[0].country_code).toBe('AE');
-    const all = await h.db.query("SELECT count(*)::int AS n FROM areas WHERE country_code <> 'AE'");
+    expect(rows[0].country_code).toBe('SY');
+    const all = await h.db.query("SELECT count(*)::int AS n FROM areas WHERE country_code <> 'SY'");
     expect(all.rows[0].n).toBe(0);
   });
 
@@ -143,7 +143,7 @@ describe('Areas (FR-DAT-03, FR-LOC-04)', () => {
     const governorates = await h.get('/content/areas?level=governorate&q=Abu%20Dhabi', session);
     expect(governorates.body.items).toHaveLength(1);
     expect(governorates.body.items[0]).toMatchObject({
-      countryCode: 'AE',
+      countryCode: 'SY',
       center: { lng: 54.3773, lat: 24.4539 },
     });
     const districts = await h.get(

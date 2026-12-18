@@ -162,7 +162,7 @@ describe('seeds', () => {
 
     it('FR-LOC-04 has the 7 governorates and at least 3 districts each, all in the UAE', async () => {
       expect(await count(pool, `areas WHERE level = 'governorate'`)).toBe(7);
-      expect(await count(pool, `areas WHERE country_code <> 'AE'`)).toBe(0);
+      expect(await count(pool, `areas WHERE country_code <> 'SY'`)).toBe(0);
       const { rows } = await pool.query(
         `SELECT e.name_en, count(c.id)::int AS districts
          FROM areas e LEFT JOIN areas c ON c.parent_id = e.id

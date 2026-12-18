@@ -1,4 +1,9 @@
-import { isAcceptablePassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@reih/contracts';
+import {
+  isAcceptablePassword,
+  type LangCode,
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+} from '@reih/contracts';
 import { eq, sql } from 'drizzle-orm';
 import { seedId, type SeedDb, SeedRefused } from './seed-helpers.js';
 import { users } from '../../models/auth/user.model.js';
@@ -145,7 +150,7 @@ export async function setSeededUserPassword(
  */
 export async function createActivePlatformAdmin(
   db: SeedDb,
-  account: { email: string; password: string; fullName: string },
+  account: { email: string; password: string; fullName: string; language: LangCode },
 ): Promise<string> {
   if (!isAcceptablePassword(account.password)) {
     throw new SeedRefused(
@@ -160,6 +165,7 @@ export async function createActivePlatformAdmin(
       role: 'platform_admin',
       status: 'active',
       fullName: account.fullName,
+      prefLanguage: account.language,
     })
     .returning({ id: users.id });
   return (created as { id: string }).id;

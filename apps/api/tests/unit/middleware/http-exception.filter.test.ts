@@ -66,7 +66,7 @@ describe('HttpExceptionFilter and ZodValidationPipe', () => {
     expect(response.body).toEqual({
       error: {
         code: 'CONFLICT',
-        message: messages.en.errors.CONFLICT,
+        message: messages.ar.errors.CONFLICT,
         details: { field: 'email' },
       },
     });
@@ -77,9 +77,14 @@ describe('HttpExceptionFilter and ZodValidationPipe', () => {
     expect(response.body.error.message).toBe(messages.ar.errors.CONFLICT);
   });
 
-  it('answers in English for a language it does not have', async () => {
-    const response = await get('/app-error', 'fr').expect(409);
+  it('answers in English when the caller asks for it', async () => {
+    const response = await get('/app-error', 'en-GB,en;q=0.9').expect(409);
     expect(response.body.error.message).toBe(messages.en.errors.CONFLICT);
+  });
+
+  it('D-04 answers in Arabic for a language it does not have', async () => {
+    const response = await get('/app-error', 'fr').expect(409);
+    expect(response.body.error.message).toBe(messages.ar.errors.CONFLICT);
   });
 
   it('gives a Nest exception a code and replaces its wording', async () => {
@@ -97,7 +102,7 @@ describe('HttpExceptionFilter and ZodValidationPipe', () => {
   it('NFR-08 tells the caller nothing about an unexpected error', async () => {
     const response = await get('/crash').expect(500);
     expect(response.body).toEqual({
-      error: { code: 'INTERNAL_ERROR', message: messages.en.errors.INTERNAL_ERROR, details: {} },
+      error: { code: 'INTERNAL_ERROR', message: messages.ar.errors.INTERNAL_ERROR, details: {} },
     });
     expect(JSON.stringify(response.body)).not.toContain('secret-value');
   });

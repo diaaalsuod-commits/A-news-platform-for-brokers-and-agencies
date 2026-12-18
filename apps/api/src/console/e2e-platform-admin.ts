@@ -29,6 +29,8 @@ async function main(): Promise<void> {
       email,
       password,
       fullName: 'E2E Platform Admin',
+      // The tests log in at /en and read the English screens; a new user's default is Arabic.
+      language: 'en',
     });
     process.stdout.write(
       `${E2E_PLATFORM_ADMIN_MARKER} ${JSON.stringify({ id, email, password })}\n`,

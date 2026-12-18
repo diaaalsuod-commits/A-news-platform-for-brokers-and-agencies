@@ -28,8 +28,8 @@ describe('i18n', () => {
     expect(localeDirection('en')).toBe('ltr');
   });
 
-  it('falls back to English', () => {
-    expect(defaultLocale).toBe('en');
+  it('D-04 opens in, and falls back to, Arabic', () => {
+    expect(defaultLocale).toBe('ar');
   });
 
   it('NFR-06 FR-LOC-03 an Arabic message keeps a mixed Latin token inside <ltr>', () => {

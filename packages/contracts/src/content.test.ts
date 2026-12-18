@@ -140,7 +140,7 @@ describe('area requests', () => {
   });
 
   it('FR-LOC-04 the country is never accepted from the client', () => {
-    expect(createAreaRequestSchema.safeParse({ ...governorate, countryCode: 'AE' }).success).toBe(
+    expect(createAreaRequestSchema.safeParse({ ...governorate, countryCode: 'SY' }).success).toBe(
       false,
     );
     expect(createAreaRequestSchema.safeParse({ ...governorate, country_code: 'SA' }).success).toBe(

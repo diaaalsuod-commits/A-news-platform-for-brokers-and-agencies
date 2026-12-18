@@ -108,14 +108,16 @@ test.describe.serial('accounts: activation, login, language', () => {
     await context.close();
   });
 
-  test('FR-ACC-06 before login the language follows the browser, falling back to English', async ({
+  test('FR-ACC-06 D-04 a first visit opens in Arabic whatever the browser language; a saved language wins', async ({
     browser,
   }) => {
-    for (const [locale, expected] of [
-      ['ar-AE', 'ar'],
-      ['fr-FR', 'en'],
+    for (const [locale, saved, expected] of [
+      ['en-US', null, 'ar'],
+      ['ar-SY', null, 'ar'],
+      ['ar-SY', 'en', 'en'],
     ] as const) {
       const context = await browser.newContext({ ignoreHTTPSErrors: true, locale });
+      if (saved) await context.addCookies([{ name: 'NEXT_LOCALE', value: saved, url: BROKER }]);
       const page = await context.newPage();
       await page.goto(`${BROKER}/`);
       // Home needs a login, so it opens the login page, remembering where the user was going.

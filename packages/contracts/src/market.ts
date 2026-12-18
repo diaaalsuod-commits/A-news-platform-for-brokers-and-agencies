@@ -6,7 +6,7 @@
  */
 export const MARKET = {
   /** ISO 3166-1 alpha-2 code written on every area (FR-LOC-04). */
-  countryCode: 'AE',
+  countryCode: 'SY',
   /** IANA time zone of the market's calendar day (NFR-06). */
   timeZone: 'Asia/Damascus',
   /**
@@ -26,7 +26,7 @@ export const MARKET = {
   /** BR-03: prices are stored in this currency, which needs no rate. */
   baseCurrency: 'SYP',
   /** The language of a new user and a new catalog. */
-  defaultLanguage: 'en',
+  defaultLanguage: 'ar',
   /**
    * NFR-06: Intl locales of the two languages; digits are Latin (0-9) in both. Plain ar-SY would
    * write Arabic-Indic digits, so the -u-nu-latn extension is never dropped.

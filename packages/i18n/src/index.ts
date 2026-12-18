@@ -4,8 +4,11 @@ import en from './messages/en.json' with { type: 'json' };
 export const locales = ['en', 'ar'] as const;
 export type Locale = (typeof locales)[number];
 
-/** Used when the browser's language is neither Arabic nor English. */
-export const defaultLocale: Locale = 'en';
+/**
+ * The interface opens in Arabic (D-04): on a first visit, whatever the browser's language, and in the
+ * API's messages when the caller names neither Arabic nor English.
+ */
+export const defaultLocale: Locale = 'ar';
 
 export const messages: Record<Locale, typeof en> = { ar, en };
 
