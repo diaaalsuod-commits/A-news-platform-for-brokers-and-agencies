@@ -619,7 +619,7 @@
         "website": "Website"
       },
       "website": "Website",
-      "websiteHint": "Optional, https only, for example <ltr>https://example.ae</ltr>.",
+      "websiteHint": "Optional, https only, for example <ltr>https://example.com</ltr>.",
       "create": "Create developer",
       "saved": "The developer was saved.",
       "logoPreview": "Current logo",

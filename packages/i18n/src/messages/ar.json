@@ -619,7 +619,7 @@
         "website": "الموقع الإلكتروني"
       },
       "website": "الموقع الإلكتروني",
-      "websiteHint": "اختياري، ويبدأ بـ https فقط، مثل <ltr>https://example.ae</ltr>.",
+      "websiteHint": "اختياري، ويبدأ بـ https فقط، مثل <ltr>https://example.com</ltr>.",
       "create": "إنشاء المطوّر",
       "saved": "تم حفظ المطوّر.",
       "logoPreview": "الشعار الحالي",
