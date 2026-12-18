@@ -31,7 +31,7 @@ test.describe.serial('catalog PDF through the API and the worker', () => {
       nameEn: `E2E Catalog Tower ${stamp}`,
       developer: { nameAr: `مطوّر الكتالوج ${stamp}`, nameEn: `E2E Catalog Developer ${stamp}` },
       district: { nameAr: `حي الكتالوج ${stamp}`, nameEn: `E2E Catalog District ${stamp}` },
-      location: { lng: 55.2708, lat: 25.2048 },
+      location: { lng: 36.2919, lat: 33.5132 },
       verified: { date: '2026-12-01', source: `E2E list ${stamp}` },
       units: [
         { unitNumber: 'C-101', bedrooms: 1, internalAreaSqm: '80', priceSyp: '2180000' },

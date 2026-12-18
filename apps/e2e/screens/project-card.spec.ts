@@ -5,10 +5,11 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
 import {
   apiGet,
+  enableCurrency,
   openMapAt,
   publishProject,
   recordedFilm,
-  uaeDay,
+  marketDay,
   unpublishProject,
   writtenPdf,
 } from '../tests/project-fixture';
@@ -24,7 +25,7 @@ import { SCREENS_DIR } from './catalogue';
 const UI_DIR = resolve(import.meta.dirname, '../../../docs/design/ui');
 const OUT = join(SCREENS_DIR, 'project-card');
 const LANGS = ['en', 'ar'] as const;
-const MARINA = { lng: 55.1405, lat: 25.0815, zoom: 14 };
+const MEZZEH = { lng: 36.2457, lat: 33.5032, zoom: 14 };
 
 /**
  * The project card beside its reference files (P6.3), not a test suite: each picture shows the
@@ -33,7 +34,8 @@ const MARINA = { lng: 55.1405, lat: 25.0815, zoom: 14 };
  */
 test('the project card beside references 05, 06, 06b and 07', async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
-  const { operator } = await createDataOperator(browser);
+  const { operator, admin } = await createDataOperator(browser);
+  const restoreEuro = await enableCurrency(admin, 'EUR');
   const broker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
   const sheet = await (await browser.newContext()).newPage();
   const prefer = async (body: object) =>
@@ -62,13 +64,13 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
     await operator.goto(`${new URL(operator.url()).origin}/en`);
     const areas = await apiGet<{ items: { id: string; nameEn: string }[] }>(
       operator,
-      '/content/areas?level=district&active=true&pageSize=100&q=Dubai%20Marina',
+      '/content/areas?level=district&active=true&pageSize=100&q=Mezzeh',
     );
     const developers = await apiGet<{ items: { id: string; nameEn: string }[] }>(
       operator,
       '/content/developers?active=true&pageSize=100',
     );
-    const district = areas.items.find((item) => item.nameEn === 'Dubai Marina');
+    const district = areas.items.find((item) => item.nameEn === 'Mezzeh');
     const developer = developers.items.find((item) => !item.nameEn.startsWith('E2E'));
     expect(district && developer, 'the demo data (pnpm db:seed:demo)').toBeTruthy();
     const shared = { developer: { id: developer!.id }, district: { id: district!.id } };
@@ -81,10 +83,10 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
         'A 38-storey tower on the marina promenade with studios to four-bedroom penthouses, a podium park and direct walk to the tram. Every home has a balcony, and the podium holds two pools, a gym and a play area.',
       descriptionAr:
         'برج من 38 طابقًا على ممشى المارينا، من الاستوديو إلى بنتهاوس بأربع غرف نوم، مع حديقة على سطح المنصة ووصول مباشر إلى الترام. لكل منزل شرفة، وفي المنصة مسبحان وصالة رياضية ومنطقة ألعاب.',
-      location: { lng: MARINA.lng, lat: MARINA.lat },
+      location: { lng: MEZZEH.lng, lat: MEZZEH.lat },
       images: 4,
       serviceChargeSypPerSqm: '193.75',
-      verified: { date: uaeDay(), source: 'Developer price list' },
+      verified: { date: marketDay(), source: 'Developer price list' },
       amenities: 4,
       documents: [
         { type: 'brochure', title: 'Brochure 2026', buffer: writtenPdf('Brochure 2026') },
@@ -125,15 +127,15 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
         {
           fullName: 'Rania Saleh',
           title: 'Senior sales manager',
-          phone: '+971500000001',
-          whatsapp: '+971500000001',
+          phone: '+963900000001',
+          whatsapp: '+963900000001',
           email: 'rania@reih.test',
           languages: ['ar', 'en'],
         },
         {
           fullName: 'Yousef Karim',
           title: 'Sales manager',
-          phone: '+971500000002',
+          phone: '+963900000002',
           languages: ['en', 'ru'],
         },
       ],
@@ -179,10 +181,10 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
       ...shared,
       nameEn: 'Harbour Edge Tower',
       nameAr: 'برج هاربور إيدج',
-      location: { lng: MARINA.lng + 0.012, lat: MARINA.lat + 0.012 },
+      location: { lng: MEZZEH.lng + 0.012, lat: MEZZEH.lat + 0.012 },
       stage: 'upcoming',
       expectedLaunchDate: '2027-01-15',
-      verified: { date: uaeDay(37), source: 'Developer price list' },
+      verified: { date: marketDay(37), source: 'Developer price list' },
     });
     ids.push(upcoming.id);
 
@@ -206,7 +208,7 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
       const t = messages[lang];
       const ref = lang === 'ar' ? '05-map-ar.html' : '05-map.html';
       await broker.setViewportSize({ width: 1440, height: 900 });
-      await openMapAt(broker, MARINA, lang);
+      await openMapAt(broker, MEZZEH, lang);
       await pin(main.id).click();
       const panel = broker.getByRole('complementary');
       await loaded();
@@ -216,19 +218,19 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
         { file: ref, selector: asidePart },
         await panel.screenshot(),
       );
-      await prefer({ currency: 'USD' });
+      await prefer({ currency: 'EUR' });
       await broker.reload();
       await loaded();
       await panel.locator('.reih-card-scroll').evaluate((element) => {
         element.scrollTop = element.scrollHeight;
       });
       await compare(
-        `desktop-information-usd-${lang}`,
+        `desktop-information-eur-${lang}`,
         { file: ref, selector: asidePart },
         await panel.screenshot(),
       );
 
-      // Every other tab beside its part of reference 06, in USD where prices show.
+      // Every other tab beside its part of reference 06, in EUR where prices show.
       const at = (scope: Locator, key: keyof typeof t.project.tabs) =>
         scope.getByRole('tab', {
           name: new RegExp(`^${shown(t.project.tabs[key], { count: '' }).trim()}`),
@@ -310,7 +312,7 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
       await broker.unroute(list);
       await prefer({ currency: 'SYP' });
 
-      await openMapAt(broker, MARINA, lang);
+      await openMapAt(broker, MEZZEH, lang);
       await pin(upcoming.id).click();
       await loaded();
       await compare(
@@ -323,7 +325,7 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
       );
 
       await broker.setViewportSize({ width: 390, height: 844 });
-      await openMapAt(broker, MARINA, lang);
+      await openMapAt(broker, MEZZEH, lang);
       await pin(main.id).click();
       await loaded();
       await compare(
@@ -348,6 +350,7 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
       await broker.screenshot({ path: join(OUT, `phone-units-list-${lang}.png`), fullPage: true });
     }
   } finally {
+    await restoreEuro();
     for (const id of ids) await unpublishProject(operator, id);
   }
 });

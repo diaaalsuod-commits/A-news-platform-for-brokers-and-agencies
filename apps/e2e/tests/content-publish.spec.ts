@@ -14,9 +14,9 @@ const en = messages.en;
 const copy = en.content.projects;
 const developers = en.content.developers;
 
-/** A UAE calendar day (UTC+4) as YYYY-MM-DD, `daysAgo` days before today (NFR-06). */
-function uaeDay(daysAgo = 0): string {
-  return new Date(Date.now() + 4 * 3_600_000 - daysAgo * 86_400_000).toISOString().slice(0, 10);
+/** A Syria calendar day (UTC+3) as YYYY-MM-DD, `daysAgo` days before today (NFR-06). */
+function marketDay(daysAgo = 0): string {
+  return new Date(Date.now() + 3 * 3_600_000 - daysAgo * 86_400_000).toISOString().slice(0, 10);
 }
 
 function escapeRegExp(text: string): string {
@@ -96,8 +96,8 @@ test.describe.serial('content: a project from draft to published', () => {
       .selectOption({ label: copy.stage.under_construction });
     await operator.getByLabel(copy.quarter).selectOption({ label: 'Q3' });
     await operator.getByLabel(copy.year).fill('2029');
-    await operator.getByLabel(copy.lng).fill('55.2708');
-    await operator.getByLabel(copy.lat).fill('25.2048');
+    await operator.getByLabel(copy.lng).fill('36.2919');
+    await operator.getByLabel(copy.lat).fill('33.5132');
     await operator.getByRole('button', { name: copy.create }).click();
     await expect(operator).toHaveURL(new RegExp(`${OPS}/en/projects/[0-9a-f-]{36}$`));
     await expect(operator.getByRole('heading', { level: 1 })).toHaveText(nameEn);
@@ -119,8 +119,8 @@ test.describe.serial('content: a project from draft to published', () => {
     const dialog = operator.getByRole('dialog');
     await dialog.getByLabel(en.content.common.nameAr).fill(`محافظة ${stamp}`);
     await dialog.getByLabel(en.content.common.nameEn).fill(governorateName);
-    await dialog.getByLabel(areas.lng).fill('55.3');
-    await dialog.getByLabel(areas.lat).fill('25.2');
+    await dialog.getByLabel(areas.lng).fill('36.3');
+    await dialog.getByLabel(areas.lat).fill('33.51');
     await dialog.getByRole('button', { name: areas.create.governorate }).click();
     await expect(dialog).toBeHidden();
     await operator.getByRole('tab', { name: areas.tabs.district, exact: true }).click();
@@ -128,8 +128,8 @@ test.describe.serial('content: a project from draft to published', () => {
     await dialog.getByLabel(en.content.common.nameAr).fill(`حي ${stamp}`);
     await dialog.getByLabel(en.content.common.nameEn).fill(districtName);
     await dialog.getByLabel(areas.columns.governorate).selectOption({ label: governorateName });
-    await dialog.getByLabel(areas.lng).fill('55.27');
-    await dialog.getByLabel(areas.lat).fill('25.2');
+    await dialog.getByLabel(areas.lng).fill('36.29');
+    await dialog.getByLabel(areas.lat).fill('33.51');
     await dialog.getByRole('button', { name: areas.create.district }).click();
     await expect(dialog).toBeHidden();
 
@@ -341,14 +341,14 @@ test.describe.serial('content: a project from draft to published', () => {
     const verify = operator.getByRole('dialog', {
       name: shown(copy.verify.title, { name: projectName }),
     });
-    // Today in the UAE by default, and never a later day.
-    await expect(verify.getByLabel(copy.verify.date)).toHaveValue(uaeDay());
-    await expect(verify.getByLabel(copy.verify.date)).toHaveAttribute('max', uaeDay());
+    // Today in Syria by default, and never a later day.
+    await expect(verify.getByLabel(copy.verify.date)).toHaveValue(marketDay());
+    await expect(verify.getByLabel(copy.verify.date)).toHaveAttribute('max', marketDay());
     await verify.getByLabel(copy.verify.source).fill(verificationSource);
     await verify.getByRole('button', { name: copy.verify.submit }).click();
     await expect(verify).toBeHidden();
 
-    await expect(lastVerified()).toHaveText(uaeDay());
+    await expect(lastVerified()).toHaveText(marketDay());
     await expect(header().getByRole('status')).toHaveText(copy.statusChanged.verified);
     await expect(header().getByText(copy.status.draft, { exact: true })).toBeVisible();
     expect(
@@ -516,7 +516,7 @@ test.describe.serial('content: a project from draft to published', () => {
       ['old380', 380],
     ] as const) {
       const verified = await apiCall(operator, 'post', `/content/projects/${ids[key]}/verify`, {
-        date: uaeDay(daysAgo),
+        date: marketDay(daysAgo),
         source: 'E2E: an old verification',
       });
       expect(verified.status).toBe(200);
@@ -569,8 +569,8 @@ test.describe.serial('content: a project from draft to published', () => {
     const stale = (day: string) => shown(needs.stale, { date: day });
     expect(seen[never]?.verified).toBe(copy.neverVerified);
     expect(seen[never]?.source).toBe('—');
-    expect(seen[old400]?.verified).toBe(stale(uaeDay(400)));
-    expect(seen[old380]?.verified).toBe(stale(uaeDay(380)));
+    expect(seen[old400]?.verified).toBe(stale(marketDay(400)));
+    expect(seen[old380]?.verified).toBe(stale(marketDay(380)));
     expect(seen[old400]?.source).toBe('E2E: an old verification');
     const badges = table.locator('tbody .reih-badge[data-tone="warning"]');
     await expect(badges).toHaveCount(await rows.count());

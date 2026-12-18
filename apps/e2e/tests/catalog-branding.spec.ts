@@ -2,7 +2,14 @@ import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
 import { arabicLetters, pdfLineBoxes, pdfLines, sha256 } from './pdf-text';
-import { apiGet, openMapAt, publishProject, uaeDay, unpublishProject } from './project-fixture';
+import {
+  apiGet,
+  enableCurrency,
+  marketDay,
+  openMapAt,
+  publishProject,
+  unpublishProject,
+} from './project-fixture';
 import {
   activateAndLogIn,
   apiCall,
@@ -18,10 +25,10 @@ const ar = messages.ar;
 /**
  * P7.3h, the four IDs the catalog screens reach beyond the builder, in the Arabic interface: the
  * Agency Admin changes the branding (FR-AGY-01), the broker changes the mobile number in the
- * profile (FR-ACC-05), and the broker builds a two-project Arabic catalog in USD and generates it:
+ * profile (FR-ACC-05), and the broker builds a two-project Arabic catalog in EUR and generates it:
  * right to left with both Arabic names (FR-CAT-04), the new branding and mobile number, and the
- * USD rate used with its date (FR-ADM-05). After one more change, version 2 has the new values and
- * version 1 is the same file (BR-11). The projects are placed near 55.95, 24.45, where no other
+ * EUR rate used with its date (FR-ADM-05). After one more change, version 2 has the new values and
+ * version 1 is the same file (BR-11). The projects are placed near 39.6, 34.9, where no other
  * spec puts projects, so no old E2E project can cluster with them. Both are unpublished at the end.
  */
 test.describe.serial('catalog branding, profile and rate through the screens', () => {
@@ -31,21 +38,24 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
   const stamp = `${Date.now()}`;
   const digits = stamp.slice(-7);
   const at = (offset: number) => ({
-    lng: Number((55.95 + offset + Math.random() * 0.01).toFixed(4)),
-    lat: Number((24.45 + Math.random() * 0.01).toFixed(4)),
+    lng: Number((39.6 + offset + Math.random() * 0.01).toFixed(4)),
+    lat: Number((34.9 + Math.random() * 0.01).toFixed(4)),
   });
   const projects = [
     { ar: `برج الواحة ${stamp}`, en: `E2E Oasis Tower ${stamp}`, letters: 'برج الواحة' },
     { ar: `حدائق النخيل ${stamp}`, en: `E2E Palm Gardens ${stamp}`, letters: 'حدائق النخيل' },
   ];
   const brand = [`E2E Brand One ${stamp}`, `E2E Brand Two ${stamp}`];
-  const mobile = [`+97150${digits}`, `+97155${digits}`];
-  const title = `كتالوج الدولار ${stamp}`;
+  const mobile = [`+96390${digits}`, `+96395${digits}`];
+  const title = `كتالوج اليورو ${stamp}`;
   const ids: string[] = [];
+  let restoreEuro: (() => Promise<void>) | undefined;
 
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(300_000);
-    ({ operator } = await createDataOperator(browser));
+    const staff = await createDataOperator(browser);
+    operator = staff.operator;
+    restoreEuro = await enableCurrency(staff.admin, 'EUR');
     admin = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
     const email = `e2e-branding-broker-${stamp}@reih.test`;
     const invited = await apiCall(admin, 'post', '/agency/invitations', {
@@ -64,7 +74,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
         developer: { nameAr: `مطوّر ${index} ${stamp}`, nameEn: `E2E Dev ${index} ${stamp}` },
         district: { nameAr: `حي ${index} ${stamp}`, nameEn: `E2E Area ${index} ${stamp}` },
         location: at(index * 0.03),
-        verified: { date: uaeDay(1), source: `E2E list ${stamp}` },
+        verified: { date: marketDay(1), source: `E2E list ${stamp}` },
         units: [
           {
             unitNumber: `W-${index + 1}`,
@@ -79,6 +89,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
   });
 
   test.afterAll(async () => {
+    await restoreEuro?.();
     for (const id of ids) await unpublishProject(operator, id);
   });
 
@@ -114,7 +125,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
 
   /** Search -> the project's card -> Add to catalog (a new catalog the first time). */
   const addProject = async (name: string, newTitle?: string) => {
-    await openMapAt(broker, { lng: 55.96, lat: 24.455, zoom: 11 }, 'ar');
+    await openMapAt(broker, { lng: 39.61, lat: 34.905, zoom: 11 }, 'ar');
     await broker.getByRole('combobox', { name: ar.explore.search.label }).fill(name);
     await broker.getByRole('option', { name: new RegExp(name) }).click();
     await expect(panel().getByRole('heading', { name })).toBeVisible();
@@ -156,7 +167,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
 
   // ---------------------------------------------------------------- the test
 
-  test('FR-CAT-04 FR-ADM-05 FR-ACC-05 FR-AGY-01 BR-11 a two-project Arabic catalog in USD: right to left, the new branding and mobile number, the rate used; after one more change version 1 is unchanged', async () => {
+  test('FR-CAT-04 FR-ADM-05 FR-ACC-05 FR-AGY-01 BR-11 a two-project Arabic catalog in EUR: right to left, the new branding and mobile number, the rate used; after one more change version 1 is unchanged', async () => {
     test.setTimeout(480_000);
     const missing = watchMissingMessages(broker);
 
@@ -172,19 +183,19 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
     const catalogId = broker.url().split('/').pop()!;
     await expect(broker.locator('section.reih-catalog-item')).toHaveCount(2);
 
-    // An Arabic catalog in USD (FR-CAT-03 settings, FR-ADM-05 conversions).
+    // An Arabic catalog in EUR (FR-CAT-03 settings, FR-ADM-05 conversions).
     const settings = ar.catalogs.settings;
     await expect(broker.getByLabel(settings.language, { exact: true })).toHaveValue('ar');
-    await broker.getByLabel(settings.currency, { exact: true }).selectOption('USD');
+    await broker.getByLabel(settings.currency, { exact: true }).selectOption('EUR');
     let rate: { currency: string; sypPerUnit: string; effectiveDate: string } | null = null;
     await expect
       .poll(async () => {
         rate = (await apiGet<{ rate: typeof rate }>(broker, `/catalogs/${catalogId}`)).rate;
         return rate?.currency;
       })
-      .toBe('USD');
+      .toBe('EUR');
     // The builder shows the converted prices with the rate (BR-03, FR-LOC-01).
-    await expect(broker.locator('.reih-list-rate')).toContainText('USD');
+    await expect(broker.locator('.reih-list-rate')).toContainText('EUR');
 
     await broker.getByRole('button', { name: ar.catalogs.versions.generate }).click();
     await versionReady(1);
@@ -213,12 +224,12 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
     expect(v1Text).toContain(brand[0]);
     expect(v1Text).toContain(mobile[0]);
 
-    // FR-ADM-05: the disclaimer names the USD rate used and its date.
+    // FR-ADM-05: the disclaimer names the EUR rate used and its date.
     const r = rate as unknown as { sypPerUnit: string; effectiveDate: string };
     const [year, , day] = r.effectiveDate.split('-');
     // The sentence may wrap: the rate's line and the next one are read together.
     const lines = await pdfLines(v1);
-    const rateAt = lines.findIndex((line) => line.includes(r.sypPerUnit) && line.includes('USD'));
+    const rateAt = lines.findIndex((line) => line.includes(r.sypPerUnit) && line.includes('EUR'));
     expect(rateAt, 'the disclaimer line with the rate').toBeGreaterThan(-1);
     const rateText = `${lines[rateAt]} ${lines[rateAt + 1] ?? ''}`;
     expect(rateText).toContain(year);

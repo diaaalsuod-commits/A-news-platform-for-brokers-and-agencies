@@ -351,10 +351,10 @@ test.describe.serial('keyboard review', () => {
 
   test('broker: map explorer', async () => {
     await useLocalMapStyle(broker);
-    // A published project to open, from the map's own answer for the whole UAE.
+    // A published project to open, from the map's own answer for the whole of Syria.
     const origin = new URL(broker.url()).origin;
     const answer = (await (
-      await broker.request.get(`${origin}/api/v1/map/projects?bbox=51,22.5,56.5,26.5`)
+      await broker.request.get(`${origin}/api/v1/map/projects?bbox=35.5,32.2,42.5,37.4`)
     ).json()) as {
       features: {
         geometry: { coordinates: [number, number] };
@@ -453,7 +453,7 @@ test.describe.serial('keyboard review', () => {
     // A catalog with a demo project and one of its units (NFR-14 names the catalog builder).
     const origin = new URL(broker.url()).origin;
     const answer = (await (
-      await broker.request.get(`${origin}/api/v1/map/projects?bbox=51,22.5,56.5,26.5`)
+      await broker.request.get(`${origin}/api/v1/map/projects?bbox=35.5,32.2,42.5,37.4`)
     ).json()) as { features: { properties: { id: string; name: string } }[] };
     let unit: { projectId: string; unitId: string } | null = null;
     for (const { properties } of answer.features.filter(

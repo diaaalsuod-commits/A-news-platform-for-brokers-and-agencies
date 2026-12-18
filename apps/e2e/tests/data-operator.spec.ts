@@ -111,23 +111,23 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(operator.getByRole('row', { name: new RegExp(developerName) })).toBeVisible();
   });
 
-  test('FR-DAT-03 FR-LOC-04 a governorate and its district, with a center inside the UAE', async () => {
+  test('FR-DAT-03 FR-LOC-04 a governorate and its district, with a center inside Syria', async () => {
     const copy = en.content.areas;
     await operator.getByRole('link', { name: en.nav.areas }).click();
     await expect(operator.getByRole('heading', { name: copy.title, level: 1 })).toBeVisible();
-    // FR-LOC-04: the UAE is shown as the only market.
-    await expect(operator.getByText('United Arab Emirates')).toBeVisible();
+    // FR-LOC-04: Syria is shown as the only market.
+    await expect(operator.getByText('Country: Syria')).toBeVisible();
 
     await operator.getByRole('button', { name: copy.new.governorate }).click();
     const dialog = operator.getByRole('dialog');
     await dialog.getByLabel(en.content.common.nameAr).fill(`محافظة تجريبية ${stamp}`);
     await dialog.getByLabel(en.content.common.nameEn).fill(governorateName);
-    // A point outside the UAE is refused by the API with its own message, on the center.
+    // A point outside Syria is refused by the API with its own message, on the center.
     await dialog.getByLabel(copy.lng).fill('70');
-    await dialog.getByLabel(copy.lat).fill('24');
+    await dialog.getByLabel(copy.lat).fill('33.5');
     await dialog.getByRole('button', { name: copy.create.governorate }).click();
     await expect(dialog.getByText(en.validation.server.outside_market)).toBeVisible();
-    await dialog.getByLabel(copy.lng).fill('55.3');
+    await dialog.getByLabel(copy.lng).fill('36.3');
     await dialog.getByRole('button', { name: copy.create.governorate }).click();
     await expect(dialog).toBeHidden();
     await searchFor(governorateName);
@@ -138,8 +138,8 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     // A district needs its governorate (FR-DAT-03).
     await dialog.getByLabel(en.content.common.nameAr).fill(`حي تجريبي ${stamp}`);
     await dialog.getByLabel(en.content.common.nameEn).fill(districtName);
-    await dialog.getByLabel(copy.lng).fill('55.31');
-    await dialog.getByLabel(copy.lat).fill('25.21');
+    await dialog.getByLabel(copy.lng).fill('36.31');
+    await dialog.getByLabel(copy.lat).fill('33.52');
     await dialog.getByRole('button', { name: copy.create.district }).click();
     await expect(dialog.getByText(en.validation.required)).toBeVisible();
     await dialog.getByLabel(copy.columns.governorate).selectOption({ label: governorateName });
@@ -174,7 +174,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(dialog.getByText(copy.form.projectsNone)).toBeVisible();
     await dialog.getByLabel(copy.form.fullName).fill(contactName);
     await dialog.getByLabel(copy.form.title).fill('Sales manager');
-    await dialog.getByLabel(copy.form.phone).fill('+971501234567');
+    await dialog.getByLabel(copy.form.phone).fill('+963901234567');
     await dialog.getByLabel(copy.form.languages).fill('ar, english');
     await dialog.getByRole('button', { name: copy.create }).click();
     await expect(dialog.getByText(en.validation.invalidFormat)).toBeVisible();
@@ -242,11 +242,11 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(marker()).toHaveCount(1);
     const lng = Number(await operator.getByLabel(projectCopy.lng).inputValue());
     const lat = Number(await operator.getByLabel(projectCopy.lat).inputValue());
-    // The map opens on the UAE, so its middle is inside the API's box.
-    expect(lng).toBeGreaterThan(51.4);
-    expect(lng).toBeLessThan(56.6);
-    expect(lat).toBeGreaterThan(22.4);
-    expect(lat).toBeLessThan(26.5);
+    // The map opens on Damascus, so its middle is in the city.
+    expect(lng).toBeGreaterThan(36.1);
+    expect(lng).toBeLessThan(36.5);
+    expect(lat).toBeGreaterThan(33.4);
+    expect(lat).toBeLessThan(33.7);
 
     await operator.getByRole('button', { name: projectCopy.create }).click();
     await expect(operator).toHaveURL(new RegExp(`${OPS}/en/projects/[0-9a-f-]{36}$`));
@@ -261,14 +261,14 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(operator.getByLabel(projectCopy.lng)).toHaveValue(String(lng));
 
     // The location typed in the fields moves the marker and is stored.
-    await operator.getByLabel(projectCopy.lng).fill('55.2708');
-    await operator.getByLabel(projectCopy.lat).fill('25.2048');
+    await operator.getByLabel(projectCopy.lng).fill('36.2919');
+    await operator.getByLabel(projectCopy.lat).fill('33.5132');
     await expect(marker()).toHaveCount(1);
     await operator.getByRole('button', { name: en.content.common.save }).click();
     await expect(operator.getByText(projectCopy.saved)).toBeVisible();
     await operator.reload();
-    await expect(operator.getByLabel(projectCopy.lng)).toHaveValue('55.2708');
-    await expect(operator.getByLabel(projectCopy.lat)).toHaveValue('25.2048');
+    await expect(operator.getByLabel(projectCopy.lng)).toHaveValue('36.2919');
+    await expect(operator.getByLabel(projectCopy.lat)).toHaveValue('33.5132');
 
     await operator.getByRole('link', { name: projectCopy.back }).click();
     await operator.getByLabel(projectCopy.search).fill(projectName);
@@ -308,8 +308,8 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await operator.goto(`${OPS}/en${projectPath}?tab=details`);
     const alert = operator.getByRole('alert').filter({ hasText: en.map.error });
     await expect(alert).toBeVisible();
-    await operator.getByLabel(projectCopy.lng).fill('55.14');
-    await operator.getByLabel(projectCopy.lat).fill('25.08');
+    await operator.getByLabel(projectCopy.lng).fill('36.25');
+    await operator.getByLabel(projectCopy.lat).fill('33.5');
     await operator.getByRole('button', { name: en.content.common.save }).click();
     await expect(operator.getByText(projectCopy.saved)).toBeVisible();
 

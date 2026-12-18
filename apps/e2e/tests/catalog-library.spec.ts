@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
 import { pdfLines } from './pdf-text';
-import { publishProject, uaeDay, unpublishProject } from './project-fixture';
+import { publishProject, marketDay, unpublishProject } from './project-fixture';
 import {
   activateAndLogIn,
   apiCall,
@@ -51,10 +51,10 @@ test.describe.serial('catalog library through the screens', () => {
       developer: { nameAr: `مطوّر المكتبة ${stamp}`, nameEn: `E2E Library Developer ${stamp}` },
       district: { nameAr: `حي المكتبة ${stamp}`, nameEn: `E2E Library District ${stamp}` },
       location: {
-        lng: Number((53.3 + Math.random() * 1.4).toFixed(4)),
-        lat: Number((22.95 + Math.random() * 0.9).toFixed(4)),
+        lng: Number((37.6 + Math.random() * 1.4).toFixed(4)),
+        lat: Number((33.6 + Math.random() * 0.9).toFixed(4)),
       },
-      verified: { date: uaeDay(1), source: `E2E list ${stamp}` },
+      verified: { date: marketDay(1), source: `E2E list ${stamp}` },
       units: [{ unitNumber: 'L-1', bedrooms: 1, internalAreaSqm: '80', priceSyp: '2000000' }],
     }));
   });
@@ -127,7 +127,7 @@ test.describe.serial('catalog library through the screens', () => {
     await expect(row(title).locator('.reih-badge')).toHaveText(t.status.ready, {
       timeout: 150_000,
     });
-    // The last generation date, in UAE time (YYYY-MM-DD HH:mm), and Generate again.
+    // The last generation date, in Syria time (YYYY-MM-DD HH:mm), and Generate again.
     await expect(row(title).locator('td').nth(2)).toHaveText(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
     await expect(
       row(title).getByRole('button', { name: shown(t.library.generateAgainLabel, { title }) }),

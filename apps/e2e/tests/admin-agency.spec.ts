@@ -44,7 +44,7 @@ test.describe.serial('platform admin and agency admin screens', () => {
       await dialog
         .getByLabel(en.admin.agencies.form.contactEmail)
         .fill(`office-${stamp}@reih.test`);
-      await dialog.getByLabel(en.admin.agencies.form.contactPhone).fill('+971500000123');
+      await dialog.getByLabel(en.admin.agencies.form.contactPhone).fill('+963900000123');
       await dialog.getByRole('button', { name: en.admin.agencies.form.create }).click();
       await expect(page).toHaveURL(new RegExp(`${OPS}/en/agencies/[0-9a-f-]{36}$`));
       await expect(page.getByRole('heading', { level: 1 })).toContainText(agencyName);
@@ -181,7 +181,7 @@ test.describe.serial('platform admin and agency admin screens', () => {
         page.getByRole('heading', { name: copy.admin.currencies.title, level: 1 }),
       ).toBeVisible();
       await page.getByRole('button', { name: copy.admin.currencies.rates }).first().click();
-      // The date picker allows no later day than today in the UAE.
+      // The date picker allows no later day than today in Syria.
       await expect(page.getByLabel(copy.admin.currencies.columns.effectiveDate)).toHaveAttribute(
         'max',
         /^\d{4}-\d{2}-\d{2}$/,

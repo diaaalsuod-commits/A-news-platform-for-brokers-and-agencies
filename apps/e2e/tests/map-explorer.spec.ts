@@ -19,9 +19,9 @@ const en = messages.en;
 const copy = en.explore;
 const STORAGE_KEY = 'reih.explore.v2';
 
-/** A UAE calendar day (UTC+4) as YYYY-MM-DD (NFR-06). */
+/** A Syria calendar day (UTC+3) as YYYY-MM-DD (NFR-06). */
 function marketToday(): string {
-  return new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
+  return new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
 }
 
 /** What the map keeps for the tab (answer 9): the view is read back to compare views. */
@@ -43,12 +43,12 @@ test.describe.serial('map explorer', () => {
   const stamp = `${Date.now()}`;
   const number = Number(stamp.slice(-6));
   /**
-   * The Empty Quarter, inside the UAE: no demo project, no district. Moved in beforeAll to a
-   * place with no published project nearby, since every run leaves its projects behind.
+   * The Syrian desert, far from the demo data: no demo project, no district. Moved in beforeAll to
+   * a place with no published project nearby, since every run leaves its projects behind.
    */
   const spot = {
-    lng: Number((53.3 + (number % 1000) * 0.0014).toFixed(4)),
-    lat: Number((22.95 + Math.floor(number / 1000) * 0.0009).toFixed(4)),
+    lng: Number((37.6 + (number % 1000) * 0.0014).toFixed(4)),
+    lat: Number((33.6 + Math.floor(number / 1000) * 0.0009).toFixed(4)),
   };
   const names = {
     district: `E2E Map District ${stamp}`,
@@ -151,9 +151,9 @@ test.describe.serial('map explorer', () => {
       ) {
         break;
       }
-      expect(attempt, 'a free spot in the Empty Quarter').toBeLessThan(40);
-      spot.lng = Number((53.3 + Math.random() * 1.4).toFixed(4));
-      spot.lat = Number((22.95 + Math.random() * 0.9).toFixed(4));
+      expect(attempt, 'a free spot in the Syrian desert').toBeLessThan(40);
+      spot.lng = Number((37.6 + Math.random() * 1.4).toFixed(4));
+      spot.lat = Number((33.6 + Math.random() * 0.9).toFixed(4));
     }
 
     // Reference data: a two-bedroom layout and a property type the broker can already choose.
@@ -327,7 +327,7 @@ test.describe.serial('map explorer', () => {
     return counts.reduce((sum, text) => sum + Number(text), 0) + (await pins(page).count());
   }
 
-  test("FR-MAP-01 the broker's home is the map, on Dubai, with its credits and its worker served", async () => {
+  test("FR-MAP-01 the broker's home is the map, on Damascus, with its credits and its worker served", async () => {
     await useRealMapStyle(broker);
     let reachable: string | null = null;
     try {
@@ -364,9 +364,9 @@ test.describe.serial('map explorer', () => {
     await expect(region()).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 });
     const view = (await saved()).view;
     expect(view, 'the map keeps its view').not.toBeNull();
-    // FR-MAP-01: Dubai.
-    expect(Math.abs(view!.lng - 55.2708)).toBeLessThan(0.01);
-    expect(Math.abs(view!.lat - 25.2048)).toBeLessThan(0.01);
+    // FR-MAP-01: Damascus.
+    expect(Math.abs(view!.lng - 36.2919)).toBeLessThan(0.01);
+    expect(Math.abs(view!.lat - 33.5132)).toBeLessThan(0.01);
     const attribution = broker.locator('.maplibregl-ctrl-attrib-inner');
     await expect(attribution).toContainText('OpenStreetMap', { timeout: 30_000 });
     await expect(broker.locator('.maplibregl-compact')).toHaveCount(0);
@@ -377,7 +377,7 @@ test.describe.serial('map explorer', () => {
 
   test('FR-MAP-04 dragging the live map loads the projects of the new view, with no reload', async () => {
     const origin = new URL(broker.url()).origin;
-    // The map opens on Dubai by itself: the tab keeps no view, and this test never writes one.
+    // The map opens on Damascus by itself: the tab keeps no view, and this test never writes one.
     await broker.goto(`${origin}/en/profile`);
     await broker.evaluate((key) => sessionStorage.removeItem(key), STORAGE_KEY);
     const first = broker.waitForResponse((response) => isMapBox(response.url()) && response.ok(), {
@@ -467,7 +467,7 @@ test.describe.serial('map explorer', () => {
       // A drag is not a click: no project was selected on the way.
       await expect(region().locator('.reih-pin[aria-pressed="true"]')).toHaveCount(0);
     } finally {
-      // Off the map again, so the opening view of Dubai never shows this test's projects later.
+      // Off the map again, so the opening view of Damascus never shows this test's projects later.
       for (const key of ['dragNorth', 'dragSouth']) {
         if (!ids[key]) continue;
         const done = await apiCall(operator, 'post', `/content/projects/${ids[key]}/unpublish`);

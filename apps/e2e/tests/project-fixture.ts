@@ -1,9 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { apiCall, OPS } from './support';
 
-/** A UAE calendar day (UTC+4) as YYYY-MM-DD, `days` before today (NFR-06). */
-export function uaeDay(days = 0): string {
-  return new Date(Date.now() + 4 * 3_600_000 - days * 86_400_000).toISOString().slice(0, 10);
+/** A Syria calendar day (UTC+3) as YYYY-MM-DD, `days` before today (NFR-06). */
+export function marketDay(days = 0): string {
+  return new Date(Date.now() + 3 * 3_600_000 - days * 86_400_000).toISOString().slice(0, 10);
 }
 
 /** An API GET with this page's session. */
@@ -11,6 +11,26 @@ export async function apiGet<T>(page: Page, path: string): Promise<T> {
   const response = await page.request.get(`${new URL(page.url()).origin}/api/v1${path}`);
   expect(response.status(), path).toBe(200);
   return (await response.json()) as T;
+}
+
+/**
+ * Makes sure brokers may choose this display currency. The demo data gives each one a rate and leaves
+ * it disabled (FR-ADM-05), so the returned function puts back the state found here.
+ */
+export async function enableCurrency(admin: Page, code: string): Promise<() => Promise<void>> {
+  const { items } = await apiGet<{ items: { code: string; isEnabled: boolean }[] }>(
+    admin,
+    '/admin/currencies?pageSize=100',
+  );
+  const currency = items.find((item) => item.code === code);
+  expect(currency, `${code} in the reference data`).toBeTruthy();
+  const set = async (isEnabled: boolean) =>
+    expect((await apiCall(admin, 'patch', `/admin/currencies/${code}`, { isEnabled })).status).toBe(
+      200,
+    );
+  if (currency!.isEnabled) return async () => {};
+  await set(true);
+  return () => set(false);
 }
 
 /**
@@ -247,7 +267,7 @@ export async function publishProject(
       '/content/areas?level=governorate&active=true&pageSize=100',
     );
     const governorate =
-      governorates.items.find((item) => item.nameEn === 'Dubai') ?? governorates.items[0]!;
+      governorates.items.find((item) => item.nameEn === 'Damascus') ?? governorates.items[0]!;
     return created(operator, '/content/areas', {
       level: 'district',
       parentId: governorate.id,
@@ -340,7 +360,7 @@ export async function publishProject(
     operator,
     'post',
     `/content/projects/${id}/verify`,
-    project.verified ?? { date: uaeDay(), source: 'E2E: the test set it up' },
+    project.verified ?? { date: marketDay(), source: 'E2E: the test set it up' },
   );
   expect(verified.status, 'verify').toBe(200);
   const published = await apiCall(operator, 'post', `/content/projects/${id}/publish`);

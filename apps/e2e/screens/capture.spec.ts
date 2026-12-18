@@ -29,7 +29,7 @@ const BROKER = 'https://app.localhost';
 const LANGS: readonly Lang[] = ['en', 'ar'];
 const OUT = join(SCREENS_DIR, screenSetFromEnv());
 
-const marketToday = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
+const marketToday = () => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
 
 type Json = Record<string, unknown> & { id: string };
 
@@ -104,32 +104,37 @@ test.describe.serial('design review screens', () => {
       code: 'review_apartment',
       nameAr: 'شقة',
     });
-    const penthouse = await kind('property-types', 'Penthouse', {
-      code: 'review_penthouse',
-      nameAr: 'بنتهاوس',
+    const roofApartment = await kind('property-types', 'Roof apartment', {
+      code: 'review_roof_apartment',
+      nameAr: 'شقة روف',
     });
-    const oneBed = await kind('layouts', '1 bedroom', {
+    const oneBed = await kind('layouts', '1 bedroom and salon', {
       code: 'review_1br',
-      nameAr: 'غرفة نوم واحدة',
+      nameAr: 'غرفة نوم وصالون',
       bedrooms: 1,
     });
-    const twoBed = await kind('layouts', '2 bedrooms', {
+    const twoBed = await kind('layouts', '2 bedrooms and salon', {
       code: 'review_2br',
-      nameAr: 'غرفتا نوم',
+      nameAr: 'غرفتا نوم وصالون',
       bedrooms: 2,
     });
-    const fourBed = await kind('layouts', '4 bedrooms', {
+    const fourBed = await kind('layouts', '4 bedrooms and salon', {
       code: 'review_4br',
-      nameAr: 'أربع غرف نوم',
+      nameAr: '4 غرف نوم وصالون',
       bedrooms: 4,
     });
 
     // Content of the Data Operator (fictional names from the reference screens).
-    const dubai = await ensure(
+    const damascus = await ensure(
       operator,
       '/content/areas',
-      'Dubai',
-      { level: 'governorate', nameAr: 'دبي', nameEn: 'Dubai', center: { lng: 55.27, lat: 25.2 } },
+      'Damascus',
+      {
+        level: 'governorate',
+        nameAr: 'دمشق',
+        nameEn: 'Damascus',
+        center: { lng: 36.29, lat: 33.51 },
+      },
       '&level=governorate',
     );
     const district = async (nameEn: string, nameAr: string, lng: number, lat: number) =>
@@ -137,17 +142,17 @@ test.describe.serial('design review screens', () => {
         operator,
         '/content/areas',
         nameEn,
-        { level: 'district', parentId: dubai.id, nameAr, nameEn, center: { lng, lat } },
+        { level: 'district', parentId: damascus.id, nameAr, nameEn, center: { lng, lat } },
         '&level=district',
       );
-    const creek = await district('Dubai Creek Harbour', 'خور دبي', 55.345, 25.2);
-    const marina = await district('Dubai Marina', 'دبي مارينا', 55.14, 25.08);
+    const dummar = await district('Dummar', 'دمر', 36.2371, 33.5388);
+    const mezzeh = await district('Mezzeh', 'المزة', 36.2457, 33.5022);
     const developer = async (nameEn: string, nameAr: string, website: string) =>
       ensure(operator, '/content/developers', nameEn, {
         nameEn,
         nameAr,
-        descriptionEn: `${nameEn} builds residential towers in Dubai.`,
-        descriptionAr: `${nameAr} تطوّر أبراجًا سكنية في دبي.`,
+        descriptionEn: `${nameEn} builds residential towers in Damascus.`,
+        descriptionAr: `${nameAr} تطوّر أبراجًا سكنية في دمشق.`,
         website,
       });
     const noor = await developer(
@@ -162,11 +167,11 @@ test.describe.serial('design review screens', () => {
     const harbour = await ensure(operator, '/content/projects', 'Harbour Edge Tower', {
       nameEn: 'Harbour Edge Tower',
       nameAr: 'برج هاربر إيدج',
-      descriptionEn: 'A 42-storey residential tower on the creek.',
-      descriptionAr: 'برج سكني من 42 طابقًا على الخور.',
+      descriptionEn: 'A 42-storey residential tower above the Barada valley.',
+      descriptionAr: 'برج سكني من 42 طابقًا فوق وادي بردى.',
       developerId: noor.id,
-      districtId: creek.id,
-      location: { lng: 55.3455, lat: 25.2005 },
+      districtId: dummar.id,
+      location: { lng: 36.2375, lat: 33.539 },
       stage: 'upcoming',
       expectedHandover: { quarter: 4, year: 2029 },
       ownershipType: 'green_title_deed',
@@ -176,8 +181,8 @@ test.describe.serial('design review screens', () => {
       nameEn: 'Marina Vista Residences',
       nameAr: 'مارينا فيستا ريزيدنسز',
       developerId: sahil.id,
-      districtId: marina.id,
-      location: { lng: 55.141, lat: 25.081 },
+      districtId: mezzeh.id,
+      location: { lng: 36.246, lat: 33.5025 },
       stage: 'under_construction',
       expectedHandover: { quarter: 2, year: 2028 },
       ownershipType: 'green_title_deed',
@@ -197,7 +202,7 @@ test.describe.serial('design review screens', () => {
         developerId: noor.id,
         fullName: 'Rania Saleh',
         title: 'Senior sales manager',
-        phone: '+971500000000',
+        phone: '+963900000000',
         languages: ['ar', 'en'],
         verifiedAt: marketToday(),
         verificationSource: 'Call with the developer',
@@ -226,7 +231,7 @@ test.describe.serial('design review screens', () => {
         status: 'reserved',
       });
       await unit('2201', {
-        propertyTypeId: penthouse,
+        propertyTypeId: roofApartment,
         layoutId: fourBed,
         floorLabel: '22',
         internalAreaSqm: '312',
@@ -314,10 +319,10 @@ test.describe.serial('design review screens', () => {
   });
 
   test('broker web app: catalogs (P7.3, references 08 to 10)', async () => {
-    // A demo project with units (D-02), from the map's own answer for the whole UAE.
+    // A demo project with units (D-02), from the map's own answer for the whole of Syria.
     const answer = await getJson<{ features: { properties: { id: string; name: string } }[] }>(
       broker,
-      '/map/projects?bbox=51,22.5,56.5,26.5',
+      '/map/projects?bbox=35.5,32.2,42.5,37.4',
     );
     let found: { projectId: string; units: { id: string }[] } | null = null;
     for (const { properties } of answer.features.filter(

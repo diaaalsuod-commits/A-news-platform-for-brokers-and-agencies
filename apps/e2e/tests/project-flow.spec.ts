@@ -8,7 +8,8 @@ import {
   publishProject,
   recordedFilm,
   savedMap,
-  uaeDay,
+  enableCurrency,
+  marketDay,
   unpublishProject,
   writtenPdf,
 } from './project-fixture';
@@ -42,8 +43,8 @@ test.describe.serial('project card, full flow', () => {
   const stamp = `${Date.now()}`;
   const digits = stamp.slice(-7);
   const spot = {
-    lng: Number((53.3 + Math.random() * 1.4).toFixed(4)),
-    lat: Number((22.95 + Math.random() * 0.9).toFixed(4)),
+    lng: Number((37.6 + Math.random() * 1.4).toFixed(4)),
+    lat: Number((33.6 + Math.random() * 0.9).toFixed(4)),
   };
   const names = { en: `E2E Flow ${stamp}`, ar: `رحلة ${stamp}` };
   const onlyEnglish = `Described in English only, ${stamp}`;
@@ -53,14 +54,14 @@ test.describe.serial('project card, full flow', () => {
   const first = {
     fullName: `Rania E2E ${stamp}`,
     title: 'Senior sales manager',
-    phone: `+97150${digits}`,
-    whatsapp: `+97155${digits}`,
+    phone: `+96390${digits}`,
+    whatsapp: `+96395${digits}`,
     email: `e2e-rania-${stamp}@reih.test`,
     languages: ['ar', 'en'],
   };
   // No WhatsApp number and no email recorded.
-  const second = { fullName: `Yousef E2E ${stamp}`, phone: `+97152${digits}`, languages: ['ru'] };
-  const inactive = { fullName: `Inactive E2E ${stamp}`, phone: `+97156${digits}`, isActive: false };
+  const second = { fullName: `Yousef E2E ${stamp}`, phone: `+96392${digits}`, languages: ['ru'] };
+  const inactive = { fullName: `Inactive E2E ${stamp}`, phone: `+96396${digits}`, isActive: false };
   const secrets = [first.phone, first.whatsapp, second.phone, inactive.phone]
     .map((number) => number.slice(1))
     .concat(first.email);
@@ -111,7 +112,7 @@ test.describe.serial('project card, full flow', () => {
       developer,
       district: { nameAr: `حي الرحلة ${stamp}`, nameEn: `E2E Flow District ${stamp}` },
       location: spot,
-      verified: { date: uaeDay(20), source },
+      verified: { date: marketDay(20), source },
       amenities: 3,
       documents: [
         { type: 'brochure', title: `Brochure ${stamp}`, buffer: brochure },
@@ -230,7 +231,7 @@ test.describe.serial('project card, full flow', () => {
       (
         await apiCall(admin, 'post', '/admin/currencies/SAR/rates', {
           sypPerUnit,
-          effectiveDate: uaeDay(),
+          effectiveDate: marketDay(),
         })
       ).status,
     ).toBe(201);
@@ -595,7 +596,7 @@ test.describe.serial('project card, full flow', () => {
   test('FR-PRJ-03 FR-ADM-06 BR-07 a project verified 20 days ago is stale; a new threshold applies at once', async () => {
     const t = messages.en.project;
     const badge = panel().locator('.reih-freshness');
-    const values = { date: uaeDay(20), source };
+    const values = { date: marketDay(20), source };
     try {
       await setThreshold(14);
       await openCard();
@@ -614,7 +615,8 @@ test.describe.serial('project card, full flow', () => {
 
   test('FR-ADM-05 FR-LOC-01 BR-03 a new rate applies at once, in the panel, the units and the unit card', async () => {
     const usedRate = (value: string) =>
-      shown(messages.en.project.price.rate, { rate: value, date: uaeDay() });
+      shown(messages.en.project.price.rate, { rate: value, date: marketDay() });
+    const restoreRiyal = await enableCurrency(admin, 'SAR');
     try {
       await addRate('2');
       await prefer({ currency: 'SAR' });
@@ -649,6 +651,7 @@ test.describe.serial('project card, full flow', () => {
     } finally {
       await addRate(rate.sypPerUnit);
       await prefer({ currency: 'SYP' });
+      await restoreRiyal();
     }
     expect((await latestRate())?.sypPerUnit).toBe(rate.sypPerUnit);
   });
@@ -862,7 +865,7 @@ test.describe.serial('project card, full flow', () => {
 
   test('FR-FLT-01 a project picked in search opens its card', async () => {
     const t = messages.en.explore;
-    await openMapAt(broker, { lng: 55.27, lat: 25.2, zoom: 11 });
+    await openMapAt(broker, { lng: 36.29, lat: 33.51, zoom: 11 });
     const box = broker.getByRole('combobox', { name: t.search.label });
     await box.fill(names.en);
     await broker.getByRole('option', { name: new RegExp(names.en) }).click();

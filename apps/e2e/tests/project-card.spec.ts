@@ -1,6 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
-import { openMapAt, publishProject, savedMap, unpublishProject, uaeDay } from './project-fixture';
+import {
+  enableCurrency,
+  marketDay,
+  openMapAt,
+  publishProject,
+  savedMap,
+  unpublishProject,
+} from './project-fixture';
 import {
   activateAndLogIn,
   apiCall,
@@ -25,10 +32,10 @@ test.describe.serial('project card', () => {
   let admin: Page;
   let broker: Page;
   const stamp = `${Date.now()}`;
-  // The Empty Quarter, inside the UAE: no demo project is near.
+  // The Syrian desert, far from the demo data.
   const spot = {
-    lng: Number((53.3 + Math.random() * 1.4).toFixed(4)),
-    lat: Number((22.95 + Math.random() * 0.9).toFixed(4)),
+    lng: Number((37.6 + Math.random() * 1.4).toFixed(4)),
+    lat: Number((33.6 + Math.random() * 0.9).toFixed(4)),
   };
   const names = {
     en: `E2E Card ${stamp}`,
@@ -57,7 +64,7 @@ test.describe.serial('project card', () => {
       images: 3,
       serviceChargeSypPerSqm: '193.75',
       ownershipType: 'court_ruling',
-      verified: { date: uaeDay(), source },
+      verified: { date: marketDay(), source },
       units: [
         { unitNumber: '0101', bedrooms: 1, internalAreaSqm: '100', priceSyp: '1450000' },
         { unitNumber: '0202', bedrooms: 2, internalAreaSqm: '200', priceSyp: '3200000.50' },
@@ -79,7 +86,7 @@ test.describe.serial('project card', () => {
       location: { lng: spot.lng + 0.03, lat: spot.lat },
       stage: 'upcoming',
       expectedLaunchDate: '2027-09-01',
-      verified: { date: uaeDay(30), source },
+      verified: { date: marketDay(30), source },
     }));
   });
 
@@ -140,7 +147,7 @@ test.describe.serial('project card', () => {
 
       // FR-PRJ-03, BR-07: the day and the source of the last verification.
       await expect(panel().locator('.reih-freshness')).toHaveText(
-        `✓ ${shown(t.verified, { date: uaeDay(), source })}`,
+        `✓ ${shown(t.verified, { date: marketDay(), source })}`,
       );
 
       // FR-PRJ-02: the available units only (the sold one is in no range and no count).
@@ -171,9 +178,10 @@ test.describe.serial('project card', () => {
     });
   }
 
-  test('FR-LOC-01 FR-LOC-02 BR-03 USD: the SYP price beside each converted one, with the rate and its date', async () => {
+  test('FR-LOC-01 FR-LOC-02 BR-03 EUR: the SYP price beside each converted one, with the rate and its date', async () => {
+    const restoreEuro = await enableCurrency(admin, 'EUR');
     try {
-      await prefer({ currency: 'USD' });
+      await prefer({ currency: 'EUR' });
       await openMapAt(broker, { ...spot, zoom: 13 });
       const answer = broker.waitForResponse((r) => r.url().includes(`/projects/${mainId}?`));
       await pin(mainId).click();
@@ -189,18 +197,19 @@ test.describe.serial('project card', () => {
         date: card.rate.effectiveDate,
       });
       for (const key of ['priceRange', 'pricePerArea', 'serviceCharge']) {
-        await expect(fact(key)).toContainText('USD ');
+        await expect(fact(key)).toContainText('EUR ');
         await expect(fact(key).locator('.reih-price-syp')).toContainText('SYP ');
         await expect(fact(key).locator('.reih-price-syp')).toContainText(rate);
       }
-      const usd = Number(card.information.priceRange.min.converted.amount);
-      expect(Math.abs(usd * Number(card.rate.sypPerUnit) - 1_450_000)).toBeLessThan(1);
+      const eur = Number(card.information.priceRange.min.converted.amount);
+      expect(Math.abs(eur * Number(card.rate.sypPerUnit) - 1_450_000)).toBeLessThan(1);
       await expect(fact('priceRange')).toContainText('SYP 1,450,000 – 3,200,001');
       // BR-04: per m². 193.75 shows as whole pounds.
       await expect(fact('serviceCharge').locator('.reih-price-syp')).toContainText('SYP 194 ·');
       await expect(panel()).toContainText('Price per m²');
     } finally {
       await prefer({ currency: 'SYP' });
+      await restoreEuro();
     }
   });
 
@@ -211,7 +220,7 @@ test.describe.serial('project card', () => {
     await expect(panel()).toContainText(messages.en.explore.preliminary);
     await expect(panel()).toContainText(shown(t.launch, { date: '2027-09-01' }));
     const badge = panel().locator('.reih-freshness');
-    await expect(badge).toHaveText(shown(t.stale, { date: uaeDay(30), source }));
+    await expect(badge).toHaveText(shown(t.stale, { date: marketDay(30), source }));
     await expect(badge).toHaveAttribute('data-tone', 'warning');
     await expect(fact('priceRange')).toHaveText(messages.en.explore.panel.noPrice);
     await broker.keyboard.press('Escape');

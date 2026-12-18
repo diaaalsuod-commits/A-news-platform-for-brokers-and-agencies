@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
 import { arabicLetters, pdfLines, sha256 } from './pdf-text';
-import { apiGet, openMapAt, publishProject, uaeDay, unpublishProject } from './project-fixture';
+import { apiGet, openMapAt, publishProject, marketDay, unpublishProject } from './project-fixture';
 import {
   activateAndLogIn,
   apiCall,
@@ -27,13 +27,13 @@ test.describe.serial('catalog builder through the screens', () => {
   let broker: Page;
   const stamp = `${Date.now()}`;
   const spot = {
-    lng: Number((53.3 + Math.random() * 1.4).toFixed(4)),
-    lat: Number((22.95 + Math.random() * 0.9).toFixed(4)),
+    lng: Number((37.6 + Math.random() * 1.4).toFixed(4)),
+    lat: Number((33.6 + Math.random() * 0.9).toFixed(4)),
   };
   const names = { en: `E2E Builder Tower ${stamp}`, ar: `برج المنشئ ${stamp}` };
   const upcoming = { en: `E2E Builder Upcoming ${stamp}`, ar: `قادم المنشئ ${stamp}` };
   const plans = { standard: `E2E 60/40 ${stamp}`, other: `E2E Post-handover ${stamp}` };
-  const launch = uaeDay(-90);
+  const launch = marketDay(-90);
   let projectId = '';
   let upcomingId = '';
   let mainCatalog = '';
@@ -71,7 +71,7 @@ test.describe.serial('catalog builder through the screens', () => {
       developer: { nameAr: `مطوّر المنشئ ${stamp}`, nameEn: `E2E Builder Developer ${stamp}` },
       district: { nameAr: `حي المنشئ ${stamp}`, nameEn: `E2E Builder District ${stamp}` },
       location: spot,
-      verified: { date: uaeDay(1), source: `E2E list ${stamp}` },
+      verified: { date: marketDay(1), source: `E2E list ${stamp}` },
       units: [
         { unitNumber: 'B-101', bedrooms: 1, internalAreaSqm: '80', priceSyp: '2180000' },
         { unitNumber: 'B-102', bedrooms: 1, internalAreaSqm: '82', priceSyp: '2250000' },
