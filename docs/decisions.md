@@ -423,12 +423,26 @@ The dated entries below stay as they were; this list only orders them.
 - 2026-12-18 — Phase 7 closed (owner decision): FR-CAT-04, FR-ADM-05, FR-ACC-05 and FR-AGY-01 are ticked, proved through the UI by apps/e2e/tests/catalog-branding.spec.ts; total 64/95, all 64 Must FRs done. Summary, final counts and the items moved to P8 are in docs/plans/phase-7.md — FR-CAT-04, FR-ADM-05, FR-ACC-05, FR-AGY-01.
 - 2026-12-18 — D-04 Target market: Syria instead of the UAE (owner decisions, SRS v4.0; the work is planned in docs/plans/phase-s-syria.md, inserted before Phase 8). Supervisor approval of the market change is pending; the counts stay 78 FR, 17 NFR, 16 BR. The decisions:
   1. Market: Syria. All 14 governorates in the reference data; Damascus first: both maps open on Damascus, and the demonstration data covers Damascus and Rural Damascus.
-  2. Base currency: the Syrian pound (SYP), the new pound issued from 1 January 2026 (1 new = 100 old). The US dollar is not used anywhere: not as the base, not as a display currency, not in seeds, messages, PDFs, tests or fixtures.
+  2. Base currency: the Syrian pound (SYP), the new pound introduced in January 2026 (1 new = 100 old). The US dollar is not used anywhere: not as the base, not as a display currency, not in seeds, messages, PDFs, tests or fixtures.
   3. Areas: square metres only. The square-foot option is removed everywhere (preferences, catalog settings, presentation mode, conversions, the area_unit type).
   4. The interface opens in Arabic (new users, catalogs, the login page); English stays complete. This replaces the English fallback of the 2026-11-06 default-language entry.
   5. Areas are governorates and districts (emirate → governorate, community → district).
   6. Time: Asia/Damascus, UTC+3 all year; daily limits use the Syria calendar day. Numbers keep Latin digits (ar-SY formats with numberingSystem 'latn').
-  7. Licence fields: ORN → office licence number; BRN → broker licence number; trade licence → commercial registration number.
+  7. License fields: ORN → office license number; BRN → broker license number; trade license → commercial registration number.
   8. Ownership types of the Syrian market replace freehold/leasehold: green title deed (طابو أخضر), court ruling (حكم محكمة), regulatory shares (أسهم تنظيمية), temporary register (سجل مؤقت). The lease term is removed.
   - Not decided yet (to confirm before S2): the display currencies stay (EUR, AED, SAR, TRY, disabled until the Platform Admin enables them), with a rate as "SYP per one unit".
   — Reason: the owner's market for the graduation project is Syria — BR-03, BR-04, NFR-06, FR-ACC-05, FR-ACC-06, FR-AGY-01, FR-MAP-01, FR-FLT-01, FR-FLT-02, FR-PRJ-01, FR-PRJ-02, FR-UNT-02, FR-CNT-02, FR-CAT-03, FR-CAT-08, FR-LOC-01 to FR-LOC-04, FR-DAT-03, FR-DAT-04, FR-DAT-05, FR-DAT-08, FR-DAT-11, FR-ADM-01, FR-ADM-05.
+- 2026-12-18 — D-04 follow-ups, owner answers to the S0 questions of Phase S (docs/plans/phase-s-inventory.md):
+  1. Spelling: "license" in identifiers and in prose (office_license_no, broker_license_no, commercial_registration_no); the D-04 entry above is worded the same way.
+  2. The market values live in packages/contracts/src/market.ts, re-exported by the API's support/localization.
+  3. Migration 0006 inserts only SYP as the base currency; AED becomes an ordinary display currency in the admin seeder. Display currencies: EUR, AED, SAR and TRY, disabled until the Platform Admin enables them; a rate is SYP per one unit.
+  4. Ownership type codes: green_title_deed, court_ruling, regulatory_shares, temporary_register.
+  5. SYP amounts are shown in whole pounds (maximumFractionDigits 0) on the screens and in the PDF; converted currencies keep 2 decimals; storage (numeric(14,2)), sorting and filtering use the exact value.
+  6. The catalog snapshot becomes schemaVersion 2 from S2.
+  7. Number and date locales: ar-SY-u-nu-latn and en-GB.
+  8. A first visit with no language cookie opens in Arabic; a saved cookie or preference wins; the API falls back to Arabic for error messages.
+  9. The schema test compares column order by row_number() instead of attnum (own commit in S4), because dropped columns leave attnum gaps.
+  10. Migrations of Phase S are written by hand; the owner runs pnpm db:generate where needed.
+  11. The no-dollar guard scans the tracked files under apps/, packages/ and perf/, not docs/.
+  12. Full pnpm e2e at the end of S1, S2, S6 and S9; docs-only commits need no full suite.
+  — Reason: owner review of S0 — BR-03, BR-04, NFR-06, FR-ACC-06, FR-LOC-01, FR-DAT-04, FR-CAT-06.

@@ -76,8 +76,8 @@ Every functional requirement names its source, so the scope stays close to what 
 | Catalog | Branded PDF of selected projects and units that a broker prepares for a client |
 | Verification | Confirmation of a project's prices and availability, recorded with a date and a source |
 | Stale data | Data whose last verification is older than the configured threshold |
-| Broker licence number / office licence number | Optional licence numbers of a broker and of a brokerage office, recorded as given |
-| SYP | Syrian pound, the base currency: the new pound issued from 1 January 2026 (1 new pound = 100 old pounds) |
+| Broker license number / office license number | Optional license numbers of a broker and of a brokerage office, recorded as given |
+| SYP | Syrian pound, the base currency: the new pound introduced in January 2026 (1 new pound = 100 old pounds) |
 | m² | Square metre, the only area unit |
 | RTL | Right-to-left layout used for Arabic |
 | Must / Should | Must: required for the January 2027 delivery. Should: planned, and delivered if time allows (MoSCoW). |
@@ -100,7 +100,7 @@ Every functional requirement names its source, so the scope stays close to what 
 | 3.0 | 21 October 2026 | Graduation scope: 78 functional requirements, 17 non-functional requirements, 16 business rules, 6 high-level use cases; actors corrected (Section 2.2) | Deaa Al-Deen Al-Soud |
 | 3.1 | 27 October 2026 | Audit and baseline. Off-plan, primary-market scope stated. Gaps closed: resending staff and first-admin invitations, session timeout, password length, upload limits, time zone, catalog items whose project is unpublished, and backups outside the application. Exact table list (Section 8). Decisions D-01 to D-03 taken (Section 10.3). The counts of requirements, rules, and use cases are unchanged. | Deaa Al-Deen Al-Soud |
 | 3.2 | 15 December 2026 | NFR-13 reworded for the layered MVC layout; no FR, BR or acceptance criterion changed | Deaa Al-Deen Al-Soud |
-| 4.0 | 18 December 2026 | Market changed from the UAE to Syria (decision D-04): Syrian pound (SYP) as the base currency (BR-03, FR-LOC-01, FR-UNT-02, FR-DAT-08); square metres only (BR-04, FR-LOC-02, FR-ACC-06, FR-CAT-03, FR-CAT-08); governorates and districts instead of emirates and communities (FR-DAT-03, FR-FLT-01, FR-FLT-02, FR-DAT-11); map of Syria opening on Damascus (FR-MAP-01); location inside Syria (FR-DAT-05, FR-LOC-04); Syria time (NFR-06, FR-CNT-02); Arabic as the default interface language (FR-ACC-06); licence and registration numbers instead of the UAE BRN, ORN, and trade licence (FR-ACC-05, FR-AGY-01, FR-ADM-01); ownership types of the Syrian market and no lease term (FR-DAT-04). The counts of requirements, rules, and use cases are unchanged. | Deaa Al-Deen Al-Soud |
+| 4.0 | 18 December 2026 | Market changed from the UAE to Syria (decision D-04): Syrian pound (SYP) as the base currency (BR-03, FR-LOC-01, FR-UNT-02, FR-DAT-08); square metres only (BR-04, FR-LOC-02, FR-ACC-06, FR-CAT-03, FR-CAT-08); governorates and districts instead of emirates and communities (FR-DAT-03, FR-FLT-01, FR-FLT-02, FR-PRJ-01, FR-PRJ-02, FR-LOC-03, FR-DAT-04, FR-DAT-05, FR-DAT-11); map of Syria opening on Damascus (FR-MAP-01); location inside Syria (FR-DAT-05, FR-LOC-04); Syria time (NFR-06, FR-CNT-02); Arabic as the default interface language (FR-ACC-06); license and registration numbers instead of the UAE BRN, ORN, and trade license (FR-ACC-05, FR-AGY-01, FR-ADM-01); ownership types of the Syrian market and no lease term (FR-DAT-04). The counts of requirements, rules, and use cases are unchanged. | Deaa Al-Deen Al-Soud |
 
 ## 2. Overall description
 
@@ -268,14 +268,14 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 | FR-ACC-02 | Users shall log in with email and password and log out. Sessions use secure, HTTP-only cookies, a session ends after 8 hours without activity, and five failed attempts lock the account for 15 minutes. | Logging out ends the session on the server; the login error does not reveal whether the email exists. | Must | S |
 | FR-ACC-03 | The system shall offer a password reset through a single-use emailed link valid for 60 minutes, and a password change that requires the current password; new passwords follow the rule of FR-ACC-01. | The reset form answers the same way for known and unknown emails; a used link fails. | Must | S |
 | FR-ACC-04 | The system shall enforce four roles on the server for every request: Broker, Agency Admin (all Broker rights plus agency management), Data Operator, and Platform Admin. | A request outside the user's role returns 403 and is logged. | Must | S |
-| FR-ACC-05 | Users shall manage a profile: name, mobile, WhatsApp number, job title, photo (JPEG or PNG up to 2 MB), and an optional broker licence number. A broker's profile appears on the catalogs they generate. | A changed mobile number appears in the next generated catalog. | Must | S |
+| FR-ACC-05 | Users shall manage a profile: name, mobile, WhatsApp number, job title, photo (JPEG or PNG up to 2 MB), and an optional broker license number. A broker's profile appears on the catalogs they generate. | A changed mobile number appears in the next generated catalog. | Must | S |
 | FR-ACC-06 | Users shall choose the interface language (Arabic or English) and the display currency; the interface opens in Arabic until the user chooses otherwise, and the choices are saved and applied at every login. | Choosing Arabic switches the whole interface to right to left; the choices survive logout. | Must | V~ FR-30 to FR-32, P |
 
 ### 4.2 Agency and team (AGY)
 
 | ID | Requirement | Acceptance criterion | Priority | Source |
 | --- | --- | --- | --- | --- |
-| FR-AGY-01 | The Agency Admin shall manage the agency branding: marketing name, logo (PNG or SVG up to 2 MB), primary and secondary colors, phone, email, website, address, and office licence number. | A catalog generated after the change uses the new branding; earlier PDFs do not change. | Must | P |
+| FR-AGY-01 | The Agency Admin shall manage the agency branding: marketing name, logo (PNG or SVG up to 2 MB), primary and secondary colors, phone, email, website, address, and office license number. | A catalog generated after the change uses the new branding; earlier PDFs do not change. | Must | P |
 | FR-AGY-02 | The Agency Admin shall invite members by email as Broker or Agency Admin, and resend or cancel pending invitations. A user belongs to one agency. | Inviting an email that is already active in another agency is refused. | Must | S |
 | FR-AGY-03 | The Agency Admin shall see the agency's members (name, email, role, status, last login) and its pending invitations. | The list contains only members of the admin's own agency. | Must | S |
 | FR-AGY-04 | The Agency Admin shall change a member's role and deactivate or reactivate a member. An admin cannot deactivate themselves, and the agency always keeps one active Agency Admin. | A deactivated member's sessions end immediately. | Must | S |
@@ -538,7 +538,7 @@ v1.0 needs 36 tables in six groups: the 33 entity tables below and 3 join tables
 | Accounts | sessions | Token hash, last activity, expiry, end time | Belongs to a user |
 | Accounts | password_reset_tokens | Token hash, expiry, time of use | Belongs to a user |
 | Agencies | agencies | Arabic and English names, commercial registration number, contacts, status, suspension reason, member limit | Has users and one branding |
-| Agencies | agency_branding | Marketing name, logo, colors, contacts, office licence number | One per agency |
+| Agencies | agency_branding | Marketing name, logo, colors, contacts, office license number | One per agency |
 | Reference | areas | Level (governorate or district), names, description, center point, optional boundary, country | A district belongs to a governorate |
 | Reference | property_types, layouts, unit_levels, furnishing_types, unit_tags | Arabic and English names, active flag | Used by units; tags link to units many-to-many |
 | Reference | amenity_categories, amenities | Arabic and English names, icon, active flag | An amenity belongs to a category |
@@ -638,4 +638,4 @@ v1.0 covers 31 of the 32 requirements observed in GenieMap's interface: 29 as Mu
 | D-01 | Which Should requirements enter the January delivery | Should requirements are built only after every Must requirement passes its acceptance criterion, in this order: FR-MAP-05, FR-CAT-08, FR-FAV-01, FR-UNT-05, FR-CNT-02, then the rest. A Should requirement not finished when final testing starts is reported as future work. | Phase 6 (21 to 31 January 2027) |
 | D-02 | Source of the demonstration data | Fictional sample data created by the team: invented developers, projects, and units, with self-made or freely licensed images whose license is recorded (BR-14). Real data is used only with written permission, and GenieMap data never (BR-15). | Data entry |
 | D-03 | Email provider | Provider-independent SMTP configured by environment variables (NFR-10). Mailpit catches all mail in development; the demonstration uses any transactional provider with SMTP and a verified sender domain. | Invitations |
-| D-04 | Target market | Syria, all governorates, with Damascus first: the map opens on Damascus and the demonstration data covers Damascus and Rural Damascus. The base currency is the Syrian pound (SYP, the new pound issued from 1 January 2026), and every price and rate is expressed against it. Areas are in square metres only. The interface opens in Arabic, and English stays complete. Replaces the UAE market of v3.x. | Phase S (December 2026) |
+| D-04 | Target market | Syria, all governorates, with Damascus first: the map opens on Damascus and the demonstration data covers Damascus and Rural Damascus. The base currency is the Syrian pound (SYP, the new pound introduced in January 2026), and every price and rate is expressed against it. Areas are in square metres only. The interface opens in Arabic, and English stays complete. Replaces the UAE market of v3.x. | Phase S (December 2026) |

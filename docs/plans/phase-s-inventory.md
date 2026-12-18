@@ -121,8 +121,8 @@ request and response fields (4.2).
 | S3 | `areaLevelValues ['emirate','community']` | `['governorate','district']` | enums.ts |
 | S4 | `areaUnitValues`, `areaUnitSchema`, `AreaUnit`; `areaUnit` in profile, preferences, catalog settings, explore and project queries, responses | removed | enums.ts, account.ts, auth.ts, catalog.ts, explore.ts, project-card.ts |
 | S5 | `tradeLicenseNo` | `commercialRegistrationNo` | admin.ts |
-| S5 | `orn`, `ornSchema` | `officeLicenceNo`, `officeLicenceNoSchema` (spelling: open question 5) | agency.ts, catalog.ts |
-| S5 | `brn` | `brokerLicenceNo` | account.ts, auth.ts, catalog.ts |
+| S5 | `orn`, `ornSchema` | `officeLicenseNo`, `officeLicenseNoSchema` (spelling: open question 5) | agency.ts, catalog.ts |
+| S5 | `brn` | `brokerLicenseNo` | account.ts, auth.ts, catalog.ts |
 | S5 | `ownershipTypeValues ['freehold','leasehold']` | the four values of decision 8 (codes: open question 4) | enums.ts |
 | S5 | `leaseTermYears` | removed | content.ts, project-card.ts, catalog.ts |
 
@@ -150,8 +150,8 @@ The plan names `outside_uae` and `not_emirate` only; the other six are added her
 | S2 | every money object `{ aed, converted }` (unit prices, price per area, service charge, plan amounts) | `{ syp, converted }` |
 | S3 | `projects[].community` | `projects[].district` |
 | S4 | `areaUnit` | removed |
-| S5 | `agency.orn` | `agency.officeLicenceNo` |
-| S5 | `broker.brn` | `broker.brokerLicenceNo` |
+| S5 | `agency.orn` | `agency.officeLicenseNo` |
+| S5 | `broker.brn` | `broker.brokerLicenseNo` |
 | S5 | `projects[].leaseTermYears` | removed; `ownershipType` gets the new values |
 
 Proposal: `schemaVersion` becomes 2 in S2 and stays 2 to the end of the phase (open question 7 of the S0 report).
@@ -227,7 +227,7 @@ The other catalog responses also change: `catalogSettingsSchema.areaUnit`, `cata
 - **e2e** (6): apps/e2e/screens/project-card.spec.ts (4), apps/e2e/tests/map-explorer.spec.ts (8), apps/e2e/tests/project-card.spec.ts (5), apps/e2e/tests/project-fixture.ts (1), apps/e2e/tests/project-flow.spec.ts (6), perf/project-card.js (2)
 - **docs** (19): docs/areas/projects.md (1), docs/decisions.md (5), docs/design/class_5_enums.svg (5), docs/design/class_all.svg (2), docs/design/db_1_accounts.svg (2), docs/design/db_3_broker_work.svg (2), docs/design/erd.svg (1), docs/design/schema.sql (3), docs/design/ui/04-profile.html (1), docs/design/ui/05-map.html (3), docs/design/ui/05b-map-search-and-filter.html (3), docs/design/ui/06-project-panel-tabs.html (2), docs/design/ui/07-units.html (7), docs/design/ui/10-catalog-builder.html (4), docs/design/ui/12-presentation.html (1), docs/design/ui/19-project-details.html (1), docs/plans/phase-5.md (2), docs/plans/phase-6.md (8), docs/progress.md (1)
 
-### S5 ORN, BRN, trade licence, freehold/leasehold, lease term
+### S5 ORN, BRN, trade license, freehold/leasehold, lease term
 
 - **code** (30): apps/api/src/controllers/auth/me.controller.ts (1), apps/api/src/models/agency/agency.model.ts (3), apps/api/src/models/auth/user.model.ts (1), apps/api/src/models/content/project.model.ts (2), apps/api/src/policies/catalog/snapshot.policy.ts (6), apps/api/src/policies/content/project.policy.ts (7), apps/api/src/repositories/agency/agency.repository.ts (6), apps/api/src/repositories/agency/branding.repository.ts (3), apps/api/src/repositories/auth/user.repository.ts (3), apps/api/src/repositories/content/project-read.repository.ts (3), apps/api/src/repositories/content/project.repository.ts (5), apps/api/src/services/agency/agency.service.ts (6), apps/api/src/services/auth/me.service.ts (1), apps/api/src/services/auth/user-directory.service.ts (2), apps/api/src/services/content/project.service.ts (4), apps/api/src/services/projects/project-query.service.ts (1), packages/contracts/src/account.ts (1), packages/contracts/src/admin.ts (3), packages/contracts/src/agency.ts (2), packages/contracts/src/auth.ts (1), packages/contracts/src/catalog.ts (3), packages/contracts/src/content.ts (5), packages/contracts/src/enums.ts (1), packages/contracts/src/project-card.ts (1), packages/ui/src/view-models/project-form-model.ts (5), packages/ui/src/views/account/profile.tsx (6), packages/ui/src/views/admin/agencies.tsx (7), packages/ui/src/views/agency/agency-settings.tsx (4), packages/ui/src/views/content/projects.tsx (7), packages/ui/src/views/project/information-tab.tsx (2)
 - **migrations** (1): apps/api/src/database/migrations/0001_schema.sql (7)
