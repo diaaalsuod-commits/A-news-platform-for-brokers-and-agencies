@@ -1,6 +1,6 @@
 # REIH
 
-Real Estate Intelligence Hub: a B2B web platform for real-estate brokers in the UAE.
+Real Estate Intelligence Hub: a B2B web platform for real-estate brokers in Syria.
 The requirements are in [docs/srs.md](docs/srs.md), and the rules for working in this repository
 are in [CLAUDE.md](CLAUDE.md).
 
@@ -96,7 +96,7 @@ Run `pnpm db:migrate` first. Each seed can run again and changes nothing the sec
 
 | Command              | What it does                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `pnpm db:seed`       | Reference data: currencies, dictionaries, amenities, emirates, communities                                      |
+| `pnpm db:seed`       | Reference data: currencies, dictionaries, amenities, governorates, districts                                    |
 | `pnpm db:seed:admin` | Creates the first Platform Admin from `FIRST_ADMIN_EMAIL` and `FIRST_ADMIN_PASSWORD`, and refuses if one exists |
 | `pnpm db:seed:demo`  | Fictional developers, 30 published projects, and demo exchange rates                                            |
 | `pnpm db:seed:load`  | 5,000 published projects and 250,000 units for the load tests                                                   |

@@ -3,7 +3,6 @@ import {
   convertFromSyp,
   convertToSyp,
   formatArea,
-  formatCurrency,
   formatDate,
   formatDateTime,
   formatNumber,
@@ -104,10 +103,9 @@ describe('formatters', () => {
     expect(formatDateTime(lateEvening, 'ar')).toContain('2026');
   });
 
-  it('NFR-06 formats numbers and currencies for each language', () => {
+  it('NFR-06 formats numbers with Latin digits in both languages', () => {
     expect(formatNumber('1250000.5', 'en')).toBe('1,250,000.5');
-    expect(formatCurrency('1250000', 'AED', 'en')).toMatch(/^AED\s1,250,000\.00$/);
-    expect(formatCurrency('1250000', 'AED', 'ar')).toContain('د.إ');
+    expect(formatNumber('1250000.5', 'ar')).toBe('1,250,000.5');
   });
 
   it('formats a decimal string without losing digits to a float', () => {

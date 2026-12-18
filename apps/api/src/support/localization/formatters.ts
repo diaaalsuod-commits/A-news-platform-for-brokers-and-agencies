@@ -11,13 +11,6 @@ export function formatNumber(value: string, lang: Locale, maximumFractionDigits 
   return new Intl.NumberFormat(INTL_LOCALE[lang], { maximumFractionDigits }).format(decimal(value));
 }
 
-export function formatCurrency(amount: string, currencyCode: string, lang: Locale): string {
-  return new Intl.NumberFormat(INTL_LOCALE[lang], {
-    style: 'currency',
-    currency: currencyCode,
-  }).format(decimal(amount));
-}
-
 /** An area in m², the only area unit (FR-LOC-02, BR-04). */
 export function formatArea(sqm: string, lang: Locale): string {
   return `${formatNumber(sqm, lang)} ${messages[lang].units.sqm}`;

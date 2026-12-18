@@ -46,6 +46,18 @@ describe('i18n', () => {
     expect(found).toEqual([]);
   });
 
+  it('D-04 no message names the old market, its licenses, its ownership types or square feet', () => {
+    const old =
+      /\bUAE\b|emirat|dubai|dirham|communit|\bORN\b|\bBRN\b|trade licen|freehold|leasehold|ft²|square f[eo]{2}t|الإمارات|إمارة|دبي|درهم|الرخصة التجارية|تملّك حر|حق انتفاع|قدم مربع/i;
+    for (const language of [messages.ar, messages.en]) {
+      expect(keyed(language).filter(([, text]) => old.test(text))).toEqual([]);
+    }
+  });
+
+  it('FR-DAT-08 the Arabic units list names the pound as the rest of the Arabic interface', () => {
+    expect(messages.ar.content.projects.units.syp).toBe('<ltr>{price}</ltr> ل.س');
+  });
+
   it('recognises only supported locales', () => {
     expect(isLocale('ar')).toBe(true);
     expect(isLocale('fr')).toBe(false);
