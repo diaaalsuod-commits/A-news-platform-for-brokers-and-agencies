@@ -205,7 +205,7 @@ test.describe.serial('map explorer', () => {
       '/content/areas?level=governorate&active=true&pageSize=100',
     );
     const governorate =
-      governorates.items.find((item) => item.nameEn === 'Abu Dhabi') ?? governorates.items[0];
+      governorates.items.find((item) => item.nameEn === 'Damascus') ?? governorates.items[0];
     expect(governorate, 'an active governorate').toBeTruthy();
     governorateName = governorate!.nameEn;
     const district = await apiCall(operator, 'post', '/content/areas', {
