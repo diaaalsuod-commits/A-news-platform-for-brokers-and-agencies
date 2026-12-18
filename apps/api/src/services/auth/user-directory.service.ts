@@ -39,7 +39,7 @@ export interface CatalogProfile {
   mobile: string | null;
   whatsapp: string | null;
   email: string;
-  brn: string | null;
+  brokerLicenseNo: string | null;
   photoKey: string | null;
   preferences: { language: LangCode; currency: string };
 }
@@ -193,7 +193,7 @@ export class UserDirectory {
       mobile: row.mobile,
       whatsapp: row.whatsapp,
       email: row.email,
-      brn: row.brn,
+      brokerLicenseNo: row.brokerLicenseNo,
       photoKey: row.photoPath,
       preferences: {
         language: row.prefLanguage,

@@ -44,7 +44,6 @@ export const projects = pgTable(
     handoverYear: smallint('handover_year'),
     actualHandoverDate: date('actual_handover_date'),
     ownershipType: ownershipTypeEnum('ownership_type').notNull(),
-    leaseTermYears: smallint('lease_term_years'),
     serviceChargeSypSqm: numeric('service_charge_syp_sqm', { precision: 10, scale: 2 }),
     status: publishStatusEnum('status').notNull().default('draft'),
     publishedAt: timestamptz('published_at'),
@@ -57,7 +56,6 @@ export const projects = pgTable(
   },
   (t) => [
     check('projects_handover_quarter_check', sql`handover_quarter BETWEEN 1 AND 4`),
-    check('projects_check', sql`ownership_type = 'freehold' OR lease_term_years IS NOT NULL`),
     foreignKey({
       name: 'projects_developer_id_fk',
       columns: [t.developerId],

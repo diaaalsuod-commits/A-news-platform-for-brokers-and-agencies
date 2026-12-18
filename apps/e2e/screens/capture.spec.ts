@@ -169,7 +169,7 @@ test.describe.serial('design review screens', () => {
       location: { lng: 55.3455, lat: 25.2005 },
       stage: 'upcoming',
       expectedHandover: { quarter: 4, year: 2029 },
-      ownershipType: 'freehold',
+      ownershipType: 'green_title_deed',
     });
     ids.project = harbour.id;
     const vista = await ensure(operator, '/content/projects', 'Marina Vista Residences', {
@@ -180,7 +180,7 @@ test.describe.serial('design review screens', () => {
       location: { lng: 55.141, lat: 25.081 },
       stage: 'under_construction',
       expectedHandover: { quarter: 2, year: 2028 },
-      ownershipType: 'freehold',
+      ownershipType: 'green_title_deed',
     });
     const verified = await apiCall(operator, 'post', `/content/projects/${vista.id}/verify`, {
       date: marketToday(),

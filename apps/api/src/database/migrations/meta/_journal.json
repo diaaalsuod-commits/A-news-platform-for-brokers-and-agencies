@@ -64,6 +64,13 @@
       "when": 1797609213517,
       "tag": "0008_square_metres_only",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797609568216,
+      "tag": "0009_licenses_ownership",
+      "breakpoints": true
     }
   ]
 }

@@ -37,7 +37,7 @@ export class MeService {
         mobile: profile.mobile,
         whatsapp: profile.whatsapp,
         jobTitle: profile.jobTitle,
-        brn: profile.brn,
+        brokerLicenseNo: profile.brokerLicenseNo,
         photoUrl: photoUrl(profile.photoPath),
       },
       role: profile.role,

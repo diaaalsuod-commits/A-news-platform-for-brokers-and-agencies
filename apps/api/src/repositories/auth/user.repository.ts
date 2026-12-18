@@ -25,7 +25,7 @@ export interface UserProfile {
   mobile: string | null;
   whatsapp: string | null;
   jobTitle: string | null;
-  brn: string | null;
+  brokerLicenseNo: string | null;
   prefLanguage: LangCode;
   prefCurrency: string;
   photoPath: string | null;
@@ -36,7 +36,7 @@ export interface ProfileChanges {
   mobile?: string | null;
   whatsapp?: string | null;
   jobTitle?: string | null;
-  brn?: string | null;
+  brokerLicenseNo?: string | null;
 }
 
 export interface PreferenceChanges {
@@ -103,7 +103,7 @@ export class UserRepository {
         mobile: users.mobile,
         whatsapp: users.whatsapp,
         jobTitle: users.jobTitle,
-        brn: users.brn,
+        brokerLicenseNo: users.brokerLicenseNo,
         prefLanguage: users.prefLanguage,
         prefCurrency: users.prefCurrency,
         photoPath: users.photoPath,

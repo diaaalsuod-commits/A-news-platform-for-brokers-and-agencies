@@ -39,7 +39,13 @@ export const publishStatusValues = ['draft', 'published', 'archived'] as const;
 export const publishStatusSchema = z.enum(publishStatusValues);
 export type PublishStatus = z.infer<typeof publishStatusSchema>;
 
-export const ownershipTypeValues = ['freehold', 'leasehold'] as const;
+/** D-04: the ownership types of the Syrian market. */
+export const ownershipTypeValues = [
+  'green_title_deed',
+  'court_ruling',
+  'regulatory_shares',
+  'temporary_register',
+] as const;
 export const ownershipTypeSchema = z.enum(ownershipTypeValues);
 export type OwnershipType = z.infer<typeof ownershipTypeSchema>;
 

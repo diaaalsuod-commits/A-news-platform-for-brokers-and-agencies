@@ -59,25 +59,15 @@ export function projectDetailsDefaults(project?: Project): ProjectDetailsInput {
       year: project?.expectedHandover?.year,
     } as never,
     actualHandoverDate: project?.actualHandoverDate ?? '',
-    ownershipType: project?.ownershipType ?? 'freehold',
-    leaseTermYears: project?.leaseTermYears ?? null,
+    ownershipType: project?.ownershipType ?? 'green_title_deed',
     serviceChargeSypPerSqm: project?.serviceChargeSypPerSqm ?? '',
   };
 }
 
-/**
- * The request body for POST and PATCH. A lease term goes only with leasehold: switching to
- * freehold clears it, as the API requires (leaseTermYears: not_allowed).
- */
+/** The request body for POST and PATCH. */
 export function projectDetailsRequest(values: ProjectDetailsValues): CreateProjectRequest {
-  return {
-    ...values,
-    leaseTermYears: values.ownershipType === 'leasehold' ? (values.leaseTermYears ?? null) : null,
-  } as CreateProjectRequest;
+  return values as CreateProjectRequest;
 }
-
-/** An empty number field clears its value (null), unlike leaving a PATCH field out. */
-export { asNullableNumber } from '../utils/digits';
 
 /** The amenities of one category, for the checkbox groups of the Amenities tab. */
 export interface AmenityGroup {

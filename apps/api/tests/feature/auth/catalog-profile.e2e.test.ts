@@ -14,7 +14,7 @@ describe('catalog profile (FR-ACC-05, FR-ACC-06, FR-CAT-04)', () => {
     expect(await directory.catalogProfile(user.id)).toMatchObject({
       email: user.email,
       mobile: null,
-      brn: null,
+      brokerLicenseNo: null,
       photoKey: null,
       preferences: { language: 'en', currency: 'SYP' },
     });
@@ -26,7 +26,7 @@ describe('catalog profile (FR-ACC-05, FR-ACC-06, FR-CAT-04)', () => {
         mobile: '+971550000001',
         whatsapp: '+971550000002',
         jobTitle: 'Broker',
-        brn: 'BRN-123',
+        brokerLicenseNo: 'BL-123',
       },
     });
     expect(profile.status).toBe(200);
@@ -42,7 +42,7 @@ describe('catalog profile (FR-ACC-05, FR-ACC-06, FR-CAT-04)', () => {
       mobile: '+971550000001',
       whatsapp: '+971550000002',
       email: user.email,
-      brn: 'BRN-123',
+      brokerLicenseNo: 'BL-123',
       photoKey: null,
       preferences: { language: 'ar', currency: 'SYP' },
     });

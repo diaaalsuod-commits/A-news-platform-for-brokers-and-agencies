@@ -7,7 +7,7 @@ const DEMO_AGENCIES = [
     slug: 'sandline',
     nameEn: 'Sandline Realty (Demo)',
     nameAr: 'ساندلاين العقارية (تجريبي)',
-    tradeLicenseNo: 'DEMO-TL-0001',
+    commercialRegistrationNo: 'DEMO-TL-0001',
     contactEmail: 'office@sandline.reih-demo.test',
     contactPhone: '+971500000101',
     branding: {
@@ -18,14 +18,14 @@ const DEMO_AGENCIES = [
       email: 'sales@sandline.reih-demo.test',
       website: 'https://sandline.reih-demo.test',
       address: 'Office 101, Demo Tower, Dubai (fictional)',
-      orn: '10001',
+      officeLicenseNo: '10001',
     },
   },
   {
     slug: 'corniche-key',
     nameEn: 'Corniche Key Homes (Demo)',
     nameAr: 'كورنيش كي للمنازل (تجريبي)',
-    tradeLicenseNo: 'DEMO-TL-0002',
+    commercialRegistrationNo: 'DEMO-TL-0002',
     contactEmail: 'office@corniche-key.reih-demo.test',
     contactPhone: '+971500000202',
     branding: {
@@ -36,7 +36,7 @@ const DEMO_AGENCIES = [
       email: 'hello@corniche-key.reih-demo.test',
       website: 'https://corniche-key.reih-demo.test',
       address: 'Unit 7, Example Street, Abu Dhabi (fictional)',
-      orn: '20002',
+      officeLicenseNo: '20002',
     },
   },
 ] as const;
@@ -57,15 +57,17 @@ export async function seedDemoAgencies(db: SeedDb, createdBy: string): Promise<D
     await tx
       .insert(agencies)
       .values(
-        seeded.map(({ id, nameEn, nameAr, tradeLicenseNo, contactEmail, contactPhone }) => ({
-          id,
-          nameEn,
-          nameAr,
-          tradeLicenseNo,
-          contactEmail,
-          contactPhone,
-          createdBy,
-        })),
+        seeded.map(
+          ({ id, nameEn, nameAr, commercialRegistrationNo, contactEmail, contactPhone }) => ({
+            id,
+            nameEn,
+            nameAr,
+            commercialRegistrationNo,
+            contactEmail,
+            contactPhone,
+            createdBy,
+          }),
+        ),
       )
       .onConflictDoNothing();
     await tx

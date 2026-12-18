@@ -1,4 +1,4 @@
-import { projectSchema, projectSummarySchema } from '@reih/contracts';
+import { ownershipTypeValues, projectSchema, projectSummarySchema } from '@reih/contracts';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
@@ -30,7 +30,7 @@ describe('Projects (FR-DAT-04)', () => {
     districtId,
     location: { lng: 55.14, lat: 25.08 },
     stage: 'under_construction',
-    ownershipType: 'freehold',
+    ownershipType: 'green_title_deed',
   });
   const create = (body: object = base()) => h.post('/content/projects', { session, body });
   const createId = async (body: object = base()) => {
@@ -54,8 +54,7 @@ describe('Projects (FR-DAT-04)', () => {
       expectedLaunchDate: '2027-03-01',
       expectedHandover: { quarter: 4, year: 2029 },
       actualHandoverDate: null,
-      ownershipType: 'leasehold',
-      leaseTermYears: 99,
+      ownershipType: 'court_ruling',
       serviceChargeSypPerSqm: '18.50',
       amenityIds: [amenityId],
     };
@@ -71,8 +70,7 @@ describe('Projects (FR-DAT-04)', () => {
       location: { lng: 55.14, lat: 25.08 },
       expectedLaunchDate: '2027-03-01',
       expectedHandover: { quarter: 4, year: 2029 },
-      ownershipType: 'leasehold',
-      leaseTermYears: 99,
+      ownershipType: 'court_ruling',
       serviceChargeSypPerSqm: '18.50',
       amenityIds: [amenityId],
       developer: { id: developerId, status: 'active' },
@@ -113,20 +111,25 @@ describe('Projects (FR-DAT-04)', () => {
     expect(response.body.location).toEqual({ lng: 58.4, lat: 23.6 });
   });
 
-  it('FR-DAT-04 a leasehold needs a lease term and a freehold refuses one, also after an edit', async () => {
-    expect(issues(await create({ ...base(), ownershipType: 'leasehold' }))).toEqual([
-      { path: 'leaseTermYears', code: 'required' },
-    ]);
-    expect(issues(await create({ ...base(), leaseTermYears: 30 }))).toEqual([
-      { path: 'leaseTermYears', code: 'not_allowed' },
-    ]);
+  it('FR-DAT-04 the ownership type is one of the four of D-04, and there is no lease term', async () => {
+    for (const ownershipType of ownershipTypeValues) {
+      const created = await create({ ...base(), ownershipType });
+      expect(created.status, ownershipType).toBe(201);
+      expect(created.body.ownershipType).toBe(ownershipType);
+      expect(created.body).not.toHaveProperty('leaseTermYears');
+    }
     const id = await createId();
-    expect(issues(await patch(id, { ownershipType: 'leasehold' }))).toEqual([
-      { path: 'leaseTermYears', code: 'required' },
-    ]);
-    const changed = await patch(id, { ownershipType: 'leasehold', leaseTermYears: 50 });
+    const changed = await patch(id, { ownershipType: 'court_ruling' });
     expect(changed.status).toBe(200);
-    expect(changed.body).toMatchObject({ ownershipType: 'leasehold', leaseTermYears: 50 });
+    expect(changed.body.ownershipType).toBe('court_ruling');
+    for (const body of [
+      { ownershipType: 'freehold' },
+      { ownershipType: 'leasehold' },
+      { leaseTermYears: 99 },
+    ]) {
+      expect((await patch(id, body)).status, JSON.stringify(body)).toBe(400);
+      expect((await create({ ...base(), ...body })).status, JSON.stringify(body)).toBe(400);
+    }
   });
 
   it('BR-05 the expected handover and the actual handover date are separate fields', async () => {

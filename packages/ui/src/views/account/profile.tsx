@@ -73,9 +73,9 @@ const profileFormSchema = z.object({
   mobile: optionalPhone,
   whatsapp: optionalPhone,
   jobTitle: profileShape.jobTitle.unwrap(),
-  brn: profileShape.brn.unwrap(),
+  brokerLicenseNo: profileShape.brokerLicenseNo.unwrap(),
 });
-const PROFILE_FIELDS = ['fullName', 'mobile', 'whatsapp', 'jobTitle', 'brn'] as const;
+const PROFILE_FIELDS = ['fullName', 'mobile', 'whatsapp', 'jobTitle', 'brokerLicenseNo'] as const;
 
 function ProfileDetails({ me }: { me: MeResponse }) {
   const t = useTranslations('profile.details');
@@ -89,7 +89,7 @@ function ProfileDetails({ me }: { me: MeResponse }) {
     mobile: me.user.mobile ?? '',
     whatsapp: me.user.whatsapp ?? '',
     jobTitle: me.user.jobTitle ?? '',
-    brn: me.user.brn ?? '',
+    brokerLicenseNo: me.user.brokerLicenseNo ?? '',
   });
   const { errors, isSubmitting, submitCount } = form.formState;
 
@@ -153,11 +153,11 @@ function ProfileDetails({ me }: { me: MeResponse }) {
             {...form.register('jobTitle')}
           />
           <TextField
-            label={t.rich('brn', richTags)}
+            label={t('brokerLicenseNo')}
             dir="ltr"
             hint={t('optional')}
-            error={fieldError(errors.brn?.message)}
-            {...form.register('brn')}
+            error={fieldError(errors.brokerLicenseNo?.message)}
+            {...form.register('brokerLicenseNo')}
           />
         </div>
         <SubmitButton pending={isSubmitting} label={t('submit')} pendingLabel={t('submitting')} />

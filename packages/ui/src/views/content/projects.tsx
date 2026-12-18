@@ -5,6 +5,7 @@ import {
   type ContentReferenceListResponse,
   contentReferenceListResponseSchema,
   type Developer,
+  ownershipTypeValues,
   type Project,
   projectSchema,
   type ProjectStage,
@@ -53,7 +54,6 @@ import {
 import { UnitsTab } from './project-units';
 import {
   amenityCheckable,
-  asNullableNumber,
   groupAmenities,
   projectDetailsDefaults,
   projectDetailsRequest,
@@ -460,7 +460,6 @@ function ProjectDetailsFields({
   const { errors } = form.form.formState;
   const handoverErrors = errors.expectedHandover as
     { message?: string; quarter?: { message?: string }; year?: { message?: string } } | undefined;
-  const ownership = form.form.watch('ownershipType');
   const readOnly = project?.status === 'archived';
 
   const developerChoices = developers.filter(
@@ -633,19 +632,12 @@ function ProjectDetailsFields({
           error={fieldError(errors.ownershipType?.message)}
           {...register('ownershipType')}
         >
-          <option value="freehold">{t('ownership.freehold')}</option>
-          <option value="leasehold">{t('ownership.leasehold')}</option>
+          {ownershipTypeValues.map((type) => (
+            <option key={type} value={type}>
+              {t(`ownership.${type}`)}
+            </option>
+          ))}
         </SelectField>
-        {ownership === 'leasehold' && (
-          <TextField
-            label={t('leaseTermYears')}
-            inputMode="numeric"
-            dir="ltr"
-            hint={t('leaseTermHint')}
-            error={fieldError(errors.leaseTermYears?.message)}
-            {...register('leaseTermYears', { setValueAs: asNullableNumber })}
-          />
-        )}
       </FieldPair>
       <LocationFields
         form={form.form}

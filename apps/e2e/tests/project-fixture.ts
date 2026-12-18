@@ -206,7 +206,7 @@ export interface FixtureProject {
   stage?: 'upcoming' | 'under_construction' | 'ready';
   expectedLaunchDate?: string;
   serviceChargeSypPerSqm?: string;
-  leaseTermYears?: number;
+  ownershipType?: 'green_title_deed' | 'court_ruling' | 'regulatory_shares' | 'temporary_register';
   /** How many drawn pictures the gallery has. */
   images?: number;
   units?: readonly FixtureUnit[];
@@ -284,8 +284,7 @@ export async function publishProject(
     stage: project.stage ?? 'under_construction',
     expectedLaunchDate: project.expectedLaunchDate,
     expectedHandover: { quarter: 4, year: 2027 },
-    ownershipType: project.leaseTermYears ? 'leasehold' : 'freehold',
-    leaseTermYears: project.leaseTermYears,
+    ownershipType: project.ownershipType ?? 'green_title_deed',
     serviceChargeSypPerSqm: project.serviceChargeSypPerSqm,
   });
   for (let number = 1; number <= (project.images ?? 1); number += 1) {

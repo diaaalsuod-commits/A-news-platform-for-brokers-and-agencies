@@ -25,9 +25,9 @@ export const agencies = pgTable(
     id: primaryId(),
     nameAr: varchar('name_ar', { length: 200 }).notNull(),
     nameEn: varchar('name_en', { length: 200 }).notNull(),
-    tradeLicenseNo: varchar('trade_license_no', { length: 50 })
+    commercialRegistrationNo: varchar('commercial_registration_no', { length: 50 })
       .notNull()
-      .unique('agencies_trade_license_no_key'),
+      .unique('agencies_commercial_registration_no_key'),
     contactEmail: citext('contact_email').notNull(),
     contactPhone: varchar('contact_phone', { length: 20 }).notNull(),
     status: agencyStatusEnum('status').notNull().default('active'),
@@ -67,7 +67,7 @@ export const agencyBranding = pgTable(
     email: citext('email'),
     website: varchar('website', { length: 255 }),
     address: text('address'),
-    orn: varchar('orn', { length: 30 }),
+    officeLicenseNo: varchar('office_license_no', { length: 30 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -121,7 +121,7 @@ describe('Media (FR-DAT-06, BR-14)', () => {
         districtId,
         location: { lng: 55.14, lat: 25.08 },
         stage: options.stage ?? 'ready',
-        ownershipType: 'freehold',
+        ownershipType: 'green_title_deed',
       },
     });
     expect(created.status).toBe(201);

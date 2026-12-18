@@ -719,7 +719,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       const broker = await signedIn();
       await h.send('patch', '/me', {
         session: broker.session,
-        body: { fullName: 'Omar Haddad', mobile: '+971550000001', brn: 'BRN-7' },
+        body: { fullName: 'Omar Haddad', mobile: '+971550000001', brokerLicenseNo: 'BL-7' },
       });
       const { catalog } = await filled(broker.session);
       await generate(broker.session, catalog.id);
@@ -728,7 +728,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
         fullName: 'Omar Haddad',
         mobile: '+971550000001',
         email: broker.email,
-        brn: 'BRN-7',
+        brokerLicenseNo: 'BL-7',
       });
       expect(snapshot?.agency.name).toMatch(/^Agency /);
       expect(snapshot?.catalog).toMatchObject({ id: catalog.id, versionNo: 1 });

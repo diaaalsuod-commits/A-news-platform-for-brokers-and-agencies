@@ -163,7 +163,7 @@ describe('project requests', () => {
     districtId: DEVELOPER_ID,
     location: { lng: 55.14, lat: 25.08 },
     stage: 'under_construction',
-    ownershipType: 'freehold',
+    ownershipType: 'green_title_deed',
   };
 
   it('FR-DAT-04 a new project names its developer, district, location, stage and ownership', () => {

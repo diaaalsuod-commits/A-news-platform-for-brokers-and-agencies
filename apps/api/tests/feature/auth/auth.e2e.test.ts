@@ -562,7 +562,7 @@ describe('identity: login, sessions, CSRF and roles', () => {
           mobile: '+971501234567',
           whatsapp: null,
           jobTitle: null,
-          brn: null,
+          brokerLicenseNo: null,
           photoUrl: null,
         },
         role: 'broker',

@@ -56,7 +56,7 @@ test.describe.serial('project card', () => {
       location: spot,
       images: 3,
       serviceChargeSypPerSqm: '193.75',
-      leaseTermYears: 99,
+      ownershipType: 'court_ruling',
       verified: { date: uaeDay(), source },
       units: [
         { unitNumber: '0101', bedrooms: 1, internalAreaSqm: '100', priceSyp: '1450000' },
@@ -148,8 +148,7 @@ test.describe.serial('project card', () => {
       await expect(fact('district')).toHaveText(district[name]);
       await expect(fact('stage')).toHaveText(content.stage.under_construction);
       await expect(fact('expectedHandover')).toHaveText('Q4 2027');
-      await expect(fact('ownership')).toContainText(content.ownership.leasehold);
-      await expect(fact('ownership')).toContainText('99');
+      await expect(fact('ownership')).toContainText(content.ownership.court_ruling);
       await expect(fact('priceRange')).toHaveText(syp('1,450,000 – 3,200,001'));
       await expect(fact('pricePerArea')).toHaveText(syp('14,500 – 16,000'));
       await expect(fact('availableUnits')).toHaveText(

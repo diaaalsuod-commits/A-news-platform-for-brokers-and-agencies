@@ -81,7 +81,6 @@ export interface SnapshotProject extends SnapshotNote {
     expectedLaunchDate: string | null;
     expectedHandover: { quarter: number; year: number } | null;
     ownershipType: OwnershipType;
-    leaseTermYears: number | null;
     serviceChargeSypPerSqm: string | null;
     lastVerifiedAt: Date;
     lastVerificationSource: string;
@@ -121,7 +120,7 @@ export interface SnapshotInput {
     email: string | null;
     website: string | null;
     address: string | null;
-    orn: string | null;
+    officeLicenseNo: string | null;
     logoKey: string | null;
   };
   broker: {
@@ -130,7 +129,7 @@ export interface SnapshotInput {
     mobile: string | null;
     whatsapp: string | null;
     email: string;
-    brn: string | null;
+    brokerLicenseNo: string | null;
     photoKey: string | null;
   };
   /** Published projects only, in the catalog's order (FR-CAT-04). */
@@ -239,7 +238,6 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
       expectedLaunchDate: project.expectedLaunchDate,
       expectedHandover: project.expectedHandover,
       ownershipType: project.ownershipType,
-      leaseTermYears: project.leaseTermYears,
       serviceCharge:
         settings.showPrices && project.serviceChargeSypPerSqm !== null
           ? moneyPerArea({ amountSyp: project.serviceChargeSypPerSqm, areaSqm: '1' }, display)
@@ -309,7 +307,7 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
       email: agency.email,
       website: agency.website,
       address: agency.address,
-      orn: agency.orn,
+      officeLicenseNo: agency.officeLicenseNo,
       logoKey: keep(agency.logoKey),
     },
     broker: settings.showBrokerContact
@@ -319,7 +317,7 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
           mobile: broker.mobile,
           whatsapp: broker.whatsapp,
           email: broker.email,
-          brn: broker.brn,
+          brokerLicenseNo: broker.brokerLicenseNo,
           photoKey: keep(broker.photoKey),
         }
       : null,

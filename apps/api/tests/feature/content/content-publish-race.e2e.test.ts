@@ -50,7 +50,7 @@ describe('Publishing under concurrency (FR-DAT-05, FR-DAT-01)', () => {
         location: { lng: 55.14, lat: 25.08 },
         stage: 'under_construction',
         expectedHandover: { quarter: 2, year: 2029 },
-        ownershipType: 'freehold',
+        ownershipType: 'green_title_deed',
       },
     });
     expect(created.status).toBe(201);

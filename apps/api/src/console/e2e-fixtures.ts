@@ -13,7 +13,7 @@ export const E2E_INVITER_ID = seedId('e2e', 'inviter');
 /** The agency the end-to-end Agency Admin is invited into. */
 export async function ensureE2eAgency(db: SeedDb): Promise<string> {
   await db.execute(sql`
-    INSERT INTO agencies (id, name_ar, name_en, trade_license_no, contact_email, contact_phone)
+    INSERT INTO agencies (id, name_ar, name_en, commercial_registration_no, contact_email, contact_phone)
     VALUES (${E2E_AGENCY_ID}, 'وكالة اختبار آلي', 'E2E Test Agency', 'E2E-TEST-0001',
             'e2e-agency@reih.localhost', '+971500000001')
     ON CONFLICT DO NOTHING

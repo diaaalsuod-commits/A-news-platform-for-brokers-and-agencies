@@ -64,7 +64,6 @@ export interface ProjectRow extends ProjectSummaryRow {
   handoverYear: number | null;
   actualHandoverDate: string | null;
   ownershipType: OwnershipType;
-  leaseTermYears: number | null;
   serviceChargeSypSqm: string | null;
   publishedAt: Date | null;
   createdAt: Date;
@@ -79,7 +78,6 @@ export interface LockedProject {
   stage: ProjectStage;
   expectedHandover: ExpectedHandover | null;
   ownershipType: OwnershipType;
-  leaseTermYears: number | null;
   lastVerifiedAt: Date | null;
 }
 
@@ -97,7 +95,6 @@ export interface ProjectValues {
   expectedHandover?: ExpectedHandover | null;
   actualHandoverDate?: string | null;
   ownershipType?: OwnershipType;
-  leaseTermYears?: number | null;
   serviceChargeSypPerSqm?: string | null;
 }
 
@@ -152,7 +149,6 @@ const detailColumns = {
   handoverYear: projects.handoverYear,
   actualHandoverDate: projects.actualHandoverDate,
   ownershipType: projects.ownershipType,
-  leaseTermYears: projects.leaseTermYears,
   serviceChargeSypSqm: projects.serviceChargeSypSqm,
   publishedAt: projects.publishedAt,
   createdAt: projects.createdAt,
@@ -289,7 +285,6 @@ export class ProjectRepository {
         handoverQuarter: projects.handoverQuarter,
         handoverYear: projects.handoverYear,
         ownershipType: projects.ownershipType,
-        leaseTermYears: projects.leaseTermYears,
         lastVerifiedAt: projects.lastVerifiedAt,
       })
       .from(projects)

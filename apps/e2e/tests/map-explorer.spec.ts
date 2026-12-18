@@ -91,7 +91,7 @@ test.describe.serial('map explorer', () => {
       location: at,
       stage,
       expectedHandover: { quarter: 4, year: 2028 },
-      ownershipType: 'freehold',
+      ownershipType: 'green_title_deed',
     });
     expect(created.status, `create ${key}`).toBe(201);
     const id = created.body.id as string;

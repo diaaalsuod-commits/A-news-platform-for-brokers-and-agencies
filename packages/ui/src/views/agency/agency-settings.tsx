@@ -98,7 +98,7 @@ function BrandingEditor({ branding }: { branding: Branding }) {
       email: branding.email ?? '',
       website: branding.website ?? '',
       address: branding.address ?? '',
-      orn: branding.orn ?? '',
+      officeLicenseNo: branding.officeLicenseNo ?? '',
     },
     onSubmit: async (values) => {
       await api.put(BRANDING_PATH, { body: values, schema: brandingSchema });
@@ -169,12 +169,12 @@ function BrandingEditor({ branding }: { branding: Branding }) {
               {...form.form.register('website')}
             />
             <TextField
-              label={t('orn')}
+              label={t('officeLicenseNo')}
               dir="ltr"
               inputMode="numeric"
-              hint={t('ornHint')}
-              error={fieldError(errors.orn?.message)}
-              {...form.form.register('orn')}
+              hint={t('officeLicenseNoHint')}
+              error={fieldError(errors.officeLicenseNo?.message)}
+              {...form.form.register('officeLicenseNo')}
             />
             <div className="reih-span-all">
               <TextField

@@ -214,10 +214,13 @@ function buildLifecycle(random: SeedRandom, index: number) {
   };
 }
 
+/** Most projects have a green title deed; one in five has one of the other ownership types. */
 function buildOwnership(random: SeedRandom) {
-  return random.next() < 0.2
-    ? { ownershipType: 'leasehold' as const, leaseTermYears: 99 }
-    : { ownershipType: 'freehold' as const };
+  const draw = random.next();
+  if (draw < 0.1) return { ownershipType: 'court_ruling' as const };
+  if (draw < 0.15) return { ownershipType: 'regulatory_shares' as const };
+  if (draw < 0.2) return { ownershipType: 'temporary_register' as const };
+  return { ownershipType: 'green_title_deed' as const };
 }
 
 const scatter = (random: SeedRandom, center: { lng: number; lat: number }, spread: number) =>

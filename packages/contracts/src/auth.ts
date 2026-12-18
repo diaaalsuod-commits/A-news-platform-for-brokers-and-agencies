@@ -29,7 +29,7 @@ export const meResponseSchema = z.object({
     mobile: z.string().nullable(),
     whatsapp: z.string().nullable(),
     jobTitle: z.string().nullable(),
-    brn: z.string().nullable(),
+    brokerLicenseNo: z.string().nullable(),
     /** GET /api/v1/me/photo with a version, so a new photo is not served from cache; null if none. */
     photoUrl: z.string().nullable(),
   }),

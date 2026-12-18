@@ -15,7 +15,7 @@ CREATE TYPE area_level AS ENUM ('governorate', 'district');
 CREATE TYPE record_status AS ENUM ('active', 'archived');
 CREATE TYPE project_stage AS ENUM ('upcoming', 'under_construction', 'ready');
 CREATE TYPE publish_status AS ENUM ('draft', 'published', 'archived');
-CREATE TYPE ownership_type AS ENUM ('freehold', 'leasehold');
+CREATE TYPE ownership_type AS ENUM ('green_title_deed', 'court_ruling', 'regulatory_shares', 'temporary_register');
 CREATE TYPE media_type AS ENUM ('image', 'floor_plan', 'brochure', 'master_plan', 'video');
 CREATE TYPE milestone_timing AS ENUM ('on_booking', 'on_date', 'construction_stage', 'on_handover', 'after_handover');
 CREATE TYPE unit_status AS ENUM ('available', 'reserved', 'sold', 'on_request');
@@ -37,7 +37,7 @@ CREATE TABLE users (
   whatsapp varchar(20),
   job_title varchar(100),
   photo_path text,
-  brn varchar(30),
+  broker_license_no varchar(30),
   pref_language lang_code NOT NULL DEFAULT 'en',
   pref_currency char(3) NOT NULL DEFAULT 'SYP',
   terms_version varchar(20),
@@ -96,7 +96,7 @@ CREATE TABLE agencies (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   name_ar varchar(200) NOT NULL,
   name_en varchar(200) NOT NULL,
-  trade_license_no varchar(50) NOT NULL UNIQUE,
+  commercial_registration_no varchar(50) NOT NULL UNIQUE,
   contact_email citext NOT NULL,
   contact_phone varchar(20) NOT NULL,
   status agency_status NOT NULL DEFAULT 'active',
@@ -122,7 +122,7 @@ CREATE TABLE agency_branding (
   email citext,
   website varchar(255),
   address text,
-  orn varchar(30),
+  office_license_no varchar(30),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (id)
@@ -326,7 +326,6 @@ CREATE TABLE projects (
   handover_year smallint,
   actual_handover_date date,
   ownership_type ownership_type NOT NULL,
-  lease_term_years smallint,
   service_charge_syp_sqm numeric(10,2),
   status publish_status NOT NULL DEFAULT 'draft',
   published_at timestamptz,
@@ -336,8 +335,7 @@ CREATE TABLE projects (
   updated_by uuid NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (id),
-  CHECK (ownership_type = 'freehold' OR lease_term_years IS NOT NULL)
+  PRIMARY KEY (id)
 );
 
 CREATE TABLE project_verifications (

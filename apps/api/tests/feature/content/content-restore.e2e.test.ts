@@ -61,7 +61,7 @@ describe('Restoring an archived project (FR-DAT-04)', () => {
         districtId,
         location: { lng: 55.14, lat: 25.08 },
         stage: 'under_construction',
-        ownershipType: 'freehold',
+        ownershipType: 'green_title_deed',
         expectedHandover: { quarter: 2, year: 2030 },
       },
     });

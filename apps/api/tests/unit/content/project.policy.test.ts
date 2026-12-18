@@ -4,7 +4,6 @@ import { marketDayStart } from '../../../src/support/localization/index.js';
 import {
   isLicensed,
   isStale,
-  ownershipIssue,
   type PublishCheck,
   publishBlockers,
   staleCutoff,
@@ -107,19 +106,6 @@ describe('project rules', () => {
     expect(isLicensed({ sourceNote: 'Own photo', licenseNote: 'Owned by the team' })).toBe(true);
     expect(isLicensed({ sourceNote: 'Own photo', licenseNote: '  ' })).toBe(false);
     expect(isLicensed({ sourceNote: '', licenseNote: 'CC BY 4.0' })).toBe(false);
-  });
-
-  it('FR-DAT-04 a leasehold needs a lease term and a freehold has none', () => {
-    expect(ownershipIssue({ ownershipType: 'leasehold', leaseTermYears: 99 })).toBeNull();
-    expect(ownershipIssue({ ownershipType: 'freehold', leaseTermYears: null })).toBeNull();
-    expect(ownershipIssue({ ownershipType: 'leasehold', leaseTermYears: null })).toEqual({
-      path: 'leaseTermYears',
-      code: 'required',
-    });
-    expect(ownershipIssue({ ownershipType: 'freehold', leaseTermYears: 30 })).toEqual({
-      path: 'leaseTermYears',
-      code: 'not_allowed',
-    });
   });
 
   it('FR-DAT-10 a verification date after today in the UAE is refused', () => {

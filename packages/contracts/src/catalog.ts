@@ -240,7 +240,7 @@ export type CatalogItemAdded = z.infer<typeof catalogItemAddedSchema>;
  * the catalog's language (FR-LOC-03); amounts are exact decimal strings worked out by the API, so
  * the worker only formats them. Keys name stored files (FILES_DIR). Version 2 (Phase S, D-04): the
  * money keys are named after the base currency (syp, sypPerUnit), areas are always in m² and no unit
- * is kept; a version 1 snapshot is refused.
+ * is kept, and the license numbers have the names of D-04; a version 1 snapshot is refused.
  */
 export const catalogSnapshotSchema = z.object({
   schemaVersion: z.literal(2),
@@ -270,7 +270,7 @@ export const catalogSnapshotSchema = z.object({
     email: z.string().nullable(),
     website: z.string().nullable(),
     address: z.string().nullable(),
-    orn: z.string().nullable(),
+    officeLicenseNo: z.string().nullable(),
     logoKey: z.string().nullable(),
   }),
   /** Null when the broker's contact details are hidden. */
@@ -281,7 +281,7 @@ export const catalogSnapshotSchema = z.object({
       mobile: z.string().nullable(),
       whatsapp: z.string().nullable(),
       email: z.string(),
-      brn: z.string().nullable(),
+      brokerLicenseNo: z.string().nullable(),
       photoKey: z.string().nullable(),
     })
     .nullable(),
@@ -302,7 +302,6 @@ export const catalogSnapshotSchema = z.object({
         .object({ quarter: z.number().int().min(1).max(4), year: z.number().int() })
         .nullable(),
       ownershipType: ownershipTypeSchema,
-      leaseTermYears: z.number().int().nullable(),
       /** Per m²; null when unknown or when prices are hidden. */
       serviceCharge: moneySchema.nullable(),
       /** BR-07: the UAE day and source of the last verification, for the disclaimer. */

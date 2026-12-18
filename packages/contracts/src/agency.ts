@@ -20,8 +20,8 @@ export const hexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 /** https only, so a catalog never links to a page without TLS. */
 export const httpsUrlSchema = z.url({ protocol: /^https$/ }).max(255);
 
-/** The Office Registration Number: 3 to 10 digits (docs/decisions.md, P3.2). */
-export const ornSchema = z
+/** The office license number: 3 to 10 digits (docs/decisions.md, P3.2). */
+export const officeLicenseNoSchema = z
   .string()
   .trim()
   .regex(/^[0-9]{3,10}$/);
@@ -39,7 +39,7 @@ export const updateBrandingRequestSchema = z
     email: optional(emailSchema).default(null),
     website: optional(z.string().trim().pipe(httpsUrlSchema)).default(null),
     address: optional(z.string().trim().max(500)).default(null),
-    orn: optional(ornSchema).default(null),
+    officeLicenseNo: optional(officeLicenseNoSchema).default(null),
   })
   .strict();
 export type UpdateBrandingRequest = z.infer<typeof updateBrandingRequestSchema>;
@@ -52,7 +52,7 @@ export const brandingSchema = z.object({
   email: z.string().nullable(),
   website: z.string().nullable(),
   address: z.string().nullable(),
-  orn: z.string().nullable(),
+  officeLicenseNo: z.string().nullable(),
   /** Behind the session, for members of the agency; null without a logo. */
   logoUrl: z.string().nullable(),
   /** True until the Agency Admin saves branding: the values are the defaults. */

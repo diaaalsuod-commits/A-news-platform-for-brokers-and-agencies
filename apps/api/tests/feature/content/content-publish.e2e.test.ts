@@ -61,7 +61,7 @@ describe('Publishing and verification (FR-DAT-05, FR-DAT-10, UC-05.5)', () => {
       districtId,
       location: options.location ?? { lng: 55.14, lat: 25.08 },
       stage: options.stage ?? 'under_construction',
-      ownershipType: 'freehold',
+      ownershipType: 'green_title_deed',
       ...(options.handover === false ? {} : { expectedHandover: { quarter: 3, year: 2029 } }),
     };
     const created = await h.post('/content/projects', { session, body });

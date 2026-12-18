@@ -48,7 +48,7 @@ export class MeController {
     return this.me.get(user.id);
   }
 
-  /** FR-ACC-05: name, mobile, WhatsApp, job title and BRN. */
+  /** FR-ACC-05: name, mobile, WhatsApp, job title and broker license number. */
   @Patch()
   async updateProfile(
     @CurrentUser() user: RequestUser,

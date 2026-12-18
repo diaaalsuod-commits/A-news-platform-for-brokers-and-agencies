@@ -11,14 +11,13 @@ import type { DatabaseTransaction } from '../../support/database/index.js';
 import { AppError } from '../../support/http/index.js';
 import { marketDate } from '../../support/localization/index.js';
 import { ReferenceDataReader } from '../admin/index.js';
-import { ownershipIssue } from '../../policies/content/project.policy.js';
 import {
   ProjectRepository,
   type ProjectRow,
   type ProjectSummaryRow,
   type ProjectValues,
 } from '../../repositories/content/project.repository.js';
-import { assertNoIssue, defined, notFound, validationFailed } from './errors.js';
+import { defined, notFound, validationFailed } from './errors.js';
 import { PublishGate } from './publish-gate.service.js';
 
 export const projectArchived = () => new AppError('PROJECT_ARCHIVED', HttpStatus.CONFLICT);
@@ -61,7 +60,6 @@ function toProject(row: ProjectRow, amenityIds: string[]): Project {
         : null,
     actualHandoverDate: row.actualHandoverDate,
     ownershipType: row.ownershipType,
-    leaseTermYears: row.leaseTermYears,
     serviceChargeSypPerSqm: row.serviceChargeSypSqm,
     amenityIds,
     publishedAt: row.publishedAt?.toISOString() ?? null,
@@ -103,12 +101,6 @@ export class ProjectService {
   }
 
   async create(input: CreateProjectRequest, userId: string): Promise<Project> {
-    assertNoIssue(
-      ownershipIssue({
-        ownershipType: input.ownershipType,
-        leaseTermYears: input.leaseTermYears ?? null,
-      }),
-    );
     const amenityIds = input.amenityIds ?? [];
     await this.assertSelectableAmenities(amenityIds);
 
@@ -145,14 +137,6 @@ export class ProjectService {
       const current = await this.projects.lock(tx, id);
       if (!current) throw notFound();
       if (current.status === 'archived') throw projectArchived();
-
-      assertNoIssue(
-        ownershipIssue({
-          ownershipType: changes.ownershipType ?? current.ownershipType,
-          leaseTermYears:
-            changes.leaseTermYears === undefined ? current.leaseTermYears : changes.leaseTermYears,
-        }),
-      );
 
       const developerId = changes.developerId ?? current.developerId;
       if (developerId !== current.developerId) {

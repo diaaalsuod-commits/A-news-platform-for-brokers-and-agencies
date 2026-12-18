@@ -13,7 +13,7 @@ export interface AgencyRow {
 }
 
 export interface AgencyDetailRow extends AgencyRow {
-  tradeLicenseNo: string;
+  commercialRegistrationNo: string;
   contactEmail: string;
   contactPhone: string;
   statusReason: string | null;
@@ -25,7 +25,7 @@ export interface AgencyDetailRow extends AgencyRow {
 export interface AgencyFields {
   nameAr: string;
   nameEn: string;
-  tradeLicenseNo: string;
+  commercialRegistrationNo: string;
   contactEmail: string;
   contactPhone: string;
 }
@@ -35,7 +35,7 @@ const detailColumns = {
   nameAr: agencies.nameAr,
   nameEn: agencies.nameEn,
   status: agencies.status,
-  tradeLicenseNo: agencies.tradeLicenseNo,
+  commercialRegistrationNo: agencies.commercialRegistrationNo,
   contactEmail: agencies.contactEmail,
   contactPhone: agencies.contactPhone,
   statusReason: agencies.statusReason,
@@ -69,7 +69,7 @@ export class AgencyRepository {
     return row ?? null;
   }
 
-  /** By English name, then id, so pages are stable. q matches either name or the trade license. */
+  /** By English name, then id, so pages are stable. q matches either name or the registration number. */
   async list(filter: {
     page: number;
     pageSize: number;
@@ -82,7 +82,7 @@ export class AgencyRepository {
         ? or(
             ilike(agencies.nameEn, containsPattern(filter.q)),
             ilike(agencies.nameAr, containsPattern(filter.q)),
-            ilike(agencies.tradeLicenseNo, containsPattern(filter.q)),
+            ilike(agencies.commercialRegistrationNo, containsPattern(filter.q)),
           )
         : undefined,
     ];
@@ -100,7 +100,7 @@ export class AgencyRepository {
     return { items, total: totals?.total ?? 0 };
   }
 
-  /** A duplicate trade license number fails on the unique key; the caller turns it into 409. */
+  /** A duplicate commercial registration number fails on the unique key; the caller turns it into 409. */
   async create(fields: AgencyFields, createdBy: string): Promise<string> {
     const [row] = await this.db
       .insert(agencies)

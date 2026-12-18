@@ -1,7 +1,7 @@
 import {
   hexColorSchema,
   httpsUrlSchema,
-  ornSchema,
+  officeLicenseNoSchema,
   updateBrandingRequestSchema,
 } from '@reih/contracts';
 import { describe, expect, it } from 'vitest';
@@ -29,16 +29,25 @@ describe('branding rules', () => {
     }
   });
 
-  it('FR-AGY-01 the ORN is 3 to 10 digits', () => {
-    expect(ornSchema.safeParse('12345').success).toBe(true);
-    for (const orn of ['12', '12345678901', 'ORN123', '12 345']) {
-      expect(ornSchema.safeParse(orn).success, orn).toBe(false);
+  it('FR-AGY-01 the office license number is 3 to 10 digits', () => {
+    expect(officeLicenseNoSchema.safeParse('12345').success).toBe(true);
+    for (const officeLicenseNo of ['12', '12345678901', 'OL123', '12 345']) {
+      expect(officeLicenseNoSchema.safeParse(officeLicenseNo).success, officeLicenseNo).toBe(false);
     }
   });
 
   it('FR-AGY-01 optional fields default to null, and an empty one clears it', () => {
-    const parsed = updateBrandingRequestSchema.parse({ ...valid, website: '', orn: '' });
-    expect(parsed).toMatchObject({ phone: null, email: null, website: null, orn: null });
+    const parsed = updateBrandingRequestSchema.parse({
+      ...valid,
+      website: '',
+      officeLicenseNo: '',
+    });
+    expect(parsed).toMatchObject({
+      phone: null,
+      email: null,
+      website: null,
+      officeLicenseNo: null,
+    });
   });
 
   it('FR-AGY-01 the phone is E.164 and the email is normalised', () => {

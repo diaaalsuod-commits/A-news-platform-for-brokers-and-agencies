@@ -25,7 +25,7 @@ const BRANDING = {
   email: '  Sales@Sandcastle.Example ',
   website: 'https://sandcastle.example',
   address: 'Office 5, Example Tower, Dubai',
-  orn: '12345',
+  officeLicenseNo: '12345',
 };
 
 describe('Agency branding (FR-AGY-01)', () => {
@@ -87,13 +87,13 @@ describe('Agency branding (FR-AGY-01)', () => {
     expect(read.body.marketingName).toBe('Sandcastle Realty');
   });
 
-  it('FR-AGY-01 refuses bad colors, an http website, a bad ORN or phone, and a missing name', async () => {
+  it('FR-AGY-01 refuses bad colors, an http website, a bad office license number or phone, and a missing name', async () => {
     for (const change of [
       { primaryColor: '#FFF' },
       { secondaryColor: 'red' },
       { website: 'http://sandcastle.example' },
-      { orn: 'ORN-1' },
-      { orn: '12' },
+      { officeLicenseNo: 'OL-1' },
+      { officeLicenseNo: '12' },
       { phone: '050 111 2233' },
       { marketingName: ' ' },
       { logoPath: 'agency-logos/x.png' },

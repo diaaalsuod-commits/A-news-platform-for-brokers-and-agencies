@@ -19,7 +19,7 @@ export const agencySchema = z.object({
   id: z.uuid(),
   nameAr: z.string(),
   nameEn: z.string(),
-  tradeLicenseNo: z.string(),
+  commercialRegistrationNo: z.string(),
   contactEmail: z.string(),
   contactPhone: z.string(),
   status: agencyStatusSchema,
@@ -39,12 +39,12 @@ export const agencyListQuerySchema = pageQuerySchema.extend({
 });
 export type AgencyListQuery = z.infer<typeof agencyListQuerySchema>;
 
-/** FR-ADM-01: Arabic and English names, a unique trade license number, contact email and phone. */
+/** FR-ADM-01: Arabic and English names, a unique commercial registration number, contact email and phone. */
 export const createAgencyRequestSchema = z
   .object({
     nameAr: nameSchema,
     nameEn: nameSchema,
-    tradeLicenseNo: z.string().trim().min(1).max(50),
+    commercialRegistrationNo: z.string().trim().min(1).max(50),
     contactEmail: emailSchema,
     contactPhone: phoneSchema,
   })

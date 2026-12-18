@@ -80,7 +80,9 @@ function coverPage(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): str
   const cover = snapshot.projects[0]?.images[0];
   return `<section class="page cover">
   <header class="brand">${logo}<div><div class="agency">${escapeHtml(agency.marketingName)}</div>${legalName}${
-    agency.orn ? `<div class="muted">${escapeHtml(t.orn)} ${ltr(agency.orn)}</div>` : ''
+    agency.officeLicenseNo
+      ? `<div class="muted">${escapeHtml(t.officeLicenseNo)} ${ltr(agency.officeLicenseNo)}</div>`
+      : ''
   }</div></header>
   <div class="cover-body">
     <p class="kicker">${escapeHtml(t.coverTitle)}</p>
@@ -157,7 +159,7 @@ function contactPage(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): s
   <div class="agency-block">
     <div class="agency">${escapeHtml(agency.name)}</div>
     ${agencyLines.map((line) => `<div>${line}</div>`).join('')}
-    ${agency.orn ? `<div>${escapeHtml(t.orn)} ${ltr(agency.orn)}</div>` : ''}
+    ${agency.officeLicenseNo ? `<div>${escapeHtml(t.officeLicenseNo)} ${ltr(agency.officeLicenseNo)}</div>` : ''}
   </div>
   <div class="disclaimer">
     <h3>${escapeHtml(t.disclaimerTitle)}</h3>
@@ -178,7 +180,9 @@ function brokerBlock(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): s
   if (!broker) return '';
   const lines = [
     broker.jobTitle ? escapeHtml(broker.jobTitle) : null,
-    broker.brn ? `${escapeHtml(t.brn)} ${ltr(broker.brn)}` : null,
+    broker.brokerLicenseNo
+      ? `${escapeHtml(t.brokerLicenseNo)} ${ltr(broker.brokerLicenseNo)}`
+      : null,
     broker.mobile ? ltr(broker.mobile) : null,
     broker.whatsapp ? `${escapeHtml(t.whatsapp)} ${ltr(broker.whatsapp)}` : null,
     ltr(broker.email),
@@ -202,12 +206,7 @@ function keyFacts(snapshot: CatalogSnapshot, project: Project, t: Texts): string
       }),
     ]);
   }
-  rows.push([
-    t.ownership,
-    project.ownershipType === 'leasehold' && project.leaseTermYears
-      ? fill(t.leasehold, { years: ltr(String(project.leaseTermYears)) })
-      : escapeHtml(t.ownershipTypes[project.ownershipType]),
-  ]);
+  rows.push([t.ownership, escapeHtml(t.ownershipTypes[project.ownershipType])]);
   if (project.serviceCharge) {
     rows.push([
       t.serviceCharge,

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { asNullableNumber, asOptionalNumber, fieldNumber, latinDigits } from './utils/digits';
+import { asOptionalNumber, fieldNumber, latinDigits } from './utils/digits';
 
 // Owner decision of 2026-12-05 (docs/decisions.md): digits in form fields are Latin (0–9) in both
 // languages. Chromium writes a type="number" value in the browser's own digits, so no field may use it.
@@ -39,13 +39,11 @@ describe('Latin digits in number fields (owner decision 2026-12-05)', () => {
     expect(fieldNumber(' 2029 ')).toBe(2029);
     expect(fieldNumber('abc')).toBeNaN();
     expect(asOptionalNumber('١٤')).toBe(14);
-    expect(asNullableNumber('۹۹')).toBe(99);
   });
 
-  it('an empty field is not set (optional) or cleared (nullable), as before', () => {
+  it('an empty field is not set', () => {
     for (const empty of ['', null, undefined]) {
       expect(asOptionalNumber(empty)).toBeUndefined();
-      expect(asNullableNumber(empty)).toBeNull();
     }
   });
 });

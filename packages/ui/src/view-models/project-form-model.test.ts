@@ -1,8 +1,7 @@
-import type { Project, ReferenceItem } from '@reih/contracts';
+import { ownershipTypeValues, type Project, type ReferenceItem } from '@reih/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   amenityCheckable,
-  asNullableNumber,
   groupAmenities,
   projectDetailsDefaults,
   projectDetailsRequest,
@@ -29,8 +28,7 @@ const project: Project = {
   expectedLaunchDate: null,
   expectedHandover: { quarter: 3, year: 2029 },
   actualHandoverDate: null,
-  ownershipType: 'leasehold',
-  leaseTermYears: 99,
+  ownershipType: 'court_ruling',
   serviceChargeSypPerSqm: '15.50',
   amenityIds: [],
   publishedAt: null,
@@ -50,8 +48,7 @@ describe('project Details form (FR-DAT-04)', () => {
       stage: 'under_construction',
       expectedLaunchDate: null,
       expectedHandover: { quarter: 3, year: 2029 },
-      ownershipType: 'leasehold',
-      leaseTermYears: 99,
+      ownershipType: 'court_ruling',
       serviceChargeSypPerSqm: '15.50',
     });
   });
@@ -91,12 +88,15 @@ describe('project Details form (FR-DAT-04)', () => {
     expect(half.error!.issues[0]!.path).toEqual(['expectedHandover', 'year']);
   });
 
-  it('switching to freehold clears the lease term', () => {
-    const parsed = projectDetailsSchema.parse({
-      ...projectDetailsDefaults(project),
-      ownershipType: 'freehold',
-    });
-    expect(projectDetailsRequest(parsed).leaseTermYears).toBeNull();
+  it('FR-DAT-04 a new project starts with the green title deed, and each ownership type is accepted', () => {
+    expect(projectDetailsDefaults().ownershipType).toBe('green_title_deed');
+    for (const ownershipType of ownershipTypeValues) {
+      const parsed = projectDetailsSchema.parse({
+        ...projectDetailsDefaults(project),
+        ownershipType,
+      });
+      expect(projectDetailsRequest(parsed).ownershipType).toBe(ownershipType);
+    }
   });
 
   it('the service charge is a decimal string with at most two decimals, never a float', () => {
@@ -114,11 +114,6 @@ describe('project Details form (FR-DAT-04)', () => {
     expect(
       projectDetailsSchema.parse({ ...base, serviceChargeSypPerSqm: '' }).serviceChargeSypPerSqm,
     ).toBeNull();
-  });
-
-  it('an empty number field clears its value', () => {
-    expect(asNullableNumber('')).toBeNull();
-    expect(asNullableNumber('25')).toBe(25);
   });
 });
 

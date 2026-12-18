@@ -81,10 +81,10 @@ function AgencyList() {
       sortValue: (row) => row.nameAr,
     },
     {
-      key: 'license',
-      header: t('columns.license'),
-      cell: (row) => <Ltr>{row.tradeLicenseNo}</Ltr>,
-      sortValue: (row) => row.tradeLicenseNo,
+      key: 'commercialRegistration',
+      header: t('columns.commercialRegistration'),
+      cell: (row) => <Ltr>{row.commercialRegistrationNo}</Ltr>,
+      sortValue: (row) => row.commercialRegistrationNo,
     },
     {
       key: 'email',
@@ -164,7 +164,7 @@ function AgencyList() {
   );
 }
 
-/** FR-ADM-01: Arabic and English names, a unique trade license, contact email and phone. */
+/** FR-ADM-01: Arabic and English names, a unique commercial registration number, contact email and phone. */
 function AgencyForm({
   mode,
   agency,
@@ -187,7 +187,7 @@ function AgencyForm({
       defaultValues: {
         nameAr: agency?.nameAr ?? '',
         nameEn: agency?.nameEn ?? '',
-        tradeLicenseNo: agency?.tradeLicenseNo ?? '',
+        commercialRegistrationNo: agency?.commercialRegistrationNo ?? '',
         contactEmail: agency?.contactEmail ?? '',
         contactPhone: agency?.contactPhone ?? '',
       },
@@ -236,10 +236,10 @@ function AgencyForm({
           {...form.form.register('nameEn')}
         />
         <TextField
-          label={t('tradeLicenseNo')}
+          label={t('commercialRegistrationNo')}
           dir="ltr"
-          error={fieldError(errors.tradeLicenseNo?.message)}
-          {...form.form.register('tradeLicenseNo')}
+          error={fieldError(errors.commercialRegistrationNo?.message)}
+          {...form.form.register('commercialRegistrationNo')}
         />
         <TextField
           label={t('contactEmail')}

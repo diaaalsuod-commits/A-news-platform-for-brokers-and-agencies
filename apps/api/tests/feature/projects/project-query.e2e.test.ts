@@ -199,7 +199,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         isPreliminary: false,
         information: {
           expectedHandover: { quarter: 4, year: 2028 },
-          ownershipType: 'freehold',
+          ownershipType: 'green_title_deed',
           priceRange: {
             min: { syp: '1500000.00', converted: null },
             max: { syp: '2000000.00', converted: null },

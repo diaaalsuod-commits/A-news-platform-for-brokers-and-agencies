@@ -29,7 +29,7 @@
     "RESET_LINK_USED": "This password reset link has already been used. Please request a new one if needed.",
     "CURRENT_PASSWORD_INCORRECT": "The current password is incorrect.",
     "CURRENCY_NOT_ENABLED": "This currency is not available. Please choose another one.",
-    "TRADE_LICENSE_TAKEN": "Another agency already has this trade license number.",
+    "COMMERCIAL_REGISTRATION_TAKEN": "Another agency already has this commercial registration number.",
     "AGENCY_ALREADY_SUSPENDED": "This agency is already suspended.",
     "AGENCY_ALREADY_ACTIVE": "This agency is already active.",
     "AGENCY_SUSPENDED": "This agency is suspended. This action is not available until it is active again.",
@@ -255,7 +255,7 @@
       "whatsapp": "WhatsApp",
       "phoneHint": "International format, for example <ltr>{example}</ltr>. Leave empty if none.",
       "jobTitle": "Job title",
-      "brn": "BRN (broker registration number)",
+      "brokerLicenseNo": "Broker license number",
       "optional": "Optional.",
       "submit": "Save profile",
       "submitting": "Saving…",
@@ -377,7 +377,7 @@
     "agencies": {
       "title": "Agencies",
       "caption": "Agencies",
-      "search": "Search by name or trade license",
+      "search": "Search by name or registration number",
       "apply": "Apply",
       "new": "New agency",
       "empty": "There are no agencies yet.",
@@ -397,7 +397,7 @@
       "columns": {
         "name": "Name",
         "nameAr": "Arabic name",
-        "license": "Trade license",
+        "commercialRegistration": "Commercial registration",
         "email": "Contact email",
         "status": "Status",
         "created": "Created"
@@ -410,7 +410,7 @@
       "form": {
         "nameAr": "Name in Arabic",
         "nameEn": "Name in English",
-        "tradeLicenseNo": "Trade license number",
+        "commercialRegistrationNo": "Commercial registration number",
         "contactEmail": "Contact email",
         "contactPhone": "Contact phone",
         "phoneHint": "International format, for example <ltr>{example}</ltr>.",
@@ -551,8 +551,8 @@
       "website": "Website",
       "websiteHint": "Starts with <ltr>https://</ltr>",
       "address": "Address",
-      "orn": "ORN",
-      "ornHint": "Office Registration Number: 3 to 10 digits.",
+      "officeLicenseNo": "Office license number",
+      "officeLicenseNoHint": "3 to 10 digits. Leave empty if none.",
       "save": "Save branding",
       "saved": "The branding was saved. New catalogs use it; earlier PDFs do not change.",
       "preview": "Preview"
@@ -788,11 +788,11 @@
       "serviceChargeHint": "Optional. Up to two decimals, for example <ltr>15.50</ltr>.",
       "ownershipType": "Ownership",
       "ownership": {
-        "freehold": "Freehold",
-        "leasehold": "Leasehold"
+        "green_title_deed": "Green title deed",
+        "court_ruling": "Court ruling",
+        "regulatory_shares": "Regulatory shares",
+        "temporary_register": "Temporary register"
       },
-      "leaseTermYears": "Lease term (years)",
-      "leaseTermHint": "Required for leasehold, from <ltr>1</ltr> to <ltr>99</ltr> years.",
       "location": "Location",
       "locationHint": "Click the map, or type WGS 84 degrees. Publishing needs a point inside the UAE: longitude <ltr>{west}</ltr> to <ltr>{east}</ltr> east, latitude <ltr>{south}</ltr> to <ltr>{north}</ltr> north.",
       "lng": "Longitude (east)",
@@ -1247,7 +1247,6 @@
       "expectedHandover": "Expected handover",
       "actualHandover": "Actual handover",
       "ownership": "Ownership",
-      "leaseTerm": "{years, plural, one {<ltr>{years}</ltr> year} other {<ltr>{years}</ltr> years}}",
       "propertyTypes": "Property types",
       "separator": ", ",
       "priceRange": "Price range",
@@ -1533,10 +1532,11 @@
     "quarter": "Q{quarter} {year}",
     "ownership": "Ownership",
     "ownershipTypes": {
-      "freehold": "Freehold",
-      "leasehold": "Leasehold"
+      "green_title_deed": "Green title deed",
+      "court_ruling": "Court ruling",
+      "regulatory_shares": "Regulatory shares",
+      "temporary_register": "Temporary register"
     },
-    "leasehold": "Leasehold, {years} years",
     "serviceCharge": "Service charge",
     "lastVerified": "Last verified",
     "selectedUnits": "Selected units",
@@ -1569,8 +1569,8 @@
     "note": "Note",
     "contact": "Contact",
     "whatsapp": "WhatsApp",
-    "brn": "BRN",
-    "orn": "ORN",
+    "brokerLicenseNo": "Broker license number",
+    "officeLicenseNo": "Office license number",
     "syp": "SYP",
     "areaUnit": "m²",
     "disclaimerTitle": "Disclaimer",

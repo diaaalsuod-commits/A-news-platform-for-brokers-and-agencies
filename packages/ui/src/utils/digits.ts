@@ -31,6 +31,3 @@ export function fieldNumber(value: unknown): number {
 /** An empty number field is "not set" (undefined); anything else is a number for the schema. */
 export const asOptionalNumber = (value: unknown) =>
   isEmpty(value) ? undefined : fieldNumber(value);
-
-/** An empty number field clears its value (null), unlike leaving a PATCH field out. */
-export const asNullableNumber = (value: unknown) => (isEmpty(value) ? null : fieldNumber(value));

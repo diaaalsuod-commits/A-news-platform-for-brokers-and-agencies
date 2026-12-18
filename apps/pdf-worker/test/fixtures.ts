@@ -19,8 +19,7 @@ export function snapshotProject(overrides: Partial<Project> = {}): Project {
     isPreliminary: false,
     expectedLaunchDate: null,
     expectedHandover: { quarter: 4, year: 2027 },
-    ownershipType: 'freehold',
-    leaseTermYears: null,
+    ownershipType: 'green_title_deed',
     serviceCharge: { syp: '18.5', converted: null },
     verification: { date: '2026-10-17', source: 'Price list' },
     images: [{ key: IMAGE_KEY, title: 'صورة المشروع' }],
@@ -103,7 +102,7 @@ export function arabicSnapshot(overrides: Partial<CatalogSnapshot> = {}): Catalo
       email: 'office@goldenkey.example',
       website: 'https://goldenkey.example',
       address: 'برج الأعمال، الخليج التجاري، دبي',
-      orn: '00000',
+      officeLicenseNo: '00000',
       logoKey: LOGO_KEY,
     },
     broker: {
@@ -112,7 +111,7 @@ export function arabicSnapshot(overrides: Partial<CatalogSnapshot> = {}): Catalo
       mobile: '+971550000000',
       whatsapp: '+971550000000',
       email: 'omar@goldenkey.example',
-      brn: '00000',
+      brokerLicenseNo: '00000',
       photoKey: null,
     },
     projects: [

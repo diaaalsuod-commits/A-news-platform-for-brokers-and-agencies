@@ -42,18 +42,7 @@ export function InformationTab({ card }: { card: ProjectCard }) {
     ]);
   }
   facts.push(
-    [
-      'ownership',
-      t('ownership'),
-      <Fragment key="v">
-        {tOwnership(info.ownershipType)}
-        {info.leaseTermYears !== null && (
-          <span className="reih-fact-note">
-            {t.rich('leaseTerm', { years: info.leaseTermYears, ...richTags })}
-          </span>
-        )}
-      </Fragment>,
-    ],
+    ['ownership', t('ownership'), tOwnership(info.ownershipType)],
     [
       'propertyTypes',
       t('propertyTypes'),

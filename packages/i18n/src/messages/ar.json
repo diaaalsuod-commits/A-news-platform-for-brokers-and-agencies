@@ -29,7 +29,7 @@
     "RESET_LINK_USED": "استُخدم رابط إعادة تعيين كلمة المرور هذا من قبل. اطلب رابطًا جديدًا إذا احتجت.",
     "CURRENT_PASSWORD_INCORRECT": "كلمة المرور الحالية غير صحيحة.",
     "CURRENCY_NOT_ENABLED": "هذه العملة غير متاحة. يرجى اختيار عملة أخرى.",
-    "TRADE_LICENSE_TAKEN": "توجد وكالة أخرى مسجلة برقم الرخصة التجارية هذا.",
+    "COMMERCIAL_REGISTRATION_TAKEN": "توجد وكالة أخرى مسجلة برقم السجل التجاري هذا.",
     "AGENCY_ALREADY_SUSPENDED": "هذه الوكالة موقوفة بالفعل.",
     "AGENCY_ALREADY_ACTIVE": "هذه الوكالة نشطة بالفعل.",
     "AGENCY_SUSPENDED": "هذه الوكالة موقوفة. هذا الإجراء غير متاح حتى إعادة تفعيلها.",
@@ -255,7 +255,7 @@
       "whatsapp": "واتساب",
       "phoneHint": "بالصيغة الدولية، مثل <ltr>{example}</ltr>. اتركه فارغًا إن لم يوجد.",
       "jobTitle": "المسمى الوظيفي",
-      "brn": "رقم تسجيل الوسيط (<ltr>BRN</ltr>)",
+      "brokerLicenseNo": "رقم رخصة الوسيط",
       "optional": "اختياري.",
       "submit": "احفظ الملف الشخصي",
       "submitting": "جارٍ الحفظ…",
@@ -377,7 +377,7 @@
     "agencies": {
       "title": "الوكالات",
       "caption": "الوكالات",
-      "search": "البحث بالاسم أو الرخصة التجارية",
+      "search": "البحث بالاسم أو رقم السجل التجاري",
       "apply": "تطبيق",
       "new": "وكالة جديدة",
       "empty": "لا توجد وكالات بعد.",
@@ -397,7 +397,7 @@
       "columns": {
         "name": "الاسم",
         "nameAr": "الاسم العربي",
-        "license": "الرخصة التجارية",
+        "commercialRegistration": "السجل التجاري",
         "email": "بريد التواصل",
         "status": "الحالة",
         "created": "تاريخ الإنشاء"
@@ -410,7 +410,7 @@
       "form": {
         "nameAr": "الاسم بالعربية",
         "nameEn": "الاسم بالإنجليزية",
-        "tradeLicenseNo": "رقم الرخصة التجارية",
+        "commercialRegistrationNo": "رقم السجل التجاري",
         "contactEmail": "بريد التواصل",
         "contactPhone": "هاتف التواصل",
         "phoneHint": "بالصيغة الدولية، مثل <ltr>{example}</ltr>.",
@@ -551,8 +551,8 @@
       "website": "الموقع الإلكتروني",
       "websiteHint": "يبدأ بـ <ltr>https://</ltr>",
       "address": "العنوان",
-      "orn": "رقم تسجيل المكتب (ORN)",
-      "ornHint": "رقم تسجيل المكتب: من 3 إلى 10 أرقام.",
+      "officeLicenseNo": "رقم رخصة المكتب",
+      "officeLicenseNoHint": "من 3 إلى 10 أرقام. اتركه فارغًا إن لم يوجد.",
       "save": "حفظ الهوية",
       "saved": "تم حفظ الهوية. تستخدمها الكتالوجات الجديدة، ولا تتغير ملفات PDF السابقة.",
       "preview": "معاينة"
@@ -788,11 +788,11 @@
       "serviceChargeHint": "اختياري. حتى منزلتين عشريتين، مثل <ltr>15.50</ltr>.",
       "ownershipType": "نوع التملّك",
       "ownership": {
-        "freehold": "تملّك حر",
-        "leasehold": "حق انتفاع"
+        "green_title_deed": "طابو أخضر",
+        "court_ruling": "حكم محكمة",
+        "regulatory_shares": "أسهم تنظيمية",
+        "temporary_register": "سجل مؤقت"
       },
-      "leaseTermYears": "مدة الانتفاع (بالسنوات)",
-      "leaseTermHint": "مطلوبة لحق الانتفاع، من <ltr>1</ltr> إلى <ltr>99</ltr> سنة.",
       "location": "الموقع",
       "locationHint": "انقر على الخريطة، أو اكتب درجات <ltr>WGS 84</ltr>. يتطلّب النشر نقطة داخل الإمارات: خط الطول من <ltr>{west}</ltr> إلى <ltr>{east}</ltr> شرقًا، وخط العرض من <ltr>{south}</ltr> إلى <ltr>{north}</ltr> شمالًا.",
       "lng": "خط الطول (شرقًا)",
@@ -1247,7 +1247,6 @@
       "expectedHandover": "التسليم المتوقّع",
       "actualHandover": "التسليم الفعلي",
       "ownership": "نوع التملّك",
-      "leaseTerm": "{years, plural, zero {<ltr>{years}</ltr> سنة} one {سنة واحدة} two {سنتان} few {<ltr>{years}</ltr> سنوات} many {<ltr>{years}</ltr> سنة} other {<ltr>{years}</ltr> سنة}}",
       "propertyTypes": "أنواع العقارات",
       "separator": "، ",
       "priceRange": "نطاق السعر",
@@ -1533,10 +1532,11 @@
     "quarter": "الربع {quarter} من {year}",
     "ownership": "نوع التملك",
     "ownershipTypes": {
-      "freehold": "تملّك حر",
-      "leasehold": "إيجار طويل الأمد"
+      "green_title_deed": "طابو أخضر",
+      "court_ruling": "حكم محكمة",
+      "regulatory_shares": "أسهم تنظيمية",
+      "temporary_register": "سجل مؤقت"
     },
-    "leasehold": "إيجار طويل الأمد، {years} سنة",
     "serviceCharge": "رسوم الخدمة",
     "lastVerified": "آخر تحقق",
     "selectedUnits": "الوحدات المختارة",
@@ -1569,8 +1569,8 @@
     "note": "ملاحظة",
     "contact": "للتواصل",
     "whatsapp": "واتساب",
-    "brn": "رقم تسجيل الوسيط",
-    "orn": "رقم تسجيل المكتب",
+    "brokerLicenseNo": "رقم رخصة الوسيط",
+    "officeLicenseNo": "رقم رخصة المكتب",
     "syp": "ل.س",
     "areaUnit": "م²",
     "disclaimerTitle": "إخلاء مسؤولية",

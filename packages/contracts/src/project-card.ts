@@ -146,7 +146,6 @@ export const projectCardSchema = z.object({
       .nullable(),
     actualHandoverDate: z.iso.date().nullable(),
     ownershipType: ownershipTypeSchema,
-    leaseTermYears: z.number().int().nullable(),
     propertyTypes: z.array(z.object(named)),
     priceRange: moneyRangeSchema.nullable(),
     pricePerAreaRange: moneyRangeSchema.nullable(),

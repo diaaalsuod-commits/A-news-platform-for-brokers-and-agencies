@@ -427,9 +427,9 @@ describe('seeds', () => {
 
     it('D-02 FR-AGY-01 adds two fictional agencies with branding and no logo', async () => {
       const { rows } = await pool.query(
-        `SELECT a.name_en, a.status, b.marketing_name, b.primary_color, b.website, b.orn, b.logo_path
+        `SELECT a.name_en, a.status, b.marketing_name, b.primary_color, b.website, b.office_license_no, b.logo_path
          FROM agencies a JOIN agency_branding b ON b.agency_id = a.id
-         WHERE a.trade_license_no LIKE 'DEMO-TL-%' ORDER BY a.trade_license_no`,
+         WHERE a.commercial_registration_no LIKE 'DEMO-TL-%' ORDER BY a.commercial_registration_no`,
       );
       expect(rows.map((row) => row.name_en)).toEqual([
         'Sandline Realty (Demo)',
@@ -439,7 +439,7 @@ describe('seeds', () => {
         expect(row).toMatchObject({ status: 'active', logo_path: null });
         expect(row.primary_color).toMatch(/^#[0-9A-F]{6}$/);
         expect(row.website).toMatch(/^https:\/\//);
-        expect(row.orn).toMatch(/^[0-9]{3,10}$/);
+        expect(row.office_license_no).toMatch(/^[0-9]{3,10}$/);
       }
     });
 
@@ -448,7 +448,7 @@ describe('seeds', () => {
       expect(
         await count(
           pool,
-          `users u JOIN agencies a ON a.id = u.agency_id WHERE a.trade_license_no LIKE 'DEMO-TL-%'`,
+          `users u JOIN agencies a ON a.id = u.agency_id WHERE a.commercial_registration_no LIKE 'DEMO-TL-%'`,
         ),
       ).toBe(0);
     });
@@ -463,13 +463,13 @@ describe('seeds', () => {
       });
       await runSeedCommand('demo', env);
       const { rows } = await pool.query(
-        `SELECT a.trade_license_no, u.role, u.status, u.email, u.password_hash
+        `SELECT a.commercial_registration_no, u.role, u.status, u.email, u.password_hash
          FROM users u JOIN agencies a ON a.id = u.agency_id
-         WHERE a.trade_license_no LIKE 'DEMO-TL-%' ORDER BY a.trade_license_no, u.role, u.email`,
+         WHERE a.commercial_registration_no LIKE 'DEMO-TL-%' ORDER BY a.commercial_registration_no, u.role, u.email`,
       );
       expect(rows).toHaveLength(6);
       for (const license of ['DEMO-TL-0001', 'DEMO-TL-0002']) {
-        const members = rows.filter((row) => row.trade_license_no === license);
+        const members = rows.filter((row) => row.commercial_registration_no === license);
         expect(members.map((row) => row.role as string).sort()).toEqual([
           'agency_admin',
           'broker',
@@ -494,7 +494,9 @@ describe('seeds', () => {
       });
       const messages: string[] = [];
       await runSeedCommand('demo', env, { log: (message) => messages.push(message) });
-      expect(await count(pool, `agencies WHERE trade_license_no LIKE 'DEMO-TL-%'`)).toBe(0);
+      expect(await count(pool, `agencies WHERE commercial_registration_no LIKE 'DEMO-TL-%'`)).toBe(
+        0,
+      );
       expect(await count(pool, `users WHERE email LIKE '%.reih-demo.test'`)).toBe(0);
       expect(messages.some((message) => /never created in production/.test(message))).toBe(true);
     });

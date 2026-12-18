@@ -65,7 +65,7 @@ export const updateProfileRequestSchema = z
     mobile: phoneSchema.nullable(),
     whatsapp: phoneSchema.nullable(),
     jobTitle: optionalText(100),
-    brn: optionalText(30),
+    brokerLicenseNo: optionalText(30),
   })
   .partial()
   .strict();

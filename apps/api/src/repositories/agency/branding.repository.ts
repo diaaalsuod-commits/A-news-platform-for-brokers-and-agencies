@@ -16,7 +16,7 @@ export interface BrandingRow {
   email: string | null;
   website: string | null;
   address: string | null;
-  orn: string | null;
+  officeLicenseNo: string | null;
   logoPath: string | null;
   updatedAt: Date | null;
 }
@@ -29,7 +29,7 @@ export interface BrandingFields {
   email: string | null;
   website: string | null;
   address: string | null;
-  orn: string | null;
+  officeLicenseNo: string | null;
 }
 
 /** FR-AGY-01: one branding row per agency, created on its first save. */
@@ -51,7 +51,7 @@ export class BrandingRepository {
         email: agencyBranding.email,
         website: agencyBranding.website,
         address: agencyBranding.address,
-        orn: agencyBranding.orn,
+        officeLicenseNo: agencyBranding.officeLicenseNo,
         logoPath: agencyBranding.logoPath,
         updatedAt: agencyBranding.updatedAt,
       })

@@ -50,7 +50,6 @@ export interface PublishedProject {
   expectedHandover: ExpectedHandover | null;
   actualHandoverDate: string | null;
   ownershipType: OwnershipType;
-  leaseTermYears: number | null;
   /** SYP per m², a decimal string (BR-03). */
   serviceChargeSypPerSqm: string | null;
   amenityIds: string[];
@@ -381,7 +380,6 @@ export class ProjectReadRepository {
         handoverYear: projects.handoverYear,
         actualHandoverDate: projects.actualHandoverDate,
         ownershipType: projects.ownershipType,
-        leaseTermYears: projects.leaseTermYears,
         serviceChargeSypSqm: projects.serviceChargeSypSqm,
         publishedAt: projects.publishedAt,
         lastVerifiedAt: projects.lastVerifiedAt,
@@ -421,7 +419,6 @@ export class ProjectReadRepository {
           : null,
       actualHandoverDate: row.actualHandoverDate,
       ownershipType: row.ownershipType,
-      leaseTermYears: row.leaseTermYears,
       serviceChargeSypPerSqm: row.serviceChargeSypSqm,
       amenityIds: amenityRows.map((amenity) => amenity.amenityId),
       // A published project always has both (FR-DAT-05); the database does not say so.

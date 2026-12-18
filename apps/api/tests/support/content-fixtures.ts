@@ -67,7 +67,7 @@ export function contentFixtures(h: App) {
          actual_handover_date, expected_launch_date, last_verified_at, last_verification_source,
          description_ar, description_en, service_charge_syp_sqm)
        VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($8, $9), 4326)::geography, $10,
-         'freehold', $6, $7, $7, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
+         'green_title_deed', $6, $7, $7, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
       [
         id,
         input.developerId,

@@ -21,7 +21,7 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
     return {
       nameAr: `وكالة ${tag}`,
       nameEn: `Agency ${tag}`,
-      tradeLicenseNo: `TL-${tag}`,
+      commercialRegistrationNo: `CR-${tag}`,
       contactEmail: `Office-${tag}@Agency.test`,
       contactPhone: '+971501234567',
       ...overrides,
@@ -31,7 +31,7 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
   async function createAgency(overrides: Record<string, unknown> = {}) {
     const response = await h.post('/admin/agencies', { session, body: newAgency(overrides) });
     expect(response.status).toBe(201);
-    return response.body as { id: string; status: string; tradeLicenseNo: string };
+    return response.body as { id: string; status: string; commercialRegistrationNo: string };
   }
 
   describe('FR-ADM-01 create, edit and list agencies', () => {
@@ -42,7 +42,7 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
       expect(response.body).toMatchObject({
         nameAr: body.nameAr,
         nameEn: body.nameEn,
-        tradeLicenseNo: body.tradeLicenseNo,
+        commercialRegistrationNo: body.commercialRegistrationNo,
         contactEmail: body.contactEmail.toLowerCase(),
         contactPhone: '+971501234567',
         status: 'active',
@@ -66,22 +66,22 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
       expect(blank.status).toBe(400);
     });
 
-    it('FR-ADM-01 the trade license number is unique', async () => {
+    it('FR-ADM-01 the commercial registration number is unique', async () => {
       const first = await createAgency();
       const second = await h.post('/admin/agencies', {
         session,
-        body: newAgency({ tradeLicenseNo: first.tradeLicenseNo }),
+        body: newAgency({ commercialRegistrationNo: first.commercialRegistrationNo }),
       });
       expect(second.status).toBe(409);
-      expect(second.body.error.code).toBe('TRADE_LICENSE_TAKEN');
+      expect(second.body.error.code).toBe('COMMERCIAL_REGISTRATION_TAKEN');
 
       const other = await createAgency();
       const edit = await h.send('patch', `/admin/agencies/${other.id}`, {
         session,
-        body: { tradeLicenseNo: first.tradeLicenseNo },
+        body: { commercialRegistrationNo: first.commercialRegistrationNo },
       });
       expect(edit.status).toBe(409);
-      expect(edit.body.error.code).toBe('TRADE_LICENSE_TAKEN');
+      expect(edit.body.error.code).toBe('COMMERCIAL_REGISTRATION_TAKEN');
     });
 
     it('FR-ADM-01 edits only the fields sent', async () => {
@@ -94,7 +94,7 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
       expect(response.body).toMatchObject({
         nameEn: 'Renamed Agency',
         contactPhone: '+971509999999',
-        tradeLicenseNo: agency.tradeLicenseNo,
+        commercialRegistrationNo: agency.commercialRegistrationNo,
       });
     });
 
@@ -109,7 +109,7 @@ describe('Platform Admin: agencies (FR-ADM-01, FR-ADM-02, BR-13)', () => {
     it('FR-ADM-01 lists agencies with search and status filter in the list shape', async () => {
       const agency = await createAgency({ nameEn: `Searchable ${randomUUID().slice(0, 6)}` });
       const response = await h.get(
-        `/admin/agencies?q=${encodeURIComponent(agency.tradeLicenseNo)}&pageSize=5`,
+        `/admin/agencies?q=${encodeURIComponent(agency.commercialRegistrationNo)}&pageSize=5`,
         session,
       );
       expect(response.status).toBe(200);

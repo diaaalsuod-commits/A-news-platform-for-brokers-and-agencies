@@ -41,7 +41,7 @@ function toAgency(row: AgencyDetailRow): Agency {
     id: row.id,
     nameAr: row.nameAr,
     nameEn: row.nameEn,
-    tradeLicenseNo: row.tradeLicenseNo,
+    commercialRegistrationNo: row.commercialRegistrationNo,
     contactEmail: row.contactEmail,
     contactPhone: row.contactPhone,
     status: row.status,
@@ -53,7 +53,7 @@ function toAgency(row: AgencyDetailRow): Agency {
 }
 
 const notFound = () => new AppError('NOT_FOUND', HttpStatus.NOT_FOUND);
-const licenseTaken = () => new AppError('TRADE_LICENSE_TAKEN', HttpStatus.CONFLICT);
+const registrationTaken = () => new AppError('COMMERCIAL_REGISTRATION_TAKEN', HttpStatus.CONFLICT);
 
 /**
  * The agency module's public service. Other modules reach agencies only through it (rule 2).
@@ -95,13 +95,13 @@ export class AgencyService {
     return toAgency(row);
   }
 
-  /** FR-ADM-01: a new agency starts active. The trade license number is unique. */
+  /** FR-ADM-01: a new agency starts active. The commercial registration number is unique. */
   async create(input: CreateAgencyRequest, createdBy: string): Promise<Agency> {
     let id: string;
     try {
       id = await this.agencies.create(input, createdBy);
     } catch (error) {
-      if (isUniqueViolation(error)) throw licenseTaken();
+      if (isUniqueViolation(error)) throw registrationTaken();
       throw error;
     }
     return this.get(id);
@@ -113,7 +113,7 @@ export class AgencyService {
     try {
       found = await this.agencies.update(agencyId, changes, new Date());
     } catch (error) {
-      if (isUniqueViolation(error)) throw licenseTaken();
+      if (isUniqueViolation(error)) throw registrationTaken();
       throw error;
     }
     if (!found) throw notFound();
@@ -182,7 +182,7 @@ export class AgencyService {
       email: snapshot.email,
       website: snapshot.website,
       address: snapshot.address,
-      orn: snapshot.orn,
+      officeLicenseNo: snapshot.officeLicenseNo,
       logoUrl: logoUrl(snapshot.logoKey),
       isDefault: snapshot.isDefault,
       updatedAt: snapshot.updatedAt,
@@ -252,7 +252,7 @@ export interface AgencyBrandingSnapshot {
   email: string | null;
   website: string | null;
   address: string | null;
-  orn: string | null;
+  officeLicenseNo: string | null;
   /** The logo's key under FILES_DIR (FileStorage.openRead), or null. */
   logoKey: string | null;
   isDefault: boolean;
@@ -271,7 +271,7 @@ function toSnapshot(row: BrandingRow): AgencyBrandingSnapshot {
     email: row.email,
     website: row.website,
     address: row.address,
-    orn: row.orn,
+    officeLicenseNo: row.officeLicenseNo,
     logoKey: row.logoPath,
     isDefault: row.marketingName === null,
     updatedAt: row.updatedAt?.toISOString() ?? null,

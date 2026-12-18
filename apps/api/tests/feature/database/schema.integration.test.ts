@@ -173,7 +173,7 @@ describe('database schema', () => {
       `INSERT INTO projects (developer_id, district_id, name_ar, name_en, location, stage,
          ownership_type, created_by, updated_by)
        VALUES ($1, $2, 'مشروع', 'Project', 'SRID=4326;POINT(55.27 25.2)', 'upcoming',
-         'freehold', $3, $3)`,
+         'green_title_deed', $3, $3)`,
       [developerId, districtId, userId],
     );
     const propertyTypeId = await insert(

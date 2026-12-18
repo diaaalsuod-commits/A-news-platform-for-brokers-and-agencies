@@ -76,7 +76,7 @@ describe('Platform Admin: reference data (FR-ADM-04)', () => {
       `INSERT INTO projects (id, developer_id, district_id, name_ar, name_en, location, stage,
          ownership_type, created_by, updated_by)
        VALUES ($1, $2, $3, 'مشروع', 'Project', ST_GeogFromText('POINT(55.28 25.21)'), 'ready',
-         'freehold', $4, $4)`,
+         'green_title_deed', $4, $4)`,
       [project, developer, district, admin.id],
     );
     await h.db.query('INSERT INTO project_amenities (project_id, amenity_id) VALUES ($1, $2)', [

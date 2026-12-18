@@ -1,6 +1,5 @@
 import type {
   ExpectedHandover,
-  OwnershipType,
   ProjectStage,
   PublishBlocker,
   PublishStatus,
@@ -57,23 +56,6 @@ export function publishBlockers(project: PublishCheck): PublishBlocker[] {
 /** FR-DAT-06, BR-14: a media file counts as licensed only with a non-blank source and license. */
 export function isLicensed(media: { sourceNote: string; licenseNote: string }): boolean {
   return media.sourceNote.trim() !== '' && media.licenseNote.trim() !== '';
-}
-
-/**
- * FR-DAT-04: a leasehold project has a lease term and a freehold one has none (the database also
- * refuses a leasehold without a term).
- */
-export function ownershipIssue(project: {
-  ownershipType: OwnershipType;
-  leaseTermYears: number | null;
-}): Issue | null {
-  if (project.ownershipType === 'leasehold' && project.leaseTermYears === null) {
-    return { path: 'leaseTermYears', code: 'required' };
-  }
-  if (project.ownershipType === 'freehold' && project.leaseTermYears !== null) {
-    return { path: 'leaseTermYears', code: 'not_allowed' };
-  }
-  return null;
 }
 
 /** FR-DAT-10: the verification date is a UAE calendar day, today or earlier. */

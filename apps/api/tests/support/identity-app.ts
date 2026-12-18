@@ -146,7 +146,7 @@ export function useIdentityApp(
   async function createAgency(status: 'active' | 'suspended'): Promise<string> {
     const id = randomUUID();
     await db.query(
-      `INSERT INTO agencies (id, name_ar, name_en, trade_license_no, contact_email, contact_phone,
+      `INSERT INTO agencies (id, name_ar, name_en, commercial_registration_no, contact_email, contact_phone,
          status, status_reason)
        VALUES ($1, $2, $3, $4, $5, '+971500000000', $6, $7)`,
       [

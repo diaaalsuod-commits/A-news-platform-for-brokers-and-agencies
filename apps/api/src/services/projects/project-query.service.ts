@@ -123,7 +123,6 @@ export class ProjectQueryService {
           expectedHandover: project.expectedHandover,
           actualHandoverDate: project.actualHandoverDate,
           ownershipType: project.ownershipType,
-          leaseTermYears: project.leaseTermYears,
           propertyTypes: [...propertyTypes.values()].sort(byListOrder).map(name),
           priceRange: moneyRange(summary.price, display),
           pricePerAreaRange: summary.perSqm && {

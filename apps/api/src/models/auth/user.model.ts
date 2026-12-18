@@ -36,7 +36,7 @@ export const users = pgTable(
     whatsapp: varchar('whatsapp', { length: 20 }),
     jobTitle: varchar('job_title', { length: 100 }),
     photoPath: text('photo_path'),
-    brn: varchar('brn', { length: 30 }),
+    brokerLicenseNo: varchar('broker_license_no', { length: 30 }),
     prefLanguage: langCodeEnum('pref_language').notNull().default(MARKET.defaultLanguage),
     prefCurrency: char('pref_currency', { length: 3 }).notNull().default(MARKET.baseCurrency),
     termsVersion: varchar('terms_version', { length: 20 }),

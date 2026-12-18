@@ -38,7 +38,9 @@ test.describe.serial('platform admin and agency admin screens', () => {
 
       await dialog.getByLabel(en.admin.agencies.form.nameAr).fill(`وكالة الشاشات ${stamp}`);
       await dialog.getByLabel(en.admin.agencies.form.nameEn).fill(agencyName);
-      await dialog.getByLabel(en.admin.agencies.form.tradeLicenseNo).fill(`E2E-UI-${stamp}`);
+      await dialog
+        .getByLabel(en.admin.agencies.form.commercialRegistrationNo)
+        .fill(`E2E-UI-${stamp}`);
       await dialog
         .getByLabel(en.admin.agencies.form.contactEmail)
         .fill(`office-${stamp}@reih.test`);

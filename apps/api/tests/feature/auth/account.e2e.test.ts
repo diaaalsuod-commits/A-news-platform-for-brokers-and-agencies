@@ -604,7 +604,7 @@ describe('identity: invitations, activation, password, profile and preferences',
         mobile: '+971501112233',
         whatsapp: '+971502223344',
         jobTitle: 'Senior Broker',
-        brn: 'BRN-12345',
+        brokerLicenseNo: 'BL-12345',
       });
       expect(response.status).toBe(200);
       expect(meResponseSchema.parse(response.body).user).toMatchObject({
@@ -612,7 +612,7 @@ describe('identity: invitations, activation, password, profile and preferences',
         mobile: '+971501112233',
         whatsapp: '+971502223344',
         jobTitle: 'Senior Broker',
-        brn: 'BRN-12345',
+        brokerLicenseNo: 'BL-12345',
       });
 
       expect((await patch(session, { mobile: '+971509998877' })).status).toBe(200);
@@ -621,12 +621,12 @@ describe('identity: invitations, activation, password, profile and preferences',
       expect(me.user.fullName).toBe('Layla Haddad');
     });
 
-    it('FR-ACC-05 the BRN and job title are optional and can be cleared', async () => {
+    it('FR-ACC-05 the broker license number and job title are optional and can be cleared', async () => {
       const user = await createUser();
       const session = await sessionFor(user.email);
-      await patch(session, { brn: 'BRN-1', jobTitle: 'Broker' });
-      const cleared = await patch(session, { brn: null, jobTitle: '' });
-      expect(cleared.body.user).toMatchObject({ brn: null, jobTitle: null });
+      await patch(session, { brokerLicenseNo: 'BL-1', jobTitle: 'Broker' });
+      const cleared = await patch(session, { brokerLicenseNo: null, jobTitle: '' });
+      expect(cleared.body.user).toMatchObject({ brokerLicenseNo: null, jobTitle: null });
     });
 
     it('FR-ACC-05 invalid fields are refused and nothing changes', async () => {
@@ -635,7 +635,7 @@ describe('identity: invitations, activation, password, profile and preferences',
       for (const body of [
         { mobile: '0501234567' },
         { fullName: '' },
-        { brn: 'x'.repeat(31) },
+        { brokerLicenseNo: 'x'.repeat(31) },
         { role: 'platform_admin' },
         { email: 'other@reih.test' },
       ]) {
