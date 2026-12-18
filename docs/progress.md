@@ -2,24 +2,24 @@
 
 One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update its module counter and the total.
 
-**Total: 60 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
+**Total: 64 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
 
 ## ACC: Accounts and access
 
-**5 / 6 done** (6 Must, 0 Should)
+**6 / 6 done** (6 Must, 0 Should)
 
 - [x] FR-ACC-01 (Must) Activate account by invitation
 - [x] FR-ACC-02 (Must) Log in and log out, session timeout, account lockout
 - [x] FR-ACC-03 (Must) Password reset and password change
 - [x] FR-ACC-04 (Must) Enforce four roles on the server
-- [ ] FR-ACC-05 (Must) Manage profile — backend done; catalog check pending
+- [x] FR-ACC-05 (Must) Manage profile
 - [x] FR-ACC-06 (Must) Choose language, display currency and area unit
 
 ## AGY: Agency and team
 
-**3 / 4 done** (4 Must, 0 Should)
+**4 / 4 done** (4 Must, 0 Should)
 
-- [ ] FR-AGY-01 (Must) Manage agency branding — backend and screen done; catalog check pending
+- [x] FR-AGY-01 (Must) Manage agency branding
 - [x] FR-AGY-02 (Must) Invite members, resend or cancel invitations
 - [x] FR-AGY-03 (Must) See members and pending invitations
 - [x] FR-AGY-04 (Must) Change member role, deactivate or reactivate member
@@ -83,12 +83,12 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## CAT: Catalogs and presentation
 
-**6 / 9 done** (7 Must, 2 Should)
+**7 / 9 done** (7 Must, 2 Should)
 
 - [x] FR-CAT-01 (Must) Create catalog, add projects and units
 - [x] FR-CAT-02 (Must) Edit catalog items: remove, reorder, payment plan, notes
 - [x] FR-CAT-03 (Must) Catalog settings
-- [ ] FR-CAT-04 (Must) Generate branded A4 PDF
+- [x] FR-CAT-04 (Must) Generate branded A4 PDF
 - [x] FR-CAT-05 (Must) Background generation with status and retry
 - [x] FR-CAT-06 (Must) Frozen catalog versions
 - [x] FR-CAT-07 (Must) Catalog library
@@ -129,13 +129,13 @@ One box per FR and NFR in docs/srs.md (SRS v3.1). When you tick an ID, update it
 
 ## ADM: Platform administration
 
-**5 / 10 done** (6 Must, 4 Should)
+**6 / 10 done** (6 Must, 4 Should)
 
 - [x] FR-ADM-01 (Must) Manage agencies, first Agency Admin invitation
 - [x] FR-ADM-02 (Must) Suspend or reactivate agency
 - [x] FR-ADM-03 (Must) Manage staff accounts and invitations
 - [x] FR-ADM-04 (Must) Manage reference data
-- [ ] FR-ADM-05 (Must) Display currencies and dated exchange rates — card done; catalog part in Phase 7
+- [x] FR-ADM-05 (Must) Display currencies and dated exchange rates
 - [x] FR-ADM-06 (Must) Settings: stale threshold, invitation validity, reveal limit
 - [ ] FR-ADM-07 (Should) Review reveal log
 - [ ] FR-ADM-08 (Should) Audit log of administrative actions

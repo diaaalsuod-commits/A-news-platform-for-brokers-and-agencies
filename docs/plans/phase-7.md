@@ -134,3 +134,31 @@ reason, and every new minimumReleaseAgeExclude entry (A4).
 
 After P7.3: FR-CAT-01 to FR-CAT-07, FR-PRJ-08, FR-UNT-04, FR-PRJ-09 and FR-ADM-05; verdicts also for
 FR-ACC-05 and FR-AGY-01 (Q16). Not ticked: NFR-04 (P8.2), NFR-06 and NFR-14 (partly covered).
+
+## Phase 7 done (2026-12-18)
+
+Closed by the project owner on 2026-12-18. The last code commit is 33642a4 (P7.3f fix), where every
+final check ran, one at a time: turbo lint and typecheck with --force (10 of 10 tasks each, none from
+cache) and Prettier; pnpm test 1,905 tests in 141 files (API 1,503, UI 297, PDF worker 52, contracts
+48, i18n 5), none failed or skipped; the full pnpm e2e 92/92 (0 failed, 0 flaky, 0 skipped, 9.7 min);
+no empty .js or .d.ts in any dist. The docs commit that closes the phase follows it.
+
+Ticked in Phase 7 (owner decisions of 2026-12-17 and 2026-12-18): FR-CAT-01 to FR-CAT-07, FR-PRJ-08,
+FR-PRJ-09, FR-UNT-04, FR-ADM-05, FR-ACC-05 and FR-AGY-01, each proved through the screens
+(apps/e2e/tests/catalog-builder.spec.ts, catalog-library.spec.ts, catalog-branding.spec.ts). Total
+64/95; all 64 Must FRs are done. Not ticked: NFR-04 (target-server timing in P8.2), NFR-06 and NFR-14
+(partly covered), and the Should items FR-CAT-08 and FR-CAT-09 (Phase 9).
+
+Moved to P8 (the ordered list at the top of docs/decisions.md):
+
+- The cleanup of the leftover "E2E" test data (it caused a real e2e failure on 2026-12-17).
+- Why Playwright did not reuse a healthy hand-started pnpm dev, and how a turbo cache entry held an
+  empty packages/contracts/dist/index.d.ts; until then, the owner's rule on Playwright and --force.
+- The readiness wait of the e2e log-in helpers.
+- The downloaded PDF's file name ("<title> v<N>.pdf", RFC 5987 filename*).
+- A pre-rendered map image per project location.
+- The unused-file sweep and any retention for deleted catalogs.
+- P8.2: NFR-01 to NFR-04 on the target server, and the media_files and payment_plans indexes.
+- P8.3: the date formats of screens and PDFs together (NFR-06), the phone Back button, price pills
+  against clusters, full-size gallery images.
+- Watch item: the Windows Vitest worker crash (exit 3221226505), seen again on 2026-12-18.
