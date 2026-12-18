@@ -8,6 +8,7 @@ import {
   unitStatusSchema,
 } from './enums.js';
 import { listResponseSchema, pageQuerySchema } from './lists.js';
+import { MARKET } from './market.js';
 
 // Project card and units (SRS 4.5, 4.6): what the Broker and the Agency Admin read about one
 // published project, under /api/v1/projects. Names and texts are in the caller's language, or in
@@ -26,7 +27,7 @@ const displayFields = {
     .trim()
     .regex(/^[A-Za-z]{3}$/)
     .transform((value) => value.toUpperCase())
-    .default('AED'),
+    .default(MARKET.baseCurrency),
   areaUnit: areaUnitSchema.default('sqm'),
 };
 
@@ -39,7 +40,7 @@ export type ProjectDisplayQuery = z.infer<typeof projectDisplayQuerySchema>;
  * a rate. The AED amount is required, so a converted amount never travels alone.
  */
 export const moneySchema = z.object({
-  aed: z.string(),
+  syp: z.string(),
   converted: z.object({ currency: z.string().length(3), amount: z.string() }).nullable(),
 });
 export type Money = z.infer<typeof moneySchema>;
@@ -50,7 +51,7 @@ export type MoneyRange = z.infer<typeof moneyRangeSchema>;
 /** FR-LOC-01: the rate behind every converted amount of the response, with its UAE day. */
 export const displayRateSchema = z.object({
   currency: z.string().length(3),
-  aedPerUnit: z.string(),
+  sypPerUnit: z.string(),
   effectiveDate: z.iso.date(),
 });
 export type DisplayRate = z.infer<typeof displayRateSchema>;

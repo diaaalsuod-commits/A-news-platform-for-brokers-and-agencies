@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { BASE_CURRENCY } from '@reih/contracts';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DATABASE, type DatabaseReader } from '../../support/database/index.js';
@@ -17,7 +18,7 @@ export interface CurrencyRow {
 export interface RateRow {
   id: string;
   currencyCode: string;
-  aedPerUnit: string;
+  sypPerUnit: string;
   effectiveAt: Date;
   enteredBy: string;
   createdAt: Date;
@@ -35,7 +36,7 @@ const currencyColumns = {
 const rateColumns = {
   id: exchangeRates.id,
   currencyCode: currencies.code,
-  aedPerUnit: exchangeRates.sypPerUnit,
+  sypPerUnit: exchangeRates.sypPerUnit,
   effectiveAt: exchangeRates.effectiveAt,
   enteredBy: exchangeRates.enteredBy,
   createdAt: exchangeRates.createdAt,
@@ -55,7 +56,7 @@ export class CurrencyRepository {
       this.db
         .select(currencyColumns)
         .from(currencies)
-        .orderBy(sql`${currencies.code} <> 'AED'`, asc(currencies.code))
+        .orderBy(sql`${currencies.code} <> ${BASE_CURRENCY}`, asc(currencies.code))
         .limit(pageSize)
         .offset((page - 1) * pageSize),
       this.db.select({ total: count() }).from(currencies),
@@ -84,7 +85,7 @@ export class CurrencyRepository {
    */
   async addRate(input: {
     currencyId: string;
-    aedPerUnit: string;
+    sypPerUnit: string;
     effectiveAt: Date;
     enteredBy: string;
     now: Date;
@@ -94,7 +95,7 @@ export class CurrencyRepository {
         .insert(exchangeRates)
         .values({
           currencyId: input.currencyId,
-          sypPerUnit: input.aedPerUnit,
+          sypPerUnit: input.sypPerUnit,
           effectiveAt: input.effectiveAt,
           enteredBy: input.enteredBy,
         })

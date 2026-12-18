@@ -71,7 +71,7 @@ function settingsOf(row: CatalogRow): CatalogSettings {
 }
 
 const shownRate = (rate: LatestRate | null): DisplayRate | null =>
-  rate && { currency: rate.code, aedPerUnit: rate.aedPerUnit, effectiveDate: rate.effectiveDate };
+  rate && { currency: rate.code, sypPerUnit: rate.sypPerUnit, effectiveDate: rate.effectiveDate };
 
 /**
  * UC-03.1 to UC-03.7: a broker's catalogs. Every catalog is its owner's alone (BR-12): another
@@ -146,7 +146,7 @@ export class CatalogService {
       const rate = await this.rates.latest(catalog.currencyCode, tx);
       const display: Display = {
         areaUnit: catalog.areaUnit,
-        rate: rate && { code: rate.code, aedPerUnit: rate.aedPerUnit },
+        rate: rate && { code: rate.code, sypPerUnit: rate.sypPerUnit },
       };
       const labels = await this.readModel.projectNames(
         groups.map((group) => group.project.projectId),
@@ -179,7 +179,7 @@ export class CatalogService {
               size: area(unit.internalAreaSqm, catalog.areaUnit),
               view: unit.view,
               status: unit.status,
-              price: unit.priceAed === null ? null : money(unit.priceAed, display),
+              price: unit.priceSyp === null ? null : money(unit.priceSyp, display),
             },
             note: unitItem.note,
             noteVisibility: unitItem.noteVisibility,
@@ -461,7 +461,7 @@ export class CatalogService {
         versionNo,
         snapshot,
         exchangeRateId: read.rate?.rateId ?? null,
-        aedPerUnitUsed: read.rate?.aedPerUnit ?? null,
+        sypPerUnitUsed: read.rate?.sypPerUnit ?? null,
         requestedBy: user.id,
       });
     });

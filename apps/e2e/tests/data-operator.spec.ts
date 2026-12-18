@@ -668,7 +668,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
         .selectOption({ label: layoutName });
       await dialog.getByLabel(units.fields.internalAreaSqm, { exact: true }).fill('85.5');
       await dialog.getByLabel(units.fields.floorLabel, { exact: true }).fill(floor);
-      await dialog.getByLabel(units.fields.priceAed, { exact: true }).fill(price);
+      await dialog.getByLabel(units.fields.priceSyp, { exact: true }).fill(price);
       await dialog.getByLabel(units.fields.status, { exact: true }).selectOption(status);
       await dialog.getByRole('button', { name: units.create }).click();
       await expect(dialog).toBeHidden();

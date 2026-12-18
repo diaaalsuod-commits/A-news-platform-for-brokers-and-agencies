@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Currency } from '@reih/contracts';
+import { BASE_CURRENCY, type Currency } from '@reih/contracts';
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DATABASE, type DatabaseReader } from '../../support/database/index.js';
@@ -52,7 +52,7 @@ export class AdminReadRepository {
         })
         .from(currencies)
         .where(enabled)
-        .orderBy(sql`${currencies.code} <> 'AED'`, asc(currencies.code))
+        .orderBy(sql`${currencies.code} <> ${BASE_CURRENCY}`, asc(currencies.code))
         .limit(pageSize)
         .offset((page - 1) * pageSize),
       this.db.select({ total: count() }).from(currencies).where(enabled),

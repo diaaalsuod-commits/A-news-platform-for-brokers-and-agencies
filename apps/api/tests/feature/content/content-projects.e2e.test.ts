@@ -56,7 +56,7 @@ describe('Projects (FR-DAT-04)', () => {
       actualHandoverDate: null,
       ownershipType: 'leasehold',
       leaseTermYears: 99,
-      serviceChargeAedPerSqm: '18.50',
+      serviceChargeSypPerSqm: '18.50',
       amenityIds: [amenityId],
     };
     const response = await create(body);
@@ -73,7 +73,7 @@ describe('Projects (FR-DAT-04)', () => {
       expectedHandover: { quarter: 4, year: 2029 },
       ownershipType: 'leasehold',
       leaseTermYears: 99,
-      serviceChargeAedPerSqm: '18.50',
+      serviceChargeSypPerSqm: '18.50',
       amenityIds: [amenityId],
       developer: { id: developerId, status: 'active' },
       community: { id: communityId, isActive: true },
@@ -95,8 +95,8 @@ describe('Projects (FR-DAT-04)', () => {
       { ...base(), stage: 'planned' },
       { ...base(), location: { lng: 181, lat: 25 } },
       { ...base(), location: { lng: 55, lat: -91 } },
-      { ...base(), serviceChargeAedPerSqm: 18.5 },
-      { ...base(), serviceChargeAedPerSqm: '18.505' },
+      { ...base(), serviceChargeSypPerSqm: 18.5 },
+      { ...base(), serviceChargeSypPerSqm: '18.505' },
       { ...base(), expectedHandover: { quarter: 5, year: 2029 } },
       { ...base(), expectedHandover: { quarter: 2 } },
       { ...base(), unknown: true },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  convertFromAed,
-  convertToAed,
+  convertFromSyp,
+  convertToSyp,
   formatArea,
   formatCurrency,
   formatDate,
@@ -34,36 +34,36 @@ describe('areas', () => {
   });
 });
 
-describe('convertFromAed', () => {
+describe('convertFromSyp', () => {
   it('BR-03 divides the AED price by the rate and rounds to two places', () => {
-    expect(convertFromAed('1000000.00', '3.67250000')).toBe('272294.08');
+    expect(convertFromSyp('1000000.00', '3.67250000')).toBe('272294.08');
   });
 
   it('BR-03 rounds a half up', () => {
-    expect(convertFromAed('1.25', '10')).toBe('0.13');
+    expect(convertFromSyp('1.25', '10')).toBe('0.13');
   });
 
   it('BR-03 stays exact at the largest stored price', () => {
-    expect(convertFromAed('999999999999.99', '1')).toBe('999999999999.99');
+    expect(convertFromSyp('999999999999.99', '1')).toBe('999999999999.99');
   });
 
   it('refuses a rate of zero or below', () => {
-    expect(() => convertFromAed('100', '0')).toThrow(RangeError);
-    expect(() => convertFromAed('100', '-1')).toThrow(RangeError);
+    expect(() => convertFromSyp('100', '0')).toThrow(RangeError);
+    expect(() => convertFromSyp('100', '-1')).toThrow(RangeError);
   });
 });
 
-describe('convertToAed', () => {
+describe('convertToSyp', () => {
   it('BR-03 FR-FLT-04 multiplies by the rate exactly, with no rounding', () => {
-    expect(convertToAed('1000000', '3.6725')).toBe('3672500');
-    expect(convertToAed('100.01', '3.67250000')).toBe('367.286725');
-    expect(convertToAed('999999999999.99', '9999999999.99999999')).toBe(
+    expect(convertToSyp('1000000', '3.6725')).toBe('3672500');
+    expect(convertToSyp('100.01', '3.67250000')).toBe('367.286725');
+    expect(convertToSyp('999999999999.99', '9999999999.99999999')).toBe(
       '9999999999999899990000.0000000001',
     );
   });
 
   it('refuses a rate of zero or below', () => {
-    expect(() => convertToAed('100', '0')).toThrow(RangeError);
+    expect(() => convertToSyp('100', '0')).toThrow(RangeError);
   });
 });
 

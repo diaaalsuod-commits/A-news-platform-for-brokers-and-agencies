@@ -67,8 +67,8 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
   });
 
   const unitFilter = (more: Partial<UnitFilter>): UnitFilter => ({
-    priceMinAed: null,
-    priceMaxAed: null,
+    priceMinSyp: null,
+    priceMaxSyp: null,
     propertyTypeIds: [],
     layoutIds: [],
     sizeMinSqm: null,
@@ -118,10 +118,10 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
       nameAr: 'بوابة الكثبان',
     });
     const priced = await project(at);
-    await unit(priced, { priceAed: '2500000.00' });
-    await unit(priced, { priceAed: '1450000.50' });
-    await unit(priced, { priceAed: '900000.00', status: 'sold' });
-    await unit(priced, { priceAed: '950000.00', status: 'reserved' });
+    await unit(priced, { priceSyp: '2500000.00' });
+    await unit(priced, { priceSyp: '1450000.50' });
+    await unit(priced, { priceSyp: '900000.00', status: 'sold' });
+    await unit(priced, { priceSyp: '950000.00', status: 'reserved' });
 
     const markers = await readModel.findInBounds(filter(at.bbox));
     expect(markers.find((marker) => marker.id === upcoming)).toEqual({
@@ -131,9 +131,9 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
       stage: 'upcoming',
       lng: at.lng,
       lat: at.lat,
-      minPriceAed: null,
+      minPriceSyp: null,
     });
-    expect(markers.find((marker) => marker.id === priced)?.minPriceAed).toBe('1450000.50');
+    expect(markers.find((marker) => marker.id === priced)?.minPriceSyp).toBe('1450000.50');
   });
 
   it('FR-FLT-02 location: a community, a whole emirate, or both', async () => {
@@ -167,12 +167,12 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
   it('FR-FLT-04 a price range keeps projects with an available unit inside it, bounds exact', async () => {
     const at = spot();
     const exact = await project(at);
-    await unit(exact, { priceAed: '1000000.00' });
+    await unit(exact, { priceSyp: '1000000.00' });
     const pricier = await project(at);
-    await unit(pricier, { priceAed: '3000000.00' });
+    await unit(pricier, { priceSyp: '3000000.00' });
 
-    const range = (priceMinAed: string | null, priceMaxAed: string | null) =>
-      found(filter(at.bbox, { unit: unitFilter({ priceMinAed, priceMaxAed }) }));
+    const range = (priceMinSyp: string | null, priceMaxSyp: string | null) =>
+      found(filter(at.bbox, { unit: unitFilter({ priceMinSyp, priceMaxSyp }) }));
     expect(await range('1000000.00', '2000000')).toEqual([exact]);
     // No rounding before the comparison: a thousandth above or below the price leaves it out.
     expect(await range('1000000.001', null)).toEqual([pricier]);
@@ -234,42 +234,42 @@ describe('ProjectReadModel for the map and search (FR-MAP, FR-FLT, BR-08, BR-09)
   it('BR-09 a project with one matching available unit stays', async () => {
     const at = spot();
     const id = await project(at);
-    await unit(id, { layoutId: twoBed, priceAed: '1800000.00' });
-    await unit(id, { layoutId: oneBed, priceAed: '900000.00' });
+    await unit(id, { layoutId: twoBed, priceSyp: '1800000.00' });
+    await unit(id, { layoutId: oneBed, priceSyp: '900000.00' });
     const matches = filter(at.bbox, {
-      unit: unitFilter({ layoutIds: [twoBed], priceMaxAed: '2000000' }),
+      unit: unitFilter({ layoutIds: [twoBed], priceMaxSyp: '2000000' }),
     });
     expect(await found(matches)).toEqual([id]);
     // The marker's price is the lowest of the units that match, not of all units.
-    expect((await readModel.findInBounds(matches))[0]?.minPriceAed).toBe('1800000.00');
+    expect((await readModel.findInBounds(matches))[0]?.minPriceSyp).toBe('1800000.00');
   });
 
   it('BR-09 a project whose only matching unit is sold disappears', async () => {
     const at = spot();
     const id = await project(at);
-    await unit(id, { layoutId: twoBed, priceAed: '1800000.00', status: 'sold' });
-    await unit(id, { layoutId: oneBed, priceAed: '900000.00' });
+    await unit(id, { layoutId: twoBed, priceSyp: '1800000.00', status: 'sold' });
+    await unit(id, { layoutId: oneBed, priceSyp: '900000.00' });
     expect(await found(filter(at.bbox, { unit: unitFilter({ layoutIds: [twoBed] }) }))).toEqual([]);
   });
 
   it('BR-09 one unit must match every unit filter: price on one unit and layout on another is no match', async () => {
     const at = spot();
     const id = await project(at);
-    await unit(id, { layoutId: oneBed, priceAed: '900000.00' }); // the price only
-    await unit(id, { layoutId: twoBed, priceAed: '2500000.00' }); // the layout only
-    const both = unitFilter({ layoutIds: [twoBed], priceMaxAed: '1000000' });
+    await unit(id, { layoutId: oneBed, priceSyp: '900000.00' }); // the price only
+    await unit(id, { layoutId: twoBed, priceSyp: '2500000.00' }); // the layout only
+    const both = unitFilter({ layoutIds: [twoBed], priceMaxSyp: '1000000' });
     expect(await found(filter(at.bbox, { unit: both }))).toEqual([]);
   });
 
   it('FR-FLT-04 an on_request unit never gives a price nor matches a price filter, even with a stored price', async () => {
     const at = spot();
     const id = await project(at);
-    await unit(id, { status: 'on_request', priceAed: '500000.00' });
-    expect((await readModel.findInBounds(filter(at.bbox)))[0]?.minPriceAed).toBeNull();
-    expect(await found(filter(at.bbox, { unit: unitFilter({ priceMaxAed: '1000000' }) }))).toEqual(
+    await unit(id, { status: 'on_request', priceSyp: '500000.00' });
+    expect((await readModel.findInBounds(filter(at.bbox)))[0]?.minPriceSyp).toBeNull();
+    expect(await found(filter(at.bbox, { unit: unitFilter({ priceMaxSyp: '1000000' }) }))).toEqual(
       [],
     );
-    expect(await found(filter(at.bbox, { unit: unitFilter({ priceMinAed: '1' }) }))).toEqual([]);
+    expect(await found(filter(at.bbox, { unit: unitFilter({ priceMinSyp: '1' }) }))).toEqual([]);
   });
 
   it('FR-FLT-09 without filters every published project of the box comes back, with or without units', async () => {

@@ -1,4 +1,4 @@
-import { type AreaUnit, type LangCode, MARKET, type Money } from '@reih/contracts';
+import { type AreaUnit, BASE_CURRENCY, type LangCode, MARKET, type Money } from '@reih/contracts';
 
 // NFR-06: numbers, amounts and dates of a catalog in its language. Digits are 0-9 in both languages
 // (decision of 2026-12-05), times are shown in the market's time (MARKET.timeZone). The API has already done the money
@@ -54,26 +54,26 @@ export function formatAmount(
   amount: string,
   currency: string,
   language: LangCode,
-  aedLabel: string,
+  sypLabel: string,
 ): string {
   const number = formatDecimal(amount, language);
   if (language === 'en') return escapeHtml(`${currency} ${number}`);
-  return currency === 'AED'
-    ? `${ltr(number)} ${escapeHtml(aedLabel)}`
+  return currency === BASE_CURRENCY
+    ? `${ltr(number)} ${escapeHtml(sypLabel)}`
     : ltr(`${currency} ${number}`);
 }
 
 /** BR-03: the AED amount, with the converted one beside it. */
-export function formatMoney(money: Money, language: LangCode, aedLabel: string): string {
-  const aed = formatAmount(money.aed, 'AED', language, aedLabel);
-  if (!money.converted) return aed;
+export function formatMoney(money: Money, language: LangCode, sypLabel: string): string {
+  const syp = formatAmount(money.syp, BASE_CURRENCY, language, sypLabel);
+  if (!money.converted) return syp;
   const converted = formatAmount(
     money.converted.amount,
     money.converted.currency,
     language,
-    aedLabel,
+    sypLabel,
   );
-  return `${aed} <span class="converted">≈ ${converted}</span>`;
+  return `${syp} <span class="converted">≈ ${converted}</span>`;
 }
 
 /** An area already in the catalog's unit (BR-04), with the unit's label. */

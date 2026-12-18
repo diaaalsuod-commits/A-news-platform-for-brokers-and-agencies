@@ -3,7 +3,7 @@ import {
   activeCount,
   bboxParam,
   clearGroup,
-  compactAed,
+  compactSyp,
   EMPTY_FILTERS,
   type ExploreFilters,
   filterIssues,
@@ -228,28 +228,28 @@ describe('kept for the tab (answer 9)', () => {
 
 describe('prices on the pins (answer 2, BR-03)', () => {
   it('answer 2 millions keep two decimals, thousands none, as in reference 05', () => {
-    expect(compactAed('1450000.00')).toBe('1.45M');
-    expect(compactAed('1100000')).toBe('1.10M');
-    expect(compactAed('850000')).toBe('850K');
-    expect(compactAed('2500000000')).toBe('2.50B');
-    expect(compactAed('950')).toBe('950');
+    expect(compactSyp('1450000.00')).toBe('1.45M');
+    expect(compactSyp('1100000')).toBe('1.10M');
+    expect(compactSyp('850000')).toBe('850K');
+    expect(compactSyp('2500000000')).toBe('2.50B');
+    expect(compactSyp('950')).toBe('950');
   });
 
   it('BR-03 rounds half up on whole fils, with no float error', () => {
-    expect(compactAed('1454999.99')).toBe('1.45M');
-    expect(compactAed('1455000.00')).toBe('1.46M');
-    expect(compactAed('999999999999.99')).toBe('1000.00B');
-    expect(compactAed('0.10')).toBe('0');
+    expect(compactSyp('1454999.99')).toBe('1.45M');
+    expect(compactSyp('1455000.00')).toBe('1.46M');
+    expect(compactSyp('999999999999.99')).toBe('1000.00B');
+    expect(compactSyp('0.10')).toBe('0');
   });
 
   it('answer 2 a value that rounds to 1,000 of a unit is shown in the next one', () => {
-    expect(compactAed('999500')).toBe('1.00M');
-    expect(compactAed('994999')).toBe('995K');
+    expect(compactSyp('999500')).toBe('1.00M');
+    expect(compactSyp('994999')).toBe('995K');
   });
 
   it('a text that is not a price gives null', () => {
-    expect(compactAed('abc')).toBeNull();
-    expect(compactAed('1.234')).toBeNull();
+    expect(compactSyp('abc')).toBeNull();
+    expect(compactSyp('1.234')).toBeNull();
   });
 });
 

@@ -1,5 +1,5 @@
 export { localeFromAcceptLanguage } from './accept-language.js';
-export { convertFromAed, convertToAed, sqftToSqm, sqmToSqft } from './conversions.js';
+export { convertFromSyp, convertToSyp, sqftToSqm, sqmToSqft } from './conversions.js';
 export { area, type Display, money, moneyPerArea, moneyRange } from './display.js';
 export {
   formatArea,

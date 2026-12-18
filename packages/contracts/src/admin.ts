@@ -314,7 +314,7 @@ export const currencyCodeParamSchema = z
  * AED for one unit of the currency, as a decimal string: greater than 0, at most 10 digits before
  * the point and 8 after (numeric(18,8)). Never a JSON number, so no float rounding.
  */
-export const aedPerUnitSchema = z
+export const sypPerUnitSchema = z
   .string()
   .trim()
   .regex(/^\d{1,10}(\.\d{1,8})?$/)
@@ -322,14 +322,14 @@ export const aedPerUnitSchema = z
 
 /** A UAE calendar day (YYYY-MM-DD), today or earlier (docs/decisions.md, P3.1). */
 export const addExchangeRateRequestSchema = z
-  .object({ aedPerUnit: aedPerUnitSchema, effectiveDate: z.iso.date() })
+  .object({ sypPerUnit: sypPerUnitSchema, effectiveDate: z.iso.date() })
   .strict();
 export type AddExchangeRateRequest = z.infer<typeof addExchangeRateRequestSchema>;
 
 export const exchangeRateSchema = z.object({
   id: z.uuid(),
   currencyCode: z.string().length(3),
-  aedPerUnit: z.string(),
+  sypPerUnit: z.string(),
   /** The UAE calendar day the rate applies from. */
   effectiveDate: z.iso.date(),
   effectiveAt: isoDateTime,

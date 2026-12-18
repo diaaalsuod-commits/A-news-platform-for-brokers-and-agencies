@@ -71,7 +71,7 @@ test.describe.serial('project card, full flow', () => {
   let contactIds: string[] = [];
   let amenities: FixtureAmenity[] = [];
   let threshold = 0;
-  let rate = { aedPerUnit: '' };
+  let rate = { sypPerUnit: '' };
   /** Every answer of the API the broker's page got, except a reveal's own. */
   const answers: string[] = [];
 
@@ -98,12 +98,12 @@ test.describe.serial('project card, full flow', () => {
     rate = (await latestRate())!;
     film = await recordedFilm(operator);
 
-    const one = (unitNumber: string, floorLabel: string, size: string, priceAed: string) => ({
+    const one = (unitNumber: string, floorLabel: string, size: string, priceSyp: string) => ({
       unitNumber,
       floorLabel,
       bedrooms: 1,
       internalAreaSqm: size,
-      priceAed,
+      priceSyp,
     });
     const main = await publishProject(operator, broker, {
       nameAr: names.ar,
@@ -203,8 +203,8 @@ test.describe.serial('project card, full flow', () => {
   test.afterAll(async () => {
     // Whatever happened above, the values every user reads are the ones found at the start.
     if (admin && threshold) await setThreshold(threshold);
-    if (admin && rate.aedPerUnit) {
-      if ((await latestRate())?.aedPerUnit !== rate.aedPerUnit) await addRate(rate.aedPerUnit);
+    if (admin && rate.sypPerUnit) {
+      if ((await latestRate())?.sypPerUnit !== rate.sypPerUnit) await addRate(rate.sypPerUnit);
     }
     await unpublishProject(operator, id);
     await unpublishProject(operator, upcomingId);
@@ -219,17 +219,17 @@ test.describe.serial('project card, full flow', () => {
 
   const latestRate = async () =>
     (
-      await apiGet<{ items: { aedPerUnit: string }[] }>(
+      await apiGet<{ items: { sypPerUnit: string }[] }>(
         admin,
         '/admin/currencies/SAR/rates?pageSize=1',
       )
     ).items[0];
   /** Dated today, also when it puts the old rate back: the history only grows (FR-ADM-05). */
-  const addRate = async (aedPerUnit: string) =>
+  const addRate = async (sypPerUnit: string) =>
     expect(
       (
         await apiCall(admin, 'post', '/admin/currencies/SAR/rates', {
-          aedPerUnit,
+          sypPerUnit,
           effectiveDate: uaeDay(),
         })
       ).status,
@@ -248,7 +248,7 @@ test.describe.serial('project card, full flow', () => {
     panel(page).getByRole('tab', {
       name: new RegExp(`^${shown(messages[lang].project.tabs[key], { count: '' }).trim()}`),
     });
-  const aed = (lang: Lang, amount: string) => (lang === 'ar' ? `${amount} درهم` : `AED ${amount}`);
+  const syp = (lang: Lang, amount: string) => (lang === 'ar' ? `${amount} درهم` : `AED ${amount}`);
   const openCard = async (lang: Lang = 'en', project = id, page: Page = broker) => {
     await openMapAt(page, { ...spot, zoom: 13 }, lang);
     await pin(project, page).click();
@@ -302,7 +302,7 @@ test.describe.serial('project card, full flow', () => {
       await expect(groups).toHaveCount(2);
       await expect(groups.nth(0)).toContainText(shown(t.units.groupCount, { count: 25 }));
       await expect(groups.nth(0)).toContainText(
-        `${shown(t.units.groupFrom).trim()} ${aed(lang, '1,200,000')}`,
+        `${shown(t.units.groupFrom).trim()} ${syp(lang, '1,200,000')}`,
       );
       await expect(groups.nth(1)).toContainText(shown(t.units.groupCount, { count: 0 }));
       await expect(groups.nth(0)).toHaveAttribute('aria-expanded', 'false');
@@ -325,8 +325,8 @@ test.describe.serial('project card, full flow', () => {
         shown(t.units.unit, { number: '0101' }),
       );
       const fact = (key: string) => unit.locator(`[data-fact="${key}"] dd`);
-      await expect(unit.locator('.reih-unit-price')).toHaveText(aed(lang, '1,600,000'));
-      await expect(fact('pricePerArea')).toHaveText(aed(lang, '16,000'));
+      await expect(unit.locator('.reih-unit-price')).toHaveText(syp(lang, '1,600,000'));
+      await expect(fact('pricePerArea')).toHaveText(syp(lang, '16,000'));
       await expect(fact('size')).toHaveText(`100 ${messages[lang].units.sqm}`);
       await expect(fact('totalArea')).toHaveText(`112.50 ${messages[lang].units.sqm}`);
       await expect(fact('floor')).toHaveText('1');
@@ -621,7 +621,7 @@ test.describe.serial('project card, full flow', () => {
       await openCard();
       const range = panel().locator('[data-fact="priceRange"] dd');
       await expect(range).toContainText('SAR 600,000 – 1,000,009');
-      await expect(range.locator('.reih-price-aed')).toContainText('AED 1,200,000 – 2,000,018');
+      await expect(range.locator('.reih-price-syp')).toContainText('AED 1,200,000 – 2,000,018');
       await expect(range).toContainText(usedRate('2'));
 
       // Lists: the rate once above the rows, both prices in every row.
@@ -647,10 +647,10 @@ test.describe.serial('project card, full flow', () => {
       await expect(range).toContainText('SAR 300,000 – 500,004.50');
       await expect(range).toContainText(usedRate('4'));
     } finally {
-      await addRate(rate.aedPerUnit);
+      await addRate(rate.sypPerUnit);
       await prefer({ currency: 'AED' });
     }
-    expect((await latestRate())?.aedPerUnit).toBe(rate.aedPerUnit);
+    expect((await latestRate())?.sypPerUnit).toBe(rate.sypPerUnit);
   });
 
   test('FR-LOC-02 100 m² is shown as 1,076 ft², in the unit card and the list', async () => {

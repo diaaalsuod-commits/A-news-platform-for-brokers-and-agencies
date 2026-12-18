@@ -1,7 +1,7 @@
 import {
   areaSqmSchema,
   createUnitRequestSchema,
-  priceAedSchema,
+  priceSypSchema,
   type Unit,
   UNIT_BATHROOMS_MAX,
   UNIT_FLOOR_LABEL_MAX,
@@ -55,7 +55,7 @@ export const unitFormSchema = z
     totalAreaSqm: blankToNull(areaSqmSchema),
     floorLabel: blankToNull(z.string().trim().max(UNIT_FLOOR_LABEL_MAX)),
     view: blankToNull(z.string().trim().max(UNIT_VIEW_MAX)),
-    priceAed: blankToNull(priceAedSchema),
+    priceSyp: blankToNull(priceSypSchema),
     status: unitStatusSchema,
     tagIds: z.array(z.uuid()).max(UNIT_TAGS_MAX),
     floorPlanMediaId: blankToNull(z.uuid()),
@@ -64,12 +64,12 @@ export const unitFormSchema = z
     // The API's price rules (docs/decisions.md 2026-11-14, Q4), for a quick message: required unless
     // the status is on_request, and greater than 0. "Cannot be removed once set" needs the stored
     // price, so the API's cannot_clear lands on the field instead.
-    if (unit.priceAed === null && unit.status !== 'on_request') {
-      ctx.addIssue({ code: 'custom', path: ['priceAed'], message: 'validation.priceRequired' });
-    } else if (unit.priceAed !== null && !isPositivePrice(unit.priceAed)) {
+    if (unit.priceSyp === null && unit.status !== 'on_request') {
+      ctx.addIssue({ code: 'custom', path: ['priceSyp'], message: 'validation.priceRequired' });
+    } else if (unit.priceSyp !== null && !isPositivePrice(unit.priceSyp)) {
       ctx.addIssue({
         code: 'custom',
-        path: ['priceAed'],
+        path: ['priceSyp'],
         message: 'validation.server.out_of_range',
       });
     }
@@ -90,7 +90,7 @@ export function unitDefaults(unit?: Unit) {
     totalAreaSqm: unit?.totalAreaSqm ?? '',
     floorLabel: unit?.floorLabel ?? '',
     view: unit?.view ?? '',
-    priceAed: unit?.priceAed ?? '',
+    priceSyp: unit?.priceSyp ?? '',
     status: (unit?.status ?? 'available') as UnitStatus,
     tagIds: unit?.tagIds ?? [],
     floorPlanMediaId: unit?.floorPlanMediaId ?? '',
@@ -110,7 +110,7 @@ function sameDecimal(a: string | null, b: string | null): boolean {
   return left !== null && right !== null ? left === right : a === b;
 }
 
-const DECIMAL_FIELDS = new Set(['internalAreaSqm', 'totalAreaSqm', 'priceAed']);
+const DECIMAL_FIELDS = new Set(['internalAreaSqm', 'totalAreaSqm', 'priceSyp']);
 
 /**
  * The PATCH body of an edit: only the fields whose value changed, so an unchanged price or status
@@ -146,16 +146,16 @@ export function inlinePriceAction(
   text: string,
   stored: string | null,
 ):
-  | { kind: 'save'; priceAed: string }
+  | { kind: 'save'; priceSyp: string }
   | { kind: 'unchanged' }
   | { kind: 'cannotClear' }
   | { kind: 'invalid' } {
   const value = text.trim();
   if (value === '') return stored === null ? { kind: 'unchanged' } : { kind: 'cannotClear' };
-  if (!priceAedSchema.safeParse(value).success || !isPositivePrice(value)) {
+  if (!priceSypSchema.safeParse(value).success || !isPositivePrice(value)) {
     return { kind: 'invalid' };
   }
-  return sameDecimal(stored, value) ? { kind: 'unchanged' } : { kind: 'save', priceAed: value };
+  return sameDecimal(stored, value) ? { kind: 'unchanged' } : { kind: 'save', priceSyp: value };
 }
 
 /** The ids already on the units, for ?include= (at most 100, the endpoint's limit). */

@@ -182,12 +182,12 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         nameEn: 'Pearl Gate',
         description: { ar: null, en: 'A fictional tower by the sea.' },
         handover: { quarter: 4, year: 2028 },
-        serviceChargeAedSqm: '161.46',
+        serviceChargeSypSqm: '161.46',
       });
-      await unit(id, { priceAed: '2000000', internalAreaSqm: '100' });
-      await unit(id, { priceAed: '1500000', internalAreaSqm: '50', layoutId: studio });
-      await unit(id, { priceAed: '100000', status: 'sold', propertyTypeId: villa });
-      await unit(id, { priceAed: '9000000', status: 'reserved' });
+      await unit(id, { priceSyp: '2000000', internalAreaSqm: '100' });
+      await unit(id, { priceSyp: '1500000', internalAreaSqm: '50', layoutId: studio });
+      await unit(id, { priceSyp: '100000', status: 'sold', propertyTypeId: villa });
+      await unit(id, { priceSyp: '9000000', status: 'reserved' });
 
       const found = await card(id);
       expect(found).toMatchObject({
@@ -202,13 +202,13 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
           expectedHandover: { quarter: 4, year: 2028 },
           ownershipType: 'freehold',
           priceRange: {
-            min: { aed: '1500000.00', converted: null },
-            max: { aed: '2000000.00', converted: null },
+            min: { syp: '1500000.00', converted: null },
+            max: { syp: '2000000.00', converted: null },
           },
-          pricePerAreaRange: { min: { aed: '20000.00' }, max: { aed: '30000.00' } },
+          pricePerAreaRange: { min: { syp: '20000.00' }, max: { syp: '30000.00' } },
           availableUnits: 2,
           totalUnits: 4,
-          serviceCharge: { aed: '161.46' },
+          serviceCharge: { syp: '161.46' },
         },
         areaUnit: 'sqm',
         rate: null,
@@ -387,10 +387,10 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
 
     it('FR-UNT-01 groups units by layout, studio first, with available counts and lowest prices', async () => {
       const id = await project();
-      await unit(id, { priceAed: '1900000' });
-      await unit(id, { priceAed: '1800000' });
-      await unit(id, { priceAed: '900000', status: 'sold' });
-      await unit(id, { priceAed: '700000', layoutId: studio, status: 'reserved' });
+      await unit(id, { priceSyp: '1900000' });
+      await unit(id, { priceSyp: '1800000' });
+      await unit(id, { priceSyp: '900000', status: 'sold' });
+      await unit(id, { priceSyp: '700000', layoutId: studio, status: 'reserved' });
       const { unitGroups } = await card(id);
       expect(unitGroups).toEqual([
         {
@@ -403,7 +403,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
           layout: { id: oneBed, name: expect.any(String), bedrooms: 1 },
           availableUnits: 2,
           totalUnits: 3,
-          lowestPrice: { aed: '1800000.00', converted: null },
+          lowestPrice: { syp: '1800000.00', converted: null },
         },
       ]);
     });
@@ -419,7 +419,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       ];
       const unitId = await unit(id, {
         unitNumber: '1204',
-        priceAed: '1500000',
+        priceSyp: '1500000',
         internalAreaSqm: '100',
         totalAreaSqm: '112.5',
         floor: { label: '12', sortKey: 13 },
@@ -443,8 +443,8 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         totalArea: '112.50',
         floorLabel: '12',
         view: 'Marina',
-        price: { aed: '1500000.00', converted: { currency: 'USD', amount: '408441.12' } },
-        pricePerArea: { aed: '15000.00', converted: { currency: 'USD', amount: '4084.41' } },
+        price: { syp: '1500000.00', converted: { currency: 'USD', amount: '408441.12' } },
+        pricePerArea: { syp: '15000.00', converted: { currency: 'USD', amount: '4084.41' } },
         status: 'available',
         tags: [{ id: tag }],
         bathrooms: 2,
@@ -478,20 +478,20 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       await unit(id, {
         unitNumber: 'a',
         floor: { label: '10', sortKey: 11 },
-        priceAed: '300000',
+        priceSyp: '300000',
         internalAreaSqm: '30',
         layoutId: studio,
       });
       await unit(id, {
         unitNumber: 'b',
         floor: { label: 'G', sortKey: 0 },
-        priceAed: '1000000',
+        priceSyp: '1000000',
         internalAreaSqm: '20',
       });
       await unit(id, {
         unitNumber: 'c',
         floor: { label: 'B', sortKey: -1 },
-        priceAed: '200000',
+        priceSyp: '200000',
         internalAreaSqm: '110',
         layoutId: studio,
         status: 'sold',
@@ -499,7 +499,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       await unit(id, {
         unitNumber: 'd',
         floor: { label: '2', sortKey: 3 },
-        priceAed: '400000',
+        priceSyp: '400000',
         internalAreaSqm: '25',
       });
       const floors = (await units(id, '?sort=floor')).items.map((item) => item.floorLabel);
@@ -518,17 +518,17 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
 
     it("FR-UNT-03 FR-UNT-02 an on_request unit's stored price is in no answer and never changes the order", async () => {
       const id = await project();
-      await unit(id, { unitNumber: 'low', priceAed: '1000000', internalAreaSqm: '100' });
-      await unit(id, { unitNumber: 'high', priceAed: '3000000', internalAreaSqm: '100' });
+      await unit(id, { unitNumber: 'low', priceSyp: '1000000', internalAreaSqm: '100' });
+      await unit(id, { unitNumber: 'high', priceSyp: '3000000', internalAreaSqm: '100' });
       // Between the two, so a sort that used it would put it in the middle.
       const hidden = await unit(id, {
         unitNumber: 'hidden',
-        priceAed: '1765432.10',
+        priceSyp: '1765432.10',
         internalAreaSqm: '50',
         status: 'on_request',
       });
       // The only unit of its layout, so a price on that group could only be its own.
-      await unit(id, { layoutId: studio, priceAed: '1765432.10', status: 'on_request' });
+      await unit(id, { layoutId: studio, priceSyp: '1765432.10', status: 'on_request' });
 
       const answers: unknown[] = [];
       for (const currency of ['AED', 'USD']) {
@@ -548,7 +548,7 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
         expect(text).not.toContain(amount);
       }
       const shown = answers[0] as ProjectCard;
-      expect(shown.information.priceRange?.max.aed).toBe('3000000.00');
+      expect(shown.information.priceRange?.max.syp).toBe('3000000.00');
       expect(shown.unitGroups[0]).toMatchObject({ layout: { id: studio }, lowestPrice: null });
       expect(await unitCard(id, hidden)).toMatchObject({ price: null, pricePerArea: null });
       expect((await numbers(id, '?sort=price')).slice(0, 2)).toEqual(['low', 'high']);
@@ -559,13 +559,13 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
   describe('currency, area unit and language', () => {
     it('FR-LOC-01 BR-03 a USD user sees the latest rate with its date, next to the AED price', async () => {
       const id = await project();
-      const unitId = await unit(id, { priceAed: '3672500', internalAreaSqm: '100' });
+      const unitId = await unit(id, { priceSyp: '3672500', internalAreaSqm: '100' });
       const rate = {
         currency: 'USD',
-        aedPerUnit: expect.stringMatching(/^3\.6725/),
+        sypPerUnit: expect.stringMatching(/^3\.6725/),
         effectiveDate: marketDate(daysAgo(10)),
       };
-      const price = { aed: '3672500.00', converted: { currency: 'USD', amount: '1000000.00' } };
+      const price = { syp: '3672500.00', converted: { currency: 'USD', amount: '1000000.00' } };
       const found = await card(id, '?currency=usd');
       expect(found.rate).toEqual(rate);
       expect(found.information.priceRange).toEqual({ min: price, max: price });
@@ -578,12 +578,12 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
 
     it('FR-LOC-01 a currency that is disabled, unknown or without a rate shows AED only, with no error', async () => {
       const id = await project();
-      await unit(id, { priceAed: '3672500' });
+      await unit(id, { priceSyp: '3672500' });
       for (const currency of ['AED', 'EUR', 'SAR', 'XXX']) {
         const found = await card(id, `?currency=${currency}`);
         expect(found.rate, currency).toBeNull();
         expect(found.information.priceRange?.min, currency).toEqual({
-          aed: '3672500.00',
+          syp: '3672500.00',
           converted: null,
         });
       }
@@ -591,19 +591,19 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
 
     it('FR-ADM-05 a rate entered by the Platform Admin applies to the card at once', async () => {
       const id = await project();
-      await unit(id, { priceAed: '4000000' });
+      await unit(id, { priceSyp: '4000000' });
       await h.db.query(
         `INSERT INTO currencies (code, symbol, name_ar, name_en, is_enabled)
          VALUES ('GBP', '£', 'جنيه إسترليني', 'Pound Sterling', true)`,
       );
       const today = marketDate(new Date());
-      for (const [aedPerUnit, amount] of [
+      for (const [sypPerUnit, amount] of [
         ['5', '800000.00'],
         ['4', '1000000.00'],
       ] as const) {
         const entered = await h.post('/admin/currencies/GBP/rates', {
           session: sessions.platform_admin,
-          body: { aedPerUnit, effectiveDate: today },
+          body: { sypPerUnit, effectiveDate: today },
         });
         expect(entered.status).toBe(201);
         const found = await card(id, '?currency=GBP');
@@ -613,9 +613,9 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
     });
 
     it('FR-LOC-02 BR-04 100 m² is 1076 ft², and prices per area and the service charge follow', async () => {
-      const id = await project({ serviceChargeAedSqm: '161.46' });
+      const id = await project({ serviceChargeSypSqm: '161.46' });
       const unitId = await unit(id, {
-        priceAed: '1500000',
+        priceSyp: '1500000',
         internalAreaSqm: '100',
         totalAreaSqm: '200',
       });
@@ -623,12 +623,12 @@ describe('project card and units endpoints (FR-PRJ, FR-UNT, FR-LOC, NFR-09)', ()
       expect(shown).toMatchObject({
         size: '1076',
         totalArea: '2153',
-        pricePerArea: { aed: '1393.55' },
+        pricePerArea: { syp: '1393.55' },
         areaUnit: 'sqft',
       });
       const found = await card(id, '?areaUnit=sqft');
       expect(found.information.pricePerAreaRange?.min).toEqual(shown.pricePerArea);
-      expect(found.information.serviceCharge?.aed).toBe('15.00');
+      expect(found.information.serviceCharge?.syp).toBe('15.00');
       expect((await units(id, '?areaUnit=sqft')).items[0]?.size).toBe('1076');
     });
 

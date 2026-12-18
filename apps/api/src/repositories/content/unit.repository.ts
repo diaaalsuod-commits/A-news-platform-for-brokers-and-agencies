@@ -29,7 +29,7 @@ export interface UnitColumns {
   floorLabel: string | null;
   floorSortKey: number | null;
   view: string | null;
-  priceAed: string | null;
+  priceSyp: string | null;
   status: UnitStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -61,14 +61,8 @@ export interface UnitValues {
   floorLabel?: string | null;
   floorSortKey?: number | null;
   view?: string | null;
-  priceAed?: string | null;
+  priceSyp?: string | null;
   status?: UnitStatus;
-}
-
-/** Field names to column names; a field left out stays out. */
-function toColumns<T extends UnitValues>(values: T) {
-  const { priceAed, ...rest } = values;
-  return { ...rest, ...(priceAed !== undefined ? { priceSyp: priceAed } : {}) };
 }
 
 /** A media row a floor-plan link touches, locked FOR UPDATE. */
@@ -94,7 +88,7 @@ const unitColumns = {
   floorLabel: units.floorLabel,
   floorSortKey: units.floorSortKey,
   view: units.view,
-  priceAed: units.priceSyp,
+  priceSyp: units.priceSyp,
   status: units.status,
   createdAt: units.createdAt,
   updatedAt: units.updatedAt,
@@ -224,7 +218,7 @@ export class UnitRepository {
       internalAreaSqm: string;
     },
   ): Promise<string> {
-    const [row] = await tx.insert(units).values(toColumns(values)).returning({ id: units.id });
+    const [row] = await tx.insert(units).values(values).returning({ id: units.id });
     return (row as { id: string }).id;
   }
 
@@ -237,7 +231,7 @@ export class UnitRepository {
   ): Promise<void> {
     await tx
       .update(units)
-      .set({ ...toColumns(values), updatedAt: now })
+      .set({ ...values, updatedAt: now })
       .where(eq(units.id, unitId));
   }
 

@@ -126,7 +126,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
         nameEn: 'Dune Gate',
         nameAr: 'بوابة الكثبان',
       });
-      await unit(id, { priceAed: '1450000.00' });
+      await unit(id, { priceSyp: '1450000.00' });
       const response = await get(`/map/projects?bbox=${at.bbox}`);
       expect(response.body).toEqual({
         type: 'FeatureCollection',
@@ -135,7 +135,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
           {
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [at.lng, at.lat] },
-            properties: { id, name: 'Dune Gate', stage: 'upcoming', minPriceAed: '1450000.00' },
+            properties: { id, name: 'Dune Gate', stage: 'upcoming', minPriceSyp: '1450000.00' },
           },
         ],
         priceFilter: null,
@@ -174,7 +174,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
     it('FR-FLT-09 total equals the features and the count; no filter brings back every project of the box', async () => {
       const at = spot();
       const all = [await project(at), await project(at, { stage: 'ready' }), await project(at)];
-      await unit(all[0] as string, { priceAed: '5000000' });
+      await unit(all[0] as string, { priceSyp: '5000000' });
       expect(await ids(at.bbox, '&priceMax=1000000')).toEqual([]);
       expect(await ids(at.bbox)).toEqual([...all].sort());
     });
@@ -188,7 +188,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
       const villa = await fixtures.reference('property_types');
 
       const base = await project(at, { handover: { quarter: 2, year: 2027 } });
-      await unit(base, { priceAed: '900000', internalAreaSqm: '60.00' });
+      await unit(base, { priceSyp: '900000', internalAreaSqm: '60.00' });
       const elsewhere = await project(at, { communityId: otherCommunity, stage: 'ready' });
       const byOther = await project(at, {
         developerId: otherDeveloper,
@@ -198,7 +198,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
       await unit(byOther, {
         layoutId: twoBed,
         propertyTypeId: villa,
-        priceAed: '2500000',
+        priceSyp: '2500000',
         internalAreaSqm: '180.00',
       });
 
@@ -221,7 +221,7 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
     it('FR-FLT-04 BR-03 a price in USD is converted with the latest rate, exactly, and echoed', async () => {
       const at = spot();
       const id = await project(at);
-      await unit(id, { priceAed: '367.29' });
+      await unit(id, { priceSyp: '367.29' });
       // 100.01 USD × 3.6725 = 367.286725 AED. Rounded to 367.29 first, the unit would match.
       expect(await ids(at.bbox, '&currency=USD&priceMax=100.01')).toEqual([]);
       expect(await ids(at.bbox, '&currency=USD&priceMax=100.02')).toEqual([id]);
@@ -232,10 +232,10 @@ describe('explore endpoints (FR-MAP, FR-FLT, NFR-09)', () => {
       const response = await get(`/map/projects?bbox=${at.bbox}&currency=USD&priceMax=100.02`);
       expect(response.body.priceFilter).toEqual({
         currency: 'USD',
-        aedPerUnit: '3.6725',
+        sypPerUnit: '3.6725',
         effectiveDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-        minAed: null,
-        maxAed: '367.32345',
+        minSyp: null,
+        maxSyp: '367.32345',
       });
     });
 

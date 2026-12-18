@@ -52,7 +52,7 @@ function RateValue({ rate }: { rate: ExchangeRate }) {
   return (
     <>
       {t.rich('rateValue', {
-        value: rate.aedPerUnit,
+        value: rate.sypPerUnit,
         code: rate.currencyCode,
         ...richTags,
       })}{' '}
@@ -188,11 +188,11 @@ function RatePanel({ currency }: { currency: AdminCurrency }) {
     },
   );
   const form = useApiForm(schema, {
-    defaultValues: { aedPerUnit: '', effectiveDate: today },
+    defaultValues: { sypPerUnit: '', effectiveDate: today },
     onSubmit: async (values) => {
       await api.post(ratesPath, { body: values });
       await Promise.all([refresh(ratesPath), refresh('/admin/currencies'), refresh('/currencies')]);
-      form.form.reset({ aedPerUnit: '', effectiveDate: marketToday() });
+      form.form.reset({ sypPerUnit: '', effectiveDate: marketToday() });
       return t('rateSaved');
     },
   });
@@ -207,9 +207,9 @@ function RatePanel({ currency }: { currency: AdminCurrency }) {
     },
     {
       key: 'value',
-      header: t('columns.aedPerUnit'),
-      cell: (row) => <Ltr>{row.aedPerUnit}</Ltr>,
-      sortValue: (row) => Number(row.aedPerUnit),
+      header: t('columns.sypPerUnit'),
+      cell: (row) => <Ltr>{row.sypPerUnit}</Ltr>,
+      sortValue: (row) => Number(row.sypPerUnit),
     },
     {
       key: 'entered',
@@ -225,13 +225,13 @@ function RatePanel({ currency }: { currency: AdminCurrency }) {
       <ApiForm api={form} submitLabel={t('addRate')} pendingLabel={tDialog('working')}>
         <div className="reih-form-grid">
           <TextField
-            label={t.rich('aedPerUnitLabel', { code: currency.code, ...richTags })}
+            label={t.rich('sypPerUnitLabel', { code: currency.code, ...richTags })}
             inputMode="decimal"
             dir="ltr"
             autoComplete="off"
-            hint={t('aedPerUnitHint')}
-            error={fieldError(errors.aedPerUnit?.message)}
-            {...form.form.register('aedPerUnit')}
+            hint={t('sypPerUnitHint')}
+            error={fieldError(errors.sypPerUnit?.message)}
+            {...form.form.register('sypPerUnit')}
           />
           <TextField
             label={t('columns.effectiveDate')}

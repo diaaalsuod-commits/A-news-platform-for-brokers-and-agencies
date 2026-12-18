@@ -56,7 +56,7 @@ export function contentFixtures(h: App) {
     verifiedAt?: Date | null;
     verificationSource?: string;
     description?: { ar: string | null; en: string | null };
-    serviceChargeAedSqm?: string | null;
+    serviceChargeSypSqm?: string | null;
     amenityIds?: string[];
   }): Promise<string> {
     const id = randomUUID();
@@ -87,7 +87,7 @@ export function contentFixtures(h: App) {
         input.verifiedAt ? (input.verificationSource ?? 'Fixture price list') : null,
         input.description?.ar ?? null,
         input.description?.en ?? null,
-        input.serviceChargeAedSqm ?? null,
+        input.serviceChargeSypSqm ?? null,
       ],
     );
     for (const amenityId of input.amenityIds ?? []) {
@@ -106,7 +106,7 @@ export function contentFixtures(h: App) {
       propertyTypeId: string;
       layoutId: string;
       status?: 'available' | 'reserved' | 'sold' | 'on_request';
-      priceAed?: string | null;
+      priceSyp?: string | null;
       internalAreaSqm?: string;
       unitNumber?: string;
       totalAreaSqm?: string | null;
@@ -131,7 +131,7 @@ export function contentFixtures(h: App) {
         input.propertyTypeId,
         input.layoutId,
         input.internalAreaSqm ?? '80.00',
-        input.priceAed === undefined ? '1000000.00' : input.priceAed,
+        input.priceSyp === undefined ? '1000000.00' : input.priceSyp,
         input.status ?? 'available',
         input.totalAreaSqm ?? null,
         input.floor?.label ?? null,

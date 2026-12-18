@@ -27,7 +27,7 @@ const unit: Unit = {
   floorLabel: '1',
   floorSortKey: 1,
   view: null,
-  priceAed: '1250000.00',
+  priceSyp: '1250000.00',
   status: 'available',
   tagIds: [TAG],
   floorPlanMediaId: null,
@@ -46,7 +46,7 @@ const form = (overrides: Record<string, unknown> = {}) => ({
 
 describe('unit form (FR-DAT-08)', () => {
   it('FR-DAT-08 a new unit becomes the POST body, empty optional fields as null', () => {
-    const body = unitFormSchema.parse(form({ priceAed: ' 1250000 ', bathrooms: '2' }));
+    const body = unitFormSchema.parse(form({ priceSyp: ' 1250000 ', bathrooms: '2' }));
     expect(body).toEqual({
       unitNumber: 'A-101',
       propertyTypeId: TYPE,
@@ -58,7 +58,7 @@ describe('unit form (FR-DAT-08)', () => {
       totalAreaSqm: null,
       floorLabel: null,
       view: null,
-      priceAed: '1250000',
+      priceSyp: '1250000',
       status: 'available',
       tagIds: [],
       floorPlanMediaId: null,
@@ -77,8 +77,8 @@ describe('unit form (FR-DAT-08)', () => {
   });
 
   it('FR-DAT-08 prices and areas are decimal strings with at most two decimals', () => {
-    for (const priceAed of ['1250000.123', '1,250,000', '-5', '1e6']) {
-      expect(unitFormSchema.safeParse(form({ priceAed })).success, priceAed).toBe(false);
+    for (const priceSyp of ['1250000.123', '1,250,000', '-5', '1e6']) {
+      expect(unitFormSchema.safeParse(form({ priceSyp })).success, priceSyp).toBe(false);
     }
     expect(unitFormSchema.safeParse(form({ internalAreaSqm: '85.555' })).success).toBe(false);
     expect(unitFormSchema.safeParse(form({ bathrooms: '1.5' })).success).toBe(false);
@@ -87,14 +87,14 @@ describe('unit form (FR-DAT-08)', () => {
 
   it('FR-DAT-08 a stored unit fills the form as text and saves unchanged with an empty PATCH', () => {
     const defaults = unitDefaults(unit);
-    expect(defaults).toMatchObject({ bathrooms: '2', priceAed: '1250000.00', unitLevelId: '' });
+    expect(defaults).toMatchObject({ bathrooms: '2', priceSyp: '1250000.00', unitLevelId: '' });
     expect(unitChanges(unit, unitFormSchema.parse(defaults))).toEqual({});
   });
 
   it('FR-DAT-09 an edit sends only what changed; the same value written differently is no change', () => {
     const values = unitFormSchema.parse({
       ...unitDefaults(unit),
-      priceAed: '1250000',
+      priceSyp: '1250000',
       internalAreaSqm: '85.5',
       status: 'reserved',
       tagIds: [OTHER_TAG, TAG],
@@ -118,9 +118,9 @@ describe('unit form (FR-DAT-08)', () => {
   it('FR-DAT-08 the inline price saves a price above 0 with up to two decimals', () => {
     expect(inlinePriceAction(' 1300000 ', '1250000.00')).toEqual({
       kind: 'save',
-      priceAed: '1300000',
+      priceSyp: '1300000',
     });
-    expect(inlinePriceAction('1300000.5', null)).toEqual({ kind: 'save', priceAed: '1300000.5' });
+    expect(inlinePriceAction('1300000.5', null)).toEqual({ kind: 'save', priceSyp: '1300000.5' });
     for (const text of ['1,300,000', '1300000.555', 'abc', '-1', '1234567890123', '0', '0.00']) {
       expect(inlinePriceAction(text, '1250000.00'), text).toEqual({ kind: 'invalid' });
     }
@@ -139,12 +139,12 @@ describe('unit form (FR-DAT-08)', () => {
       unitFormSchema
         .safeParse(form(overrides))
         .error?.issues.map((i) => [i.path.join('.'), i.message]);
-    expect(issue({ priceAed: '' })).toEqual([['priceAed', 'validation.priceRequired']]);
-    expect(issue({ priceAed: '', status: 'on_request' })).toBeUndefined();
-    expect(issue({ priceAed: '0', status: 'on_request' })).toEqual([
-      ['priceAed', 'validation.server.out_of_range'],
+    expect(issue({ priceSyp: '' })).toEqual([['priceSyp', 'validation.priceRequired']]);
+    expect(issue({ priceSyp: '', status: 'on_request' })).toBeUndefined();
+    expect(issue({ priceSyp: '0', status: 'on_request' })).toEqual([
+      ['priceSyp', 'validation.server.out_of_range'],
     ]);
-    expect(issue({ priceAed: '1' })).toBeUndefined();
+    expect(issue({ priceSyp: '1' })).toBeUndefined();
   });
 
   it('FR-ADM-04 include names the ids already on the units, each once, at most 100', () => {

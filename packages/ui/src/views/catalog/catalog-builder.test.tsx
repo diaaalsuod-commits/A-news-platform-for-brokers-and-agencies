@@ -73,7 +73,7 @@ const catalog: CatalogDetail = {
             size: '1012',
             view: 'Sea view',
             status: 'available',
-            price: { aed: '2180000.00', converted: null },
+            price: { syp: '2180000.00', converted: null },
           },
           note: 'Ask about the DLD fee waiver.',
           noteVisibility: 'internal',

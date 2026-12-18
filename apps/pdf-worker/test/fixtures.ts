@@ -21,7 +21,7 @@ export function snapshotProject(overrides: Partial<Project> = {}): Project {
     expectedHandover: { quarter: 4, year: 2027 },
     ownershipType: 'freehold',
     leaseTermYears: null,
-    serviceCharge: { aed: '18.5', converted: null },
+    serviceCharge: { syp: '18.5', converted: null },
     verification: { date: '2026-10-17', source: 'Price list' },
     images: [{ key: IMAGE_KEY, title: 'صورة المشروع' }],
     paymentPlan: {
@@ -47,10 +47,10 @@ export function snapshotProject(overrides: Partial<Project> = {}): Project {
       forUnit: {
         unitNumber: '1407',
         amounts: [
-          { aed: '218000.00', converted: null },
-          { aed: '1962000.00', converted: null },
+          { syp: '218000.00', converted: null },
+          { syp: '1962000.00', converted: null },
         ],
-        total: { aed: '2180000.00', converted: null },
+        total: { syp: '2180000.00', converted: null },
       },
     },
     amenities: [{ name: 'ترفيه', items: [{ name: 'مسبح', icon: 'pool' }] }],
@@ -66,8 +66,8 @@ export function snapshotProject(overrides: Partial<Project> = {}): Project {
         floorLabel: '14',
         view: 'البحر',
         status: 'available',
-        price: { aed: '2180000.00', converted: null },
-        pricePerArea: { aed: '23191.49', converted: null },
+        price: { syp: '2180000.00', converted: null },
+        pricePerArea: { syp: '23191.49', converted: null },
         note: null,
       },
     ],
@@ -77,7 +77,7 @@ export function snapshotProject(overrides: Partial<Project> = {}): Project {
 
 export function arabicSnapshot(overrides: Partial<CatalogSnapshot> = {}): CatalogSnapshot {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     catalog: {
       id: '4f2e3a5c-5b6d-4e7f-8a8b-9c0d1e2f3a4b',
       title: 'خيارات المارينا والخور',

@@ -43,7 +43,7 @@ function project(overrides: Partial<SnapshotProject['project']> = {}): SnapshotP
       expectedHandover: { quarter: 4, year: 2027 },
       ownershipType: 'freehold',
       leaseTermYears: null,
-      serviceChargeAedPerSqm: '18.50',
+      serviceChargeSypPerSqm: '18.50',
       lastVerifiedAt: new Date('2026-10-17T08:00:00Z'),
       lastVerificationSource: 'Developer price list',
       ...overrides,
@@ -93,7 +93,7 @@ function project(overrides: Partial<SnapshotProject['project']> = {}): SnapshotP
           internalAreaSqm: '94.00',
           floorLabel: '14',
           view: 'Sea',
-          priceAed: '2180000.00',
+          priceSyp: '2180000.00',
           status: 'available',
         },
         propertyType: { nameAr: 'شقة', nameEn: 'Apartment' },
@@ -108,7 +108,7 @@ function project(overrides: Partial<SnapshotProject['project']> = {}): SnapshotP
           internalAreaSqm: '89.00',
           floorLabel: '8',
           view: null,
-          priceAed: null,
+          priceSyp: null,
           status: 'on_request',
         },
         propertyType: { nameAr: 'شقة', nameEn: 'Apartment' },
@@ -123,7 +123,7 @@ function input(overrides: Partial<SnapshotInput> = {}): SnapshotInput {
     catalog: { id: ID(1), title: 'Marina options', clientName: 'Khalid', versionNo: 2 },
     settings,
     requestedAt: new Date('2026-10-21T10:10:00Z'),
-    rate: { code: 'USD', aedPerUnit: '3.6725', effectiveDate: '2026-10-21' },
+    rate: { code: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' },
     agency: {
       nameAr: 'غولدن كي',
       nameEn: 'Golden Key',
@@ -180,11 +180,11 @@ describe('catalog snapshot policy (FR-CAT-04, FR-CAT-06, BR-11)', () => {
     const snapshot = buildSnapshot(input());
     expect(snapshot.rate).toEqual({
       currency: 'USD',
-      aedPerUnit: '3.6725',
+      sypPerUnit: '3.6725',
       effectiveDate: '2026-10-21',
     });
     expect(snapshot.projects[0]?.units[0]?.price).toEqual({
-      aed: '2180000.00',
+      syp: '2180000.00',
       converted: { currency: 'USD', amount: '593601.09' },
     });
   });
@@ -258,8 +258,8 @@ describe('catalog snapshot policy (FR-CAT-04, FR-CAT-06, BR-11)', () => {
       areaUnit: 'sqm',
       rate: null,
     });
-    expect(amounts.map((amount) => amount.aed)).toEqual(['333300.00', '666700.01']);
-    expect(total.aed).toBe('1000000.01');
+    expect(amounts.map((amount) => amount.syp)).toEqual(['333300.00', '666700.01']);
+    expect(total.syp).toBe('1000000.01');
   });
 
   it('FR-CAT-04 a project shows at most three licensed pictures, all kept in fileKeys', () => {

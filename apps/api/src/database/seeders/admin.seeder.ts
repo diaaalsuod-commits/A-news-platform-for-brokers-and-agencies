@@ -136,11 +136,11 @@ const AMENITY_CATEGORIES: readonly {
 ];
 
 /** Illustrative values for the demonstration only, not market rates. */
-const DEMO_RATES: readonly { code: string; aedPerUnit: string }[] = [
-  { code: 'USD', aedPerUnit: '3.67250000' },
-  { code: 'EUR', aedPerUnit: '4.00000000' },
-  { code: 'GBP', aedPerUnit: '4.65000000' },
-  { code: 'SAR', aedPerUnit: '0.97930000' },
+const DEMO_RATES: readonly { code: string; sypPerUnit: string }[] = [
+  { code: 'USD', sypPerUnit: '3.67250000' },
+  { code: 'EUR', sypPerUnit: '4.00000000' },
+  { code: 'GBP', sypPerUnit: '4.65000000' },
+  { code: 'SAR', sypPerUnit: '0.97930000' },
 ];
 
 const DEMO_RATE_REASON = 'Demo values for the demonstration, not market rates (db:seed:demo)';
@@ -200,7 +200,7 @@ export async function seedAdminReference(db: SeedDb): Promise<void> {
  */
 export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Promise<void> {
   await db.transaction(async (tx) => {
-    for (const { code, aedPerUnit } of DEMO_RATES) {
+    for (const { code, sypPerUnit } of DEMO_RATES) {
       const [currency] = await tx
         .select({ id: currencies.id })
         .from(currencies)
@@ -212,7 +212,7 @@ export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Pro
         .values({
           id: seedId('demo-exchange-rate', code),
           currencyId,
-          sypPerUnit: aedPerUnit,
+          sypPerUnit: sypPerUnit,
           // From 00:00 UAE time, like an entered rate: one entered later the same day replaces it.
           effectiveAt: effectiveAtOf(marketDate(new Date())),
           enteredBy: operatorId,
@@ -231,7 +231,7 @@ export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Pro
           action: 'demo_seed',
           entityType: 'exchange_rates',
           entityId: rate.id,
-          newValues: { currency: code, aedPerUnit },
+          newValues: { currency: code, sypPerUnit },
           reason: DEMO_RATE_REASON,
         });
       }

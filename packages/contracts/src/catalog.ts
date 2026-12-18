@@ -242,10 +242,11 @@ export type CatalogItemAdded = z.infer<typeof catalogItemAddedSchema>;
  * this, never from live tables. It holds only what is printed: an internal note, a hidden section
  * (FR-CAT-03) and a project that is no longer published (FR-CAT-04) never enter it. Texts are in
  * the catalog's language (FR-LOC-03); amounts are exact decimal strings worked out by the API, so
- * the worker only formats them. Keys name stored files (FILES_DIR).
+ * the worker only formats them. Keys name stored files (FILES_DIR). Version 2 (Phase S, D-04): the
+ * money keys are named after the base currency (syp, sypPerUnit); a version 1 snapshot is refused.
  */
 export const catalogSnapshotSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   catalog: z.object({
     id: z.uuid(),
     title: z.string(),

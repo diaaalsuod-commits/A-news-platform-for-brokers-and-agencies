@@ -152,7 +152,7 @@ export interface FixtureUnit {
   unitNumber: string;
   bedrooms: number;
   internalAreaSqm: string;
-  priceAed: string | null;
+  priceSyp: string | null;
   floorLabel?: string;
   view?: string;
   bathrooms?: number;
@@ -205,7 +205,7 @@ export interface FixtureProject {
   location: { lng: number; lat: number };
   stage?: 'upcoming' | 'under_construction' | 'ready';
   expectedLaunchDate?: string;
-  serviceChargeAedPerSqm?: string;
+  serviceChargeSypPerSqm?: string;
   leaseTermYears?: number;
   /** How many drawn pictures the gallery has. */
   images?: number;
@@ -285,7 +285,7 @@ export async function publishProject(
     expectedHandover: { quarter: 4, year: 2027 },
     ownershipType: project.leaseTermYears ? 'leasehold' : 'freehold',
     leaseTermYears: project.leaseTermYears,
-    serviceChargeAedPerSqm: project.serviceChargeAedPerSqm,
+    serviceChargeSypPerSqm: project.serviceChargeSypPerSqm,
   });
   for (let number = 1; number <= (project.images ?? 1); number += 1) {
     await uploadMedia(operator, id, {

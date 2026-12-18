@@ -127,7 +127,7 @@ describe('catalog page (FR-CAT-04)', () => {
   it('FR-ADM-05 the disclaimer names the rate used and its date; an AED catalog names none', () => {
     expect(textOf(catalogHtml(arabicSnapshot(), assets))).not.toContain('3.6725');
     const usd = englishSnapshot();
-    usd.rate = { currency: 'USD', aedPerUnit: '3.6725', effectiveDate: '2026-10-21' };
+    usd.rate = { currency: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
     const text = textOf(catalogHtml(usd, assets));
     expect(text).toMatch(/3\.6725 AED per USD\s*, the rate of 21 October 2026/);
     expect(text).toContain(
@@ -136,7 +136,7 @@ describe('catalog page (FR-CAT-04)', () => {
   });
 
   it('FR-CAT-04 FR-ADM-05 the disclaimer page shows each verification date and the rate used, in Arabic and English', () => {
-    const rate = { currency: 'USD', aedPerUnit: '3.6725', effectiveDate: '2026-10-21' };
+    const rate = { currency: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
     const contactPage = (html: string) =>
       textOf(html.split('<section class="page contact">')[1] ?? '');
 

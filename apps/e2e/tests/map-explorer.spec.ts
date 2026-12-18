@@ -80,7 +80,7 @@ test.describe.serial('map explorer', () => {
     key: string,
     at: { lng: number; lat: number },
     stage: 'upcoming' | 'under_construction' | 'ready',
-    units: { layoutId: string; propertyTypeId: string; priceAed: string; areaSqm: string }[],
+    units: { layoutId: string; propertyTypeId: string; priceSyp: string; areaSqm: string }[],
     developerId: string,
   ) {
     const created = await apiCall(operator, 'post', '/content/projects', {
@@ -116,7 +116,7 @@ test.describe.serial('map explorer', () => {
         propertyTypeId: unit.propertyTypeId,
         layoutId: unit.layoutId,
         internalAreaSqm: unit.areaSqm,
-        priceAed: unit.priceAed,
+        priceSyp: unit.priceSyp,
       });
       expect(made.status, `unit ${index + 1} of ${key}`).toBe(201);
     }
@@ -223,16 +223,16 @@ test.describe.serial('map explorer', () => {
     expect(developer.status).toBe(201);
     developerId = developer.body.id as string;
 
-    const two = (priceAed: string) => ({
+    const two = (priceSyp: string) => ({
       layoutId: twoBedrooms.id,
       propertyTypeId: type!.id,
-      priceAed,
+      priceSyp,
       areaSqm: '110',
     });
-    const one = (priceAed: string) => ({
+    const one = (priceSyp: string) => ({
       layoutId: oneBedroom!.id,
       propertyTypeId: type!.id,
-      priceAed,
+      priceSyp,
       areaSqm: '70',
     });
     // About 2 km apart: separate pins at zoom 13, one cluster at zoom 10.
@@ -736,7 +736,7 @@ test.describe.serial('map explorer', () => {
     type Currency = {
       code: string;
       isEnabled: boolean;
-      latestRate: { aedPerUnit: string; effectiveDate: string } | null;
+      latestRate: { sypPerUnit: string; effectiveDate: string } | null;
     };
     const list = await json<{ items: Currency[] }>(admin, '/admin/currencies?pageSize=100');
     const rated = list.items.filter((item) => item.code !== 'AED' && item.latestRate);

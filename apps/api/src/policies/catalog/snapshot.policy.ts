@@ -61,7 +61,7 @@ export interface SnapshotUnit extends SnapshotNote {
     floorLabel: string | null;
     view: string | null;
     /** Already null for a unit on request (decision of 2026-11-14). */
-    priceAed: string | null;
+    priceSyp: string | null;
     status: UnitStatus;
   };
   propertyType: Names;
@@ -84,7 +84,7 @@ export interface SnapshotProject extends SnapshotNote {
     expectedHandover: { quarter: number; year: number } | null;
     ownershipType: OwnershipType;
     leaseTermYears: number | null;
-    serviceChargeAedPerSqm: string | null;
+    serviceChargeSypPerSqm: string | null;
     lastVerifiedAt: Date;
     lastVerificationSource: string;
   };
@@ -114,7 +114,7 @@ export interface SnapshotInput {
   catalog: { id: string; title: string; clientName: string | null; versionNo: number };
   settings: SnapshotSettings;
   requestedAt: Date;
-  rate: { code: string; aedPerUnit: string; effectiveDate: string } | null;
+  rate: { code: string; sypPerUnit: string; effectiveDate: string } | null;
   agency: Names & {
     marketingName: string;
     primaryColor: string;
@@ -165,18 +165,18 @@ const Precise = Decimal.clone({ precision: 60 });
  * own; the total is the price itself, never the sum of the rounded amounts.
  */
 export function milestoneAmounts(
-  priceAed: string,
+  priceSyp: string,
   percentages: readonly string[],
   display: Display,
 ): { amounts: Money[]; total: Money } {
   return {
     amounts: percentages.map((percentage) =>
       money(
-        new Precise(priceAed).times(percentage).dividedBy(100).toFixed(2, Decimal.ROUND_HALF_UP),
+        new Precise(priceSyp).times(percentage).dividedBy(100).toFixed(2, Decimal.ROUND_HALF_UP),
         display,
       ),
     ),
-    total: money(priceAed, display),
+    total: money(priceSyp, display),
   };
 }
 
@@ -186,7 +186,7 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
   const language = settings.language;
   const display: Display = {
     areaUnit: settings.areaUnit,
-    rate: rate && { code: rate.code, aedPerUnit: rate.aedPerUnit },
+    rate: rate && { code: rate.code, sypPerUnit: rate.sypPerUnit },
   };
   const name = (row: Names) => pickName(row, language);
   const fileKeys = new Set<string>();
@@ -198,7 +198,7 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
   const projects = input.projects.map((entry) => {
     const { project } = entry;
     const units = entry.units.map((item) => {
-      const price = settings.showPrices ? item.unit.priceAed : null;
+      const price = settings.showPrices ? item.unit.priceSyp : null;
       return {
         id: item.unit.id,
         unitNumber: item.unit.unitNumber,
@@ -213,14 +213,14 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
         pricePerArea:
           price === null
             ? null
-            : moneyPerArea({ amountAed: price, areaSqm: item.unit.internalAreaSqm }, display),
+            : moneyPerArea({ amountSyp: price, areaSqm: item.unit.internalAreaSqm }, display),
         note: clientNote(item),
       };
     });
 
     const plan = settings.showPaymentPlans ? chosenPlan(entry.plans, entry.paymentPlanId) : null;
     const priced = settings.showPrices
-      ? entry.units.find((item) => item.unit.priceAed !== null)
+      ? entry.units.find((item) => item.unit.priceSyp !== null)
       : undefined;
     const images = entry.media
       .filter((file) => file.type === 'image')
@@ -244,8 +244,8 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
       ownershipType: project.ownershipType,
       leaseTermYears: project.leaseTermYears,
       serviceCharge:
-        settings.showPrices && project.serviceChargeAedPerSqm !== null
-          ? moneyPerArea({ amountAed: project.serviceChargeAedPerSqm, areaSqm: '1' }, display)
+        settings.showPrices && project.serviceChargeSypPerSqm !== null
+          ? moneyPerArea({ amountSyp: project.serviceChargeSypPerSqm, areaSqm: '1' }, display)
           : null,
       verification: {
         date: marketDate(project.lastVerifiedAt),
@@ -259,11 +259,11 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
           label: pickName({ nameAr: labelAr, nameEn: labelEn }, language),
         })),
         forUnit:
-          priced && priced.unit.priceAed !== null
+          priced && priced.unit.priceSyp !== null
             ? {
                 unitNumber: priced.unit.unitNumber,
                 ...milestoneAmounts(
-                  priced.unit.priceAed,
+                  priced.unit.priceSyp,
                   plan.milestones.map((milestone) => milestone.percentage),
                   display,
                 ),
@@ -287,14 +287,14 @@ export function buildSnapshot(input: SnapshotInput): CatalogSnapshot {
 
   const { agency, broker } = input;
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     catalog: input.catalog,
     requestedAt: input.requestedAt.toISOString(),
     language,
     areaUnit: settings.areaUnit,
     rate: rate && {
       currency: rate.code,
-      aedPerUnit: rate.aedPerUnit,
+      sypPerUnit: rate.sypPerUnit,
       effectiveDate: rate.effectiveDate,
     },
     show: {

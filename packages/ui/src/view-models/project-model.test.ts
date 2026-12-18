@@ -23,7 +23,7 @@ import {
   unitsListSearch,
 } from './project-model';
 
-const money = (aed: string) => ({ aed, converted: null });
+const money = (syp: string) => ({ syp, converted: null });
 
 describe('amounts on the project card (FR-LOC-01, BR-03)', () => {
   it.each(['en', 'ar'])('BR-03 groups thousands with Latin digits and drops only .00 (%s)', (l) => {

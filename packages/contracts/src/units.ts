@@ -14,7 +14,7 @@ export const UNIT_BATHROOMS_MAX = 20;
 export const UNIT_TAGS_MAX = 20;
 
 /** AED, numeric(14,2): up to 12 digits, then up to 2 decimals, as a string, never a float. */
-export const priceAedSchema = z
+export const priceSypSchema = z
   .string()
   .trim()
   .regex(/^\d{1,12}(\.\d{1,2})?$/);
@@ -53,7 +53,7 @@ const unitFields = {
   floorLabel: clearable(z.string().trim().min(1).max(UNIT_FLOOR_LABEL_MAX)),
   /** One text, not one per language: shown as typed (docs/decisions.md, P4.3). */
   view: clearable(z.string().trim().min(1).max(UNIT_VIEW_MAX)),
-  priceAed: nullable(priceAedSchema),
+  priceSyp: nullable(priceSypSchema),
   status: unitStatusSchema,
   tagIds: tagIdsSchema,
   floorPlanMediaId: nullable(z.uuid()),
@@ -105,7 +105,7 @@ export const unitSchema = z.object({
   floorLabel: z.string().nullable(),
   floorSortKey: z.number().int().nullable(),
   view: z.string().nullable(),
-  priceAed: z.string().nullable(),
+  priceSyp: z.string().nullable(),
   status: unitStatusSchema,
   tagIds: z.array(z.uuid()),
   floorPlanMediaId: z.uuid().nullable(),

@@ -8,7 +8,7 @@ import {
 } from '../../../src/policies/explore/criteria.policy.js';
 
 const A = '0b0f6f0e-3c58-4a8e-9d2b-0c7a6f3f1a11';
-const USD = { code: 'USD', aedPerUnit: '3.6725', effectiveDate: '2026-12-01' };
+const USD = { code: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-12-01' };
 
 const query = (more: Record<string, unknown> = {}) =>
   mapProjectsQuerySchema.parse({ bbox: '55,25,55.5,25.5', ...more });
@@ -28,7 +28,7 @@ describe('toCriteria', () => {
 
   it('FR-FLT-04 BR-03 a price in AED is kept as typed', () => {
     const criteria = toCriteria(query({ priceMax: '2000000' }), null);
-    expect(criteria.unit).toMatchObject({ priceMinAed: null, priceMaxAed: '2000000' });
+    expect(criteria.unit).toMatchObject({ priceMinSyp: null, priceMaxSyp: '2000000' });
   });
 
   it('FR-FLT-04 BR-03 a price in another currency is converted exactly with the rate', () => {
@@ -36,7 +36,7 @@ describe('toCriteria', () => {
       query({ priceMin: '100.01', priceMax: '1000000', currency: 'USD' }),
       USD,
     );
-    expect(criteria.unit).toMatchObject({ priceMinAed: '367.286725', priceMaxAed: '3672500' });
+    expect(criteria.unit).toMatchObject({ priceMinSyp: '367.286725', priceMaxSyp: '3672500' });
   });
 
   it('FR-FLT-07 BR-04 a size in ft² becomes m²; in m² it is kept', () => {
@@ -48,8 +48,8 @@ describe('toCriteria', () => {
 
   it('BR-09 any unit field makes one unit filter group', () => {
     expect(toCriteria(query({ layoutIds: A }), null).unit).toEqual({
-      priceMinAed: null,
-      priceMaxAed: null,
+      priceMinSyp: null,
+      priceMaxSyp: null,
       propertyTypeIds: [],
       layoutIds: [A],
       sizeMinSqm: null,
@@ -97,10 +97,10 @@ describe('price filter helpers', () => {
     const priced = toCriteria(query({ priceMax: '1000000', currency: 'USD' }), USD);
     expect(appliedPriceFilter(priced, USD)).toEqual({
       currency: 'USD',
-      aedPerUnit: '3.6725',
+      sypPerUnit: '3.6725',
       effectiveDate: '2026-12-01',
-      minAed: null,
-      maxAed: '3672500',
+      minSyp: null,
+      maxSyp: '3672500',
     });
     expect(appliedPriceFilter(toCriteria(query({ priceMax: '1' }), null), null)).toBeNull();
     expect(appliedPriceFilter(toCriteria(query({ layoutIds: A }), USD), USD)).toBeNull();

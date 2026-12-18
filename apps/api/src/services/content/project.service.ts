@@ -62,7 +62,7 @@ function toProject(row: ProjectRow, amenityIds: string[]): Project {
     actualHandoverDate: row.actualHandoverDate,
     ownershipType: row.ownershipType,
     leaseTermYears: row.leaseTermYears,
-    serviceChargeAedPerSqm: row.serviceChargeAedSqm,
+    serviceChargeSypPerSqm: row.serviceChargeSypSqm,
     amenityIds,
     publishedAt: row.publishedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),

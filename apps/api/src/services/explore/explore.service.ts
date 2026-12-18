@@ -51,7 +51,7 @@ export class ExploreService {
           id: marker.id,
           name: pickName(marker, language),
           stage: marker.stage,
-          minPriceAed: marker.minPriceAed,
+          minPriceSyp: marker.minPriceSyp,
         },
       })),
       priceFilter: appliedPriceFilter(criteria, rate),
@@ -107,7 +107,7 @@ export class ExploreService {
     if (query.currency === BASE_CURRENCY || !hasPriceFilter(query)) return null;
     const rate = await this.rates.latest(query.currency);
     if (!rate) throw new AppError('CURRENCY_NOT_ENABLED', HttpStatus.BAD_REQUEST);
-    return { code: rate.code, aedPerUnit: rate.aedPerUnit, effectiveDate: rate.effectiveDate };
+    return { code: rate.code, sypPerUnit: rate.sypPerUnit, effectiveDate: rate.effectiveDate };
   }
 
   /** Active items, and inactive ones still used by available units of published projects. */

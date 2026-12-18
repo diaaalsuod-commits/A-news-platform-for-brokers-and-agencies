@@ -61,7 +61,7 @@ export function projectDetailsDefaults(project?: Project): ProjectDetailsInput {
     actualHandoverDate: project?.actualHandoverDate ?? '',
     ownershipType: project?.ownershipType ?? 'freehold',
     leaseTermYears: project?.leaseTermYears ?? null,
-    serviceChargeAedPerSqm: project?.serviceChargeAedPerSqm ?? '',
+    serviceChargeSypPerSqm: project?.serviceChargeSypPerSqm ?? '',
   };
 }
 

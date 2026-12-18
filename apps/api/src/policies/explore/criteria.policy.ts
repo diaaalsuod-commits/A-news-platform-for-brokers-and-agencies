@@ -1,5 +1,5 @@
 import type { AppliedPriceFilter, MapFilters, ProjectStage, YearQuarter } from '@reih/contracts';
-import { convertToAed, sqftToSqm } from '../../support/localization/index.js';
+import { convertToSyp, sqftToSqm } from '../../support/localization/index.js';
 
 /**
  * What the map asks content for (FR-MAP-04, FR-FLT-02 to FR-FLT-07): the same shape as content's
@@ -13,8 +13,8 @@ export interface ExploreCriteria {
   stages: ProjectStage[];
   handover: { from: number | null; to: number | null; ready: boolean } | null;
   unit: {
-    priceMinAed: string | null;
-    priceMaxAed: string | null;
+    priceMinSyp: string | null;
+    priceMaxSyp: string | null;
     propertyTypeIds: string[];
     layoutIds: string[];
     sizeMinSqm: string | null;
@@ -25,7 +25,7 @@ export interface ExploreCriteria {
 /** The latest rate of the display currency (RatesReader.latest), null for AED. */
 export interface RateForFilter {
   code: string;
-  aedPerUnit: string;
+  sypPerUnit: string;
   effectiveDate: string;
 }
 
@@ -48,22 +48,22 @@ export function toCriteria(
   query: MapFilters & { bbox: ExploreCriteria['bbox'] },
   rate: RateForFilter | null,
 ): ExploreCriteria {
-  const toAed = (amount: string | undefined): string | null =>
-    amount === undefined ? null : rate ? convertToAed(amount, rate.aedPerUnit) : amount;
+  const toSyp = (amount: string | undefined): string | null =>
+    amount === undefined ? null : rate ? convertToSyp(amount, rate.sypPerUnit) : amount;
   const toSqm = (area: string | undefined): string | null =>
     area === undefined ? null : query.areaUnit === 'sqft' ? sqftToSqm(area) : area;
 
   const unit = {
-    priceMinAed: toAed(query.priceMin),
-    priceMaxAed: toAed(query.priceMax),
+    priceMinSyp: toSyp(query.priceMin),
+    priceMaxSyp: toSyp(query.priceMax),
     propertyTypeIds: query.propertyTypeIds ?? [],
     layoutIds: query.layoutIds ?? [],
     sizeMinSqm: toSqm(query.sizeMin),
     sizeMaxSqm: toSqm(query.sizeMax),
   };
   const hasUnitFilter =
-    unit.priceMinAed !== null ||
-    unit.priceMaxAed !== null ||
+    unit.priceMinSyp !== null ||
+    unit.priceMaxSyp !== null ||
     unit.propertyTypeIds.length > 0 ||
     unit.layoutIds.length > 0 ||
     unit.sizeMinSqm !== null ||
@@ -90,13 +90,13 @@ export function appliedPriceFilter(
   rate: RateForFilter | null,
 ): AppliedPriceFilter | null {
   if (!rate || !criteria.unit) return null;
-  const { priceMinAed, priceMaxAed } = criteria.unit;
-  if (priceMinAed === null && priceMaxAed === null) return null;
+  const { priceMinSyp, priceMaxSyp } = criteria.unit;
+  if (priceMinSyp === null && priceMaxSyp === null) return null;
   return {
     currency: rate.code,
-    aedPerUnit: rate.aedPerUnit,
+    sypPerUnit: rate.sypPerUnit,
     effectiveDate: rate.effectiveDate,
-    minAed: priceMinAed,
-    maxAed: priceMaxAed,
+    minSyp: priceMinSyp,
+    maxSyp: priceMaxSyp,
   };
 }

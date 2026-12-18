@@ -21,14 +21,14 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
   });
 
   it('BR-03 the AED amount always comes first, the converted one beside it', () => {
-    const money = { aed: '2180000.00', converted: { currency: 'USD', amount: '593601.09' } };
+    const money = { syp: '2180000.00', converted: { currency: 'USD', amount: '593601.09' } };
     expect(formatMoney(money, 'en', 'AED')).toBe(
       'AED 2,180,000 <span class="converted">≈ USD 593,601.09</span>',
     );
     expect(formatMoney(money, 'ar', 'درهم')).toBe(
       '<bdi dir="ltr">2,180,000</bdi> درهم <span class="converted">≈ <bdi dir="ltr">USD 593,601.09</bdi></span>',
     );
-    expect(formatMoney({ aed: '5', converted: null }, 'en', 'AED')).toBe('AED 5');
+    expect(formatMoney({ syp: '5', converted: null }, 'en', 'AED')).toBe('AED 5');
   });
 
   it('BR-04 areas show in the catalog unit: m² with decimals when needed, ft² whole', () => {

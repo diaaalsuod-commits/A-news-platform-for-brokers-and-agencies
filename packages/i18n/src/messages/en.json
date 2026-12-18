@@ -43,7 +43,7 @@
     "CODE_TAKEN": "Another item already uses this code.",
     "REFERENCE_IN_USE": "This item is in use and cannot be deleted. Deactivate it instead.",
     "AMENITY_CATEGORY_INACTIVE": "This amenity category is not active. Choose an active category.",
-    "AED_FIXED": "AED is always enabled and has no exchange rate.",
+    "BASE_CURRENCY_FIXED": "AED is always enabled and has no exchange rate.",
     "CURRENCY_HAS_NO_RATE": "Enter an exchange rate for this currency before enabling it.",
     "RATE_DATE_IN_FUTURE": "The rate date cannot be later than today (UAE time).",
     "LAST_AGENCY_ADMIN": "The agency must keep at least one active Agency Admin. This change would leave none.",
@@ -501,7 +501,7 @@
         "latest": "Latest rate",
         "actions": "Actions",
         "effectiveDate": "Effective date",
-        "aedPerUnit": "AED per unit",
+        "sypPerUnit": "AED per unit",
         "enteredAt": "Entered"
       },
       "rateValue": "<ltr>{value}</ltr> AED per <ltr>1 {code}</ltr>",
@@ -518,8 +518,8 @@
       "ratesTitle": "Rates of <ltr>{code}</ltr>, newest first",
       "addRate": "Add rate",
       "rateSaved": "The rate was saved and applies at once.",
-      "aedPerUnitLabel": "AED per 1 <ltr>{code}</ltr>",
-      "aedPerUnitHint": "Greater than 0, up to 8 decimals, for example 3.6725.",
+      "sypPerUnitLabel": "AED per 1 <ltr>{code}</ltr>",
+      "sypPerUnitHint": "Greater than 0, up to 8 decimals, for example 3.6725.",
       "effectiveDateHint": "Today or an earlier day, UAE time.",
       "historyCaption": "Rate history of <ltr>{code}</ltr>",
       "noRates": "No rate has been entered for this currency."
@@ -1002,7 +1002,7 @@
           "price": "Price"
         },
         "sqm": "<ltr>{area} m²</ltr>",
-        "aed": "<ltr>AED {price}</ltr>",
+        "syp": "<ltr>AED {price}</ltr>",
         "noPrice": "No price (on request)",
         "editPrice": "Edit price",
         "editPriceOf": "Edit price of unit {unit}",
@@ -1026,7 +1026,7 @@
           "furnishingTypeId": "Furnishing",
           "internalAreaSqm": "Internal area (m²)",
           "totalAreaSqm": "Total area (m²)",
-          "priceAed": "Price (AED)",
+          "priceSyp": "Price (AED)",
           "bathrooms": "Bathrooms",
           "floorLabel": "Floor",
           "view": "View",
@@ -1124,7 +1124,7 @@
       "noMatch": "No project, community or developer matches.",
       "retry": "Try again"
     },
-    "aed": "AED",
+    "syp": "AED",
     "filters": {
       "label": "Filters",
       "all": "Filters",
@@ -1161,7 +1161,7 @@
       "noDeveloper": "No developer matches.",
       "priceMin": "Minimum ({currency})",
       "priceMax": "Maximum ({currency})",
-      "priceHintAed": "Prices in AED, up to two decimals.",
+      "priceHintSyp": "Prices in AED, up to two decimals.",
       "priceHintConverted": "Typed in {currency} and converted to AED at the latest rate; AED is always shown beside it.",
       "handoverFrom": "From",
       "handoverTo": "To",
@@ -1185,8 +1185,8 @@
       "priceTagMinPlain": "Price from {currency} {min}",
       "priceTagMax": "Up to {currency} <ltr>{max}</ltr>",
       "priceTagMaxPlain": "Price up to {currency} {max}",
-      "aedShort": "AED",
-      "priceTagAed": "({aed} <ltr>{min}</ltr> – <ltr>{max}</ltr>, rate of <ltr>{date}</ltr>)",
+      "sypShort": "AED",
+      "priceTagSyp": "({syp} <ltr>{min}</ltr> – <ltr>{max}</ltr>, rate of <ltr>{date}</ltr>)",
       "handoverTag": "Handover <ltr>{from}</ltr> – <ltr>{to}</ltr>",
       "handoverTagPlain": "Handover {from} – {to}",
       "handoverTagFrom": "Handover from <ltr>{from}</ltr>",
@@ -1579,7 +1579,7 @@
     "whatsapp": "WhatsApp",
     "brn": "BRN",
     "orn": "ORN",
-    "aed": "AED",
+    "syp": "AED",
     "areaUnits": {
       "sqm": "m²",
       "sqft": "ft²"
@@ -1587,7 +1587,7 @@
     "disclaimerTitle": "Disclaimer",
     "disclaimerPrices": "Prices and availability are indicative and may change.",
     "disclaimerVerified": "Last verification of each project's data:",
-    "disclaimerAed": "Prices are in UAE dirhams (AED).",
+    "disclaimerSyp": "Prices are in UAE dirhams (AED).",
     "disclaimerRate": "Converted amounts use {rate} AED per {currency}, the rate of {date}.",
     "disclaimerFrozen": "This catalog was generated on {date} and does not change after generation.",
     "disclaimerPreliminary": "Upcoming projects are marked Preliminary: their details are not final."

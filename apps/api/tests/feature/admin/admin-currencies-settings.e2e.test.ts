@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RatesReader, SettingsReader } from '../../../src/services/admin/index.js';
 import { seedAdminReference } from '../../../src/database/seeders/admin.seeder.js';
-import { convertFromAed } from '../../../src/support/localization/index.js';
+import { convertFromSyp } from '../../../src/support/localization/index.js';
 import { useIdentityApp } from '../../support/identity-app.js';
 
 /** The UAE calendar day, offset by some days (Asia/Dubai is UTC+4 all year). */
@@ -50,9 +50,9 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
     it('FR-ADM-05 AED is always enabled and takes no rate', async () => {
       const disable = await setEnabled('AED', false);
       expect(disable.status).toBe(409);
-      expect(disable.body.error.code).toBe('AED_FIXED');
-      const rate = await addRate('aed', { aedPerUnit: '1', effectiveDate: uaeDay() });
-      expect(rate.body.error.code).toBe('AED_FIXED');
+      expect(disable.body.error.code).toBe('BASE_CURRENCY_FIXED');
+      const rate = await addRate('aed', { sypPerUnit: '1', effectiveDate: uaeDay() });
+      expect(rate.body.error.code).toBe('BASE_CURRENCY_FIXED');
     });
 
     it('FR-ADM-05 a currency without a rate cannot be enabled', async () => {
@@ -69,23 +69,23 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
 
   describe('FR-ADM-05 dated exchange rates', () => {
     it('FR-ADM-05 syp_per_unit must be a decimal string greater than 0', async () => {
-      for (const aedPerUnit of ['0', '0.00', '-1', '1e3', 3.6725, '12345678901', '1.123456789']) {
-        const response = await addRate('SAR', { aedPerUnit, effectiveDate: uaeDay() });
-        expect(response.status, String(aedPerUnit)).toBe(400);
+      for (const sypPerUnit of ['0', '0.00', '-1', '1e3', 3.6725, '12345678901', '1.123456789']) {
+        const response = await addRate('SAR', { sypPerUnit, effectiveDate: uaeDay() });
+        expect(response.status, String(sypPerUnit)).toBe(400);
         expect(response.body.error.code).toBe('VALIDATION_FAILED');
       }
     });
 
     it('FR-ADM-05 a rate dated after today in the UAE is refused; past dates are allowed', async () => {
-      const future = await addRate('SAR', { aedPerUnit: '0.98', effectiveDate: uaeDay(1) });
+      const future = await addRate('SAR', { sypPerUnit: '0.98', effectiveDate: uaeDay(1) });
       expect(future.status).toBe(400);
       expect(future.body.error.code).toBe('RATE_DATE_IN_FUTURE');
 
-      const past = await addRate('SAR', { aedPerUnit: '0.97', effectiveDate: '2025-01-01' });
+      const past = await addRate('SAR', { sypPerUnit: '0.97', effectiveDate: '2025-01-01' });
       expect(past.status).toBe(201);
       expect(past.body).toMatchObject({
         currencyCode: 'SAR',
-        aedPerUnit: '0.97',
+        sypPerUnit: '0.97',
         effectiveDate: '2025-01-01',
         effectiveAt: '2024-12-31T20:00:00.000Z',
         enteredBy: admin.id,
@@ -97,9 +97,9 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
       expect(
         before.body.items.find((item: { code: string }) => item.code === 'EUR').isEnabled,
       ).toBe(false);
-      const response = await addRate('EUR', { aedPerUnit: '4.00000000', effectiveDate: uaeDay() });
+      const response = await addRate('EUR', { sypPerUnit: '4.00000000', effectiveDate: uaeDay() });
       expect(response.status).toBe(201);
-      expect(response.body.aedPerUnit).toBe('4');
+      expect(response.body.sypPerUnit).toBe('4');
 
       const after = await h.get('/admin/currencies', session);
       const eur = after.body.items.find((item: { code: string }) => item.code === 'EUR');
@@ -110,21 +110,21 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
 
     it('FR-ADM-05 a newly entered rate applies to conversions at once', async () => {
       const rates = h.app.get(RatesReader);
-      await addRate('USD', { aedPerUnit: '3.6725', effectiveDate: uaeDay(-1) });
-      expect((await rates.latest('USD'))?.aedPerUnit).toBe('3.6725');
-      expect(convertFromAed('1000000', '3.6725')).toBe('272294.08');
+      await addRate('USD', { sypPerUnit: '3.6725', effectiveDate: uaeDay(-1) });
+      expect((await rates.latest('USD'))?.sypPerUnit).toBe('3.6725');
+      expect(convertFromSyp('1000000', '3.6725')).toBe('272294.08');
 
-      const newer = await addRate('USD', { aedPerUnit: '3.70', effectiveDate: uaeDay() });
+      const newer = await addRate('USD', { sypPerUnit: '3.70', effectiveDate: uaeDay() });
       const latest = await rates.latest('USD');
-      expect(latest).toMatchObject({ rateId: newer.body.id, aedPerUnit: '3.7' });
-      expect(convertFromAed('1000000', latest?.aedPerUnit as string)).toBe('270270.27');
+      expect(latest).toMatchObject({ rateId: newer.body.id, sypPerUnit: '3.7' });
+      expect(convertFromSyp('1000000', latest?.sypPerUnit as string)).toBe('270270.27');
 
       // A backdated rate is history, not the latest.
-      await addRate('USD', { aedPerUnit: '3.50', effectiveDate: '2025-06-01' });
+      await addRate('USD', { sypPerUnit: '3.50', effectiveDate: '2025-06-01' });
       expect((await rates.latest('USD'))?.rateId).toBe(newer.body.id);
 
       const history = await h.get('/admin/currencies/USD/rates', session);
-      expect(history.body.items.map((item: { aedPerUnit: string }) => item.aedPerUnit)).toEqual([
+      expect(history.body.items.map((item: { sypPerUnit: string }) => item.sypPerUnit)).toEqual([
         '3.7',
         '3.6725',
         '3.5',
@@ -134,9 +134,9 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
 
     it('FR-LOC-01 the latest rate carries the date it applies from', async () => {
       const today = uaeDay();
-      await addRate('GBP', { aedPerUnit: '4.65', effectiveDate: today });
+      await addRate('GBP', { sypPerUnit: '4.65', effectiveDate: today });
       const latest = await h.app.get(RatesReader).latest('gbp');
-      expect(latest).toMatchObject({ code: 'GBP', aedPerUnit: '4.65', effectiveDate: today });
+      expect(latest).toMatchObject({ code: 'GBP', sypPerUnit: '4.65', effectiveDate: today });
       expect(latest?.effectiveAt).toBeInstanceOf(Date);
       expect(await h.app.get(RatesReader).latest('AED')).toBeNull();
     });
@@ -144,7 +144,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
 
   describe('FR-LOC-01 disabling a currency that users chose', () => {
     it('FR-LOC-01 keeps the saved preference but shows AED while the currency is disabled', async () => {
-      await addRate('SAR', { aedPerUnit: '0.9793', effectiveDate: uaeDay() });
+      await addRate('SAR', { sypPerUnit: '0.9793', effectiveDate: uaeDay() });
       const broker = await h.createUser({ role: 'broker' });
       const brokerSession = await h.sessionFor(broker.email);
       const chosen = await h.send('patch', '/me/preferences', {
@@ -162,7 +162,7 @@ describe('Platform Admin: currencies, rates and settings (FR-ADM-05, FR-LOC-01, 
 
       expect((await setEnabled('SAR', true)).status).toBe(200);
       expect((await h.get('/me', brokerSession)).body.preferences.currency).toBe('SAR');
-      expect((await h.app.get(RatesReader).latest('SAR'))?.aedPerUnit).toBe('0.9793');
+      expect((await h.app.get(RatesReader).latest('SAR'))?.sypPerUnit).toBe('0.9793');
     });
   });
 

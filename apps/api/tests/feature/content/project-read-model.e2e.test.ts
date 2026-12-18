@@ -45,7 +45,7 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
         expectedHandover: { quarter: 1, year: 2030 },
         ownershipType: 'leasehold',
         leaseTermYears: 99,
-        serviceChargeAedPerSqm: '21.75',
+        serviceChargeSypPerSqm: '21.75',
         amenityIds: [amenityId],
       },
     });
@@ -92,7 +92,7 @@ describe('ProjectReadModel (BR-08, BR-14)', () => {
       expectedHandover: { quarter: 1, year: 2030 },
       ownershipType: 'leasehold',
       leaseTermYears: 99,
-      serviceChargeAedPerSqm: '21.75',
+      serviceChargeSypPerSqm: '21.75',
       lastVerifiedAt: marketDayStart(marketDate(new Date())),
       lastVerificationSource: 'Developer price list',
     });

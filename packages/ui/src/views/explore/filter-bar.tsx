@@ -2,6 +2,7 @@
 
 import {
   type AppliedPriceFilter,
+  BASE_CURRENCY,
   type MapFilterOptionsResponse,
   mapProjectsCountResponseSchema,
   projectStageValues,
@@ -628,15 +629,17 @@ function PriceEditor({
       onMax={(priceMax) => onDraft({ ...draft, priceMax })}
       minIssue={issues.priceMin}
       maxIssue={issues.priceMax}
-      hint={prefs.currency === 'AED' ? t('priceHintAed') : t('priceHintConverted', { currency })}
+      hint={
+        prefs.currency === BASE_CURRENCY ? t('priceHintSyp') : t('priceHintConverted', { currency })
+      }
     />
   );
 }
 
-/** The currency's short name: "AED" is "درهم" in Arabic (reference 05-map-ar); others by code. */
+/** The currency's short name: the base currency by its message (reference 05-map-ar); others by code. */
 export function useCurrencyLabel(code: string): string {
   const t = useTranslations('explore');
-  return code === 'AED' ? t('aed') : code;
+  return code === BASE_CURRENCY ? t('syp') : code;
 }
 
 /** The quarters a handover can be picked from: two years back to eight ahead (UAE calendar). */
@@ -906,10 +909,10 @@ function TagButton({
       // FR-LOC-01: a price typed in another currency shows the AED range and the rate's date.
       const converted =
         priceFilter && priceFilter.currency === prefs.currency
-          ? t.rich('priceTagAed', {
-              min: priceFilter.minAed ? groupAmount(priceFilter.minAed) : '—',
-              max: priceFilter.maxAed ? groupAmount(priceFilter.maxAed) : '—',
-              aed: t('aedShort'),
+          ? t.rich('priceTagSyp', {
+              min: priceFilter.minSyp ? groupAmount(priceFilter.minSyp) : '—',
+              max: priceFilter.maxSyp ? groupAmount(priceFilter.maxSyp) : '—',
+              syp: t('sypShort'),
               date: priceFilter.effectiveDate,
               ...richTags,
             })

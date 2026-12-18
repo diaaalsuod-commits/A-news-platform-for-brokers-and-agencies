@@ -621,8 +621,8 @@ function ProjectDetailsFields({
           inputMode="decimal"
           dir="ltr"
           hint={t.rich('serviceChargeHint', richTags)}
-          error={fieldError(errors.serviceChargeAedPerSqm?.message)}
-          {...register('serviceChargeAedPerSqm')}
+          error={fieldError(errors.serviceChargeSypPerSqm?.message)}
+          {...register('serviceChargeSypPerSqm')}
         />
       </FieldPair>
       <FieldPair>

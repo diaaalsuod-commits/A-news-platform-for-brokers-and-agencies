@@ -57,7 +57,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
     internalAreaSqm: '80.50',
     totalAreaSqm: '95',
     floorLabel: '5',
-    priceAed: '1250000',
+    priceSyp: '1250000',
     ...overrides,
   });
   const createUnit = (projectId: string, overrides: Body = {}) =>
@@ -122,7 +122,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
         floorLabel: 'M',
         floorSortKey: 1,
         view: 'Sea view',
-        priceAed: '1250000.00',
+        priceSyp: '1250000.00',
         status: 'reserved',
         floorPlanMediaId: floorPlan,
         history: [],
@@ -140,13 +140,13 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
           propertyTypeId: ref.propertyType,
           layoutId: ref.layout,
           internalAreaSqm: '60',
-          priceAed: '900000.5',
+          priceSyp: '900000.5',
         },
       });
       expect(response.status).toBe(201);
       expect(response.body).toMatchObject({
         status: 'available',
-        priceAed: '900000.50',
+        priceSyp: '900000.50',
         totalAreaSqm: null,
         floorLabel: null,
         floorSortKey: null,
@@ -197,10 +197,10 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
     it('FR-DAT-08 prices and areas are decimal strings with at most two decimals, never numbers', async () => {
       const projectId = await newProject();
       const cases: [Body, string][] = [
-        [{ priceAed: 1250000 }, 'priceAed'],
-        [{ priceAed: '1250000.123' }, 'priceAed'],
-        [{ priceAed: '1e6' }, 'priceAed'],
-        [{ priceAed: '1234567890123' }, 'priceAed'],
+        [{ priceSyp: 1250000 }, 'priceSyp'],
+        [{ priceSyp: '1250000.123' }, 'priceSyp'],
+        [{ priceSyp: '1e6' }, 'priceSyp'],
+        [{ priceSyp: '1234567890123' }, 'priceSyp'],
         [{ internalAreaSqm: 80 }, 'internalAreaSqm'],
         [{ internalAreaSqm: '80.555' }, 'internalAreaSqm'],
         [{ totalAreaSqm: '123456789' }, 'totalAreaSqm'],
@@ -215,18 +215,18 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
 
     it('FR-DAT-08 a price is greater than 0 and required unless the unit is on request', async () => {
       const projectId = await newProject();
-      const zero = await createUnit(projectId, { priceAed: '0.00' });
-      expect(zero.body.error.details.issues).toEqual([{ path: 'priceAed', code: 'out_of_range' }]);
+      const zero = await createUnit(projectId, { priceSyp: '0.00' });
+      expect(zero.body.error.details.issues).toEqual([{ path: 'priceSyp', code: 'out_of_range' }]);
       for (const status of ['available', 'reserved', 'sold']) {
-        const response = await createUnit(projectId, { status, priceAed: null });
+        const response = await createUnit(projectId, { status, priceSyp: null });
         expect(response.status).toBe(400);
         expect(response.body.error.details.issues).toEqual([
-          { path: 'priceAed', code: 'required' },
+          { path: 'priceSyp', code: 'required' },
         ]);
       }
-      const onRequest = await createUnit(projectId, { status: 'on_request', priceAed: null });
+      const onRequest = await createUnit(projectId, { status: 'on_request', priceSyp: null });
       expect(onRequest.status).toBe(201);
-      expect(onRequest.body.priceAed).toBeNull();
+      expect(onRequest.body.priceSyp).toBeNull();
     });
 
     it('FR-DAT-08 the internal area may not exceed the total area', async () => {
@@ -321,7 +321,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const projectId = await newProject('published');
       const unit = await createUnit(projectId);
       const before = Date.now();
-      const response = await patchUnit(projectId, unit.body.id, { priceAed: '1300000' });
+      const response = await patchUnit(projectId, unit.body.id, { priceSyp: '1300000' });
       expect(response.status).toBe(200);
 
       const rows = await historyOf(unit.body.id);
@@ -333,7 +333,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
         changed_by: operator.id,
       });
       expect(rows[0]!.changed_at.getTime()).toBeGreaterThanOrEqual(before - 5000);
-      expect(response.body.priceAed).toBe('1300000.00');
+      expect(response.body.priceSyp).toBe('1300000.00');
       expect(response.body.history).toEqual([
         {
           field: 'price',
@@ -350,7 +350,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const projectId = await newProject('published');
       const unit = await createUnit(projectId);
       const response = await patchUnit(projectId, unit.body.id, {
-        priceAed: '1200000',
+        priceSyp: '1200000',
         status: 'sold',
       });
       expect(response.status).toBe(200);
@@ -382,7 +382,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const projectId = await newProject();
       const unit = await createUnit(projectId);
       const response = await patchUnit(projectId, unit.body.id, {
-        priceAed: '1250000.0',
+        priceSyp: '1250000.0',
         status: 'available',
         view: 'City view',
         bathrooms: 3,
@@ -396,28 +396,28 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const unit = await createUnit(projectId);
       const cleared = await patchUnit(projectId, unit.body.id, {
         status: 'on_request',
-        priceAed: null,
+        priceSyp: null,
       });
       expect(cleared.status).toBe(400);
       expect(cleared.body.error.details.issues).toEqual([
-        { path: 'priceAed', code: 'cannot_clear' },
+        { path: 'priceSyp', code: 'cannot_clear' },
       ]);
       expect(await historyOf(unit.body.id)).toEqual([]);
 
       const onRequest = await patchUnit(projectId, unit.body.id, { status: 'on_request' });
       expect(onRequest.status).toBe(200);
-      expect(onRequest.body).toMatchObject({ status: 'on_request', priceAed: '1250000.00' });
+      expect(onRequest.body).toMatchObject({ status: 'on_request', priceSyp: '1250000.00' });
       expect((await historyOf(unit.body.id)).map((row) => row.field)).toEqual(['status']);
     });
 
     it('FR-DAT-09 a unit on request without a price gets one when it becomes available', async () => {
       const projectId = await newProject();
-      const unit = await createUnit(projectId, { status: 'on_request', priceAed: null });
+      const unit = await createUnit(projectId, { status: 'on_request', priceSyp: null });
       const missing = await patchUnit(projectId, unit.body.id, { status: 'available' });
-      expect(missing.body.error.details.issues).toEqual([{ path: 'priceAed', code: 'required' }]);
+      expect(missing.body.error.details.issues).toEqual([{ path: 'priceSyp', code: 'required' }]);
       const priced = await patchUnit(projectId, unit.body.id, {
         status: 'available',
-        priceAed: '2000000',
+        priceSyp: '2000000',
       });
       expect(priced.status).toBe(200);
       expect(
@@ -435,7 +435,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
     it('BR-16 a history row written through the API cannot be updated or deleted', async () => {
       const projectId = await newProject();
       const unit = await createUnit(projectId);
-      await patchUnit(projectId, unit.body.id, { priceAed: '1100000' });
+      await patchUnit(projectId, unit.body.id, { priceSyp: '1100000' });
       await expect(
         h.db.query(`UPDATE unit_history SET new_value = '1' WHERE unit_id = $1`, [unit.body.id]),
       ).rejects.toThrow(/BR-16/);
@@ -448,8 +448,8 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
     it('FR-DAT-09 GET shows the history, newest first', async () => {
       const projectId = await newProject();
       const unit = await createUnit(projectId);
-      await patchUnit(projectId, unit.body.id, { priceAed: '1260000' });
-      await patchUnit(projectId, unit.body.id, { priceAed: '1270000' });
+      await patchUnit(projectId, unit.body.id, { priceSyp: '1260000' });
+      await patchUnit(projectId, unit.body.id, { priceSyp: '1270000' });
       const response = await h.get(`${unitsOf(projectId)}/${unit.body.id}`, session);
       expect(response.status).toBe(200);
       expect(response.body.history.map((entry: { newValue: string }) => entry.newValue)).toEqual([
@@ -499,7 +499,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const second = await otherOperator('Second Operator');
       const projectId = await newProject();
       const unit = await createUnit(projectId);
-      await patchUnit(projectId, unit.body.id, { priceAed: '1260000' });
+      await patchUnit(projectId, unit.body.id, { priceSyp: '1260000' });
       const bySecond = await h.send('patch', `${unitsOf(projectId)}/${unit.body.id}`, {
         session: second.session,
         body: { status: 'reserved' },
@@ -531,7 +531,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const unit = await createUnit(projectId);
       await h.send('patch', `${unitsOf(projectId)}/${unit.body.id}`, {
         session: unnamed.session,
-        body: { priceAed: '1300000' },
+        body: { priceSyp: '1300000' },
       });
       const response = await detail(projectId, unit.body.id);
       expect(response.body.history).toHaveLength(1);
@@ -547,7 +547,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const unit = await createUnit(projectId);
       await h.send('patch', `${unitsOf(projectId)}/${unit.body.id}`, {
         session: leaver.session,
-        body: { priceAed: '1300000' },
+        body: { priceSyp: '1300000' },
       });
       await h.db.query(`UPDATE users SET status = 'deactivated' WHERE id = $1`, [leaver.id]);
       const response = await detail(projectId, unit.body.id);
@@ -560,7 +560,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const unit = await createUnit(projectId);
       const patched = await h.send('patch', `${unitsOf(projectId)}/${unit.body.id}`, {
         session: second.session,
-        body: { priceAed: '1300000', status: 'reserved' },
+        body: { priceSyp: '1300000', status: 'reserved' },
       });
       const response = await detail(projectId, unit.body.id);
       for (const body of [patched.body, response.body]) {
@@ -696,7 +696,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const unitPath = `${unitsOf(projectId)}/${unit.body.id}`;
       for (const response of [
         await createUnit(projectId),
-        await patchUnit(projectId, unit.body.id, { priceAed: '1' }),
+        await patchUnit(projectId, unit.body.id, { priceSyp: '1' }),
         await h.send('delete', unitPath, { session }),
       ]) {
         expect(response.status).toBe(409);
@@ -713,7 +713,7 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const unit = await createUnit(otherProjectId);
       const wrongPath = `${unitsOf(projectId)}/${unit.body.id}`;
       expect((await h.get(wrongPath, session)).status).toBe(404);
-      expect((await patchUnit(projectId, unit.body.id, { priceAed: '1' })).status).toBe(404);
+      expect((await patchUnit(projectId, unit.body.id, { priceSyp: '1' })).status).toBe(404);
       expect((await h.send('delete', wrongPath, { session })).status).toBe(404);
       expect(await historyOf(unit.body.id)).toEqual([]);
     });
@@ -735,24 +735,24 @@ describe('Units (FR-DAT-08, FR-DAT-09, BR-16)', () => {
       const s = await h.sessionFor(operator.email);
       const add = (body: Body) => h.post(unitsOf(projectId), { session: s, body: unitBody(body) });
       // Floors and prices out of order; one unit without a floor and one without a price.
-      await add({ unitNumber: 'F10', floorLabel: '10', priceAed: '3000000' });
-      await add({ unitNumber: 'F2', floorLabel: '2', priceAed: '1000000', status: 'sold' });
-      await add({ unitNumber: 'FG', floorLabel: 'G', priceAed: '2500000' });
-      await add({ unitNumber: 'FNONE', floorLabel: null, priceAed: '1500000' });
+      await add({ unitNumber: 'F10', floorLabel: '10', priceSyp: '3000000' });
+      await add({ unitNumber: 'F2', floorLabel: '2', priceSyp: '1000000', status: 'sold' });
+      await add({ unitNumber: 'FG', floorLabel: 'G', priceSyp: '2500000' });
+      await add({ unitNumber: 'FNONE', floorLabel: null, priceSyp: '1500000' });
       await add({
         unitNumber: 'FB',
         floorLabel: 'B',
-        priceAed: '2000000',
+        priceSyp: '2000000',
         layoutId: ref.otherLayout,
       });
       await add({
         unitNumber: 'F1',
         floorLabel: '1',
         status: 'on_request',
-        priceAed: null,
+        priceSyp: null,
         propertyTypeId: ref.otherPropertyType,
       });
-      await add({ unitNumber: 'FM', floorLabel: 'M', priceAed: '500000', tagIds: [ref.tag] });
+      await add({ unitNumber: 'FM', floorLabel: 'M', priceSyp: '500000', tagIds: [ref.tag] });
     });
 
     const list = (query: string) => h.get(`${unitsOf(projectId)}?${query}`, session);

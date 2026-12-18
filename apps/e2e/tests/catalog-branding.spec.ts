@@ -70,7 +70,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
             unitNumber: `W-${index + 1}`,
             bedrooms: 1,
             internalAreaSqm: '80',
-            priceAed: index === 0 ? '1836250' : '2203500',
+            priceSyp: index === 0 ? '1836250' : '2203500',
           },
         ],
       });
@@ -176,7 +176,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
     const settings = ar.catalogs.settings;
     await expect(broker.getByLabel(settings.language, { exact: true })).toHaveValue('ar');
     await broker.getByLabel(settings.currency, { exact: true }).selectOption('USD');
-    let rate: { currency: string; aedPerUnit: string; effectiveDate: string } | null = null;
+    let rate: { currency: string; sypPerUnit: string; effectiveDate: string } | null = null;
     await expect
       .poll(async () => {
         rate = (await apiGet<{ rate: typeof rate }>(broker, `/catalogs/${catalogId}`)).rate;
@@ -214,11 +214,11 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
     expect(v1Text).toContain(mobile[0]);
 
     // FR-ADM-05: the disclaimer names the USD rate used and its date.
-    const r = rate as unknown as { aedPerUnit: string; effectiveDate: string };
+    const r = rate as unknown as { sypPerUnit: string; effectiveDate: string };
     const [year, , day] = r.effectiveDate.split('-');
     // The sentence may wrap: the rate's line and the next one are read together.
     const lines = await pdfLines(v1);
-    const rateAt = lines.findIndex((line) => line.includes(r.aedPerUnit) && line.includes('USD'));
+    const rateAt = lines.findIndex((line) => line.includes(r.sypPerUnit) && line.includes('USD'));
     expect(rateAt, 'the disclaimer line with the rate').toBeGreaterThan(-1);
     const rateText = `${lines[rateAt]} ${lines[rateAt + 1] ?? ''}`;
     expect(rateText).toContain(year);

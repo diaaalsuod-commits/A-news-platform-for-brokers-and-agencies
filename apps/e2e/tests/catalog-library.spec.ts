@@ -55,7 +55,7 @@ test.describe.serial('catalog library through the screens', () => {
         lat: Number((22.95 + Math.random() * 0.9).toFixed(4)),
       },
       verified: { date: uaeDay(1), source: `E2E list ${stamp}` },
-      units: [{ unitNumber: 'L-1', bedrooms: 1, internalAreaSqm: '80', priceAed: '2000000' }],
+      units: [{ unitNumber: 'L-1', bedrooms: 1, internalAreaSqm: '80', priceSyp: '2000000' }],
     }));
   });
 

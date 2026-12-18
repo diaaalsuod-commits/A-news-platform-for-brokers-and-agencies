@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { areaUnitSchema, projectStageSchema } from './enums.js';
+import { MARKET } from './market.js';
 
 // Map and search (SRS 4.3, 4.4): what the Broker and the Agency Admin read to explore published
 // projects, under /api/v1/map and /api/v1/search. Prices are AED decimal strings (BR-03), areas m²
@@ -113,7 +114,7 @@ const filterFields = {
     .trim()
     .regex(/^[A-Za-z]{3}$/)
     .transform((value) => value.toUpperCase())
-    .default('AED'),
+    .default(MARKET.baseCurrency),
   /** FR-FLT-05: the expected handover only (BR-05); Ready keeps ready projects; the two are OR-ed. */
   handoverFrom: yearQuarterSchema.optional(),
   handoverTo: yearQuarterSchema.optional(),
@@ -185,7 +186,7 @@ export const mapProjectFeatureSchema = z.object({
      * The lowest price in AED of an available unit that matches the unit filters (BR-03, BR-09);
      * null when there is none.
      */
-    minPriceAed: z.string().nullable(),
+    minPriceSyp: z.string().nullable(),
   }),
 });
 export type MapProjectFeature = z.infer<typeof mapProjectFeatureSchema>;
@@ -193,10 +194,10 @@ export type MapProjectFeature = z.infer<typeof mapProjectFeatureSchema>;
 /** FR-FLT-04, FR-LOC-01: the price filter as applied, when it was entered in another currency. */
 export const appliedPriceFilterSchema = z.object({
   currency: z.string().length(3),
-  aedPerUnit: z.string(),
+  sypPerUnit: z.string(),
   effectiveDate: z.iso.date(),
-  minAed: z.string().nullable(),
-  maxAed: z.string().nullable(),
+  minSyp: z.string().nullable(),
+  maxSyp: z.string().nullable(),
 });
 export type AppliedPriceFilter = z.infer<typeof appliedPriceFilterSchema>;
 

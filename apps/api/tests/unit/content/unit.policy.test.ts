@@ -9,33 +9,33 @@ describe('unit rules (FR-DAT-08)', () => {
   describe('price', () => {
     it('FR-DAT-08 a price greater than 0 is accepted with any status', () => {
       for (const status of ['available', 'reserved', 'sold', 'on_request'] as const) {
-        expect(priceIssue({ status, priceAed: '0.01' }, null)).toBeNull();
+        expect(priceIssue({ status, priceSyp: '0.01' }, null)).toBeNull();
       }
     });
 
     it('FR-DAT-08 a price of 0 is refused', () => {
-      expect(priceIssue({ status: 'available', priceAed: '0.00' }, null)).toEqual({
-        path: 'priceAed',
+      expect(priceIssue({ status: 'available', priceSyp: '0.00' }, null)).toEqual({
+        path: 'priceSyp',
         code: 'out_of_range',
       });
     });
 
     it('FR-DAT-08 a price is required unless the status is on_request', () => {
       for (const status of ['available', 'reserved', 'sold'] as const) {
-        expect(priceIssue({ status, priceAed: null }, null)).toEqual({
-          path: 'priceAed',
+        expect(priceIssue({ status, priceSyp: null }, null)).toEqual({
+          path: 'priceSyp',
           code: 'required',
         });
       }
-      expect(priceIssue({ status: 'on_request', priceAed: null }, null)).toBeNull();
+      expect(priceIssue({ status: 'on_request', priceSyp: null }, null)).toBeNull();
     });
 
     it('FR-DAT-09 a price, once set, cannot be cleared, even on request', () => {
-      expect(priceIssue({ status: 'on_request', priceAed: null }, '1000000.00')).toEqual({
-        path: 'priceAed',
+      expect(priceIssue({ status: 'on_request', priceSyp: null }, '1000000.00')).toEqual({
+        path: 'priceSyp',
         code: 'cannot_clear',
       });
-      expect(priceIssue({ status: 'on_request', priceAed: '1000000.00' }, '1000000.00')).toBeNull();
+      expect(priceIssue({ status: 'on_request', priceSyp: '1000000.00' }, '1000000.00')).toBeNull();
     });
   });
 

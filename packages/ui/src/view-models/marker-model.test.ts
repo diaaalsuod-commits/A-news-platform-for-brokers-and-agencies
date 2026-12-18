@@ -25,7 +25,7 @@ const project = (
     id,
     name: `Project ${id.slice(-1)}`,
     stage: 'under_construction',
-    minPriceAed: '1450000.00',
+    minPriceSyp: '1450000.00',
     ...patch,
   },
 });
@@ -47,7 +47,7 @@ const tileCluster = (
 describe('markers from the clustered source (FR-MAP-02, FR-MAP-03)', () => {
   const byId = new Map([
     [A, project(A, 55.1, 25.1)],
-    [B, project(B, 55.2, 25.2, { stage: 'upcoming', minPriceAed: null })],
+    [B, project(B, 55.2, 25.2, { stage: 'upcoming', minPriceSyp: null })],
   ]);
 
   it('FR-MAP-03 one marker per cluster and per project, even when two tiles return the same one', () => {
@@ -71,7 +71,7 @@ describe('markers from the clustered source (FR-MAP-02, FR-MAP-03)', () => {
       lng: 55.1,
       lat: 25.1,
       name: 'Project a',
-      minPriceAed: '1450000.00',
+      minPriceSyp: '1450000.00',
     });
   });
 
@@ -82,9 +82,9 @@ describe('markers from the clustered source (FR-MAP-02, FR-MAP-03)', () => {
   });
 
   it('BR-06 an upcoming project is the amber diamond, a project with no price a dot', () => {
-    expect(projectLook({ stage: 'upcoming', minPriceAed: '1.00' })).toBe('upcoming');
-    expect(projectLook({ stage: 'ready', minPriceAed: null })).toBe('dot');
-    expect(projectLook({ stage: 'ready', minPriceAed: '900000.00' })).toBe('price');
+    expect(projectLook({ stage: 'upcoming', minPriceSyp: '1.00' })).toBe('upcoming');
+    expect(projectLook({ stage: 'ready', minPriceSyp: null })).toBe('dot');
+    expect(projectLook({ stage: 'ready', minPriceSyp: '900000.00' })).toBe('price');
   });
 });
 

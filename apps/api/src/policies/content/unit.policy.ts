@@ -20,17 +20,17 @@ function isPositive(value: string): boolean {
  * `previousPrice` is the stored price, or null for a new unit or one that never had a price.
  */
 export function priceIssue(
-  unit: { status: UnitStatus; priceAed: string | null },
+  unit: { status: UnitStatus; priceSyp: string | null },
   previousPrice: string | null,
 ): Issue | null {
-  if (unit.priceAed !== null && !isPositive(unit.priceAed)) {
-    return { path: 'priceAed', code: 'out_of_range' };
+  if (unit.priceSyp !== null && !isPositive(unit.priceSyp)) {
+    return { path: 'priceSyp', code: 'out_of_range' };
   }
-  if (unit.priceAed === null && previousPrice !== null) {
-    return { path: 'priceAed', code: 'cannot_clear' };
+  if (unit.priceSyp === null && previousPrice !== null) {
+    return { path: 'priceSyp', code: 'cannot_clear' };
   }
-  if (unit.priceAed === null && unit.status !== 'on_request') {
-    return { path: 'priceAed', code: 'required' };
+  if (unit.priceSyp === null && unit.status !== 'on_request') {
+    return { path: 'priceSyp', code: 'required' };
   }
   return null;
 }

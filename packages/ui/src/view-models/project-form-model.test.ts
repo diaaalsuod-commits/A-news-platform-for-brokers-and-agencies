@@ -31,7 +31,7 @@ const project: Project = {
   actualHandoverDate: null,
   ownershipType: 'leasehold',
   leaseTermYears: 99,
-  serviceChargeAedPerSqm: '15.50',
+  serviceChargeSypPerSqm: '15.50',
   amenityIds: [],
   publishedAt: null,
   createdAt: '2026-11-15T08:00:00.000Z',
@@ -52,7 +52,7 @@ describe('project Details form (FR-DAT-04)', () => {
       expectedHandover: { quarter: 3, year: 2029 },
       ownershipType: 'leasehold',
       leaseTermYears: 99,
-      serviceChargeAedPerSqm: '15.50',
+      serviceChargeSypPerSqm: '15.50',
     });
   });
 
@@ -103,16 +103,16 @@ describe('project Details form (FR-DAT-04)', () => {
     const base = projectDetailsDefaults(project);
     for (const ok of ['15', '15.5', '15.50', '12345678.99']) {
       expect(
-        projectDetailsSchema.parse({ ...base, serviceChargeAedPerSqm: ok }).serviceChargeAedPerSqm,
+        projectDetailsSchema.parse({ ...base, serviceChargeSypPerSqm: ok }).serviceChargeSypPerSqm,
       ).toBe(ok);
     }
     for (const bad of ['15.505', '1,000', '-1', '1e3']) {
-      expect(projectDetailsSchema.safeParse({ ...base, serviceChargeAedPerSqm: bad }).success).toBe(
+      expect(projectDetailsSchema.safeParse({ ...base, serviceChargeSypPerSqm: bad }).success).toBe(
         false,
       );
     }
     expect(
-      projectDetailsSchema.parse({ ...base, serviceChargeAedPerSqm: '' }).serviceChargeAedPerSqm,
+      projectDetailsSchema.parse({ ...base, serviceChargeSypPerSqm: '' }).serviceChargeSypPerSqm,
     ).toBeNull();
   });
 

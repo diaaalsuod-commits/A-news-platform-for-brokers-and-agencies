@@ -449,9 +449,9 @@ export const clearSize = (filters: ExploreFilters): ExploreFilters => ({
 /* ------------------------------------------------------------------ prices on the pins (answer 2) */
 
 /** AED amounts in fils (hundredths), as BigInt. */
-const AED_THOUSAND = 100_000n;
-const AED_MILLION = 100_000_000n;
-const AED_BILLION = 100_000_000_000n;
+const SYP_THOUSAND = 100_000n;
+const SYP_MILLION = 100_000_000n;
+const SYP_BILLION = 100_000_000_000n;
 
 /** value / step, rounded half up, in whole numbers. */
 const roundedDiv = (value: bigint, step: bigint) => (value + step / 2n) / step;
@@ -465,14 +465,14 @@ const twoDecimals = (hundredths: bigint) =>
  * value that rounds to 1,000 of a unit is shown in the next one ("1.00M", not "1000K"). Null when
  * the text is not a price.
  */
-export function compactAed(text: string): string | null {
+export function compactSyp(text: string): string | null {
   const match = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(text.trim());
   if (!match) return null;
   const fils = BigInt(match[1]!) * 100n + BigInt((match[2] ?? '').padEnd(2, '0'));
-  const millions = roundedDiv(fils, AED_MILLION / 100n);
-  if (millions >= 100_000n) return `${twoDecimals(roundedDiv(fils, AED_BILLION / 100n))}B`;
+  const millions = roundedDiv(fils, SYP_MILLION / 100n);
+  if (millions >= 100_000n) return `${twoDecimals(roundedDiv(fils, SYP_BILLION / 100n))}B`;
   if (millions >= 100n) return `${twoDecimals(millions)}M`;
-  if (fils >= AED_THOUSAND) return `${roundedDiv(fils, AED_THOUSAND)}K`;
+  if (fils >= SYP_THOUSAND) return `${roundedDiv(fils, SYP_THOUSAND)}K`;
   return String(roundedDiv(fils, 100n));
 }
 

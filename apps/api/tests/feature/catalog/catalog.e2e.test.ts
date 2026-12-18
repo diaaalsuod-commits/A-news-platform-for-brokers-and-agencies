@@ -110,7 +110,7 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
   /** A catalog with one published project and one of its units. */
   async function filled(session: string, catalogBody?: Body) {
     const projectId = await project();
-    const unitId = await unit(projectId, { unitNumber: '1407', priceAed: '2180000.00' });
+    const unitId = await unit(projectId, { unitNumber: '1407', priceSyp: '2180000.00' });
     const catalog = await create(session, catalogBody);
     expect((await add(session, catalog.id, { projectId, unitId })).status).toBe(201);
     return { catalog, projectId, unitId };
@@ -616,11 +616,11 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       });
       await generate(broker.session, catalog.id);
       const before = await versionRow(catalog.id);
-      expect(before?.snapshot.projects[0]?.units[0]?.price?.aed).toBe('2180000.00');
+      expect(before?.snapshot.projects[0]?.units[0]?.price?.syp).toBe('2180000.00');
 
       const priced = await h.send('patch', `/content/projects/${projectId}/units/${unitId}`, {
         session: operator.session,
-        body: { priceAed: '2500000.00' },
+        body: { priceSyp: '2500000.00' },
       });
       expect(priced.status, JSON.stringify(priced.body)).toBe(200);
       await h.db.query(
@@ -647,8 +647,8 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       await h.db.query("UPDATE catalog_versions SET status = 'ready' WHERE id = $1", [before?.id]);
       await generate(broker.session, catalog.id);
       const next = (await versionRow(catalog.id, 2))?.snapshot;
-      expect(next?.projects[0]?.units[0]?.price?.aed).toBe('2500000.00');
-      expect(next?.rate?.aedPerUnit).toBe('3.7');
+      expect(next?.projects[0]?.units[0]?.price?.syp).toBe('2500000.00');
+      expect(next?.rate?.sypPerUnit).toBe('3.7');
       expect(next?.agency.marketingName).toBe('Renamed Realty');
     });
 

@@ -34,8 +34,8 @@ test.describe.serial('catalog PDF through the API and the worker', () => {
       location: { lng: 55.2708, lat: 25.2048 },
       verified: { date: '2026-12-01', source: `E2E list ${stamp}` },
       units: [
-        { unitNumber: 'C-101', bedrooms: 1, internalAreaSqm: '80', priceAed: '2180000' },
-        { unitNumber: 'C-102', bedrooms: 1, internalAreaSqm: '82', priceAed: '2250000' },
+        { unitNumber: 'C-101', bedrooms: 1, internalAreaSqm: '80', priceSyp: '2180000' },
+        { unitNumber: 'C-102', bedrooms: 1, internalAreaSqm: '82', priceSyp: '2250000' },
       ],
     }));
   });
@@ -108,7 +108,7 @@ test.describe.serial('catalog PDF through the API and the worker', () => {
       'patch',
       `/content/projects/${projectId}/units/${unit.id}`,
       {
-        priceAed: '2390000',
+        priceSyp: '2390000',
       },
     );
     expect(changed.status).toBe(200);

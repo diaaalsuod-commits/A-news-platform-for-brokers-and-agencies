@@ -21,7 +21,7 @@ import {
 } from './explore-map';
 import {
   activeCount,
-  compactAed,
+  compactSyp,
   type DisplayPrefs,
   MARKET_START_VIEW,
   EMPTY_FILTERS,
@@ -123,7 +123,7 @@ function MapExplorer({ me }: { me: MeResponse }) {
         label: t('marker.cluster', { count }),
       }),
       project: (item) => {
-        const amount = item.minPriceAed ? compactAed(item.minPriceAed) : null;
+        const amount = item.minPriceSyp ? compactSyp(item.minPriceSyp) : null;
         const price = amount ? t.markup('marker.price', { amount, ...ltrMarkup }) : '';
         if (item.stage === 'upcoming') {
           return { text: '', label: t('marker.upcoming', { name: item.name }) };
@@ -179,7 +179,7 @@ function MapExplorer({ me }: { me: MeResponse }) {
               id: project.id,
               name: localName(project, locale),
               stage: project.stage,
-              minPriceAed: null,
+              minPriceSyp: null,
             });
             selectProject(project.id);
           }}

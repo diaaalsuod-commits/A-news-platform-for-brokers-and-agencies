@@ -345,15 +345,11 @@ export class CatalogRepository {
       versionNo: number;
       snapshot: CatalogSnapshot;
       exchangeRateId: string | null;
-      aedPerUnitUsed: string | null;
+      sypPerUnitUsed: string | null;
       requestedBy: string;
     },
   ): Promise<VersionSummaryRow> {
-    const { aedPerUnitUsed, ...rest } = values;
-    const [row] = await tx
-      .insert(catalogVersions)
-      .values({ ...rest, sypPerUnitUsed: aedPerUnitUsed })
-      .returning(versionSummaryColumns);
+    const [row] = await tx.insert(catalogVersions).values(values).returning(versionSummaryColumns);
     return row as VersionSummaryRow;
   }
 

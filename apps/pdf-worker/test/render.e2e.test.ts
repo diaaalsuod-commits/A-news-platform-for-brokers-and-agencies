@@ -60,7 +60,7 @@ describe('PDF rendering (FR-CAT-04)', () => {
     }
     // Numbers inside Arabic lines stay left to right, next to the currency.
     expect(comparable(all)).toContain('2,180,000');
-    expect(containsWords(all, ar.aed)).toBe(true);
+    expect(containsWords(all, ar.syp)).toBe(true);
     // A word that is not in the catalog is not found: the check can fail.
     expect(containsWords(all, 'بلدية')).toBe(false);
     // The project's name is a right-to-left line that ends at the right margin (14 mm = 40 pt).
@@ -86,7 +86,7 @@ describe('PDF rendering (FR-CAT-04)', () => {
   });
 
   it('FR-CAT-04 FR-ADM-05 the last page is the disclaimer, with each verification date and the rate used, in Arabic and English', async () => {
-    const rate = { currency: 'USD', aedPerUnit: '3.6725', effectiveDate: '2026-10-21' };
+    const rate = { currency: 'USD', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
 
     const arabic = await readPdf(new Uint8Array(await render(arabicSnapshot({ rate }))));
     const arabicLast = (arabic.pages.at(-1) as (typeof arabic.pages)[number]).text;

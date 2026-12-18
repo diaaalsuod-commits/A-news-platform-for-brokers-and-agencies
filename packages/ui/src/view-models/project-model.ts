@@ -62,7 +62,7 @@ export const handoverText = ({ quarter, year }: { quarter: number; year: number 
 
 /** The two ends of a range, or one value when they are the same. */
 export function rangeEnds(range: MoneyRange): Money | MoneyRange {
-  return range.min.aed === range.max.aed ? range.min : range;
+  return range.min.syp === range.max.syp ? range.min : range;
 }
 
 /**

@@ -215,14 +215,14 @@ test.describe.serial('design review screens', () => {
         layoutId: oneBed,
         floorLabel: '12',
         internalAreaSqm: '78',
-        priceAed: '1250000',
+        priceSyp: '1250000',
       });
       await unit('1507', {
         propertyTypeId: apartment,
         layoutId: twoBed,
         floorLabel: '15',
         internalAreaSqm: '121',
-        priceAed: '1950000',
+        priceSyp: '1950000',
         status: 'reserved',
       });
       await unit('2201', {
@@ -230,11 +230,11 @@ test.describe.serial('design review screens', () => {
         layoutId: fourBed,
         floorLabel: '22',
         internalAreaSqm: '312',
-        priceAed: null,
+        priceSyp: null,
         status: 'on_request',
       });
       const edited = await apiCall(operator, 'patch', `${units}/${first.id}`, {
-        priceAed: '1280000',
+        priceSyp: '1280000',
       });
       expect(edited.status).toBe(200);
     }

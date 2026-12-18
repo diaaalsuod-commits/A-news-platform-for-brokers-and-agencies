@@ -277,8 +277,8 @@ function PriceCell({ path, unit, readOnly }: { path: string; unit: Unit; readOnl
     }
   }, [editing]);
 
-  const shown = unit.priceAed ? (
-    t.rich('aed', { price: groupDecimal(unit.priceAed), ...richTags })
+  const shown = unit.priceSyp ? (
+    t.rich('syp', { price: groupDecimal(unit.priceSyp), ...richTags })
   ) : (
     <span className="reih-muted">{t('noPrice')}</span>
   );
@@ -290,7 +290,7 @@ function PriceCell({ path, unit, readOnly }: { path: string; unit: Unit; readOnl
     setProblem(null);
   };
   const save = async () => {
-    const action = inlinePriceAction(text, unit.priceAed);
+    const action = inlinePriceAction(text, unit.priceSyp);
     if (action.kind === 'invalid') {
       setProblem(t.rich('priceInvalid', richTags));
       return;
@@ -307,7 +307,7 @@ function PriceCell({ path, unit, readOnly }: { path: string; unit: Unit; readOnl
     setProblem(null);
     try {
       await api.patch(`${path}/${unit.id}`, {
-        body: { priceAed: action.priceAed },
+        body: { priceSyp: action.priceSyp },
         schema: unitDetailSchema,
       });
       await refresh(path);
@@ -339,7 +339,7 @@ function PriceCell({ path, unit, readOnly }: { path: string; unit: Unit; readOnl
           type="button"
           aria-label={t('editPriceOf', { unit: unit.unitNumber })}
           onClick={() => {
-            setText(unit.priceAed ?? '');
+            setText(unit.priceSyp ?? '');
             setEditing(true);
           }}
         >
@@ -440,7 +440,7 @@ function UnitHistory({ path }: { path: string }) {
   const value = (entry: UnitHistoryEntry, raw: string | null) => {
     if (raw === null) return <span className="reih-muted">{t('history.none')}</span>;
     return entry.field === 'price'
-      ? t.rich('aed', { price: groupDecimal(raw), ...richTags })
+      ? t.rich('syp', { price: groupDecimal(raw), ...richTags })
       : t(`status.${raw as UnitStatus}`);
   };
   const who = (entry: UnitHistoryEntry) => {
@@ -642,12 +642,12 @@ function UnitForm({
           {...register('totalAreaSqm')}
         />
         <TextField
-          label={t('fields.priceAed')}
+          label={t('fields.priceSyp')}
           inputMode="decimal"
           dir="ltr"
           hint={t.rich('priceHint', richTags)}
-          error={fieldError(errors.priceAed?.message)}
-          {...register('priceAed')}
+          error={fieldError(errors.priceSyp?.message)}
+          {...register('priceSyp')}
         />
         <TextField
           label={t('fields.bathrooms')}

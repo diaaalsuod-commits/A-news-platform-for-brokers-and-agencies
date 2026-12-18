@@ -2459,7 +2459,7 @@ button.reih-link-button:hover {
 }
 
 .reih-fact-note,
-.reih-price-aed {
+.reih-price-syp {
   display: block;
   color: var(--mute);
   font-size: 12px;
@@ -2667,7 +2667,7 @@ button.reih-back-to-units {
   font-weight: 700;
 }
 
-.reih-unit-price .reih-price-aed {
+.reih-unit-price .reih-price-syp {
   font-size: 13px;
 }
 

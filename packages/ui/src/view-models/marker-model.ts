@@ -23,7 +23,7 @@ export interface ProjectMarker {
   id: string;
   name: string;
   stage: ProjectStage;
-  minPriceAed: string | null;
+  minPriceSyp: string | null;
   lng: number;
   lat: number;
 }
@@ -82,7 +82,7 @@ export function markerItems(
       id,
       name: project.properties.name,
       stage: project.properties.stage,
-      minPriceAed: project.properties.minPriceAed,
+      minPriceSyp: project.properties.minPriceSyp,
       lng,
       lat,
     });
@@ -112,17 +112,17 @@ function sameMarker(a: MarkerItem, b: MarkerItem): boolean {
   if (a.lng !== b.lng || a.lat !== b.lat) return false;
   if (a.kind === 'cluster' && b.kind === 'cluster') return a.count === b.count;
   if (a.kind === 'project' && b.kind === 'project') {
-    return a.name === b.name && a.stage === b.stage && a.minPriceAed === b.minPriceAed;
+    return a.name === b.name && a.stage === b.stage && a.minPriceSyp === b.minPriceSyp;
   }
   return false;
 }
 
 /** How a project is drawn: upcoming first (BR-06), then a price pill, else a plain dot. */
 export function projectLook(
-  item: Pick<ProjectMarker, 'stage' | 'minPriceAed'>,
+  item: Pick<ProjectMarker, 'stage' | 'minPriceSyp'>,
 ): 'upcoming' | 'price' | 'dot' {
   if (item.stage === 'upcoming') return 'upcoming';
-  return item.minPriceAed === null ? 'dot' : 'price';
+  return item.minPriceSyp === null ? 'dot' : 'price';
 }
 
 /**

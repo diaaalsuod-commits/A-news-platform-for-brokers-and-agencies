@@ -65,7 +65,7 @@ export interface ProjectRow extends ProjectSummaryRow {
   actualHandoverDate: string | null;
   ownershipType: OwnershipType;
   leaseTermYears: number | null;
-  serviceChargeAedSqm: string | null;
+  serviceChargeSypSqm: string | null;
   publishedAt: Date | null;
   createdAt: Date;
 }
@@ -98,7 +98,7 @@ export interface ProjectValues {
   actualHandoverDate?: string | null;
   ownershipType?: OwnershipType;
   leaseTermYears?: number | null;
-  serviceChargeAedPerSqm?: string | null;
+  serviceChargeSypPerSqm?: string | null;
 }
 
 const pointOf = ({ lng, lat }: LngLat) =>
@@ -106,7 +106,7 @@ const pointOf = ({ lng, lat }: LngLat) =>
 
 /** Request names to column names; a field left out stays out. */
 function toColumns(values: ProjectValues) {
-  const { location, expectedHandover, serviceChargeAedPerSqm, ...rest } = values;
+  const { location, expectedHandover, serviceChargeSypPerSqm, ...rest } = values;
   return {
     ...rest,
     ...(location ? { location: pointOf(location) } : {}),
@@ -116,8 +116,8 @@ function toColumns(values: ProjectValues) {
           handoverYear: expectedHandover?.year ?? null,
         }
       : {}),
-    ...(serviceChargeAedPerSqm !== undefined
-      ? { serviceChargeSypSqm: serviceChargeAedPerSqm }
+    ...(serviceChargeSypPerSqm !== undefined
+      ? { serviceChargeSypSqm: serviceChargeSypPerSqm }
       : {}),
   };
 }
@@ -153,7 +153,7 @@ const detailColumns = {
   actualHandoverDate: projects.actualHandoverDate,
   ownershipType: projects.ownershipType,
   leaseTermYears: projects.leaseTermYears,
-  serviceChargeAedSqm: projects.serviceChargeSypSqm,
+  serviceChargeSypSqm: projects.serviceChargeSypSqm,
   publishedAt: projects.publishedAt,
   createdAt: projects.createdAt,
 };

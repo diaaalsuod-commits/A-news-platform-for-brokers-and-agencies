@@ -119,10 +119,10 @@ export class UnitService {
 
   async create(projectId: string, input: CreateUnitRequest, userId: string): Promise<UnitDetail> {
     const status = input.status ?? 'available';
-    const priceAed = input.priceAed ?? null;
+    const priceSyp = input.priceSyp ?? null;
     const totalAreaSqm = input.totalAreaSqm ?? null;
     const values = columnsOf(input);
-    assertNoIssue(priceIssue({ status, priceAed }, null));
+    assertNoIssue(priceIssue({ status, priceSyp }, null));
     assertNoIssue(areaIssue({ internalAreaSqm: input.internalAreaSqm, totalAreaSqm }));
     const tagIds = input.tagIds ?? [];
     await this.assertSelectable({
@@ -144,7 +144,7 @@ export class UnitService {
           layoutId: input.layoutId,
           internalAreaSqm: input.internalAreaSqm,
           totalAreaSqm,
-          priceAed,
+          priceSyp,
           status,
         });
         await this.units.replaceTags(tx, id, tagIds);
@@ -179,9 +179,9 @@ export class UnitService {
           priceIssue(
             {
               status: changes.status ?? current.status,
-              priceAed: changes.priceAed === undefined ? current.priceAed : changes.priceAed,
+              priceSyp: changes.priceSyp === undefined ? current.priceSyp : changes.priceSyp,
             },
-            current.priceAed,
+            current.priceSyp,
           ),
         );
         assertNoIssue(

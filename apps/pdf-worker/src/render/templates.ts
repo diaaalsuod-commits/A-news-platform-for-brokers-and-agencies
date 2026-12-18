@@ -139,7 +139,7 @@ function contactPage(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): s
     .join(listSeparator(language));
   const rate = snapshot.rate
     ? `<p>${fill(t.disclaimerRate, {
-        rate: ltr(snapshot.rate.aedPerUnit),
+        rate: ltr(snapshot.rate.sypPerUnit),
         currency: ltr(snapshot.rate.currency),
         date: escapeHtml(formatDay(snapshot.rate.effectiveDate, language)),
       })}</p>`
@@ -163,7 +163,7 @@ function contactPage(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): s
     <h3>${escapeHtml(t.disclaimerTitle)}</h3>
     <p>${escapeHtml(t.disclaimerPrices)}</p>
     <p>${escapeHtml(t.disclaimerVerified)} ${verified}.</p>
-    <p>${escapeHtml(t.disclaimerAed)}</p>
+    <p>${escapeHtml(t.disclaimerSyp)}</p>
     ${rate}
     <p>${fill(t.disclaimerFrozen, { date: escapeHtml(formatInstantDay(snapshot.requestedAt, language)) })}</p>
     ${snapshot.projects.some((project) => project.isPreliminary) ? `<p>${escapeHtml(t.disclaimerPreliminary)}</p>` : ''}
@@ -211,7 +211,7 @@ function keyFacts(snapshot: CatalogSnapshot, project: Project, t: Texts): string
   if (project.serviceCharge) {
     rows.push([
       t.serviceCharge,
-      `${formatMoney(project.serviceCharge, language, t.aed)} / ${escapeHtml(t.areaUnits[areaUnit])}`,
+      `${formatMoney(project.serviceCharge, language, t.syp)} / ${escapeHtml(t.areaUnits[areaUnit])}`,
     ]);
   }
   rows.push([t.lastVerified, escapeHtml(formatDay(project.verification.date, language))]);
@@ -245,7 +245,7 @@ function unitsTable(snapshot: CatalogSnapshot, project: Project, t: Texts): stri
       floorView || '—',
       escapeHtml(t.unitStatus[unit.status]),
       ...(show.prices
-        ? [unit.price ? formatMoney(unit.price, language, t.aed) : escapeHtml(t.onRequest)]
+        ? [unit.price ? formatMoney(unit.price, language, t.syp) : escapeHtml(t.onRequest)]
         : []),
     ];
     const note = unit.note
@@ -293,11 +293,11 @@ function paymentPlan(snapshot: CatalogSnapshot, project: Project, t: Texts): str
     const timing = timingText(milestone, language, t);
     const when = plainText(timing) === plainText(label) ? '' : `<div class="muted">${timing}</div>`;
     return `<tr><td>${label}${when}</td><td>${ltr(formatPercent(milestone.percentage, language))}</td>${
-      forUnit ? `<td>${amount ? formatMoney(amount, language, t.aed) : ''}</td>` : ''
+      forUnit ? `<td>${amount ? formatMoney(amount, language, t.syp) : ''}</td>` : ''
     }</tr>`;
   });
   const totalRow = forUnit
-    ? `<tr class="total"><td>${escapeHtml(t.total)}</td><td>${ltr(formatPercent('100', language))}</td><td>${formatMoney(forUnit.total, language, t.aed)}</td></tr>`
+    ? `<tr class="total"><td>${escapeHtml(t.total)}</td><td>${ltr(formatPercent('100', language))}</td><td>${formatMoney(forUnit.total, language, t.syp)}</td></tr>`
     : '';
   return `<h3>${escapeHtml(t.paymentPlan)} · ${escapeHtml(plan.name)}${
     forUnit ? ` · ${fill(t.forUnit, { unit: ltr(forUnit.unitNumber) })}` : ''

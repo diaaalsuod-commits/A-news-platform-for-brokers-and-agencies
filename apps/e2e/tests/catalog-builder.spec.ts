@@ -73,9 +73,9 @@ test.describe.serial('catalog builder through the screens', () => {
       location: spot,
       verified: { date: uaeDay(1), source: `E2E list ${stamp}` },
       units: [
-        { unitNumber: 'B-101', bedrooms: 1, internalAreaSqm: '80', priceAed: '2180000' },
-        { unitNumber: 'B-102', bedrooms: 1, internalAreaSqm: '82', priceAed: '2250000' },
-        { unitNumber: 'B-103', bedrooms: 1, internalAreaSqm: '78', priceAed: '1990000' },
+        { unitNumber: 'B-101', bedrooms: 1, internalAreaSqm: '80', priceSyp: '2180000' },
+        { unitNumber: 'B-102', bedrooms: 1, internalAreaSqm: '82', priceSyp: '2250000' },
+        { unitNumber: 'B-103', bedrooms: 1, internalAreaSqm: '78', priceSyp: '1990000' },
       ],
       plans: [
         { name: plans.standard, isDefault: true, milestones: milestones('60', '40') },
@@ -90,7 +90,7 @@ test.describe.serial('catalog builder through the screens', () => {
       location: { lng: spot.lng + 0.01, lat: spot.lat + 0.01 },
       stage: 'upcoming',
       expectedLaunchDate: launch,
-      units: [{ unitNumber: 'U-1', bedrooms: 1, internalAreaSqm: '90', priceAed: '1500000' }],
+      units: [{ unitNumber: 'U-1', bedrooms: 1, internalAreaSqm: '90', priceSyp: '1500000' }],
     }));
   });
 
@@ -252,7 +252,7 @@ test.describe.serial('catalog builder through the screens', () => {
       operator,
       'patch',
       `/content/projects/${projectId}/units/${b101.id}`,
-      { priceAed: '2390000' },
+      { priceSyp: '2390000' },
     );
     expect(changed.status).toBe(200);
 

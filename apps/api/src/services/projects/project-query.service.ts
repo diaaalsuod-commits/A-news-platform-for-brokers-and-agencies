@@ -106,8 +106,8 @@ export class ProjectQueryService {
 
       const display: Display = { areaUnit: query.areaUnit, rate };
       const name = (item: Named) => ({ id: item.id, name: pickName(item, language) });
-      const perArea = (unit: { priceAed: string; internalAreaSqm: string }) =>
-        moneyPerArea({ amountAed: unit.priceAed, areaSqm: unit.internalAreaSqm }, display);
+      const perArea = (unit: { priceSyp: string; internalAreaSqm: string }) =>
+        moneyPerArea({ amountSyp: unit.priceSyp, areaSqm: unit.internalAreaSqm }, display);
       return {
         ...projectHeader(project, language),
         description: pickDescription(project, language),
@@ -133,9 +133,9 @@ export class ProjectQueryService {
           availableUnits: summary.available,
           totalUnits: summary.total,
           serviceCharge:
-            project.serviceChargeAedPerSqm === null
+            project.serviceChargeSypPerSqm === null
               ? null
-              : moneyPerArea({ amountAed: project.serviceChargeAedPerSqm, areaSqm: '1' }, display),
+              : moneyPerArea({ amountSyp: project.serviceChargeSypPerSqm, areaSqm: '1' }, display),
         },
         gallery: media.filter(isImage).map((file) => this.image(file)),
         unitGroups: unitGroups(summary, layouts, display, language),
@@ -311,7 +311,7 @@ const present = (id: string | null) => (id === null ? [] : [id]);
 const shownRate = (rate: LatestRate | null): DisplayRate | null =>
   rate && {
     currency: rate.code,
-    aedPerUnit: rate.aedPerUnit,
+    sypPerUnit: rate.sypPerUnit,
     effectiveDate: rate.effectiveDate,
   };
 
@@ -350,11 +350,11 @@ function unitGroups(
 ): UnitGroup[] {
   return [...summary.layouts]
     .sort((a, b) => byListOrder(itemOf(layouts, a.layoutId), itemOf(layouts, b.layoutId)))
-    .map(({ layoutId, available, total, lowestPriceAed }) => ({
+    .map(({ layoutId, available, total, lowestPriceSyp }) => ({
       layout: layoutOf(layouts, layoutId, language),
       availableUnits: available,
       totalUnits: total,
-      lowestPrice: lowestPriceAed === null ? null : money(lowestPriceAed, display),
+      lowestPrice: lowestPriceSyp === null ? null : money(lowestPriceSyp, display),
     }));
 }
 
@@ -376,7 +376,7 @@ function shownUnit(
   display: Display,
   language: Locale,
 ): ProjectUnit {
-  const { priceAed, internalAreaSqm } = unit;
+  const { priceSyp, internalAreaSqm } = unit;
   return {
     id: unit.id,
     unitNumber: unit.unitNumber,
@@ -385,11 +385,11 @@ function shownUnit(
     size: area(internalAreaSqm, display.areaUnit),
     floorLabel: unit.floorLabel,
     view: unit.view,
-    price: priceAed === null ? null : money(priceAed, display),
+    price: priceSyp === null ? null : money(priceSyp, display),
     pricePerArea:
-      priceAed === null
+      priceSyp === null
         ? null
-        : moneyPerArea({ amountAed: priceAed, areaSqm: internalAreaSqm }, display),
+        : moneyPerArea({ amountSyp: priceSyp, areaSqm: internalAreaSqm }, display),
     status: unit.status,
     tags: unit.tagIds
       .map((id) => itemOf(tags, id))

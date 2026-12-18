@@ -61,11 +61,11 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
   describe('unitSummary', () => {
     it('FR-PRJ-02 FR-UNT-01 prices and lowest prices come from available units only', async () => {
       const id = await project();
-      await unit(id, { priceAed: '2000000', internalAreaSqm: '100' });
-      await unit(id, { priceAed: '1500000', internalAreaSqm: '50', layoutId: twoBed });
-      await unit(id, { priceAed: '500000', status: 'sold' });
-      await unit(id, { priceAed: '9000000', status: 'reserved', propertyTypeId: villa });
-      await unit(id, { priceAed: '1', status: 'on_request' });
+      await unit(id, { priceSyp: '2000000', internalAreaSqm: '100' });
+      await unit(id, { priceSyp: '1500000', internalAreaSqm: '50', layoutId: twoBed });
+      await unit(id, { priceSyp: '500000', status: 'sold' });
+      await unit(id, { priceSyp: '9000000', status: 'reserved', propertyTypeId: villa });
+      await unit(id, { priceSyp: '1', status: 'on_request' });
 
       const summary = await readModel.unitSummary(id);
       expect(summary).toMatchObject({
@@ -73,16 +73,16 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
         available: 2,
         price: { min: '1500000.00', max: '2000000.00' },
         perSqm: {
-          min: { priceAed: '2000000.00', internalAreaSqm: '100.00' },
-          max: { priceAed: '1500000.00', internalAreaSqm: '50.00' },
+          min: { priceSyp: '2000000.00', internalAreaSqm: '100.00' },
+          max: { priceSyp: '1500000.00', internalAreaSqm: '50.00' },
         },
       });
       expect([...summary.propertyTypeIds].sort()).toEqual([apartment, villa].sort());
       expect(summary.layouts).toHaveLength(2);
       expect(summary.layouts).toEqual(
         expect.arrayContaining([
-          { layoutId: oneBed, total: 4, available: 1, lowestPriceAed: '2000000.00' },
-          { layoutId: twoBed, total: 1, available: 1, lowestPriceAed: '1500000.00' },
+          { layoutId: oneBed, total: 4, available: 1, lowestPriceSyp: '2000000.00' },
+          { layoutId: twoBed, total: 1, available: 1, lowestPriceSyp: '1500000.00' },
         ]),
       );
     });
@@ -95,7 +95,7 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
         available: 0,
         price: null,
         perSqm: null,
-        layouts: [{ layoutId: oneBed, available: 0, lowestPriceAed: null }],
+        layouts: [{ layoutId: oneBed, available: 0, lowestPriceSyp: null }],
       });
       expect(await readModel.unitSummary(await project())).toEqual({
         total: 0,
@@ -125,9 +125,9 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
 
     it('FR-UNT-03 sorts by price and by size as numbers, ties by unit number', async () => {
       const id = await project();
-      await unit(id, { unitNumber: 'c', priceAed: '900000', internalAreaSqm: '100' });
-      await unit(id, { unitNumber: 'b', priceAed: '10000000', internalAreaSqm: '95.5' });
-      await unit(id, { unitNumber: 'a', priceAed: '10000000', internalAreaSqm: '9' });
+      await unit(id, { unitNumber: 'c', priceSyp: '900000', internalAreaSqm: '100' });
+      await unit(id, { unitNumber: 'b', priceSyp: '10000000', internalAreaSqm: '95.5' });
+      await unit(id, { unitNumber: 'a', priceSyp: '10000000', internalAreaSqm: '9' });
       expect(await numbers(id, { sort: 'price' })).toEqual(['c', 'a', 'b']);
       expect(await numbers(id, { sort: 'price', order: 'desc' })).toEqual(['a', 'b', 'c']);
       expect(await numbers(id, { sort: 'size' })).toEqual(['a', 'b', 'c']);
@@ -148,10 +148,10 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
 
     it('FR-UNT-03 FR-UNT-02 an on_request unit has no price and no place in the price sort, whatever is stored', async () => {
       const id = await project();
-      await unit(id, { unitNumber: 'mid', priceAed: '2000000' });
-      await unit(id, { unitNumber: 'low', priceAed: '1000000' });
-      await unit(id, { unitNumber: 'z-hidden', priceAed: '1500000', status: 'on_request' });
-      await unit(id, { unitNumber: 'a-none', priceAed: null, status: 'on_request' });
+      await unit(id, { unitNumber: 'mid', priceSyp: '2000000' });
+      await unit(id, { unitNumber: 'low', priceSyp: '1000000' });
+      await unit(id, { unitNumber: 'z-hidden', priceSyp: '1500000', status: 'on_request' });
+      await unit(id, { unitNumber: 'a-none', priceSyp: null, status: 'on_request' });
       expect(await numbers(id, { sort: 'price' })).toEqual(['low', 'mid', 'a-none', 'z-hidden']);
       expect(await numbers(id, { sort: 'price', order: 'desc' })).toEqual([
         'mid',
@@ -168,7 +168,7 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
         page: 1,
         pageSize: 10,
       });
-      expect(items.map((item) => item.priceAed)).toEqual([null, null]);
+      expect(items.map((item) => item.priceSyp)).toEqual([null, null]);
     });
 
     it('FR-UNT-03 filters by status and layout and pages with the whole total', async () => {
@@ -211,7 +211,7 @@ describe('ProjectReadModel for the project card and units (FR-PRJ, FR-UNT, BR-08
       view: 'Marina',
       bathrooms: 2,
       tagIds: [tag],
-      priceAed: '1000000.00',
+      priceSyp: '1000000.00',
     });
     expect(await readModel.findPublishedUnit(await project(), unitId)).toBeNull();
   });

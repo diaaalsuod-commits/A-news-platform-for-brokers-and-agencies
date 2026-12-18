@@ -1,6 +1,6 @@
 'use client';
 
-import type { DisplayRate, Money, MoneyRange } from '@reih/contracts';
+import { BASE_CURRENCY, type DisplayRate, type Money, type MoneyRange } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { richTags } from '../../components/text';
 import { useCurrencyLabel } from '../explore/filter-bar';
@@ -33,7 +33,7 @@ export function RateNote({ rate }: { rate: DisplayRate }) {
   return (
     <span className="reih-rate">
       {t.rich('rate', {
-        rate: formatRate(rate.aedPerUnit),
+        rate: formatRate(rate.sypPerUnit),
         date: rate.effectiveDate,
         ...richTags,
       })}
@@ -49,8 +49,8 @@ export function RateNote({ rate }: { rate: DisplayRate }) {
 export function Price({ value, rate }: { value: Money | MoneyRange; rate?: DisplayRate | null }) {
   const shown = 'min' in value ? rangeEnds(value) : value;
   const [min, max] = 'min' in shown ? [shown.min, shown.max] : [shown, undefined];
-  const aed = <Amount currency="AED" min={min.aed} max={max?.aed} />;
-  if (!min.converted || (max && !max.converted)) return aed;
+  const syp = <Amount currency={BASE_CURRENCY} min={min.syp} max={max?.syp} />;
+  if (!min.converted || (max && !max.converted)) return syp;
   return (
     <>
       <Amount
@@ -58,8 +58,8 @@ export function Price({ value, rate }: { value: Money | MoneyRange; rate?: Displ
         min={min.converted.amount}
         max={max?.converted?.amount}
       />
-      <span className="reih-price-aed">
-        {aed}
+      <span className="reih-price-syp">
+        {syp}
         {rate && (
           <>
             {' · '}

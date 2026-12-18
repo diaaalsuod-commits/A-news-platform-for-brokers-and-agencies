@@ -12,7 +12,7 @@ export interface LatestRate {
   rateId: string;
   code: string;
   /** AED per unit as a decimal string; use it with decimal.js, never as a float. */
-  aedPerUnit: string;
+  sypPerUnit: string;
   effectiveAt: Date;
   /** The UAE calendar day the rate applies from. */
   effectiveDate: string;
@@ -50,7 +50,7 @@ export class RatesReader {
     return {
       rateId: rate.id,
       code: rate.currencyCode,
-      aedPerUnit: canonicalRate(rate.aedPerUnit),
+      sypPerUnit: canonicalRate(rate.sypPerUnit),
       effectiveAt: rate.effectiveAt,
       effectiveDate: marketDate(rate.effectiveAt),
     };

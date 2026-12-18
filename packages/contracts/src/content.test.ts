@@ -192,8 +192,8 @@ describe('project requests', () => {
   });
 
   it('FR-DAT-04 the service charge is a decimal string with at most two decimals, never a number', () => {
-    const charge = (serviceChargeAedPerSqm: unknown) =>
-      createProjectRequestSchema.safeParse({ ...project, serviceChargeAedPerSqm }).success;
+    const charge = (serviceChargeSypPerSqm: unknown) =>
+      createProjectRequestSchema.safeParse({ ...project, serviceChargeSypPerSqm }).success;
     expect(charge('18.50')).toBe(true);
     expect(charge('12345678.99')).toBe(true);
     expect(charge(18.5)).toBe(false);

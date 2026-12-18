@@ -50,7 +50,8 @@ describe('catalog contracts (FR-CAT-01 to FR-CAT-07)', () => {
     expect(catalogGenerationErrorValues.every((code) => /^[A-Z_]+$/.test(code))).toBe(true);
   });
 
-  it('FR-CAT-06 a snapshot of another schema version is refused', () => {
-    expect(catalogSnapshotSchema.safeParse({ schemaVersion: 2 }).success).toBe(false);
+  it('FR-CAT-06 a snapshot of another schema version is refused, version 1 included', () => {
+    expect(catalogSnapshotSchema.safeParse({ schemaVersion: 1 }).success).toBe(false);
+    expect(catalogSnapshotSchema.safeParse({ schemaVersion: 3 }).success).toBe(false);
   });
 });

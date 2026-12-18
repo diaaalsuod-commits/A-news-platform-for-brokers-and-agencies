@@ -284,7 +284,7 @@ test.describe.serial('content: a project from draft to published', () => {
         .selectOption({ label: layoutName });
       await dialog.getByLabel(units.fields.internalAreaSqm, { exact: true }).fill('72');
       await dialog.getByLabel(units.fields.floorLabel, { exact: true }).fill('3');
-      await dialog.getByLabel(units.fields.priceAed, { exact: true }).fill(price);
+      await dialog.getByLabel(units.fields.priceSyp, { exact: true }).fill(price);
       await dialog.getByLabel(units.fields.status, { exact: true }).selectOption('available');
       await dialog.getByRole('button', { name: units.create }).click();
     };

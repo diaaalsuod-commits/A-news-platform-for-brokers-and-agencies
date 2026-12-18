@@ -52,7 +52,7 @@ export interface PublishedProject {
   ownershipType: OwnershipType;
   leaseTermYears: number | null;
   /** AED per m², a decimal string (BR-03). */
-  serviceChargeAedPerSqm: string | null;
+  serviceChargeSypPerSqm: string | null;
   amenityIds: string[];
   publishedAt: Date;
   lastVerifiedAt: Date;
@@ -74,7 +74,7 @@ export interface PublishedMedia {
 
 /** A unit's price and internal area, as stored: what a price per area is computed from. */
 export interface PriceAndArea {
-  priceAed: string;
+  priceSyp: string;
   internalAreaSqm: string;
 }
 
@@ -93,7 +93,7 @@ export interface PublishedUnitSummary {
     layoutId: string;
     total: number;
     available: number;
-    lowestPriceAed: string | null;
+    lowestPriceSyp: string | null;
   }[];
 }
 
@@ -111,7 +111,7 @@ export interface PublishedUnit {
   floorLabel: string | null;
   view: string | null;
   /** Null for a unit on request, even when the Data Operator recorded a price. */
-  priceAed: string | null;
+  priceSyp: string | null;
   status: UnitStatus;
   tagIds: string[];
 }
@@ -165,8 +165,8 @@ export interface PublishedProjectFilter {
   handover: { from: number | null; to: number | null; ready: boolean } | null;
   /** BR-09: one available unit must match every field given here; null = no unit filter. */
   unit: {
-    priceMinAed: string | null;
-    priceMaxAed: string | null;
+    priceMinSyp: string | null;
+    priceMaxSyp: string | null;
     propertyTypeIds: readonly string[];
     layoutIds: readonly string[];
     sizeMinSqm: string | null;
@@ -183,7 +183,7 @@ export interface PublishedProjectMarker {
   lng: number;
   lat: number;
   /** The lowest AED price of an available unit matching the unit filters, or null (BR-09). */
-  minPriceAed: string | null;
+  minPriceSyp: string | null;
 }
 
 interface Bilingual {
@@ -246,10 +246,10 @@ function unitConditions(unit: PublishedProjectFilter['unit']): SQL[] {
     sql`${units.status} = 'available'`,
   ];
   if (!unit) return conditions;
-  if (unit.priceMinAed !== null)
-    conditions.push(sql`${units.priceSyp} >= ${unit.priceMinAed}::numeric`);
-  if (unit.priceMaxAed !== null)
-    conditions.push(sql`${units.priceSyp} <= ${unit.priceMaxAed}::numeric`);
+  if (unit.priceMinSyp !== null)
+    conditions.push(sql`${units.priceSyp} >= ${unit.priceMinSyp}::numeric`);
+  if (unit.priceMaxSyp !== null)
+    conditions.push(sql`${units.priceSyp} <= ${unit.priceMaxSyp}::numeric`);
   if (unit.propertyTypeIds.length) {
     conditions.push(inArray(units.propertyTypeId, [...unit.propertyTypeIds]));
   }
@@ -282,7 +282,7 @@ const unitColumns = {
   totalAreaSqm: units.totalAreaSqm,
   floorLabel: units.floorLabel,
   view: units.view,
-  priceAed: shownPrice,
+  priceSyp: shownPrice,
   status: units.status,
   tagIds: sql<string[]>`coalesce((
     SELECT array_agg(l.unit_tag_id::text ORDER BY l.unit_tag_id)
@@ -381,7 +381,7 @@ export class ProjectReadRepository {
         actualHandoverDate: projects.actualHandoverDate,
         ownershipType: projects.ownershipType,
         leaseTermYears: projects.leaseTermYears,
-        serviceChargeAedSqm: projects.serviceChargeSypSqm,
+        serviceChargeSypSqm: projects.serviceChargeSypSqm,
         publishedAt: projects.publishedAt,
         lastVerifiedAt: projects.lastVerifiedAt,
         lastVerificationSource: projects.lastVerificationSource,
@@ -421,7 +421,7 @@ export class ProjectReadRepository {
       actualHandoverDate: row.actualHandoverDate,
       ownershipType: row.ownershipType,
       leaseTermYears: row.leaseTermYears,
-      serviceChargeAedPerSqm: row.serviceChargeAedSqm,
+      serviceChargeSypPerSqm: row.serviceChargeSypSqm,
       amenityIds: amenityRows.map((amenity) => amenity.amenityId),
       // A published project always has both (FR-DAT-05); the database does not say so.
       publishedAt: row.publishedAt as Date,
@@ -463,7 +463,7 @@ export class ProjectReadRepository {
   ): Promise<PublishedUnitSummary> {
     const available = sql`FILTER (WHERE ${units.status} = 'available')`;
     const perSqmEnd = (direction: SQL) => sql<PriceAndArea | null>`(array_agg(
-      json_build_object('priceAed', ${units.priceSyp}::text,
+      json_build_object('priceSyp', ${units.priceSyp}::text,
         'internalAreaSqm', ${units.internalAreaSqm}::text)
       ORDER BY ${units.priceSyp} / ${units.internalAreaSqm} ${direction}, ${units.id})
       ${available})[1]`;
@@ -492,7 +492,7 @@ export class ProjectReadRepository {
       price: all?.minPrice && all.maxPrice ? { min: all.minPrice, max: all.maxPrice } : null,
       perSqm: all?.minPerSqm && all.maxPerSqm ? { min: all.minPerSqm, max: all.maxPerSqm } : null,
       layouts: rows.flatMap(({ layoutId, total, available: free, minPrice }) =>
-        layoutId === null ? [] : [{ layoutId, total, available: free, lowestPriceAed: minPrice }],
+        layoutId === null ? [] : [{ layoutId, total, available: free, lowestPriceSyp: minPrice }],
       ),
     };
   }
@@ -592,7 +592,7 @@ export class ProjectReadRepository {
         stage: projects.stage,
         lng: lng(projects.location),
         lat: lat(projects.location),
-        minPriceAed: sql<string | null>`(SELECT min(${units.priceSyp}) FROM ${units}
+        minPriceSyp: sql<string | null>`(SELECT min(${units.priceSyp}) FROM ${units}
           WHERE ${and(...unitConditions(filter.unit))})`,
       })
       .from(projects)

@@ -21,7 +21,7 @@ function toRate(row: RateRow): ExchangeRate {
   return {
     id: row.id,
     currencyCode: row.currencyCode,
-    aedPerUnit: canonicalRate(row.aedPerUnit),
+    sypPerUnit: canonicalRate(row.sypPerUnit),
     effectiveDate: marketDate(row.effectiveAt),
     effectiveAt: row.effectiveAt.toISOString(),
     enteredBy: row.enteredBy,
@@ -40,7 +40,7 @@ function toCurrency(row: CurrencyRow, latest: RateRow | undefined): AdminCurrenc
   };
 }
 
-const aedFixed = () => new AppError('AED_FIXED', HttpStatus.CONFLICT);
+const baseCurrencyFixed = () => new AppError('BASE_CURRENCY_FIXED', HttpStatus.CONFLICT);
 
 /**
  * FR-ADM-05, FR-LOC-01, UC-06.5: display currencies and dated rates. AED is always enabled and has
@@ -73,7 +73,7 @@ export class CurrencyService {
    */
   async setEnabled(code: string, isEnabled: boolean): Promise<AdminCurrency> {
     const currency = await this.find(code);
-    if (currency.code === BASE_CURRENCY) throw aedFixed();
+    if (currency.code === BASE_CURRENCY) throw baseCurrencyFixed();
     if (isEnabled && !(await this.currencies.hasRate(currency.id))) {
       throw new AppError('CURRENCY_HAS_NO_RATE', HttpStatus.CONFLICT);
     }
@@ -87,20 +87,20 @@ export class CurrencyService {
    */
   async addRate(code: string, input: AddExchangeRateRequest, by: string): Promise<ExchangeRate> {
     const currency = await this.find(code);
-    if (currency.code === BASE_CURRENCY) throw aedFixed();
+    if (currency.code === BASE_CURRENCY) throw baseCurrencyFixed();
     const now = new Date();
     if (isFutureMarketDate(input.effectiveDate, now)) {
       throw new AppError('RATE_DATE_IN_FUTURE', HttpStatus.BAD_REQUEST);
     }
-    const aedPerUnit = normaliseRate(input.aedPerUnit);
-    if (aedPerUnit === null) {
+    const sypPerUnit = normaliseRate(input.sypPerUnit);
+    if (sypPerUnit === null) {
       throw new AppError('VALIDATION_FAILED', HttpStatus.BAD_REQUEST, {
-        issues: [{ path: 'aedPerUnit', code: 'too_small' }],
+        issues: [{ path: 'sypPerUnit', code: 'too_small' }],
       });
     }
     const id = await this.currencies.addRate({
       currencyId: currency.id,
-      aedPerUnit,
+      sypPerUnit,
       effectiveAt: effectiveAtOf(input.effectiveDate),
       enteredBy: by,
       now,

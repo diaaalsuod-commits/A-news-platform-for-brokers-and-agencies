@@ -43,7 +43,7 @@
     "CODE_TAKEN": "يوجد عنصر آخر يستخدم هذا الرمز.",
     "REFERENCE_IN_USE": "هذا العنصر مستخدم ولا يمكن حذفه. ألغِ تفعيله بدلًا من ذلك.",
     "AMENITY_CATEGORY_INACTIVE": "فئة المرافق هذه غير نشطة. اختر فئة نشطة.",
-    "AED_FIXED": "الدرهم الإماراتي مفعّل دائمًا وليس له سعر صرف.",
+    "BASE_CURRENCY_FIXED": "الدرهم الإماراتي مفعّل دائمًا وليس له سعر صرف.",
     "CURRENCY_HAS_NO_RATE": "أدخل سعر صرف لهذه العملة قبل تفعيلها.",
     "RATE_DATE_IN_FUTURE": "لا يمكن أن يكون تاريخ السعر بعد اليوم (بتوقيت الإمارات).",
     "LAST_AGENCY_ADMIN": "يجب أن يبقى للوكالة مسؤول وكالة نشط واحد على الأقل، وهذا التغيير لا يُبقي أحدًا.",
@@ -501,7 +501,7 @@
         "latest": "أحدث سعر",
         "actions": "الإجراءات",
         "effectiveDate": "تاريخ السريان",
-        "aedPerUnit": "درهم لكل وحدة",
+        "sypPerUnit": "درهم لكل وحدة",
         "enteredAt": "تاريخ الإدخال"
       },
       "rateValue": "<ltr>{value}</ltr> درهم لكل <ltr>1 {code}</ltr>",
@@ -518,8 +518,8 @@
       "ratesTitle": "أسعار <ltr>{code}</ltr>، الأحدث أولًا",
       "addRate": "إضافة سعر",
       "rateSaved": "تم حفظ السعر ويُطبَّق فورًا.",
-      "aedPerUnitLabel": "درهم لكل <ltr>1 {code}</ltr>",
-      "aedPerUnitHint": "أكبر من صفر، حتى 8 منازل عشرية، مثل 3.6725.",
+      "sypPerUnitLabel": "درهم لكل <ltr>1 {code}</ltr>",
+      "sypPerUnitHint": "أكبر من صفر، حتى 8 منازل عشرية، مثل 3.6725.",
       "effectiveDateHint": "اليوم أو يوم سابق، بتوقيت الإمارات.",
       "historyCaption": "سجل أسعار <ltr>{code}</ltr>",
       "noRates": "لم يُدخل أي سعر لهذه العملة."
@@ -1002,7 +1002,7 @@
           "price": "السعر"
         },
         "sqm": "<ltr>{area} m²</ltr>",
-        "aed": "<ltr>AED {price}</ltr>",
+        "syp": "<ltr>AED {price}</ltr>",
         "noPrice": "بلا سعر (عند الطلب)",
         "editPrice": "تعديل السعر",
         "editPriceOf": "تعديل السعر للوحدة {unit}",
@@ -1026,7 +1026,7 @@
           "furnishingTypeId": "التأثيث",
           "internalAreaSqm": "المساحة الداخلية (م²)",
           "totalAreaSqm": "المساحة الإجمالية (م²)",
-          "priceAed": "السعر (درهم)",
+          "priceSyp": "السعر (درهم)",
           "bathrooms": "دورات المياه",
           "floorLabel": "الطابق",
           "view": "الإطلالة",
@@ -1124,7 +1124,7 @@
       "noMatch": "لا يوجد مشروع أو مجتمع أو مطوّر مطابق.",
       "retry": "حاول مرة أخرى"
     },
-    "aed": "درهم",
+    "syp": "درهم",
     "filters": {
       "label": "المرشحات",
       "all": "المرشحات",
@@ -1161,7 +1161,7 @@
       "noDeveloper": "لا يوجد مطوّر مطابق.",
       "priceMin": "الحد الأدنى ({currency})",
       "priceMax": "الحد الأقصى ({currency})",
-      "priceHintAed": "الأسعار بالدرهم، بحد أقصى منزلتين عشريتين.",
+      "priceHintSyp": "الأسعار بالدرهم، بحد أقصى منزلتين عشريتين.",
       "priceHintConverted": "تُكتب بعملة {currency} وتُحوَّل إلى الدرهم بآخر سعر صرف، ويظهر السعر بالدرهم بجانبها دائمًا.",
       "handoverFrom": "من",
       "handoverTo": "إلى",
@@ -1185,8 +1185,8 @@
       "priceTagMinPlain": "السعر من {min} {currency}",
       "priceTagMax": "حتى <ltr>{max}</ltr> {currency}",
       "priceTagMaxPlain": "السعر حتى {max} {currency}",
-      "aedShort": "درهم",
-      "priceTagAed": "(<ltr>{min}</ltr> – <ltr>{max}</ltr> {aed}، سعر صرف <ltr>{date}</ltr>)",
+      "sypShort": "درهم",
+      "priceTagSyp": "(<ltr>{min}</ltr> – <ltr>{max}</ltr> {syp}، سعر صرف <ltr>{date}</ltr>)",
       "handoverTag": "التسليم <ltr>{from}</ltr> – <ltr>{to}</ltr>",
       "handoverTagPlain": "التسليم {from} – {to}",
       "handoverTagFrom": "التسليم من <ltr>{from}</ltr>",
@@ -1579,7 +1579,7 @@
     "whatsapp": "واتساب",
     "brn": "رقم تسجيل الوسيط",
     "orn": "رقم تسجيل المكتب",
-    "aed": "درهم",
+    "syp": "درهم",
     "areaUnits": {
       "sqm": "م²",
       "sqft": "قدم²"
@@ -1587,7 +1587,7 @@
     "disclaimerTitle": "إخلاء مسؤولية",
     "disclaimerPrices": "الأسعار والتوفر استرشادية وقد تتغير.",
     "disclaimerVerified": "تاريخ آخر تحقق من بيانات كل مشروع:",
-    "disclaimerAed": "الأسعار بالدرهم الإماراتي.",
+    "disclaimerSyp": "الأسعار بالدرهم الإماراتي.",
     "disclaimerRate": "تستخدم المبالغ المحوّلة سعر صرف {rate} درهم لكل {currency} بتاريخ {date}.",
     "disclaimerFrozen": "أُنشئ هذا الكتالوج في {date} ولا يتغير بعد إنشائه.",
     "disclaimerPreliminary": "المشاريع القادمة تحمل وسم «مبدئي»: تفاصيلها غير نهائية."

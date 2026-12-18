@@ -179,7 +179,7 @@ describe('pdf worker (FR-CAT-05, FR-CAT-06, SRS 3.2)', () => {
   it('FR-CAT-06 a snapshot that is not valid fails at once, without retries', async () => {
     const id = await version({
       ...arabicSnapshot(),
-      schemaVersion: 2,
+      schemaVersion: 1,
     } as unknown as CatalogSnapshot);
     await enqueue(id);
     expect(await settled(id)).toMatchObject({

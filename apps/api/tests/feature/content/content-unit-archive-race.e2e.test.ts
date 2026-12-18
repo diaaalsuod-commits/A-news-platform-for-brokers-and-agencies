@@ -5,7 +5,7 @@ import { useIdentityApp } from '../../support/identity-app.js';
 
 type Response = {
   status: number;
-  body: { priceAed?: string; status?: string; error?: { code: string } };
+  body: { priceSyp?: string; status?: string; error?: { code: string } };
 };
 
 /** The response, or 'pending' if the request has not answered within ms. */
@@ -49,17 +49,17 @@ describe('Unit writes while the project is archived (FR-DAT-08, FR-DAT-04)', () 
         propertyTypeId: await fixtures.reference('property_types'),
         layoutId: await fixtures.reference('layouts'),
         internalAreaSqm: '70',
-        priceAed: '1000000',
+        priceSyp: '1000000',
       },
     });
     expect(created.status).toBe(201);
     unitId = created.body.id as string;
   });
 
-  const changePrice = (priceAed: string) =>
+  const changePrice = (priceSyp: string) =>
     h.send('patch', `/content/projects/${projectId}/units/${unitId}`, {
       session,
-      body: { priceAed },
+      body: { priceSyp },
     }) as Promise<Response>;
   const archive = () =>
     h.post(`/content/projects/${projectId}/archive`, { session }) as Promise<Response>;

@@ -310,7 +310,7 @@ export const projectSchema = z.object({
   actualHandoverDate: z.iso.date().nullable(),
   ownershipType: ownershipTypeSchema,
   leaseTermYears: z.number().int().nullable(),
-  serviceChargeAedPerSqm: z.string().nullable(),
+  serviceChargeSypPerSqm: z.string().nullable(),
   amenityIds: z.array(z.uuid()),
   publishedAt: isoDateTime.nullable(),
   createdAt: isoDateTime,
@@ -351,7 +351,7 @@ const projectFields = {
   ownershipType: ownershipTypeSchema,
   /** Required for leasehold, refused for freehold. */
   leaseTermYears: clearable(z.number().int().min(1).max(LEASE_TERM_MAX_YEARS)),
-  serviceChargeAedPerSqm: clearable(serviceChargeSchema),
+  serviceChargeSypPerSqm: clearable(serviceChargeSchema),
   /** The whole set of amenities; a new one must be active (FR-ADM-04). */
   amenityIds: amenityIdsSchema.optional(),
 };

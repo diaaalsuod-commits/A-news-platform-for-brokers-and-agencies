@@ -16,7 +16,7 @@ import { Link } from '../../navigation';
 import { LoadState } from '../../components/shell';
 import { Tabs } from '../../components/tabs';
 import { Ltr, richTags } from '../../components/text';
-import { compactAed, type DisplayPrefs } from '../../view-models/explore-model';
+import { compactSyp, type DisplayPrefs } from '../../view-models/explore-model';
 import { AmenitiesTab } from './amenities-tab';
 import { DocumentsTab } from './documents-tab';
 import { Gallery } from './gallery';
@@ -43,7 +43,7 @@ export interface PanelProject {
   name: string;
   stage: ProjectStage;
   /** Null when there is no price, or when the map has not loaded the project yet. */
-  minPriceAed: string | null;
+  minPriceSyp: string | null;
 }
 
 /**
@@ -132,7 +132,7 @@ export function ProjectPanel({
       {phone ? (
         <MiniCard
           view={view}
-          minPriceAed={known?.minPriceAed ?? card?.information.priceRange?.min.aed ?? null}
+          minPriceSyp={known?.minPriceSyp ?? card?.information.priceRange?.min.syp ?? null}
           takeFocus={takeFocus}
           onOpen={() => onChange({ ...open, full: true })}
         />
@@ -435,12 +435,12 @@ function Description({ text }: { text: string }) {
 /** NFR-07, reference 06b: the selected project at the bottom of the phone's map. */
 function MiniCard({
   view: { card, name, stage, titleId, status, reload, onClose },
-  minPriceAed,
+  minPriceSyp,
   takeFocus,
   onOpen,
 }: {
   view: CardViewProps;
-  minPriceAed: string | null;
+  minPriceSyp: string | null;
   takeFocus: boolean;
   onOpen: () => void;
 }) {
@@ -485,10 +485,10 @@ function MiniCard({
               <StageBadges stage={stage} expectedLaunchDate={card?.expectedLaunchDate} />
             </p>
           )}
-          {minPriceAed ? (
+          {minPriceSyp ? (
             <p className="reih-mini-price">
               {tPanel.rich('from', {
-                price: compactAed(minPriceAed) ?? minPriceAed,
+                price: compactSyp(minPriceSyp) ?? minPriceSyp,
                 ...richTags,
               })}
             </p>
