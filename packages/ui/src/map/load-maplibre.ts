@@ -19,7 +19,7 @@ function workerUrl(): string {
 /**
  * maplibre-gl and its stylesheet, fetched only when a map is shown (P4.4 rule 3): no page without
  * a map downloads them. A static import of maplibre-gl is refused by the lint rule in
- * packages/ui/eslint.config.mjs; this dynamic import is the only way in. A failed load is
+ * packages/config/eslint/base.mjs; this dynamic import is the only way in. A failed load is
  * forgotten, so Retry fetches again.
  */
 export function loadMapLibre(): Promise<MapLibreModule> {
