@@ -41,7 +41,6 @@ test.describe.serial('project card, full flow', () => {
   let admin: Page;
   let broker: Page;
   const stamp = `${Date.now()}`;
-  const digits = stamp.slice(-7);
   const spot = {
     lng: Number((37.6 + Math.random() * 1.4).toFixed(4)),
     lat: Number((33.6 + Math.random() * 0.9).toFixed(4)),
@@ -54,14 +53,14 @@ test.describe.serial('project card, full flow', () => {
   const first = {
     fullName: `Rania E2E ${stamp}`,
     title: 'Senior sales manager',
-    phone: `+96390${digits}`,
-    whatsapp: `+96395${digits}`,
+    phone: '+963970000033',
+    whatsapp: '+963970000034',
     email: `e2e-rania-${stamp}@reih.test`,
     languages: ['ar', 'en'],
   };
   // No WhatsApp number and no email recorded.
-  const second = { fullName: `Yousef E2E ${stamp}`, phone: `+96392${digits}`, languages: ['ru'] };
-  const inactive = { fullName: `Inactive E2E ${stamp}`, phone: `+96396${digits}`, isActive: false };
+  const second = { fullName: `Yousef E2E ${stamp}`, phone: '+963970000035', languages: ['ru'] };
+  const inactive = { fullName: `Inactive E2E ${stamp}`, phone: '+963970000036', isActive: false };
   const secrets = [first.phone, first.whatsapp, second.phone, inactive.phone]
     .map((number) => number.slice(1))
     .concat(first.email);

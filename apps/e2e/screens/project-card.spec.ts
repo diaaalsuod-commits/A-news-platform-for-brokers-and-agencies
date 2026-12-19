@@ -127,15 +127,15 @@ test('the project card beside references 05, 06, 06b and 07', async ({ browser }
         {
           fullName: 'Rania Saleh',
           title: 'Senior sales manager',
-          phone: '+963900000001',
-          whatsapp: '+963900000001',
+          phone: '+963970000042',
+          whatsapp: '+963970000042',
           email: 'rania@reih.test',
           languages: ['ar', 'en'],
         },
         {
           fullName: 'Yousef Karim',
           title: 'Sales manager',
-          phone: '+963900000002',
+          phone: '+963970000043',
           languages: ['en', 'ru'],
         },
       ],

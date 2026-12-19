@@ -34,7 +34,8 @@ export function seedId(...parts: (string | number)[]): string {
  * A phone number that is nobody's: +963 970 000 NNN (owner decision of 2026-12-18: the demo is shown
  * live, and no real phone may ring). Syria's numbering plan lists 097 as "Not used" (ITU communication
  * of 17 June 2026); 090, which looks as empty, belongs to Syriatel since then. Every seeded number comes
- * from here: 1 to 99 for the demo, from 101 for the load data.
+ * from here: 1 to 99 for the demo, from 101 for the load data. The e2e files write 031 to 043 out
+ * (tests/unit/architecture/fictional-phones.test.ts).
  */
 export function fictionalPhone(number: number): string {
   if (!Number.isInteger(number) || number < 1 || number > 999) {

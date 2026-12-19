@@ -174,7 +174,7 @@ test.describe.serial('data operator: developers, sales contacts, areas, projects
     await expect(dialog.getByText(copy.form.projectsNone)).toBeVisible();
     await dialog.getByLabel(copy.form.fullName).fill(contactName);
     await dialog.getByLabel(copy.form.title).fill('Sales manager');
-    await dialog.getByLabel(copy.form.phone).fill('+963901234567');
+    await dialog.getByLabel(copy.form.phone).fill('+963970000032');
     await dialog.getByLabel(copy.form.languages).fill('ar, english');
     await dialog.getByRole('button', { name: copy.create }).click();
     await expect(dialog.getByText(en.validation.invalidFormat)).toBeVisible();

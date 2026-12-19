@@ -202,7 +202,7 @@ test.describe.serial('design review screens', () => {
         developerId: noor.id,
         fullName: 'Rania Saleh',
         title: 'Senior sales manager',
-        phone: '+963900000000',
+        phone: '+963970000041',
         languages: ['ar', 'en'],
         verifiedAt: marketToday(),
         verificationSource: 'Call with the developer',

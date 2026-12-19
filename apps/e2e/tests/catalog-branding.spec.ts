@@ -36,7 +36,6 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
   let admin: Page;
   let broker: Page;
   const stamp = `${Date.now()}`;
-  const digits = stamp.slice(-7);
   const at = (offset: number) => ({
     lng: Number((39.6 + offset + Math.random() * 0.01).toFixed(4)),
     lat: Number((34.9 + Math.random() * 0.01).toFixed(4)),
@@ -46,7 +45,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
     { ar: `حدائق النخيل ${stamp}`, en: `E2E Palm Gardens ${stamp}`, letters: 'حدائق النخيل' },
   ];
   const brand = [`E2E Brand One ${stamp}`, `E2E Brand Two ${stamp}`];
-  const mobile = [`+96390${digits}`, `+96395${digits}`];
+  const mobile = ['+963970000037', '+963970000038'];
   const title = `كتالوج اليورو ${stamp}`;
   const ids: string[] = [];
   let restoreEuro: (() => Promise<void>) | undefined;
