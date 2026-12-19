@@ -14,7 +14,8 @@ export default defineConfig({
   workers: 1,
   forbidOnly: true,
   reporter: [['list']],
-  globalSetup: './global-setup.ts',
+  // content-guard.ts also returns the global teardown.
+  globalSetup: ['./global-setup.ts', './content-guard.ts'],
   use: {
     baseURL: 'https://app.localhost',
     // Caddy's own local certificate authority (tls internal).
