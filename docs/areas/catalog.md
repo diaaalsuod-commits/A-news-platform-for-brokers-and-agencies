@@ -99,7 +99,7 @@ A separate process of the same codebase that takes the `catalog-pdf` jobs (P7.2)
 | `src/database/`              | `catalog-versions.table.ts`, `versions.repository.ts` | Its view of `catalog_versions` and the status changes |
 | `src/render/`                | `templates.ts`, `format.ts`               | The HTML from the snapshot only; numbers, amounts, dates |
 |                              | `renderer.ts`, `page-server.ts`, `assets.ts` | Chromium (Playwright), the local page server, fonts and MapLibre |
-| `src/storage/`               | `pdf-files.ts`                            | `catalog-pdfs/<versionId>.pdf`, written atomically    |
+| `src/storage/`               | `pdf-files.ts`                            | `catalog-pdfs/<versionId>/<runUuid>.pdf`, written atomically; a run removes only its own |
 
 Its tests: `test/templates.test.ts`, `format.test.ts`, `processor.test.ts`, `storage.test.ts` (no
 browser), `render.e2e.test.ts` (real Chromium, a local map style), `worker.e2e.test.ts` (PostGIS with the

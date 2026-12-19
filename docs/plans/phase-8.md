@@ -37,6 +37,9 @@ owner on 2026-12-19, with the answers below. No migration. Nothing is pushed or 
    it left something behind.
 9. Docs: decisions.md, request-paths-ar.md.
 
+Result (2026-12-19): steps 1 to 3 and 5 to 9 are done. Step 3 measured more than 16 MiB with the method of the
+plan, so step 4 stopped for an owner decision, as Q6 asks (docs/decisions.md, entries of 2026-12-19).
+
 ## Batch 1: owner's answers
 
 - **Q1.** An e2e project ends archived.

@@ -180,6 +180,8 @@ auth               ->  (no area)
 
 نمط متكرر: ملف `view-models/*-model.ts` يحوي المنطق الخالص وله اختبارات وحدة، وشاشة `*.tsx` في `views/` تعرضه. مثلًا `view-models/explore-model.ts` مع `views/explore/map-explorer.tsx`.
 
+وتفحص `packages/ui/eslint.config.mjs` اتجاه الاستيراد بين هذه المجلدات: لا يستورد أحد من `views/` سواها، ولا يستورد `view-models/` من React ولا من `hooks/`.
+
 ## 6. رحلة ستة طلبات
 
 هذه الرحلات مختصرة. والطلبات 6.4 و6.5 و6.6 مشروحة خطوة خطوة، مع الأخطاء وقرارات المناقشة، في [ثلاثة طلبات من الضغطة إلى قاعدة البيانات](guide/request-paths-ar.md).
