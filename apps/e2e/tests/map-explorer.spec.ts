@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { retireCreated, runAll } from './e2e-content';
 import {
   activateAndLogIn,
   apiCall,
@@ -44,7 +45,7 @@ test.describe.serial('map explorer', () => {
   const number = Number(stamp.slice(-6));
   /**
    * The Syrian desert, far from the demo data: no demo project, no district. Moved in beforeAll to
-   * a place with no published project nearby, since every run leaves its projects behind.
+   * a place with no published project nearby.
    */
   const spot = {
     lng: Number((37.6 + (number % 1000) * 0.0014).toFixed(4)),
@@ -135,7 +136,7 @@ test.describe.serial('map explorer', () => {
     broker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
     await useLocalMapStyle(broker);
 
-    // Every run leaves its projects behind. Move to a spot with no published project within 0.1°
+    // Move to a spot with no published project within 0.1°
     // (more than any box the tests count in) and none where the empty-state test looks, so every
     // box holds this run's projects only. The broker is on the map page, which json() uses.
     const empty = async (lng: number, lat: number, half: number) => {
@@ -272,11 +273,12 @@ test.describe.serial('map explorer', () => {
   });
 
   test.afterAll(async () => {
-    await Promise.all([
-      operator?.context().close(),
-      admin?.context().close(),
-      broker?.context().close(),
-    ]);
+    await runAll(
+      () => retireCreated(operator),
+      () => operator?.context().close(),
+      () => admin?.context().close(),
+      () => broker?.context().close(),
+    );
   });
 
   /** The map, by its name in either language. */

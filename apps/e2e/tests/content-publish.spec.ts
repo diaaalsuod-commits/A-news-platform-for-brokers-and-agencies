@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, type Route, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { retireCreated, runAll } from './e2e-content';
 import {
   apiCall,
   createDataOperator,
@@ -56,7 +57,11 @@ test.describe.serial('content: a project from draft to published', () => {
   });
 
   test.afterAll(async () => {
-    await Promise.all([operator?.context().close(), admin?.context().close()]);
+    await runAll(
+      () => retireCreated(operator),
+      () => operator?.context().close(),
+      () => admin?.context().close(),
+    );
   });
 
   const header = () => operator.getByRole('region', { name: en.content.common.status });
