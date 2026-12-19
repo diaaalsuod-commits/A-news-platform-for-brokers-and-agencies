@@ -244,7 +244,7 @@ export interface FixtureProject {
 
 /**
  * A published project made by a Data Operator through the API, with its own developer, district
- * and licensed pictures. `broker` gives the reference data a broker can already choose.
+ * and licensed pictures, all of which retireCreated takes off the map again. `broker` gives the reference data a broker can already choose.
  */
 export async function publishProject(
   operator: Page,
@@ -368,7 +368,10 @@ export async function publishProject(
   return { id, developerId, districtId, contactIds, amenities };
 }
 
-/** Off the map again, so a later run never meets this one's project. */
+/**
+ * Back to draft in the middle of a test, as a Data Operator would. Not the clean-up: that is
+ * retireCreated, in afterAll.
+ */
 export async function unpublishProject(operator: Page, id: string | undefined): Promise<void> {
   if (!id) return;
   const done = await apiCall(operator, 'post', `/content/projects/${id}/unpublish`);

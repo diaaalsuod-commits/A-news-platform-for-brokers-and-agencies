@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { type Browser, expect, type Page } from '@playwright/test';
 import { messages } from '@reih/i18n';
 import { clearRateLimits } from '../rate-limits';
+import { noteCreated, trackCreated } from './e2e-content';
 
 export const MAILPIT_API = `${process.env.MAILPIT_URL ?? 'http://localhost:8025'}/api/v1`;
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
@@ -168,7 +169,8 @@ export function readPublishedProject(id: string): ReadProjectResult {
 /**
  * A fresh, active Data Operator through the real invitation flow (FR-ADM-03): a new Platform
  * Admin invites them on the Staff screen, and they activate from the Mailpit email and log in to
- * the Operations Dashboard. Returns the Data Operator's page and the Platform Admin's.
+ * the Operations Dashboard. Returns the Data Operator's page and the Platform Admin's. What the Data
+ * Operator creates is remembered, for retireCreated in afterAll.
  */
 export async function createDataOperator(
   browser: Browser,
@@ -185,6 +187,7 @@ export async function createDataOperator(
   await admin.getByRole('button', { name: en.admin.staff.invite.submit }).click();
   await expect(admin.getByRole('status').filter({ hasText: email })).toBeVisible();
   const operator = await activateAndLogIn(browser, email);
+  trackCreated(operator);
   return { operator, admin, email };
 }
 
@@ -206,7 +209,9 @@ export async function apiCall(
     headers: { 'x-csrf-token': token },
     data: data ?? {},
   });
-  return { status: response.status(), body: (await response.json()) as Record<string, unknown> };
+  const body = (await response.json()) as Record<string, unknown>;
+  if (method === 'post') noteCreated(page, path, response.status(), body);
+  return { status: response.status(), body };
 }
 
 /** The map style the screens use (packages/ui/src/map/tiles.ts). */

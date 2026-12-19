@@ -1,15 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { retireCreated, runAll } from './e2e-content';
 import { arabicLetters, pdfLineBoxes, pdfLines, sha256 } from './pdf-text';
-import {
-  apiGet,
-  enableCurrency,
-  marketDay,
-  openMapAt,
-  publishProject,
-  unpublishProject,
-} from './project-fixture';
+import { apiGet, enableCurrency, marketDay, openMapAt, publishProject } from './project-fixture';
 import {
   activateAndLogIn,
   apiCall,
@@ -29,7 +23,7 @@ const ar = messages.ar;
  * right to left with both Arabic names (FR-CAT-04), the new branding and mobile number, and the
  * EUR rate used with its date (FR-ADM-05). After one more change, version 2 has the new values and
  * version 1 is the same file (BR-11). The projects are placed near 39.6, 34.9, where no other
- * spec puts projects, so no old E2E project can cluster with them. Both are unpublished at the end.
+ * spec puts projects, so no old E2E project can cluster with them. Both are archived at the end.
  */
 test.describe.serial('catalog branding, profile and rate through the screens', () => {
   let operator: Page;
@@ -47,7 +41,6 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
   const brand = [`E2E Brand One ${stamp}`, `E2E Brand Two ${stamp}`];
   const mobile = ['+963970000037', '+963970000038'];
   const title = `كتالوج اليورو ${stamp}`;
-  const ids: string[] = [];
   let restoreEuro: (() => Promise<void>) | undefined;
 
   test.beforeAll(async ({ browser }) => {
@@ -67,7 +60,7 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
     broker = await activateAndLogIn(browser, email);
     await useLocalMapStyle(broker);
     for (const [index, project] of projects.entries()) {
-      const { id } = await publishProject(operator, broker, {
+      await publishProject(operator, broker, {
         nameAr: project.ar,
         nameEn: project.en,
         developer: { nameAr: `مطوّر ${index} ${stamp}`, nameEn: `E2E Dev ${index} ${stamp}` },
@@ -83,13 +76,14 @@ test.describe.serial('catalog branding, profile and rate through the screens', (
           },
         ],
       });
-      ids.push(id);
     }
   });
 
   test.afterAll(async () => {
-    await restoreEuro?.();
-    for (const id of ids) await unpublishProject(operator, id);
+    await runAll(
+      () => restoreEuro?.(),
+      () => retireCreated(operator),
+    );
   });
 
   // ---------------------------------------------------------------- helpers

@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { retireCreated } from './e2e-content';
 import { arabicLetters, pdfLines, sha256 } from './pdf-text';
-import { apiGet, openMapAt, publishProject, marketDay, unpublishProject } from './project-fixture';
+import { apiGet, openMapAt, publishProject, marketDay } from './project-fixture';
 import {
   activateAndLogIn,
   apiCall,
@@ -35,7 +36,6 @@ test.describe.serial('catalog builder through the screens', () => {
   const plans = { standard: `E2E 60/40 ${stamp}`, other: `E2E Post-handover ${stamp}` };
   const launch = marketDay(-90);
   let projectId = '';
-  let upcomingId = '';
   let mainCatalog = '';
   /** Every catalog-version request the broker's page sends, for FR-CAT-05. */
   const versionRequests: string[] = [];
@@ -82,7 +82,7 @@ test.describe.serial('catalog builder through the screens', () => {
         { name: plans.other, milestones: milestones('50', '50') },
       ],
     }));
-    ({ id: upcomingId } = await publishProject(operator, broker, {
+    await publishProject(operator, broker, {
       nameAr: upcoming.ar,
       nameEn: upcoming.en,
       developer: { nameAr: `مطوّر قادم ${stamp}`, nameEn: `E2E Upcoming Developer ${stamp}` },
@@ -91,12 +91,11 @@ test.describe.serial('catalog builder through the screens', () => {
       stage: 'upcoming',
       expectedLaunchDate: launch,
       units: [{ unitNumber: 'U-1', bedrooms: 1, internalAreaSqm: '90', priceSyp: '1500000' }],
-    }));
+    });
   });
 
   test.afterAll(async () => {
-    await unpublishProject(operator, projectId);
-    await unpublishProject(operator, upcomingId);
+    await retireCreated(operator);
   });
 
   // ---------------------------------------------------------------- helpers

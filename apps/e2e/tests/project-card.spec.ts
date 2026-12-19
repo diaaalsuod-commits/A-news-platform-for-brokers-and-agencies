@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { retireCreated, runAll } from './e2e-content';
 import {
   apiGet,
   enableCurrency,
@@ -93,13 +94,12 @@ test.describe.serial('project card', () => {
   });
 
   test.afterAll(async () => {
-    await unpublishProject(operator, mainId);
-    await unpublishProject(operator, upcomingId);
-    await Promise.all([
-      operator?.context().close(),
-      admin?.context().close(),
-      broker?.context().close(),
-    ]);
+    await runAll(
+      () => retireCreated(operator),
+      () => operator?.context().close(),
+      () => admin?.context().close(),
+      () => broker?.context().close(),
+    );
   });
 
   const pin = (id: string | undefined, page: Page = broker) =>

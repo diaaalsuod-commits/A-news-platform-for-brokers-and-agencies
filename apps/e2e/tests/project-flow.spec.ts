@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { retireCreated, runAll } from './e2e-content';
 import {
   apiGet,
   type FixtureAmenity,
@@ -10,7 +11,6 @@ import {
   savedMap,
   enableCurrency,
   marketDay,
-  unpublishProject,
   writtenPdf,
 } from './project-fixture';
 import {
@@ -31,7 +31,7 @@ const PLACEHOLDER = { en: 'This tab is not ready yet.', ar: 'هذا التبوي
 
 /**
  * P6.3, the rest of the project card: units, amenities, payment plans, documents, the seller and the
- * reveal, and the full units list, on one full project made through the API and unpublished at the
+ * reveal, and the full units list, on one full project made through the API and archived at the
  * end. Two tests change a value every user reads (the stale threshold, the SAR rate). Playwright runs
  * the whole suite with one worker, so nothing else reads them meanwhile; each restores the value in
  * finally, and afterAll checks both again.
@@ -202,17 +202,19 @@ test.describe.serial('project card, full flow', () => {
 
   test.afterAll(async () => {
     // Whatever happened above, the values every user reads are the ones found at the start.
-    if (admin && threshold) await setThreshold(threshold);
-    if (admin && rate.sypPerUnit) {
-      if ((await latestRate())?.sypPerUnit !== rate.sypPerUnit) await addRate(rate.sypPerUnit);
-    }
-    await unpublishProject(operator, id);
-    await unpublishProject(operator, upcomingId);
-    await Promise.all([
-      operator?.context().close(),
-      admin?.context().close(),
-      broker?.context().close(),
-    ]);
+    await runAll(
+      async () => {
+        if (admin && threshold) await setThreshold(threshold);
+      },
+      async () => {
+        if (!admin || !rate.sypPerUnit) return;
+        if ((await latestRate())?.sypPerUnit !== rate.sypPerUnit) await addRate(rate.sypPerUnit);
+      },
+      () => retireCreated(operator),
+      () => operator?.context().close(),
+      () => admin?.context().close(),
+      () => broker?.context().close(),
+    );
   });
 
   // ---------------------------------------------------------------- helpers

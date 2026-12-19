@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
+import { retireCreated } from './e2e-content';
 import { arabicLetters, pdfLines, sha256 } from './pdf-text';
-import { apiGet, publishProject, unpublishProject } from './project-fixture';
+import { apiGet, publishProject } from './project-fixture';
 import { activateAndLogIn, apiCall, createDataOperator, inviteAgencyAdmin } from './support';
 
 interface Version {
@@ -41,7 +42,7 @@ test.describe.serial('catalog PDF through the API and the worker', () => {
   });
 
   test.afterAll(async () => {
-    if (projectId) await unpublishProject(operator, projectId);
+    await retireCreated(operator);
   });
 
   const generated = async (catalogId: string, versionNo: number): Promise<Version> => {

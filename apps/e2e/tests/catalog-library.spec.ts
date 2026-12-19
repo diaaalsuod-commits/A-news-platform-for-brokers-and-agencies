@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { retireCreated } from './e2e-content';
 import { pdfLines } from './pdf-text';
-import { publishProject, marketDay, unpublishProject } from './project-fixture';
+import { publishProject, marketDay } from './project-fixture';
 import {
   activateAndLogIn,
   apiCall,
@@ -60,7 +61,7 @@ test.describe.serial('catalog library through the screens', () => {
   });
 
   test.afterAll(async () => {
-    await unpublishProject(operator, projectId);
+    await retireCreated(operator);
   });
 
   const library = async (page: Page = owner) => {
