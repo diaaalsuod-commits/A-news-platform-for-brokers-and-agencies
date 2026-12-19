@@ -3,7 +3,7 @@
 One entry per decision taken during the build. Newest at the bottom.
 Format: date — decision — reason — SRS IDs affected.
 
-## Open items after Phase S, in order (owner decisions 2026-12-17 and 2026-12-18)
+## Open items after Phase S, in order (owner decisions 2026-12-17, 2026-12-18 and 2026-12-19)
 
 The dated entries below stay as they were; this list only orders them. Where an entry names "item N" or "P8 item N", it means the numbering of its own day.
 
@@ -11,14 +11,16 @@ The dated entries below stay as they were; this list only orders them. Where an 
 1. The memory-peak check of "FR-DAT-06 E a 200 MB + 1 video is refused while it streams, never held in memory" fails when its file runs alone most of the time (4 of 4 in batch 2, again in batch 3, 1 of 2 on 2026-12-19; peaks in the entries below). Moved here from the watch items (owner decision 2026-12-18). The test and its limit of 67,108,864 bytes are not changed before then; every batch report gives the measured peak.
 2. Watch item: the local API answered 502 through Caddy for a moment, twice, in one of the four e2e runs of batch 3 (18:18:20 and 18:21:34 UTC on 2026-12-18). The cause is not proven. If it comes back, run the /health probe, direct and through Caddy, beside the suite (entry of 2026-12-18).
 3. Make reih_load again with the Syrian data before the P8.2 measurements, and run the changed k6 scripts then (they have not been run; perf/README.md). It still holds the data of the old market, and the figures of 2026-12-06 and 2026-12-13 cannot be compared with the new ones.
-4. Find why Playwright's reuseExistingServer did not reuse a healthy hand-started pnpm dev, and why a turbo cache entry could hold an empty packages/contracts/dist/index.d.ts (entries of 2026-12-17). Until then: never start Playwright while your own pnpm dev runs unless you have confirmed it will be reused; run the final lint and typecheck with --force.
-5. The e2e log-in helpers wait for the page to be ready before clicking (2026-12-15).
-6. A downloaded catalog PDF named "<title> v<N>.pdf" with an RFC 5987 filename* (2026-12-17).
-7. A pre-rendered map image per project location for the catalogs (2026-12-15, addition A1).
-8. The unused-file sweep command and any retention for deleted catalogs (file cleanup rule, 2026-12-15).
-9. P8.2 on the target server: NFR-01 to NFR-04 timings, and the indexes on media_files.project_id and payment_plans.project_id with 100 users (2026-12-06, 2026-12-13, 2026-12-15).
-10. P8.3 localization and polish: the date formats of the screens and the PDFs reviewed together (NFR-06: screens show YYYY-MM-DD, the PDF prints long dates such as "8 نوفمبر 2026"; 2026-11-10, 2026-12-18), the phone Back button with the full-screen card (2026-12-13), the price pills against the cluster radius (2026-12-13), and full-size gallery images (2026-12-13).
-11. Watch item: the Windows Vitest worker crash (exit 3221226505) of full pnpm test runs (2026-12-15, 2026-12-18).
+4. pdf-worker: two workers drawing the same version can delete each other's finished PDF, because both use the same final name, catalog-pdfs/<versionId>.pdf (apps/pdf-worker/src/jobs/catalog-pdf.processor.ts, process). PdfFiles.write already writes to a unique temporary name and renames it into place; the loss comes after that, when the run whose ready() finds the version no longer generating calls files.remove(key) on the shared final name, which is the file the other run has just made ready. The fix keeps the unique temporary name and the atomic rename, and also stops a run from removing a file it does not own (for example a final name per run, recorded in pdf_path); plus a test that runs two processings of one version and checks that the ready file survives. Not reachable today: one worker with concurrency 1, so a second run of a version starts only after the first has ended (found in Step R, owner decision 2026-12-19) — FR-CAT-05, FR-CAT-06.
+5. packages/ui has no ESLint rule for its folder boundaries (views, components, hooks, view-models, api, map, utils); the README.md of each folder, written in Step R, states them as conventions. Add a rule if it is cheap, for example eslint-plugin-boundaries, which apps/api already uses (low priority, owner decision 2026-12-19) — NFR-13.
+6. Find why Playwright's reuseExistingServer did not reuse a healthy hand-started pnpm dev, and why a turbo cache entry could hold an empty packages/contracts/dist/index.d.ts (entries of 2026-12-17). Until then: never start Playwright while your own pnpm dev runs unless you have confirmed it will be reused; run the final lint and typecheck with --force.
+7. The e2e log-in helpers wait for the page to be ready before clicking (2026-12-15).
+8. A downloaded catalog PDF named "<title> v<N>.pdf" with an RFC 5987 filename* (2026-12-17).
+9. A pre-rendered map image per project location for the catalogs (2026-12-15, addition A1).
+10. The unused-file sweep command and any retention for deleted catalogs (file cleanup rule, 2026-12-15).
+11. P8.2 on the target server: NFR-01 to NFR-04 timings, and the indexes on media_files.project_id and payment_plans.project_id with 100 users (2026-12-06, 2026-12-13, 2026-12-15).
+12. P8.3 localization and polish: the date formats of the screens and the PDFs reviewed together (NFR-06: screens show YYYY-MM-DD, the PDF prints long dates such as "8 نوفمبر 2026"; 2026-11-10, 2026-12-18), the phone Back button with the full-screen card (2026-12-13), the price pills against the cluster radius (2026-12-13), and full-size gallery images (2026-12-13).
+13. Watch item: the Windows Vitest worker crash (exit 3221226505) of full pnpm test runs (2026-12-15, 2026-12-18).
 
 The old first item (clean the test data left in the development database) was done by the reset before S2 and the one of S7; item 0 removes its cause.
 
