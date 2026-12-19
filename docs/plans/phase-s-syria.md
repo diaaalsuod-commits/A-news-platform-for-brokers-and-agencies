@@ -1,9 +1,9 @@
 # Phase S — retarget REIH to Syria (Damascus first)
 
-> **Status: done, 18 December 2026.** Steps S0 to S10 are finished on branch `phase-s`; the last code commit is
-> `7a2dc48`, followed by docs commits only. Full `pnpm test` on `d728b38`: 1,945 of 1,945. Full `pnpm e2e` on
-> `344f534`: 92 of 92. After those runs only the seeded phone numbers changed (`7a2dc48`), checked with the
-> tests of the affected files (486 passed), not with the full suites. The details are in `docs/decisions.md`.
+> **Status: done, 19 December 2026.** Steps S0 to S10 and S10b are finished on branch `phase-s`; the final code
+> commit is `ae00595`, followed by this docs commit only. On `ae00595`, after a reset of the development database:
+> lint, typecheck and Prettier pass; full `pnpm test` 1,948 of 1,948; full `pnpm e2e` 95 of 95; no empty file in
+> any `dist`. The details are in `docs/decisions.md`.
 > Open: the supervisor's approval of the market change, and the diagrams of section 6.
 
 Inserted by the project owner on 2026-12-18, after Phase 7 closed (64/64 Must FRs) and before Phase 8.
