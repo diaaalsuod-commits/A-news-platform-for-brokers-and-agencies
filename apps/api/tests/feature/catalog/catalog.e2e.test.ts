@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import {
   catalogDetailSchema,
   catalogItemAddedSchema,
@@ -552,29 +552,43 @@ describe('catalogs (FR-CAT-01 to FR-CAT-07, BR-11, BR-12)', () => {
       );
     });
 
-    it('FR-CAT-05 a ready version gives a signed download link to its PDF', async () => {
-      const { session } = await signedIn();
-      const { catalog } = await filled(session);
-      await generate(session, catalog.id);
-      const row = await versionRow(catalog.id);
-      const key = `catalog-pdfs/${row?.id}.pdf`;
-      mkdirSync(join(h.filesDir, 'catalog-pdfs'), { recursive: true });
-      writeFileSync(join(h.filesDir, key), '%PDF-1.7\n%test\n');
-      await h.db.query(
-        "UPDATE catalog_versions SET status = 'ready', progress = 100, pdf_path = $2, generated_at = now() WHERE id = $1",
-        [row?.id, key],
-      );
-      const version = catalogVersionSchema.parse(
-        (await h.get(`/catalogs/${catalog.id}/versions/1`, session)).body,
-      );
-      expect(version).toMatchObject({ status: 'ready', progress: 100, canRetry: false });
-      expect(version.downloadUrl).toMatch(/^\/api\/v1\/files\/catalog-pdfs\/.+&download=1$/);
-      const download = await h.get((version.downloadUrl as string).replace('/api/v1', ''));
-      expect(download.status).toBe(200);
-      expect(download.headers['content-type']).toBe('application/pdf');
-      expect(download.headers['content-disposition']).toMatch(/^attachment/);
-      expect((await h.get('/catalogs/' + catalog.id + '/versions/2', session)).status).toBe(404);
-    });
+    it.each([
+      [
+        'catalog-pdfs/<version>/<run>.pdf, one name per run',
+        (id: string) => `catalog-pdfs/${id}/${randomUUID()}.pdf`,
+      ],
+      [
+        'catalog-pdfs/<version>.pdf, as before 2026-12-19',
+        (id: string) => `catalog-pdfs/${id}.pdf`,
+      ],
+    ])(
+      'FR-CAT-05 a ready version gives a signed download link to its PDF: %s',
+      async (_, keyOf) => {
+        const { session } = await signedIn();
+        const { catalog } = await filled(session);
+        await generate(session, catalog.id);
+        const row = await versionRow(catalog.id);
+        const key = keyOf(row?.id as string);
+        const pdf = `%PDF-1.7\n%${key}\n`;
+        mkdirSync(dirname(join(h.filesDir, key)), { recursive: true });
+        writeFileSync(join(h.filesDir, key), pdf);
+        await h.db.query(
+          "UPDATE catalog_versions SET status = 'ready', progress = 100, pdf_path = $2, generated_at = now() WHERE id = $1",
+          [row?.id, key],
+        );
+        const version = catalogVersionSchema.parse(
+          (await h.get(`/catalogs/${catalog.id}/versions/1`, session)).body,
+        );
+        expect(version).toMatchObject({ status: 'ready', progress: 100, canRetry: false });
+        expect(version.downloadUrl).toMatch(/^\/api\/v1\/files\/catalog-pdfs\/.+&download=1$/);
+        const download = await h.get((version.downloadUrl as string).replace('/api/v1', ''));
+        expect(download.status).toBe(200);
+        expect(download.headers['content-type']).toBe('application/pdf');
+        expect(download.headers['content-disposition']).toMatch(/^attachment/);
+        expect((download.body as Buffer).toString()).toBe(pdf);
+        expect((await h.get('/catalogs/' + catalog.id + '/versions/2', session)).status).toBe(404);
+      },
+    );
   });
 
   describe('the frozen snapshot (UC-03.6)', () => {

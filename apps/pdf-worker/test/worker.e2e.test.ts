@@ -1,5 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Logger } from '@nestjs/common';
@@ -12,6 +20,9 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { VersionRepository } from '../src/database/versions.repository.js';
+import { CatalogPdfProcessor } from '../src/jobs/catalog-pdf.processor.js';
+import { PdfFiles } from '../src/storage/pdf-files.js';
 import { WorkerModule } from '../src/worker.module.js';
 import { MAP_SOURCE } from '../src/worker.tokens.js';
 import { arabicSnapshot, englishSnapshot, IMAGE_KEY, LOGO_KEY } from './fixtures.js';
@@ -119,6 +130,13 @@ describe('pdf worker (FR-CAT-05, FR-CAT-06, SRS 3.2)', () => {
       },
       { timeout: 120_000, interval: 250 },
     );
+  /** The PDFs on disk of one version, as stored keys. */
+  const filesOf = (id: string) => {
+    const folder = join(filesDir, 'catalog-pdfs', id);
+    return existsSync(folder)
+      ? readdirSync(folder).map((name) => `catalog-pdfs/${id}/${name}`)
+      : [];
+  };
   const enqueue = (id: string, attempts = 3) =>
     queue.add(
       catalogPdfQueueName,
@@ -147,7 +165,9 @@ describe('pdf worker (FR-CAT-05, FR-CAT-06, SRS 3.2)', () => {
       status: 'ready',
       progress: 100,
       attempts: 1,
-      pdf_path: `catalog-pdfs/${id}.pdf`,
+      pdf_path: expect.stringMatching(
+        new RegExp(`^catalog-pdfs/${id}/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.pdf$`),
+      ),
       error_message: null,
     });
     expect(done.generated_at).toBeInstanceOf(Date);
@@ -173,7 +193,7 @@ describe('pdf worker (FR-CAT-05, FR-CAT-06, SRS 3.2)', () => {
       error_message: 'FILE_MISSING',
       pdf_path: null,
     });
-    expect(existsSync(join(filesDir, `catalog-pdfs/${id}.pdf`))).toBe(false);
+    expect(filesOf(id)).toEqual([]);
   });
 
   it('FR-CAT-06 a snapshot that is not valid fails at once, without retries', async () => {
@@ -230,4 +250,65 @@ describe('pdf worker (FR-CAT-05, FR-CAT-06, SRS 3.2)', () => {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     expect(await row(id)).toMatchObject({ status: 'ready', attempts: 0, pdf_path: null });
   });
+
+  /**
+   * One run of a version, as a second worker would start it after a stalled job: its own processor,
+   * on the same database and files. It waits before handing over its PDF until finish() is called.
+   */
+  function startRun(id: string, text: string) {
+    let claimed!: () => void;
+    let release!: () => void;
+    const drawing = new Promise<void>((resolve) => (claimed = resolve));
+    const released = new Promise<void>((resolve) => (release = resolve));
+    const processor = new CatalogPdfProcessor(
+      new VersionRepository(drizzle({ client: db })),
+      {
+        render: async () => {
+          claimed();
+          await released;
+          return Buffer.from(`%PDF-1.7 ${text}`);
+        },
+      },
+      new PdfFiles(filesDir),
+    );
+    const done = processor.process({
+      id: `${id}-${text}`,
+      data: { catalogVersionId: id },
+      attemptsMade: 0,
+      opts: { attempts: 3 },
+    });
+    return {
+      drawing,
+      finish: () => {
+        release();
+        return done;
+      },
+    };
+  }
+
+  it.each([
+    ['first', 'second'],
+    ['second', 'first'],
+  ] as const)(
+    'FR-CAT-05 FR-CAT-06 two runs of one version, the %s to start finishing first: its PDF survives the other run',
+    async (winner, loser) => {
+      const id = await version(englishSnapshot());
+      const first = startRun(id, 'first');
+      await first.drawing;
+      const second = startRun(id, 'second');
+      await second.drawing;
+      const runs = { first, second };
+
+      await runs[winner].finish();
+      const ready = await row(id);
+      expect(ready).toMatchObject({ status: 'ready', attempts: 2 });
+      await runs[loser].finish();
+
+      expect(await row(id)).toMatchObject({ status: 'ready', pdf_path: ready.pdf_path });
+      const path = join(filesDir, ready.pdf_path as string);
+      expect(existsSync(path), 'the ready PDF is still on disk').toBe(true);
+      expect(readFileSync(path, 'utf8')).toBe(`%PDF-1.7 ${winner}`);
+      expect(filesOf(id), "the other run's file is gone").toEqual([ready.pdf_path]);
+    },
+  );
 });

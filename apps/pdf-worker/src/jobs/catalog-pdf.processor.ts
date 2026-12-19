@@ -63,6 +63,8 @@ export class CatalogPdfProcessor {
       this.logger.log({ versionId }, 'catalog-pdf job skipped: the version is not waiting');
       return;
     }
+    // The file this run wrote; a run never removes any other.
+    let written: string | undefined;
     try {
       const snapshot = catalogSnapshotSchema.safeParse(claimed.snapshot);
       if (!snapshot.success) throw new UnrecoverableError('SNAPSHOT_INVALID');
@@ -71,12 +73,12 @@ export class CatalogPdfProcessor {
         this.versions.progress(versionId, progress),
       );
       await this.versions.progress(versionId, 90);
-      const key = await this.files.write(versionId, pdf);
-      if (!(await this.versions.ready(versionId, key))) {
-        await this.files.remove(key);
+      written = await this.files.write(versionId, pdf);
+      if (!(await this.versions.ready(versionId, written))) {
+        await this.files.remove(written);
         this.logger.warn(
           { versionId },
-          'catalog-pdf version changed while it was drawn; file removed',
+          "catalog-pdf version changed while it was drawn; this run's file removed",
         );
         return;
       }
@@ -85,6 +87,7 @@ export class CatalogPdfProcessor {
         'catalog-pdf ready',
       );
     } catch (error) {
+      if (written) await this.discard(versionId, written);
       const code = codeOf(error);
       const last = isLastAttempt(job, error);
       if (last) await this.versions.fail(versionId, code);
@@ -100,6 +103,22 @@ export class CatalogPdfProcessor {
         'catalog-pdf attempt failed',
       );
       throw error;
+    }
+  }
+
+  /**
+   * Removes this run's file after a step that followed the write failed. The database may have
+   * recorded the file although its answer was lost, so it is kept while the version names it, and
+   * also when that cannot be read: an unused file is harmless, a ready version without one is not.
+   */
+  private async discard(versionId: string, key: string): Promise<void> {
+    try {
+      if ((await this.versions.pdfPathOf(versionId)) !== key) await this.files.remove(key);
+    } catch (error) {
+      this.logger.warn(
+        { versionId, errorName: error instanceof Error ? error.name : 'unknown' },
+        'catalog-pdf file of a failed attempt not removed',
+      );
     }
   }
 

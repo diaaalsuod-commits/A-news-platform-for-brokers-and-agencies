@@ -7,9 +7,17 @@ import type { VersionRepository } from '../src/database/versions.repository.js';
 import { arabicSnapshot } from './fixtures.js';
 
 const VERSION = '6b4a5c7e-7d8f-4a9b-8c0d-1e2f3a4b5c6d';
+/** The file of the run under test. */
+const KEY = `catalog-pdfs/${VERSION}/2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f.pdf`;
 
 function setup(
-  options: { claimed?: unknown; render?: () => Promise<Buffer>; ready?: boolean } = {},
+  options: {
+    claimed?: unknown;
+    render?: () => Promise<Buffer>;
+    ready?: boolean | Error;
+    /** The file the version is recorded with; an Error when it cannot be read. */
+    recorded?: string | null | Error;
+  } = {},
 ) {
   const calls: string[] = [];
   const versions = {
@@ -24,7 +32,12 @@ function setup(
     ),
     ready: vi.fn(async () => {
       calls.push('ready');
+      if (options.ready instanceof Error) throw options.ready;
       return options.ready ?? true;
+    }),
+    pdfPathOf: vi.fn(async () => {
+      if (options.recorded instanceof Error) throw options.recorded;
+      return options.recorded ?? null;
     }),
     retryLater: vi.fn(async (_id: string, code: string) => void calls.push(`retryLater ${code}`)),
     fail: vi.fn(async (_id: string, code: string) => void calls.push(`fail ${code}`)),
@@ -32,9 +45,9 @@ function setup(
   const files = {
     write: vi.fn(async () => {
       calls.push('write');
-      return `catalog-pdfs/${VERSION}.pdf`;
+      return KEY;
     }),
-    remove: vi.fn(async () => void calls.push('remove')),
+    remove: vi.fn(async (_key: string) => void calls.push('remove')),
   };
   const renderer = {
     render: vi.fn(async (_snapshot: unknown, onProgress: (n: number) => Promise<void>) => {
@@ -111,10 +124,29 @@ describe('catalog-pdf processor (FR-CAT-05, SRS 3.2)', () => {
     expect(calls).toEqual([]);
   });
 
-  it('FR-CAT-05 a version that moved on while it was drawn keeps no file', async () => {
-    const { processor, calls } = setup({ ready: false });
+  it("FR-CAT-05 a version that moved on while it was drawn does not keep this run's file", async () => {
+    const { processor, calls, files } = setup({ ready: false });
     await processor.process(job());
     expect(calls.slice(-3)).toEqual(['write', 'ready', 'remove']);
+    expect(files.remove.mock.calls).toEqual([[KEY]]);
+  });
+
+  it('FR-CAT-05 a run that fails after writing its file removes that file only, and is retried', async () => {
+    const other = `catalog-pdfs/${VERSION}/7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a.pdf`;
+    for (const recorded of [null, other]) {
+      const { processor, calls, files } = setup({ ready: new Error('database away'), recorded });
+      await expect(processor.process(job(0))).rejects.toThrow('database away');
+      expect(files.remove.mock.calls).toEqual([[KEY]]);
+      expect(calls.slice(-4)).toEqual(['write', 'ready', 'remove', 'retryLater RENDER_FAILED']);
+    }
+  });
+
+  it('FR-CAT-06 a file the version is recorded with, or may be, is kept when the attempt fails', async () => {
+    for (const recorded of [KEY, new Error('database still away')]) {
+      const { processor, files } = setup({ ready: new Error('answer lost'), recorded });
+      await expect(processor.process(job(0))).rejects.toThrow('answer lost');
+      expect(files.remove).not.toHaveBeenCalled();
+    }
   });
 
   it('SRS 3.2 a job BullMQ gave up on as stalled fails its version with STALLED', async () => {

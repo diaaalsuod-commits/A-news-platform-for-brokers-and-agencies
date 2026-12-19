@@ -64,6 +64,15 @@ export class VersionRepository {
     return rows.length > 0;
   }
 
+  /** The file the version is recorded with; null when it has none, or is gone. */
+  async pdfPathOf(versionId: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ pdfPath: catalogVersions.pdfPath })
+      .from(catalogVersions)
+      .where(eq(catalogVersions.id, versionId));
+    return row?.pdfPath ?? null;
+  }
+
   /** An attempt failed and BullMQ will run it again: back to queued, with the code of this attempt. */
   async retryLater(versionId: string, code: CatalogGenerationError): Promise<void> {
     await this.db

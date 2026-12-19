@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { filesRoot } from '../src/env.js';
 import { isStoredKey, PageServer } from '../src/render/page-server.js';
 import { fontsDir, vendorDir } from '../src/render/assets.js';
-import { PdfFiles, pdfKeyOf, TEMP_DIRECTORY } from '../src/storage/pdf-files.js';
+import { PdfFiles, TEMP_DIRECTORY } from '../src/storage/pdf-files.js';
 
 const VERSION = '9e7d8f0a-0a1b-4c2d-9e3f-4a5b6c7d8e9f';
 const KEY = 'project-media/0b8a9c1e-1d2f-4a3b-8c4d-5e6f7a8b9c0d.png';
@@ -25,14 +25,19 @@ describe('PDF files and the page server (FR-CAT-06, NFR-08)', () => {
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  it('FR-CAT-06 a PDF is written whole under catalog-pdfs/<version>.pdf, as the API names files', async () => {
+  it('FR-CAT-06 each run writes its own whole PDF under catalog-pdfs/<version>/, as the API names files', async () => {
     const files = new PdfFiles(root);
-    const key = await files.write(VERSION, Buffer.from('%PDF-1.7 one'));
-    expect(key).toBe(pdfKeyOf(VERSION));
-    expect(isStoredKey(key)).toBe(true);
-    expect(readFileSync(join(root, key), 'utf8')).toBe('%PDF-1.7 one');
-    await files.write(VERSION, Buffer.from('%PDF-1.7 two'));
-    expect(readFileSync(join(root, key), 'utf8')).toBe('%PDF-1.7 two');
+    const one = await files.write(VERSION, Buffer.from('%PDF-1.7 one'));
+    const two = await files.write(VERSION, Buffer.from('%PDF-1.7 two'));
+    for (const key of [one, two]) {
+      expect(key.startsWith(`catalog-pdfs/${VERSION}/`)).toBe(true);
+      expect(isStoredKey(key)).toBe(true);
+    }
+    expect(two).not.toBe(one);
+    expect(readFileSync(join(root, one), 'utf8')).toBe('%PDF-1.7 one');
+    expect(readFileSync(join(root, two), 'utf8')).toBe('%PDF-1.7 two');
+    await files.remove(two);
+    expect([existsSync(join(root, one)), existsSync(join(root, two))]).toEqual([true, false]);
   });
 
   it('FR-CAT-05 temporary files a stopped worker left are removed after an hour', async () => {
