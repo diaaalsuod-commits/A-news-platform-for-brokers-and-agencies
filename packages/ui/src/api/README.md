@@ -15,4 +15,6 @@ The one way from the web apps to the API.
 
 **Example:** [client.ts](./client.ts): sends every request and turns every failure into an `ApiError`.
 
-**Enforced by:** None. No ESLint rule checks the folders of `packages/ui`; this is a convention kept by review.
+**Known exceptions:** `hooks.tsx` imports `components/text` (the rich-text tags `useErrorText` needs) and `lists.ts` imports `view-models/table-model` (the page size of every table). Any other file of `api/` imports only `utils/`.
+
+**Enforced by:** `boundaries/dependencies` in [packages/ui/eslint.config.mjs](../../eslint.config.mjs) for the imports. The rest is kept by review.

@@ -14,4 +14,4 @@ Building blocks shared by several screens.
 
 **Example:** [dialog.tsx](./dialog.tsx): the `Dialog` and `ConfirmDialog` used across both apps.
 
-**Enforced by:** None. No ESLint rule checks the folders of `packages/ui`; this is a convention kept by review.
+**Enforced by:** `boundaries/dependencies` in [packages/ui/eslint.config.mjs](../../eslint.config.mjs): no import of `views/`. The rest is kept by review.

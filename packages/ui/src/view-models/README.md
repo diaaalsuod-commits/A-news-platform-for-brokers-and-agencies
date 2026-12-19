@@ -14,4 +14,6 @@ The pure logic of the screens, in files named `*-model.ts`, with a test beside m
 
 **Example:** [publish-blockers-model.ts](./publish-blockers-model.ts): the place where each publishing blocker is fixed.
 
-**Enforced by:** None. No ESLint rule checks the folders of `packages/ui`; this is a convention kept by review.
+**Known exceptions:** the error type of `api/errors.ts` may be imported, here and in `utils/`; `api/lists.ts` takes the page size of every table from `table-model.ts`.
+
+**Enforced by:** `boundaries/dependencies` in [packages/ui/eslint.config.mjs](../../eslint.config.mjs): no React, and from the other folders only `utils/` and `api/errors.ts`. The rest is kept by review.

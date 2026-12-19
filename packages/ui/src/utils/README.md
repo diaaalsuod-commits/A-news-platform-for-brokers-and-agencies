@@ -14,4 +14,4 @@ Small helpers with no screen of their own.
 
 **Example:** [names.ts](./names.ts): a name in the screen's language, or in the other one when it is missing (FR-LOC-03).
 
-**Enforced by:** None. No ESLint rule checks the folders of `packages/ui`; this is a convention kept by review.
+**Enforced by:** `boundaries/dependencies` in [packages/ui/eslint.config.mjs](../../eslint.config.mjs): from the other folders only `api/errors.ts`, for the error type. The rest is kept by review.

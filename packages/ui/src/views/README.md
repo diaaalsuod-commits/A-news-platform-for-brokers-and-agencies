@@ -15,4 +15,4 @@ The screens, one folder per part of the product. This is the View of MVC.
 
 **Example:** [project/seller-section.tsx](./project/seller-section.tsx): the sales contacts of a project and the Reveal button.
 
-**Enforced by:** None. No ESLint rule checks the folders of `packages/ui`; this is a convention kept by review.
+**Enforced by:** `boundaries/dependencies` in [packages/ui/eslint.config.mjs](../../eslint.config.mjs): no other folder imports `views/`. The rest is kept by review.

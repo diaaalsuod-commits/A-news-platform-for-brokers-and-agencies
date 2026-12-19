@@ -15,4 +15,4 @@ React hooks that load or change data for the screens.
 
 **Example:** [use-reveals.ts](./use-reveals.ts): asks for one contact and keeps the numbers in memory only.
 
-**Enforced by:** None. No ESLint rule checks the folders of `packages/ui`; this is a convention kept by review.
+**Enforced by:** `boundaries/dependencies` in [packages/ui/eslint.config.mjs](../../eslint.config.mjs): no import of `views/` or `components/`. The rest is kept by review.

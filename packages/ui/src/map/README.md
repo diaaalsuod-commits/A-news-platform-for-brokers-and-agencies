@@ -15,4 +15,4 @@ What every map shares.
 
 **Example:** [load-maplibre.ts](./load-maplibre.ts): the only place that loads the library, with a dynamic import.
 
-**Enforced by:** `@typescript-eslint/no-restricted-imports` in [packages/config/eslint/base.mjs](../../../config/eslint/base.mjs) refuses a static import of `maplibre-gl`. No rule checks the folder itself.
+**Enforced by:** `@typescript-eslint/no-restricted-imports` in [packages/config/eslint/base.mjs](../../../config/eslint/base.mjs) refuses a static import of `maplibre-gl`. `boundaries/dependencies` in [packages/ui/eslint.config.mjs](../../eslint.config.mjs) refuses an import of `views/`.
