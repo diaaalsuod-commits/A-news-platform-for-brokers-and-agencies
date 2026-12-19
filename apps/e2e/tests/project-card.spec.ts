@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
 import {
+  apiGet,
   enableCurrency,
   marketDay,
   openMapAt,
@@ -13,6 +14,7 @@ import {
   apiCall,
   createDataOperator,
   inviteAgencyAdmin,
+  OPS,
   shown,
   switchToArabic,
   useLocalMapStyle,
@@ -211,6 +213,79 @@ test.describe.serial('project card', () => {
       await prefer({ currency: 'SYP' });
       await restoreEuro();
     }
+  });
+
+  test('FR-ADM-05 FR-LOC-01 BR-03 the Platform Admin enables EUR and enters a dated rate on the screen; a broker sees the EUR price, the SYP price and the date', async () => {
+    const copy = messages.en.admin.currencies;
+    const prefs = messages.en.explore.prefs;
+    type Currency = { code: string; isEnabled: boolean; latestRate: { sypPerUnit: string } | null };
+    const euro = async () =>
+      (await apiGet<{ items: Currency[] }>(admin, '/admin/currencies?pageSize=100')).items.find(
+        (item) => item.code === 'EUR',
+      )!;
+    const setEnabled = async (isEnabled: boolean) =>
+      expect((await apiCall(admin, 'patch', '/admin/currencies/EUR', { isEnabled })).status).toBe(
+        200,
+      );
+    const found = await euro();
+    expect(found.latestRate, 'a demo rate for EUR (pnpm db:seed:demo)').toBeTruthy();
+    // Not the rate found, so only the one typed here can give the prices below.
+    const value = found.latestRate!.sypPerUnit === '125' ? '160' : '125';
+    const price = value === '125' ? 'EUR 11,600 –' : 'EUR 9,062.50 –';
+    try {
+      if (found.isEnabled) await setEnabled(false);
+      await admin.goto(`${OPS}/en`);
+      await admin.getByRole('link', { name: messages.en.nav.currenciesSettings }).click();
+      const row = admin
+        .getByRole('table', { name: copy.currenciesTitle })
+        .getByRole('row', { name: /EUR/ });
+      await expect(row).toContainText(copy.disabled);
+      await row.getByRole('button', { name: copy.enable, exact: true }).click();
+      await expect(row.getByRole('button', { name: copy.disable, exact: true })).toBeVisible();
+      await expect(row).toContainText(copy.enabled);
+
+      await row.getByRole('button', { name: copy.rates, exact: true }).click();
+      const day = marketDay();
+      await admin.getByLabel(shown(copy.sypPerUnitLabel, { code: 'EUR' })).fill(value);
+      await admin.getByLabel(copy.columns.effectiveDate).fill(day);
+      await admin.getByRole('button', { name: copy.addRate }).click();
+      await expect(admin.getByText(copy.rateSaved)).toBeVisible();
+      await expect(row).toContainText(shown(copy.rateValue, { value, code: 'EUR' }));
+      await expect(row).toContainText(shown(copy.rateDate, { date: day }));
+
+      // The broker chooses EUR on the map, now that it is offered, and opens the project.
+      await openMapAt(broker, { ...spot, zoom: 13 });
+      const group = broker.getByRole('group', { name: prefs.label });
+      await group
+        .getByRole('button', { name: shown(prefs.currencyButton, { currency: 'SYP' }) })
+        .click();
+      await broker
+        .getByRole('dialog', { name: prefs.currencyTitle })
+        .getByRole('button', { name: /^EUR/ })
+        .click();
+      await expect(
+        group.getByRole('button', { name: shown(prefs.currencyButton, { currency: 'EUR' }) }),
+      ).toBeVisible();
+      await pin(mainId).click();
+      await expect(fact('priceRange')).toContainText(price);
+      const syp = fact('priceRange').locator('.reih-price-syp');
+      await expect(syp).toContainText('SYP 1,450,000 – 3,200,001');
+      await expect(syp).toContainText(
+        shown(messages.en.project.price.rate, { rate: value, date: day }),
+      );
+    } finally {
+      // As found: the history only grows, so the earlier rate is entered again, dated today.
+      await prefer({ currency: 'SYP' });
+      if ((await euro()).latestRate?.sypPerUnit !== found.latestRate!.sypPerUnit) {
+        const back = { sypPerUnit: found.latestRate!.sypPerUnit, effectiveDate: marketDay() };
+        const answer = await apiCall(admin, 'post', '/admin/currencies/EUR/rates', back);
+        expect(answer.status).toBe(201);
+      }
+      await setEnabled(found.isEnabled);
+    }
+    const left = await euro();
+    expect(left.isEnabled).toBe(found.isEnabled);
+    expect(left.latestRate!.sypPerUnit).toBe(found.latestRate!.sypPerUnit);
   });
 
   test('FR-PRJ-03 FR-PRJ-09 BR-06 BR-07 an upcoming project verified 30 days ago: Preliminary, its launch date and Stale data', async () => {

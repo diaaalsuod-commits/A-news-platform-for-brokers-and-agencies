@@ -644,6 +644,25 @@ test.describe.serial('map explorer', () => {
     await expect(box).toHaveValue('');
   });
 
+  test('FR-FLT-01 the same project is suggested for an all-lowercase and an all-uppercase query', async () => {
+    const part = `Map Alpha ${stamp}`;
+    for (const query of [part.toLowerCase(), part.toUpperCase()]) {
+      expect(names.a).not.toContain(query);
+      // A new page each time, so no suggestion of the earlier query is still there.
+      await openAt({ ...spot, zoom: 11 });
+      const box = broker.getByRole('combobox', { name: copy.search.label });
+      const list = broker.getByRole('listbox', { name: copy.search.suggestions });
+      await box.fill(query);
+      await expect(list.getByRole('option')).toHaveCount(1);
+      await expect(list.getByRole('option')).toContainText(names.a);
+      await list.getByRole('option').click();
+      await expect(broker.getByRole('complementary', { name: names.a })).toBeVisible();
+      await expect(
+        region().locator(`.reih-pin[data-project-id="${ids.a}"][aria-pressed="true"]`),
+      ).toBeVisible();
+    }
+  });
+
   test('FR-FLT-02 FR-FLT-03 FR-FLT-04 FR-FLT-05 FR-FLT-06 FR-FLT-07 FR-FLT-09 chips, tags, Show N projects, the count and Clear all', async () => {
     const f = copy.filters;
     await openAt({ ...spot, zoom: 13 });
@@ -727,6 +746,61 @@ test.describe.serial('map explorer', () => {
     await region().getByRole('button', { name: copy.state.clearAll }).click();
     await expect(tags).toBeHidden();
     await expect.poll(() => matchCount()).toBe(6);
+  });
+
+  test('FR-FLT-02 selecting Damascus in the location filter lists only the districts of Damascus', async () => {
+    // What the areas screen records, not what the filter itself was sent.
+    type Area = { id: string; nameEn: string; isActive: boolean };
+    const areas = async (query: string) => {
+      const items: Area[] = [];
+      for (let page = 1; ; page += 1) {
+        const answer = await json<{ items: Area[]; total: number }>(
+          operator,
+          `/content/areas?${query}&pageSize=100&page=${page}`,
+        );
+        items.push(...answer.items);
+        if (answer.items.length === 0 || items.length >= answer.total) return items;
+      }
+    };
+    const governorates = await areas('level=governorate');
+    const districtsOf = (nameEn: string) => {
+      const governorate = governorates.find((item) => item.nameEn === nameEn);
+      expect(governorate, `${nameEn} in the reference data (pnpm db:seed:demo)`).toBeTruthy();
+      return areas(`level=district&parentId=${governorate!.id}`);
+    };
+    const damascus = await districtsOf('Damascus');
+    const rural = await districtsOf('Rural Damascus');
+    expect(rural.map((item) => item.nameEn)).toContain('Jaramana');
+
+    await openAt({ ...spot, zoom: 11 });
+    await broker
+      .getByRole('group', { name: copy.filters.label })
+      .getByRole('button', { name: new RegExp(`^${copy.filters.group.location}`) })
+      .click();
+    const popover = broker.getByRole('dialog', { name: copy.filters.dialog.location });
+    const choice = (name: string) => popover.getByRole('checkbox', { name, exact: true });
+    await expect(choice('Damascus')).toBeVisible();
+    const before = await popover
+      .locator('label', { has: broker.getByRole('checkbox') })
+      .allInnerTexts();
+    // Nothing chosen yet: governorates only.
+    expect(before).toContain('Rural Damascus');
+    const known = new Set(governorates.map((item) => item.nameEn));
+    expect(before.filter((name) => !known.has(name))).toEqual([]);
+
+    await choice('Damascus').check();
+    await expect(choice('Mezzeh')).toBeVisible();
+    const after = await popover
+      .locator('label', { has: broker.getByRole('checkbox') })
+      .allInnerTexts();
+    const listed = after.filter((name) => !before.includes(name));
+    const ofDamascus = new Set(damascus.map((item) => item.nameEn));
+    expect(listed.filter((name) => !ofDamascus.has(name))).toEqual([]);
+    const active = damascus.filter((item) => item.isActive).map((item) => item.nameEn);
+    expect(active.filter((name) => !listed.includes(name))).toEqual([]);
+    for (const { nameEn } of rural) await expect(choice(nameEn)).toHaveCount(0);
+    await broker.keyboard.press('Escape');
+    await expect(popover).toBeHidden();
   });
 
   test('FR-ACC-06 FR-LOC-01 FR-LOC-02 the display currency and the area unit; a change clears the price or size filter', async () => {
