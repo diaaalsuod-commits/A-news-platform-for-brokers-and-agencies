@@ -4,6 +4,18 @@ Real Estate Intelligence Hub: a B2B web platform for real-estate brokers in Syri
 The requirements are in [docs/srs.md](docs/srs.md), and the rules for working in this repository
 are in [CLAUDE.md](CLAUDE.md).
 
+## Understand the code
+
+| Document                                                         | What it explains                                                                                            |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [docs/code-structure-ar.md](docs/code-structure-ar.md)           | The structure of the repository, its layers and areas (Arabic)                                              |
+| [docs/guide/request-paths-ar.md](docs/guide/request-paths-ar.md) | Three requests from the click to the database: reveal a contact, publish a project, generate a PDF (Arabic) |
+| [docs/guide/glossary-ar.md](docs/guide/glossary-ar.md)           | The domain terms, their names in the code and where they live (Arabic)                                      |
+
+Every layer folder of the [API](apps/api/src/controllers/README.md) and of the
+[shared UI](packages/ui/src/views/README.md) has a short `README.md`: what goes there, what must not,
+one example, and the ESLint rule that enforces it.
+
 ## Run locally
 
 You need Node 24, pnpm (`corepack enable`), and Docker Desktop.
