@@ -3,6 +3,8 @@ import { request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join, relative, sep } from 'node:path';
 import { Readable } from 'node:stream';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { MEDIA_MAX_BYTES, mediaSchema } from '@reih/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -81,6 +83,16 @@ function formStream(fields: Fields, file?: { head: Buffer; size?: number; filena
     yield Buffer.from(`--${BOUNDARY}--\r\n`);
   }
   return Readable.from(parts());
+}
+
+/** Node's garbage collector, without a command-line flag. Throws when it is not there. */
+function garbageCollector(): () => void {
+  setFlagsFromString('--expose-gc');
+  const gc: unknown = runInNewContext('typeof gc === "function" ? gc : undefined');
+  if (typeof gc !== 'function') {
+    throw new Error(`gc() is not available on Node ${process.version}: memory cannot be measured.`);
+  }
+  return gc as () => void;
 }
 
 describe('Media (FR-DAT-06, BR-14)', () => {
@@ -391,15 +403,23 @@ describe('Media (FR-DAT-06, BR-14)', () => {
   it('FR-DAT-06 E a 200 MB + 1 video is refused while it streams, never held in memory, and nothing stays', async () => {
     const id = await project();
     const before = storedFiles();
-    const baseline = process.memoryUsage();
+    // What is still held, not what waits to be collected: every read of the socket makes a new
+    // buffer, so 200 MB of them pass through. One collection frees buffers in the background while
+    // they are still counted; the second one waits for that (measured in P8, docs/decisions.md).
+    const gc = garbageCollector();
+    const held = () => {
+      gc();
+      gc();
+      const { heapUsed, arrayBuffers } = process.memoryUsage();
+      return heapUsed + arrayBuffers;
+    };
+    const baseline = held();
     let peak = 0;
+    let samples = 0;
     const sampler = setInterval(() => {
-      const now = process.memoryUsage();
-      peak = Math.max(
-        peak,
-        now.heapUsed + now.arrayBuffers - (baseline.heapUsed + baseline.arrayBuffers),
-      );
-    }, 20);
+      peak = Math.max(peak, held() - baseline);
+      samples += 1;
+    }, 100);
     const started = Date.now();
     const response = await upload(id, fieldsFor('video'), {
       head: MP4,
@@ -413,10 +433,11 @@ describe('Media (FR-DAT-06, BR-14)', () => {
     expect(await mediaRows(id)).toBe(0);
     console.info(
       `[timing] video ${MEDIA_MAX_BYTES.video + 1} bytes refused in ${Date.now() - started} ms; ` +
-        `peak heap + buffers growth ${(peak / 1024 / 1024).toFixed(1)} MB`,
+        `peak memory held ${(peak / 1024 / 1024).toFixed(2)} MiB in ${samples} samples`,
     );
     // The test process holds both ends of the upload; the file is 200 MB.
-    expect(peak).toBeLessThan(64 * 1024 * 1024);
+    expect(samples).toBeGreaterThanOrEqual(5);
+    expect(peak).toBeLessThan(16 * 1024 * 1024);
   });
 
   // ---------------------------------------------------------------- list, edit, delete
