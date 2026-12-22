@@ -11,6 +11,7 @@
     "./i18n-request": "./src/i18n-request.ts",
     "./navigation": "./src/navigation.ts",
     "./proxy": "./src/proxy.ts",
+    "./plain-zod": "./src/plain-zod.ts",
     "./providers": "./src/api/hooks.tsx",
     "./routing": "./src/routing.ts",
     "./screens": "./src/views/index.ts",

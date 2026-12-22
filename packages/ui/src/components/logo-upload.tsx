@@ -81,7 +81,7 @@ export function LogoUpload({
     <section className="reih-card" aria-labelledby={titleId}>
       <h2 id={titleId}>{t('title')}</h2>
       {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
-      <form className="reih-form" onSubmit={(event) => void upload(event)} noValidate>
+      <form method="post" className="reih-form" onSubmit={(event) => void upload(event)} noValidate>
         <div className="reih-field">
           <label htmlFor={inputId}>{t('file')}</label>
           <input

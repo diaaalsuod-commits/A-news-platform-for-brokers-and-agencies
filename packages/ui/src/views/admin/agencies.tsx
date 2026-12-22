@@ -113,7 +113,7 @@ function AgencyList() {
 
   return (
     <>
-      <form className="reih-toolbar" role="search" onSubmit={search}>
+      <form method="post" className="reih-toolbar" role="search" onSubmit={search}>
         <TextField
           label={t('search')}
           type="search"

@@ -51,7 +51,7 @@ export function ForgotPasswordScreen() {
             <p>{t('intro')}</p>
             <ErrorSummary errors={errors} submitCount={submitCount} />
             {failure !== null && <FormMessage tone="error">{errorText(failure)}</FormMessage>}
-            <form onSubmit={onSubmit} noValidate className="reih-form">
+            <form method="post" onSubmit={onSubmit} noValidate className="reih-form">
               <TextField
                 label={t('email')}
                 type="email"
@@ -126,7 +126,7 @@ export function ResetPasswordScreen() {
             <ErrorSummary errors={errors} submitCount={submitCount} />
             {failure !== null && <FormMessage tone="error">{errorText(failure)}</FormMessage>}
             {!linkFailed && (
-              <form onSubmit={onSubmit} noValidate className="reih-form">
+              <form method="post" onSubmit={onSubmit} noValidate className="reih-form">
                 <TextField
                   label={t('password')}
                   type="password"

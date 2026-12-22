@@ -120,7 +120,7 @@ function ProfileDetails({ me }: { me: MeResponse }) {
       {result && 'error' in result && (
         <FormMessage tone="error">{errorText(result.error)}</FormMessage>
       )}
-      <form onSubmit={onSubmit} noValidate className="reih-form">
+      <form method="post" onSubmit={onSubmit} noValidate className="reih-form">
         <div className="reih-form-grid">
           <TextField
             label={t('fullName')}
@@ -243,7 +243,7 @@ function PhotoSection({ me }: { me: MeResponse }) {
           <p className="reih-muted">{t('none')}</p>
         )}
       </div>
-      <form onSubmit={(event) => void upload(event)} className="reih-form">
+      <form method="post" onSubmit={(event) => void upload(event)} className="reih-form">
         <div className="reih-field">
           <label htmlFor={inputId}>{t('choose')}</label>
           <input
@@ -338,7 +338,7 @@ function PreferencesSection({ me }: { me: MeResponse }) {
       {result && 'error' in result && (
         <FormMessage tone="error">{errorText(result.error)}</FormMessage>
       )}
-      <form onSubmit={onSubmit} noValidate className="reih-form">
+      <form method="post" onSubmit={onSubmit} noValidate className="reih-form">
         <SelectField
           label={t('language')}
           error={fieldError(errors.language?.message)}
@@ -418,7 +418,7 @@ function PasswordSection() {
       {result && 'error' in result && (
         <FormMessage tone="error">{errorText(result.error)}</FormMessage>
       )}
-      <form onSubmit={onSubmit} noValidate className="reih-form">
+      <form method="post" onSubmit={onSubmit} noValidate className="reih-form">
         <TextField
           label={t('current')}
           type="password"

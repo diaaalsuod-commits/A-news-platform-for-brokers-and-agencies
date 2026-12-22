@@ -164,7 +164,7 @@ function ProjectList() {
 
   return (
     <>
-      <form className="reih-toolbar" role="search" onSubmit={search}>
+      <form method="post" className="reih-toolbar" role="search" onSubmit={search}>
         <TextField
           label={t('search')}
           type="search"
@@ -732,7 +732,7 @@ function AmenitiesTab({ project }: { project: Project }) {
       onRetry={() => void options.refetch()}
     >
       {options.data && (
-        <form onSubmit={(event) => void save(event)} noValidate className="reih-form">
+        <form method="post" onSubmit={(event) => void save(event)} noValidate className="reih-form">
           {outcome?.ok && <FormMessage tone="success">{t('saved')}</FormMessage>}
           {outcome && !outcome.ok && (
             <FormMessage tone="error">

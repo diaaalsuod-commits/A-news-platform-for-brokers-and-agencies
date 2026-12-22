@@ -170,7 +170,7 @@ function MediaUploadForm({ path }: { path: string }) {
       ) : (
         outcome && <FormMessage tone={outcome.tone}>{outcome.text}</FormMessage>
       )}
-      <form className="reih-form" onSubmit={submit} noValidate>
+      <form method="post" className="reih-form" onSubmit={submit} noValidate>
         <fieldset className="reih-plain-fieldset reih-upload-fields" disabled={uploading}>
           <SelectField
             label={t('fields.type')}

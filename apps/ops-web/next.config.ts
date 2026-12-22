@@ -1,4 +1,5 @@
 import { loadAppUrls } from '@reih/config/next/app-urls';
+import { webSecurityHeaders } from '@reih/config/next/security-headers';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
@@ -9,6 +10,14 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const config: NextConfig = {
   transpilePackages: ['@reih/ui'],
+  // NFR-08: the pages do not name the framework, and every page and file has the same headers.
+  poweredByHeader: false,
+  headers: async () => [
+    {
+      source: '/:path*',
+      headers: webSecurityHeaders({ development: process.env.NODE_ENV === 'development' }),
+    },
+  ],
   // The dev-mode indicator sits in a bottom corner, over the sidebar's language switch and Log
   // out; build errors still open Next's overlay (docs/decisions.md, design phase D2a).
   devIndicators: false,

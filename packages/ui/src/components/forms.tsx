@@ -403,7 +403,12 @@ export function ApiForm({
       {api.outcome?.tone === 'error' && (
         <FormMessage tone="error">{errorText(api.outcome.error)}</FormMessage>
       )}
-      <form onSubmit={(event) => void api.submit(event)} noValidate className="reih-form">
+      <form
+        method="post"
+        onSubmit={(event) => void api.submit(event)}
+        noValidate
+        className="reih-form"
+      >
         {children}
         <div className="reih-actions">
           <SubmitButton pending={isSubmitting} label={submitLabel} pendingLabel={pendingLabel} />

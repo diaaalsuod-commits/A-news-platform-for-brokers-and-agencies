@@ -283,7 +283,7 @@ function PlanEditor({
     <>
       <ErrorSummary errors={errors} submitCount={submitCount} />
       {failure !== null && <FormMessage tone="error">{errorText(failure)}</FormMessage>}
-      <form className="reih-form" noValidate onSubmit={(event) => void submit(event)}>
+      <form method="post" className="reih-form" noValidate onSubmit={(event) => void submit(event)}>
         <TextField
           label={t('fields.name')}
           maxLength={120}

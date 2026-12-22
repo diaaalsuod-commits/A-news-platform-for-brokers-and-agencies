@@ -54,13 +54,14 @@ export async function activateAndLogIn(browser: Browser, email: string): Promise
 /**
  * Collects, from the browser console, every message next-intl could not find or format (a tagged
  * message shown with t() instead of t.rich logs FORMATTING_ERROR and puts its key on the screen)
- * and React's duplicate-key warning (two t.rich results side by side both use "ltr0").
+ * and React's duplicate-key warning (two t.rich results side by side both use "ltr0"). Also whatever
+ * the page's Content-Security-Policy refused (NFR-08), so every screen these tests open is checked.
  */
 export function watchMissingMessages(page: Page): string[] {
   const missing: string[] = [];
   page.on('console', (message) => {
     if (
-      /MISSING_MESSAGE|INSUFFICIENT_PATH|FORMATTING_ERROR|two children with the same key/.test(
+      /MISSING_MESSAGE|INSUFFICIENT_PATH|FORMATTING_ERROR|two children with the same key|Content Security Policy/.test(
         message.text(),
       )
     ) {

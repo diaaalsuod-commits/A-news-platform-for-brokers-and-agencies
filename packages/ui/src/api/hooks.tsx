@@ -123,7 +123,7 @@ export function useErrorText() {
 
 /** The saved language cookie, shared with the middleware; the last choice survives logout. */
 export function rememberLocale(locale: Locale): void {
-  document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+  document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax; secure`;
 }
 
 /** Ends the session on the server, forgets the user, and opens the login page in this language. */

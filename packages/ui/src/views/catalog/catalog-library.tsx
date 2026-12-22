@@ -219,7 +219,7 @@ export function CatalogLibrary() {
   const searched = q !== '';
   return (
     <>
-      <form className="reih-toolbar" role="search" onSubmit={search}>
+      <form method="post" className="reih-toolbar" role="search" onSubmit={search}>
         <TextField
           label={tLibrary('search')}
           type="search"

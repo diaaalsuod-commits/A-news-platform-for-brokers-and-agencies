@@ -14,6 +14,10 @@
     "./next/app-urls": {
       "types": "./next/app-urls.d.mts",
       "default": "./next/app-urls.mjs"
+    },
+    "./next/security-headers": {
+      "types": "./next/security-headers.d.mts",
+      "default": "./next/security-headers.mjs"
     }
   },
   "dependencies": {

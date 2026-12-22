@@ -294,7 +294,12 @@ export function AddFormBody({
           </div>
         </ApiForm>
       ) : (
-        <form onSubmit={(event) => void addToExisting(event)} noValidate className="reih-form">
+        <form
+          method="post"
+          onSubmit={(event) => void addToExisting(event)}
+          noValidate
+          className="reih-form"
+        >
           {refusal && (
             <FormMessage tone="error">
               {refusal.error instanceof ApiError && refusal.error.code === 'ALREADY_IN_CATALOG' ? (
