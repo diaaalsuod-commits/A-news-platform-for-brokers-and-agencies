@@ -1,12 +1,8 @@
-import { RequestMethod } from '@nestjs/common';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
-import { ModulesContainer, Reflector } from '@nestjs/core';
-import { projectUnitSortValues, type UserRole, unitStatusValues } from '@reih/contracts';
+import { projectUnitSortValues, unitStatusValues } from '@reih/contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { IS_PUBLIC } from '../../../src/middleware/public.decorator.js';
-import { ROLES } from '../../../src/middleware/roles.decorator.js';
 import { contentFixtures } from '../../support/content-fixtures.js';
 import { useIdentityApp } from '../../support/identity-app.js';
+import { registeredRoutes } from '../../support/routes.js';
 
 /** Three contacts, so a leak of any kind of contact is seen; every value is used nowhere else. */
 const CONTACTS = {
@@ -32,11 +28,6 @@ function contactKeysIn(value: unknown): string[] {
     ...(/phone|whatsapp|mobile|e-?mail/i.test(key) ? [key] : []),
     ...contactKeysIn(child),
   ]);
-}
-
-interface Route {
-  path: string;
-  roles: UserRole[] | null;
 }
 
 /**
@@ -177,35 +168,12 @@ describe('FR-CNT-01 no answer before a reveal carries a number', () => {
 
   /** Every GET route of the application a broker or an agency admin may call, or anyone. */
   function brokerRoutes(): string[] {
-    const reflector = h.app.get(Reflector);
-    const routes: (Route & { public: boolean })[] = [];
-    for (const module of h.app.get(ModulesContainer).values()) {
-      for (const { metatype } of module.controllers.values()) {
-        if (typeof metatype !== 'function') continue;
-        const controller = metatype as new () => object;
-        const prototype = controller.prototype as Record<string, unknown>;
-        for (const name of Object.getOwnPropertyNames(prototype)) {
-          const handler = prototype[name];
-          if (name === 'constructor' || typeof handler !== 'function') continue;
-          if (Reflect.getMetadata(METHOD_METADATA, handler) !== RequestMethod.GET) continue;
-          const paths = [controller, handler].map(
-            (target) => Reflect.getMetadata(PATH_METADATA, target) as string,
-          );
-          routes.push({
-            path: paths
-              .map((path) => path.replace(/^\/|\/$/g, ''))
-              .filter(Boolean)
-              .join('/'),
-            roles: reflector.getAllAndOverride<UserRole[]>(ROLES, [handler as never, controller]),
-            public: reflector.getAllAndOverride<boolean>(IS_PUBLIC, [handler as never, controller]),
-          });
-        }
-      }
-    }
-    return routes
+    return registeredRoutes(h.app)
       .filter(
         (route) =>
-          route.public || route.roles?.some((role) => role === 'broker' || role === 'agency_admin'),
+          route.method === 'GET' &&
+          (route.public ||
+            route.roles?.some((role) => role === 'broker' || role === 'agency_admin')),
       )
       .map((route) => route.path);
   }
