@@ -504,6 +504,20 @@ describe('Media (FR-DAT-06, BR-14)', () => {
     expect((await remove(id, media.body.id)).status).toBe(404);
   });
 
+  it('NFR-09 a media file is not read, changed or deleted through another project: 404', async () => {
+    const id = await project();
+    const other = await project();
+    const media = await upload(id, fieldsFor('image'), { head: PNG });
+    const file = (projectId: string) =>
+      h.get(`/content/projects/${projectId}/media/${media.body.id}/file`, session);
+
+    expect((await file(other)).status).toBe(404);
+    expect((await patch(other, media.body.id, { title: 'Taken' })).status).toBe(404);
+    expect((await remove(other, media.body.id)).status).toBe(404);
+    expect(await mediaRows(id)).toBe(1);
+    expect((await file(id)).status).toBe(200);
+  });
+
   it('Q1 a published project keeps a licensed image: deleting its last one is refused with 422', async () => {
     const id = await project();
     const only = await publishWithImage(id);

@@ -152,6 +152,7 @@ const SCOPES: Scope[] = [
     label: 'All content, inside its project',
     why: 'Not scoped to a user, but the item must belong to the project in the address; through another project it is 404.',
     tests: [
+      ['feature/content/content-media.e2e.test.ts', 'NFR-09 a media file is not read, changed or'],
       ['feature/content/content-payment-plans.e2e.test.ts', 'a plan of another project answers'],
       ['feature/content/content-units.e2e.test.ts', 'a unit of another project answers 404'],
     ],

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Controller, Inject, Module, Post } from '@nestjs/common';
+import { messages } from '@reih/i18n';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -103,6 +104,20 @@ describe('error logs keep personal data out (NFR-08, NFR-11)', () => {
     const log = h.logLines.join('\n');
     for (const secret of [existingEmail, HASH, 'already exists', 'params']) {
       expect(log).not.toContain(secret);
+    }
+  });
+
+  it('NFR-08 the answer to a failed query has no SQL, constraint, value or stack', async () => {
+    for (const path of ['/probe/contact', '/probe/user']) {
+      const response = await h.post(path, { session, language: 'en' });
+      expect(response.status, path).toBe(500);
+      expect(response.body, path).toEqual({
+        error: { code: 'INTERNAL_ERROR', message: messages.en.errors.INTERNAL_ERROR, details: {} },
+      });
+      const headers = JSON.stringify(response.headers);
+      for (const text of ['INSERT', 'sales_contacts', 'users_email', existingEmail, PHONE]) {
+        expect(headers, path).not.toContain(text);
+      }
     }
   });
 });
