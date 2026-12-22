@@ -32,7 +32,7 @@ const refusingTransport = {
 
 interface LogEntry {
   msg?: string;
-  req?: { url?: string; query?: Record<string, unknown> };
+  req?: { url?: string; query?: Record<string, unknown>; headers?: Record<string, string> };
   err?: Record<string, unknown>;
   route?: string;
 }
