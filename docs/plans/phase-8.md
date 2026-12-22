@@ -68,3 +68,85 @@ its own.
 
 Checks: the batch process of 2026-12-18 (docs/decisions.md), with two full e2e runs at the end and read-only
 counts before and after each.
+
+# Batch 2: P8.1 security, then P8.3 languages, accessibility and browsers
+
+Approved by the owner on 2026-12-22, with the answers and conditions below. No migration. Nothing is pushed
+or ticked by the batch. **Part A** (commits 1 to 7, P8.1) runs in one session; **Part B** (commits 8 to 14,
+P8.3) in a new one.
+
+## Batch 2: findings before the work
+
+- **Endpoints.** 122 routes (49 GET, 73 that change state), all with `@Roles` or `@Public`; 9 are public. A route
+  with neither is refused at run time, but no test names it earlier. Missing tests: 403 and 401 on the
+  catalog routes, a missing CSRF token on about 69 routes, and `GET` and `DELETE` of a media file through
+  another project.
+- **Headers.** No CSP, frame protection or `Referrer-Policy`; `nosniff` on file downloads only; `X-Powered-By` is
+  sent; JSON answers have no `Cache-Control`, except the reveal.
+- **GET.** By reading, no GET changes business data: only session activity, the end of a deactivated user's
+  session, the invitation rate counter in Redis and the CSRF cookie.
+- **Logs.** The `Referer` header is logged as it came; nothing leaks through it today.
+- **Dependencies.** 13 advisories of `pnpm audit`; `parse5` and `dompurify` run in the API, the rest are
+  development tools.
+- **Personal data.** A session stores the IP address and the browser's name, which no code reads.
+- **Screens.** ISO dates in both languages; "Q4 2027" on Arabic screens; no page of our own for an unknown address
+  or a crash; no error with Retry on the profile photo and the two logos; no axe test.
+- **Terms of use and privacy policy.** Still placeholder text in both languages.
+
+## Batch 2: steps, one commit each
+
+Part A, security (gitleaks runs before all of it; a real secret stops the batch):
+
+1. Docs: this section.
+2. The endpoint table, generated from the registered routes into `docs/security-endpoints.md` (roles, scoping,
+   rate limit, CSRF), with the role, session and CSRF tests of every route.
+3. Tests: scoping of media files, no GET changes business data, no SQL or stack in an error answer.
+4. API: security headers, `no-store` by default, no `X-Powered-By`, the `Referer` cleaned in the log, no IP
+   address and browser name on a new session.
+5. Web apps: CSP and the other headers.
+6. `dompurify` 3.5.x and `parse5` 8.1.1.
+7. `docs/security.md`. The gitleaks job of CI is a small commit of its own before it.
+
+Part B, screens:
+
+8. Dates, then the Arabic quarter.
+9. Pages in both languages for an unknown address and for a crash.
+10. Photo and logo errors with Retry.
+11. Tests with the API blocked in Playwright.
+12. axe tests, with one commit for each kind of fix.
+13. Fixes from the review of every screen and of both catalog PDFs.
+14. Docs: `docs/test-matrix.md`, the keyboard walkthrough, decisions.md, the UI README.
+
+## Batch 2: owner's answers
+
+- **Q1.** One-time permission to create, migrate, seed and drop the database `reih_scan`, with its own Redis number
+  and files folder. Settings as process environment only, never in `.env`. Before every write or drop the target
+  name is checked to be exactly `reih_scan`; `reih` and `reih_load` are never touched. Its login gets a random
+  password that is not saved in the repository. Part B may create it again under the same rules.
+- **Q2.** The gitleaks and ZAP images are pinned by version and digest.
+- **Q3.** `parse5` 8.1.1 must be inside jsdom's own range; an override needs the owner first. No new
+  `minimumReleaseAgeExclude` entry. The advisories of the development tools are recorded with why they are not
+  reachable.
+- **Q4.** Inline scripts are allowed, as an accepted risk. The rest is strict: no `unsafe-eval` in production, no
+  outside script host, `object-src 'none'`, `base-uri` and `form-action` `'self'`, only the OpenFreeMap hosts the map
+  needs. HSTS is for the server list only. `Permissions-Policy` denies camera, microphone and geolocation; the
+  assistant phase must allow the microphone for broker-web.
+- **Q5.** New sessions store no IP address and no browser name; the columns stay, empty, with no migration. The
+  catalog's client name stays (FR-CAT-01). IP addresses in the API log are operational; their retention joins P10.2.
+- **Q6 (Part B).** "9 تشرين الثاني 2026، 00:30" and "9 Nov 2026, 00:30" on every screen. Sorting uses the real date. A
+  date is isolated in its own text direction, not in `<bdi dir="ltr">`; that rule of CLAUDE.md is updated, and
+  the decision of 2026-11-08 is replaced.
+- **Q7.** The endpoint table is a file of its own, linked from `docs/security.md`.
+- **Q8.** gitleaks in CI: pinned, full history, values hidden. An allow-list entry names one exact finding with a
+  reason, never a folder.
+- **Q9 (Part B).** Firefox and WebKit for the map, the card and login, as a separate command outside `pnpm e2e`.
+- **Q10.** The phone Back button, the price pills and full-size gallery images are left out, for Phase 9.
+- **Q11.** The owner provides the terms of use and the privacy policy.
+- **Q12.** The session is split after commit 7.
+
+More conditions: the `no-store` default does not replace the cache headers of photos, logos and signed files; the
+GET test names the columns that may change and fails on any other.
+
+Checks of Part A: before each code commit, typecheck and lint with `--force`, Prettier and the affected tests;
+after commit 5 and again after commit 6, the map, account and catalog e2e specs. The full `pnpm test` runs in CI
+after the owner's push; the full local `pnpm test` and `pnpm e2e` run once, at the end of Part B.
