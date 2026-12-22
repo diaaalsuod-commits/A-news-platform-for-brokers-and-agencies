@@ -13,7 +13,14 @@ const MIN_TTL_SECONDS = 5 * 60;
 const DOWNLOAD_PATH = '/api/v1/files';
 
 /** Keeps a downloaded SVG from running anything, even when opened directly (NFR-08). */
-export const SVG_CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'unsafe-inline'";
+export const SVG_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'";
+
+/**
+ * Every other file. Only framing is refused: a stricter policy would also stop the browser's own PDF
+ * and video viewers when the file is opened in a tab (FR-PRJ-06).
+ */
+export const FILE_CONTENT_SECURITY_POLICY = "frame-ancestors 'none'";
 
 /** Short-lived download links (SRS 3.2). The signature is the authentication of the download. */
 @Injectable()
@@ -61,8 +68,9 @@ export function downloadHeaders(key: string): Record<string, string> {
   return {
     'Content-Type': kind?.mimeType ?? 'application/octet-stream',
     'X-Content-Type-Options': 'nosniff',
-    ...(extension === fileKinds.svg.extension
-      ? { 'Content-Security-Policy': SVG_CONTENT_SECURITY_POLICY }
-      : {}),
+    'Content-Security-Policy':
+      extension === fileKinds.svg.extension
+        ? SVG_CONTENT_SECURITY_POLICY
+        : FILE_CONTENT_SECURITY_POLICY,
   };
 }

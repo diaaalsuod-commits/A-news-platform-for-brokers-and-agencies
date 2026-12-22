@@ -100,6 +100,28 @@ describe('identity: login, sessions, CSRF and roles', () => {
       expect(users[0].last_login_at).not.toBeNull();
     });
 
+    it('NFR-11 a login stores no IP address and no browser name', async () => {
+      const user = await createUser();
+      const { cookie, token } = await csrf();
+      await request(server())
+        .post(path('/auth/login'))
+        .set({
+          Cookie: cookie,
+          'X-CSRF-Token': token,
+          'X-Forwarded-For': '203.0.113.77',
+          'User-Agent': 'Probe Browser 1.0',
+        })
+        .send({ email: user.email, password: PASSWORD })
+        .expect(200);
+      const { rows } = await h.db.query(
+        'SELECT to_jsonb(s) AS row FROM sessions s WHERE user_id = $1',
+        [user.id],
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0].row).toMatchObject({ ip_address: null, user_agent: null });
+      expect(JSON.stringify(rows)).not.toMatch(/203\.0\.113|Probe Browser/);
+    });
+
     it('FR-ACC-02 logout ends the session on the server', async () => {
       const user = await createUser();
       const session = await sessionFor(user.email);

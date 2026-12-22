@@ -9,13 +9,6 @@ import { MeService } from './me.service.js';
 import { SessionService } from './session.service.js';
 import { AgencyStatusPort } from './ports.js';
 
-export interface LoginContext {
-  ipAddress: string | null;
-  userAgent: string | null;
-  /** The session cookie the browser still sent, if any. It ends, so a login always starts afresh. */
-  previousToken: string | undefined;
-}
-
 /**
  * FR-ACC-02: every refusal looks the same, so the answer never says whether the email exists, the
  * account is locked, or the user or agency is inactive (UC-01.2 activity diagram, BR-13).
@@ -32,10 +25,13 @@ export class AuthService {
     private readonly me: MeService,
   ) {}
 
-  /** UC-01.2. Returns the new session token and the caller's account. */
+  /**
+   * UC-01.2. Returns the new session token and the caller's account. previousToken is the session
+   * cookie the browser still sent, if any: it ends, so a login always starts afresh.
+   */
   async login(
     credentials: LoginRequest,
-    context: LoginContext,
+    previousToken: string | undefined,
   ): Promise<{ token: string; me: MeResponse }> {
     const now = new Date();
     const user = await this.users.findByEmail(credentials.email);
@@ -52,10 +48,10 @@ export class AuthService {
       throw invalidCredentials();
     }
 
-    if (context.previousToken !== undefined) {
-      await this.sessions.end(context.previousToken);
+    if (previousToken !== undefined) {
+      await this.sessions.end(previousToken);
     }
-    const token = await this.sessions.start(user.id, context, now);
+    const token = await this.sessions.start(user.id, now);
     await this.users.recordLogin(user.id, now);
     return { token, me: await this.me.get(user.id) };
   }

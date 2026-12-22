@@ -99,6 +99,27 @@ describe('log redaction', () => {
     ).toEqual({ url: '/api/v1/auth/invitations/[Redacted]' });
   });
 
+  it('NFR-08 NFR-11 the Referer keeps its page and loses its query, whatever the query names', () => {
+    const serialize = (buildPinoHttpOptions(env).serializers as { req: (r: object) => object }).req;
+    const refererOf = (headers: Record<string, string>) =>
+      (
+        serialize({ method: 'GET', url: '/api/v1/me', headers, socket: {} }) as {
+          headers: Record<string, string>;
+        }
+      ).headers;
+    const page = 'https://app.localhost/ar/catalogs';
+    expect(
+      refererOf({ referer: `${page}?search=name@example.com&tab=1`, accept: 'text/html' }),
+    ).toEqual({ referer: `${page}?[Redacted]`, accept: 'text/html' });
+    expect(refererOf({ referrer: `${page}#name@example.com` })).toEqual({
+      referrer: `${page}?[Redacted]`,
+    });
+    expect(refererOf({ referer: page })).toEqual({ referer: page });
+    expect(
+      refererOf({ referer: 'https://x.test/api/v1/auth/invitations/secret-token?a=1' }).referer,
+    ).toBe('https://x.test/api/v1/auth/invitations/[Redacted]?[Redacted]');
+  });
+
   it('NFR-08 cookies, the CSRF header and passwords are redacted', () => {
     expect(LOG_REDACT_PATHS).toEqual(
       expect.arrayContaining([

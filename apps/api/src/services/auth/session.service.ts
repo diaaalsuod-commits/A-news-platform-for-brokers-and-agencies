@@ -9,19 +9,9 @@ import { hashToken, isWellFormedToken, newToken } from './tokens.js';
 export class SessionService {
   constructor(private readonly sessions: SessionRepository) {}
 
-  async start(
-    userId: string,
-    context: { ipAddress: string | null; userAgent: string | null },
-    now: Date,
-  ): Promise<string> {
+  async start(userId: string, now: Date): Promise<string> {
     const token = newToken();
-    await this.sessions.create({
-      userId,
-      tokenHash: hashToken(token),
-      ipAddress: context.ipAddress,
-      userAgent: context.userAgent,
-      now,
-    });
+    await this.sessions.create({ userId, tokenHash: hashToken(token), now });
     return token;
   }
 

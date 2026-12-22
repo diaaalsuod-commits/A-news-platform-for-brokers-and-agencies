@@ -79,6 +79,17 @@ describe('free text stays out of the request and mail logs (NFR-08, NFR-11)', ()
     expect(logText()).not.toContain(encodeURIComponent(email));
   });
 
+  it("NFR-08 NFR-11 the Referer's search text never reaches the log", async () => {
+    const email = searched();
+    const page = `https://app.localhost/en/catalogs?q=${encodeURIComponent(email)}&find=${email}`;
+    await h.get('/content/areas?page=3', sessions.operator).set('Referer', page).expect(200);
+
+    const [line] = await requestLine('/content/areas?page=3');
+    expect(line?.req?.headers?.referer).toBe('https://app.localhost/en/catalogs?[Redacted]');
+    expect(logText()).not.toContain(email);
+    expect(logText()).not.toContain(encodeURIComponent(email));
+  });
+
   it('NFR-08 a refused search (403) logs the route and no email', async () => {
     const email = searched();
     const response = await h.get(`/admin/staff?q=${encodeURIComponent(email)}`, sessions.broker);

@@ -51,15 +51,10 @@ function service(options: {
 }
 
 const attempt = (auth: AuthService) =>
-  auth
-    .login(
-      { email: 'someone@example.test', password: 'a-long-password' },
-      { ipAddress: null, userAgent: null, previousToken: undefined },
-    )
-    .then(
-      () => 'accepted',
-      (error: unknown) => error,
-    );
+  auth.login({ email: 'someone@example.test', password: 'a-long-password' }, undefined).then(
+    () => 'accepted',
+    (error: unknown) => error,
+  );
 
 describe('AuthService.login', () => {
   it('FR-ACC-02 one generic error for every refusal, including an agency role without an agency', async () => {

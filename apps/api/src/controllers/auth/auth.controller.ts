@@ -64,11 +64,7 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<MeResponse> {
-    const { token, me } = await this.auth.login(body, {
-      ipAddress: request.ip ?? null,
-      userAgent: request.headers['user-agent'] ?? null,
-      previousToken: readCookie(request, SESSION_COOKIE),
-    });
+    const { token, me } = await this.auth.login(body, readCookie(request, SESSION_COOKIE));
     setSessionCookie(response, token);
     return me;
   }

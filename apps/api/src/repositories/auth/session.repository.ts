@@ -19,20 +19,13 @@ export interface LiveSession {
 export class SessionRepository {
   constructor(@Inject(DATABASE) private readonly db: NodePgDatabase) {}
 
-  async create(input: {
-    userId: string;
-    tokenHash: string;
-    ipAddress: string | null;
-    userAgent: string | null;
-    now: Date;
-  }): Promise<string> {
+  /** NFR-11: ip_address and user_agent stay empty; no personal data beyond the account is kept. */
+  async create(input: { userId: string; tokenHash: string; now: Date }): Promise<string> {
     const [row] = await this.db
       .insert(sessions)
       .values({
         userId: input.userId,
         tokenHash: input.tokenHash,
-        ipAddress: input.ipAddress,
-        userAgent: input.userAgent,
         lastActivityAt: input.now,
         expiresAt: sessionExpiresAt(input.now),
       })

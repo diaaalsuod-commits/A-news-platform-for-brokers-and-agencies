@@ -96,14 +96,16 @@ describe('downloadHeaders', () => {
     expect(downloadHeaders('logos/a.svg')).toEqual({
       'Content-Type': 'image/svg+xml',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
+      'Content-Security-Policy':
+        "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
     });
   });
 
-  it('other files are sent with nosniff and without that CSP', () => {
+  it('NFR-08 other files are sent with nosniff and a CSP that only refuses frames', () => {
     expect(downloadHeaders('media/a.pdf')).toEqual({
       'Content-Type': 'application/pdf',
       'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "frame-ancestors 'none'",
     });
   });
 

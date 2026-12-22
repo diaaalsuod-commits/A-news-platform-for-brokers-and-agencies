@@ -104,6 +104,7 @@ export const sessions = pgTable(
     id: primaryId(),
     userId: uuid('user_id').notNull(),
     tokenHash: char('token_hash', { length: 64 }).notNull().unique('sessions_token_hash_key'),
+    // Not written since 2026-12-22 (NFR-11, docs/decisions.md); rows made before keep their values.
     ipAddress: inet('ip_address'),
     userAgent: text('user_agent'),
     lastActivityAt: timestamptz('last_activity_at').notNull(),

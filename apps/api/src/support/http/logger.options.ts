@@ -74,6 +74,24 @@ export function redactUrl(url: string): string {
   return `${withoutToken.slice(0, queryAt + 1)}${query}${withoutToken.slice(end)}`;
 }
 
+/**
+ * The logged headers. The Referer is the address of a page of ours, whose query may repeat what the user
+ * typed, so only its path is kept (NFR-08, NFR-11). Browsers send no part after #.
+ */
+function redactReferer(headers: unknown): unknown {
+  if (typeof headers !== 'object' || headers === null) return headers;
+  return Object.fromEntries(
+    Object.entries(headers).map(([name, value]) => {
+      if (!/^referr?er$/i.test(name) || typeof value !== 'string') return [name, value];
+      const queryAt = value.search(/[?#]/);
+      return [
+        name,
+        queryAt === -1 ? redactUrl(value) : `${redactUrl(value.slice(0, queryAt))}?${REDACTED}`,
+      ];
+    }),
+  );
+}
+
 /** The parsed query of a logged request, with the same values replaced as in its URL. */
 function redactQuery(query: unknown): unknown {
   if (typeof query !== 'object' || query === null) return query;
@@ -106,7 +124,11 @@ export function buildPinoHttpOptions(env: Env): Options {
         if (typeof logged.url === 'string') {
           logged.url = redactUrl(logged.url);
         }
-        return redactSensitive({ ...logged, query: redactQuery(logged.query) });
+        return redactSensitive({
+          ...logged,
+          query: redactQuery(logged.query),
+          ...(logged.headers ? { headers: redactReferer(logged.headers) } : {}),
+        });
       },
       res: (res: ServerResponse) => pino.stdSerializers.res(res),
       // A failed query is logged without its parameters, whichever module ran it.
