@@ -8,6 +8,8 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './screens',
+  // Playwright empties this folder at each start: never test-results itself, which keeps the e2e runs.
+  outputDir: './test-results/screens',
   timeout: 20 * 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
