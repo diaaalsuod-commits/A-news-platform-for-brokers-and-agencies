@@ -39,6 +39,7 @@ owner on 2026-12-19, with the answers below. No migration. Nothing is pushed or 
 
 Result (2026-12-19): steps 1 to 3 and 5 to 9 are done. Step 3 measured more than 16 MiB with the method of the
 plan, so step 4 stopped for an owner decision, as Q6 asks (docs/decisions.md, entries of 2026-12-19).
+The owner then approved the test with two collections; step 4 is done (775fa84, 2026-12-22).
 
 ## Batch 1: owner's answers
 
