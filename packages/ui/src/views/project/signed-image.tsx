@@ -1,7 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
+import { ImageFailed } from '../../components/stored-image';
 
 /**
  * An image behind a signed link (SRS 3.2), which stops working after a few minutes. A loaded image
@@ -27,7 +27,6 @@ export function SignedImage({
   fallback?: ReactNode;
   className?: string;
 }) {
-  const t = useTranslations('project.gallery');
   // attempt is in the key: the same link tried again needs a new <img> to load at all.
   const [source, setSource] = useState({ url, attempt: 0 });
   const [failed, setFailed] = useState(false);
@@ -42,18 +41,12 @@ export function SignedImage({
   if (failed) {
     if (fallback !== undefined) return <>{fallback}</>;
     return (
-      <div className="reih-image-failed" role="alert">
-        <p>{t('failed')}</p>
-        <button
-          type="button"
-          onClick={() => {
-            onRetry?.();
-            void tryAgain();
-          }}
-        >
-          {t('retry')}
-        </button>
-      </div>
+      <ImageFailed
+        onRetry={() => {
+          onRetry?.();
+          void tryAgain();
+        }}
+      />
     );
   }
   return (

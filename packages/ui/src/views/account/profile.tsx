@@ -32,6 +32,7 @@ import {
   useZodForm,
 } from '../../components/forms';
 import { AuthGate, LoadState } from '../../components/shell';
+import { StoredImage } from '../../components/stored-image';
 import { phoneHintValues, richTags } from '../../components/text';
 
 /** FR-ACC-05, FR-ACC-06, FR-ACC-03: the caller's own account. */
@@ -237,8 +238,7 @@ function PhotoSection({ me }: { me: MeResponse }) {
       )}
       <div className="reih-photo">
         {me.user.photoUrl ? (
-          // A plain <img>: the API serves the photo behind the session, from the same origin.
-          <img src={me.user.photoUrl} alt={t('alt')} width={96} height={96} />
+          <StoredImage src={me.user.photoUrl} alt={t('alt')} width={96} height={96} />
         ) : (
           <p className="reih-muted">{t('none')}</p>
         )}

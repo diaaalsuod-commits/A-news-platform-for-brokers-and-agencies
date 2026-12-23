@@ -13,7 +13,7 @@ import {
 } from '@reih/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { useApi } from '../../api/hooks';
 import { useRefreshLists } from '../../api/lists';
 import {
@@ -24,6 +24,7 @@ import {
   useFieldErrorText,
 } from '../../components/forms';
 import { AuthGate, LoadState } from '../../components/shell';
+import { ImageFailed, useRetryImage } from '../../components/stored-image';
 import { Tabs } from '../../components/tabs';
 import { Ltr, phoneHintValues, richTags } from '../../components/text';
 import { LogoUpload } from '../../components/logo-upload';
@@ -219,42 +220,55 @@ function BrandPreview(props: {
   const t = useTranslations('agencySettings.branding');
   const primary = HEX.test(props.primaryColor) ? props.primaryColor : '#1F3A5F';
   const secondary = HEX.test(props.secondaryColor) ? props.secondaryColor : '#C9A227';
+  const logo = useRetryImage(props.logoUrl);
+  const box = useRef<HTMLDivElement>(null);
   return (
-    <div className="reih-brand-preview" aria-label={t('preview')} role="img">
-      <header style={{ background: primary }}>
-        {props.logoUrl && (
-          // A plain <img>: the API serves the logo behind the session, from the same origin.
-          <img src={props.logoUrl} alt="" />
-        )}
-        <strong>{props.marketingName || t('marketingName')}</strong>
-      </header>
-      <div className="reih-brand-accent" style={{ background: secondary }} />
-      <dl className="reih-details">
-        {props.phone && (
-          <>
-            <dt>{t('phone')}</dt>
-            <dd>
-              <Ltr>{props.phone}</Ltr>
-            </dd>
-          </>
-        )}
-        {props.email && (
-          <>
-            <dt>{t('email')}</dt>
-            <dd>
-              <Ltr>{props.email}</Ltr>
-            </dd>
-          </>
-        )}
-        {props.website && (
-          <>
-            <dt>{t('website')}</dt>
-            <dd>
-              <Ltr>{props.website}</Ltr>
-            </dd>
-          </>
-        )}
-      </dl>
+    <div ref={box} tabIndex={-1} className="reih-stored-image">
+      <div className="reih-brand-preview" aria-label={t('preview')} role="img">
+        <header style={{ background: primary }}>
+          {props.logoUrl && !logo.failed && (
+            // A plain <img>: the API serves the logo behind the session, from the same origin.
+            <img key={logo.imageKey} src={props.logoUrl} alt="" onError={logo.onError} />
+          )}
+          <strong>{props.marketingName || t('marketingName')}</strong>
+        </header>
+        <div className="reih-brand-accent" style={{ background: secondary }} />
+        <dl className="reih-details">
+          {props.phone && (
+            <>
+              <dt>{t('phone')}</dt>
+              <dd>
+                <Ltr>{props.phone}</Ltr>
+              </dd>
+            </>
+          )}
+          {props.email && (
+            <>
+              <dt>{t('email')}</dt>
+              <dd>
+                <Ltr>{props.email}</Ltr>
+              </dd>
+            </>
+          )}
+          {props.website && (
+            <>
+              <dt>{t('website')}</dt>
+              <dd>
+                <Ltr>{props.website}</Ltr>
+              </dd>
+            </>
+          )}
+        </dl>
+      </div>
+      {/* Outside the picture above, which is one image to assistive technology. */}
+      {logo.failed && (
+        <ImageFailed
+          onRetry={() => {
+            box.current?.focus();
+            logo.retry();
+          }}
+        />
+      )}
     </div>
   );
 }

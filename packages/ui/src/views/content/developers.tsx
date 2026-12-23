@@ -27,6 +27,7 @@ import {
 import { localName } from '../../utils/names';
 import { Link, useRouter } from '../../navigation';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
+import { StoredImage } from '../../components/stored-image';
 import { Ltr, richTags } from '../../components/text';
 import { LogoUpload } from '../../components/logo-upload';
 import { DateTime } from '../../components/dates';
@@ -288,8 +289,7 @@ function DeveloperDetail({ developerId }: { developerId: string }) {
                 <section className="reih-card" aria-labelledby="developer-logo-title">
                   <h2 id="developer-logo-title">{t('logoPreview')}</h2>
                   {developer.data.logoUrl ? (
-                    // A plain <img>: the API serves the logo behind the session, from the same origin.
-                    <img
+                    <StoredImage
                       className="reih-logo-preview"
                       src={developer.data.logoUrl}
                       alt={t('logoAlt', { name: localName(developer.data, locale) })}

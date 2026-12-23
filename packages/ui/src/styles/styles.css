@@ -2353,6 +2353,10 @@ button.reih-link-button:hover {
   font-size: 11px;
 }
 
+.reih-stored-image .reih-image-failed {
+  justify-items: start;
+}
+
 .reih-image-failed {
   display: grid;
   justify-items: center;
