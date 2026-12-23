@@ -18,7 +18,9 @@ export function NoAccessScreen() {
   const locale = useLocale();
   const target = otherApp(app);
   const tTarget = useTranslations(target === 'broker' ? 'broker' : 'ops');
-  const values = { name: tTarget('title'), app: (chunks: ReactNode) => <bdi>{chunks}</bdi> };
+  // Not isolated: the app's name is in the page's language ("REIH للعمليات"), and an isolate of its own
+  // would read it from left to right, because it starts with a Latin letter.
+  const values = { name: tTarget('title'), app: (chunks: ReactNode) => chunks };
   const href = `${links[target].replace(/\/+$/, '')}/${locale}/login`;
 
   return (
@@ -28,7 +30,7 @@ export function NoAccessScreen() {
         <p>{t.rich('body', values)}</p>
         <p>
           <a className="reih-button-link" href={href}>
-            {t.rich('action', values)}
+            <span>{t.rich('action', values)}</span>
           </a>
         </p>
         <p>

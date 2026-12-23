@@ -30,7 +30,7 @@ import {
 } from '../../components/forms';
 import { groupDecimal, groupWhole } from '../../utils/decimal';
 import { localName } from '../../utils/names';
-import { LoadState } from '../../components/shell';
+import { LoadState, SideListsError } from '../../components/shell';
 import { Ltr, richTags } from '../../components/text';
 import { DateTime } from '../../components/dates';
 import { amenityCheckable } from '../../view-models/project-form-model';
@@ -193,6 +193,7 @@ export function UnitsTab({ project }: { project: Project }) {
         )}
       </div>
       <p className="reih-hint">{readOnly ? t('readOnly') : t('hint')}</p>
+      <SideListsError lists={[references]} />
       <DataTable
         caption={t('title')}
         hideCaption

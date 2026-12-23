@@ -36,7 +36,7 @@ import {
 import { serverIssueKey } from '../../utils/form-issues';
 import { localName } from '../../utils/names';
 import { Link, useRouter } from '../../navigation';
-import { AuthGate, LoadState, PageHeader } from '../../components/shell';
+import { AuthGate, LoadState, PageHeader, SideListsError } from '../../components/shell';
 import { TABLE_PAGE_SIZE } from '../../view-models/table-model';
 import { Tabs } from '../../components/tabs';
 import { boundsHintValues, richTags } from '../../components/text';
@@ -222,6 +222,7 @@ function ProjectList() {
         </SelectField>
         <button type="submit">{tCommon('apply')}</button>
       </form>
+      <SideListsError lists={[developers, districts]} />
       <DataTable
         caption={t('title')}
         hideCaption

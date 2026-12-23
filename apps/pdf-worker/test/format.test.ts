@@ -41,6 +41,13 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
     );
   });
 
+  it('BR-03 a converted amount has two decimals or none, as on the screens', () => {
+    const converted = (amount: string) =>
+      formatMoney({ syp: '250000', converted: { currency: 'EUR', amount } }, 'en', 'SYP');
+    expect(converted('1968.50')).toContain('EUR 1,968.50<');
+    expect(converted('1968.00')).toContain('EUR 1,968<');
+  });
+
   it('BR-04 areas are always in m², with decimals when needed', () => {
     expect(formatArea('94.00', 'en', 'm²')).toBe('94 m²');
     expect(formatArea('94.50', 'ar', 'م²')).toBe('<bdi dir="ltr">94.5</bdi> م²');

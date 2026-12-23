@@ -30,7 +30,16 @@ export function DayText({ day }: { day: string | null }) {
 /** An instant in Syria time, isolated in its own direction. */
 export function DateTime({ iso }: { iso: string | null }) {
   const dates = useDates();
-  return iso ? <bdi>{dates.dateTime(iso)}</bdi> : none;
+  if (!iso) return none;
+  const text = dates.dateTime(iso);
+  // In a narrow column the line breaks before the time only, never inside the date.
+  const time = text.lastIndexOf(' ');
+  return (
+    <bdi>
+      <span className="reih-day">{text.slice(0, time)}</span>
+      {text.slice(time)}
+    </bdi>
+  );
 }
 
 /** A handover quarter (BR-05), isolated in its own direction. */

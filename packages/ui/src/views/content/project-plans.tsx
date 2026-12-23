@@ -167,6 +167,7 @@ export function PlansTab({ project }: { project: Project }) {
       )}
       <DataTable
         caption={t('title')}
+        hideCaption
         columns={columns}
         rows={list.data}
         rowKey={(plan) => plan.id}

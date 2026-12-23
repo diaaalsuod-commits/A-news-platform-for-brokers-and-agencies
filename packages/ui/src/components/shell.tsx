@@ -364,6 +364,27 @@ export function LoadState({
 }
 
 /**
+ * For a list that only gives a screen its choices or its names, such as the developers of a filter. When
+ * it does not arrive, the screen says so with Retry instead of showing an empty choice (NFR-12).
+ */
+export function SideListsError({
+  lists,
+}: {
+  lists: readonly { error: unknown; refetch: () => Promise<unknown> }[];
+}) {
+  const failed = lists.filter((list) => list.error);
+  return (
+    <LoadState
+      pending={false}
+      error={failed[0]?.error}
+      onRetry={() => failed.forEach((list) => void list.refetch())}
+    >
+      {null}
+    </LoadState>
+  );
+}
+
+/**
  * The pages behind a login. While the session is checked it says so; a 401 has already sent the
  * user to log in. A user of the other app is logged out here and sees the "no access" page. The
  * saved language wins: a page opened in the other language is reopened in the saved one.

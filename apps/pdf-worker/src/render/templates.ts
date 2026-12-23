@@ -269,7 +269,7 @@ function timingText(
         : escapeHtml(t.timing.on_booking);
     case 'construction_stage':
       return fill(t.timing.construction_stage, {
-        pct: ltr(String(milestone.constructionPct ?? '')),
+        pct: ltr(`${milestone.constructionPct ?? ''}%`),
       });
     case 'after_handover':
       return fill(t.timing.after_handover, {

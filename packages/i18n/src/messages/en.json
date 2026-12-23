@@ -1576,7 +1576,7 @@
     "timing": {
       "on_booking": "On booking",
       "on_date": "On {date}",
-      "construction_stage": "At {pct}% construction",
+      "construction_stage": "At {pct} construction",
       "on_handover": "On handover",
       "after_handover": "{months} months after handover"
     },

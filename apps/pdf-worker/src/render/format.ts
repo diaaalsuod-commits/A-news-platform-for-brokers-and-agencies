@@ -60,10 +60,11 @@ export function formatAmount(
   language: LangCode,
   sypLabel: string,
 ): string {
+  // Money has two decimals or none, as on the screens: "1,968.50", never "1,968.5".
   const number = formatDecimal(
     currency === BASE_CURRENCY ? wholeBaseAmount(amount) : amount,
     language,
-  );
+  ).replace(/\.\d$/, '$&0');
   if (language === 'en') return escapeHtml(`${currency} ${number}`);
   return currency === BASE_CURRENCY
     ? `${ltr(number)} ${escapeHtml(sypLabel)}`

@@ -420,6 +420,7 @@ function MediaList({ path, readOnly }: { path: string; readOnly: boolean }) {
       <div ref={tableRef}>
         <DataTable
           caption={t('listTitle')}
+          hideCaption
           columns={columns}
           rows={items}
           rowKey={(row) => row.id}

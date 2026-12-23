@@ -111,7 +111,7 @@ describe('Catalog library (FR-CAT-07, BR-12, reference 09)', () => {
     const ar = messages.ar.catalogs;
     expect(textOf(html)).toContain(ar.library.columns.lastGenerated);
     expect(rowOf(html, 'Marina and Creek options')).toContain(
-      '<bdi>15 كانون الأول 2026، 13:10</bdi>',
+      '<bdi><span class="reih-day">15 كانون الأول 2026،</span> 13:10</bdi>',
     );
     expect(textOf(rowOf(html, 'Marina and Creek options'))).toContain(ar.status.ready);
     expect(rowOf(html, 'Ready units under 2M')).toContain('<bdi dir="ltr">40%</bdi>');

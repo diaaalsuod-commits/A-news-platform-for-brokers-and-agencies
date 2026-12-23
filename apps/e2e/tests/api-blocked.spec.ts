@@ -128,6 +128,43 @@ test.describe('the API does not answer', () => {
     await admin.context().close();
   });
 
+  test('NFR-12 a list that only fills a choice or a name says so too, instead of an empty choice', async ({
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    const { operator, admin } = await createDataOperator(browser);
+    const broker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
+    const { items } = await apiGet<{ items: { id: string; unitCount?: number }[] }>(
+      operator,
+      '/content/projects?status=published&pageSize=1',
+    );
+    const catalog = await apiCall(broker, 'post', '/catalogs', { title: 'E2E one list blocked' });
+    const amenities = messages.en.admin.reference.kinds.amenities;
+    for (const [page, address, list, tab] of [
+      [operator, `${OPS}/en/projects`, '/content/developers'],
+      [operator, `${OPS}/en/sales-contacts`, '/content/developers'],
+      [operator, `${OPS}/en/projects/${items[0]!.id}?tab=units`, '/content/reference/layouts'],
+      [admin, `${OPS}/en/reference-data`, '/admin/reference/amenity-categories', amenities],
+      [broker, `${BROKER}/en/catalogs/${String(catalog.body.id)}`, '/currencies'],
+    ] as [Page, string, string, string?][]) {
+      await test.step(`${address}: ${list}`, async () => {
+        const only = (url: URL) => url.pathname === `/api/v1${list}`;
+        await page.route(only, (route) => route.abort('connectionreset'));
+        await page.goto(address);
+        if (tab) await page.getByRole('tab', { name: tab, exact: true }).click();
+        const retry = retryButtons(page, 'en');
+        await expect(retry).toHaveCount(1);
+        await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+          new RegExp(`^${messages.en.clientErrors.NETWORK_ERROR}`),
+        );
+        await page.unroute(only);
+        await retry.click();
+        await expect(retry).toHaveCount(0);
+      });
+    }
+    for (const page of [operator, admin, broker]) await page.context().close();
+  });
+
   test('NFR-12 FR-ACC-02 nothing answers at all: log in keeps what was typed, and a page behind a log-in has Retry', async ({
     browser,
   }) => {

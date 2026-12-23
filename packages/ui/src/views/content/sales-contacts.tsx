@@ -30,7 +30,7 @@ import {
 import { marketToday } from '../../utils/format';
 import { formatLanguageList, parseLanguageList } from '../../utils/language-list';
 import { localName } from '../../utils/names';
-import { AuthGate, LoadState, PageHeader } from '../../components/shell';
+import { AuthGate, LoadState, PageHeader, SideListsError } from '../../components/shell';
 import { DayText } from '../../components/dates';
 import { Ltr, phoneHintValues, richTags } from '../../components/text';
 import { ActiveBadge, DATA_OPERATOR } from './parts';
@@ -214,6 +214,7 @@ function ContactList() {
         </SelectField>
         <button type="submit">{tCommon('apply')}</button>
       </form>
+      <SideListsError lists={[developers]} />
       {toggleError !== null && (
         <div role="alert" className="reih-alert" data-tone="error">
           {errorText(toggleError)}

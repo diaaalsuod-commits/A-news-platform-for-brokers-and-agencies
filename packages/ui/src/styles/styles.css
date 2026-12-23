@@ -451,6 +451,8 @@ main:focus {
 }
 
 .reih-who bdi {
+  /* At the start of the page, above the role, also when the name is in the other direction. */
+  justify-self: start;
   color: #ffffff;
 }
 
@@ -740,6 +742,7 @@ main:focus {
 
 .reih-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -757,6 +760,9 @@ main:focus {
 
 .reih-field {
   display: grid;
+  /* A field keeps its size: a file picker does not widen it, and a neighbour's hint does not stretch it. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 5px;
 }
 
@@ -835,9 +841,16 @@ input[type='radio'] {
   font-size: 12px;
 }
 
-/* A hint above a table keeps its distance from the panel. */
+:has(> .reih-table-wrap) + .reih-hint {
+  margin-block-start: 8px;
+}
+
+/* A hint, a table, the buttons and a panel under each other in a card keep their distance. */
 .reih-hint + .reih-table-wrap,
-.reih-hint + * > .reih-table-wrap:first-child {
+.reih-hint + * > .reih-table-wrap:first-child,
+.reih-hint + .reih-actions,
+.reih-actions + .reih-table-wrap,
+.reih-table-wrap + .reih-card {
   margin-block-start: 12px;
 }
 
@@ -1000,6 +1013,11 @@ input[type='radio'] {
   border-block-end: 1px solid var(--line);
   text-align: start;
   vertical-align: middle;
+}
+
+/* The date of a date and time stays on one line; only the time may go to the next one. */
+.reih-day {
+  white-space: nowrap;
 }
 
 .reih-table th {
@@ -1664,9 +1682,16 @@ input[type='radio'] {
   font-size: 12px;
 }
 
-/* The credits are at the right of the map in both languages, where the legend is in Arabic. */
+/* The credits are at the right of the map in both languages: under the legend in Arabic, and on a phone,
+   where they are as wide as the map, in English too (NFR-15). */
 [dir='rtl'] .reih-map-legend {
   inset-block-end: 28px;
+}
+
+@media (max-width: 47.99rem) {
+  .reih-map-legend {
+    inset-block-end: 28px;
+  }
 }
 
 .reih-map-legend li {

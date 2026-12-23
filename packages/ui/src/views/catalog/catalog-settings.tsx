@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useApi } from '../../api/hooks';
 import { CheckboxField, SelectField } from '../../components/forms';
+import { SideListsError } from '../../components/shell';
 
 const SHOWN = [
   ['showPrices', 'prices'],
@@ -86,6 +87,7 @@ export function CatalogSettingsPanel({
           ))}
         </SelectField>
       </div>
+      <SideListsError lists={[currencies]} />
       <fieldset className="reih-plain-fieldset reih-catalog-shown">
         <legend>{t('show')}</legend>
         {SHOWN.map(([field, label]) => (

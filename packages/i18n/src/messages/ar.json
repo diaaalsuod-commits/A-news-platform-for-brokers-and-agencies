@@ -460,7 +460,7 @@
       "intro": "لا يمكن حذف عنصر مستخدم. عطّله بدلًا من ذلك، فلا يظهر بعدها في الاختيارات الجديدة.",
       "kinds": {
         "property-types": "أنواع العقارات",
-        "layouts": "التخطيطات",
+        "layouts": "التصاميم",
         "unit-levels": "مستويات الوحدات",
         "furnishing-types": "التأثيث",
         "unit-tags": "وسوم الوحدات",
@@ -1010,7 +1010,7 @@
           "area": "المساحة الداخلية",
           "price": "السعر"
         },
-        "sqm": "<ltr>{area} m²</ltr>",
+        "sqm": "<ltr>{area}</ltr> م²",
         "syp": "<ltr>{price}</ltr> ل.س",
         "noPrice": "بلا سعر (عند الطلب)",
         "editPrice": "تعديل السعر",
@@ -1576,7 +1576,7 @@
     "timing": {
       "on_booking": "عند الحجز",
       "on_date": "في {date}",
-      "construction_stage": "عند إنجاز {pct}% من البناء",
+      "construction_stage": "عند إنجاز {pct} من البناء",
       "on_handover": "عند التسليم",
       "after_handover": "بعد {months} شهرًا من التسليم"
     },

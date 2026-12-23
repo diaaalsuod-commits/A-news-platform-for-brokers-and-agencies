@@ -42,6 +42,9 @@ import {
 
 type Options = MapFilterOptionsResponse;
 
+/** A text with tags as one element: a button puts a gap between its parts, also around a number. */
+const oneElement = (text: ReactNode) => <span>{text}</span>;
+
 /** The filter options as lookups by id, for the tags' names. */
 function useLookups(options: Options | undefined) {
   return useMemo(() => {
@@ -137,7 +140,7 @@ export function FilterBar({
         aria-haspopup="dialog"
         onClick={() => setSheetOpen(true)}
       >
-        {count > 0 ? t.rich('allWithCount', { count, ...richTags }) : t('all')}
+        {count > 0 ? oneElement(t.rich('allWithCount', { count, ...richTags })) : t('all')}
       </button>
       <div className="reih-chips" role="group" aria-label={t('label')}>
         {FILTER_GROUPS.map((group) => (
@@ -257,7 +260,7 @@ function FilterChip({
         onClick={() => onOpen(!open)}
       >
         {count > 0
-          ? t.rich('chipWithCount', { name: t(`group.${group}`), count, ...richTags })
+          ? oneElement(t.rich('chipWithCount', { name: t(`group.${group}`), count, ...richTags }))
           : t(`group.${group}`)}
       </button>
       <Popover
@@ -286,7 +289,7 @@ function FilterChip({
           >
             {draftCount.total === undefined
               ? t('show')
-              : t.rich('showCount', { count: draftCount.total, ...richTags })}
+              : oneElement(t.rich('showCount', { count: draftCount.total, ...richTags }))}
           </button>
         </div>
       </Popover>
@@ -343,7 +346,7 @@ function FilterSheet({
         >
           {draftCount.total === undefined
             ? t('show')
-            : t.rich('showCount', { count: draftCount.total, ...richTags })}
+            : oneElement(t.rich('showCount', { count: draftCount.total, ...richTags }))}
         </button>
         <button type="button" onClick={() => setDraft(EMPTY_FILTERS)}>
           {t('clearAll')}

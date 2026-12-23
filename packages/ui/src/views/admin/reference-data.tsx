@@ -23,7 +23,7 @@ import {
   useFieldErrorText,
 } from '../../components/forms';
 import { asOptionalNumber } from '../../utils/digits';
-import { AuthGate, PageHeader } from '../../components/shell';
+import { AuthGate, PageHeader, SideListsError } from '../../components/shell';
 import { Tabs } from '../../components/tabs';
 import { Ltr } from '../../components/text';
 
@@ -205,6 +205,7 @@ function ReferenceTab({ kind }: { kind: ReferenceKind }) {
         </button>
       </div>
       {toggleError !== null && <ToggleError error={toggleError} />}
+      {kind === 'amenities' && <SideListsError lists={[categories]} />}
       <DataTable
         caption={t(`kinds.${kind}`)}
         hideCaption
