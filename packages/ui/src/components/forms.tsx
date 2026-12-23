@@ -61,11 +61,7 @@ export function zodIssueToKey(issue: z.core.$ZodRawIssue): string {
   }
 }
 
-/**
- * react-hook-form with a zod schema from packages/contracts and localized messages. A form that is in
- * the server's HTML passes no default values: with them, react-hook-form would write them over what the
- * user typed before the page was ready; without them it reads the fields as they are.
- */
+/** react-hook-form with a zod schema from packages/contracts and localized messages. */
 export function useZodForm<S extends z.ZodType<FieldValues, FieldValues>>(
   schema: S,
   defaultValues?: DefaultValues<z.input<S>>,
