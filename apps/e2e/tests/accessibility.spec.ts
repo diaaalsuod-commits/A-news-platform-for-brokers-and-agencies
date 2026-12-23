@@ -1,0 +1,365 @@
+import AxeBuilder from '@axe-core/playwright';
+import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
+import { messages } from '@reih/i18n';
+import { retireCreated } from './e2e-content';
+import { apiGet, marketDay, openMapAt, publishProject, writtenPdf } from './project-fixture';
+import {
+  activateAndLogIn,
+  apiCall,
+  createDataOperator,
+  inviteAgencyAdmin,
+  OPS,
+  shown,
+  useLocalMapStyle,
+} from './support';
+
+/**
+ * NFR-14: axe-core on every screen, its tabs and its dialogs, in both languages, against the rules of
+ * WCAG 2.1 A and AA. axe finds about half of what a review finds: the keyboard has its own review
+ * (apps/e2e/screens/keyboard.spec.ts), and the rest is in docs/test-matrix.md.
+ */
+const BROKER = 'https://app.localhost';
+const LANGS = ['ar', 'en'] as const;
+type Lang = (typeof LANGS)[number];
+type AxeResults = Awaited<ReturnType<AxeBuilder['analyze']>>;
+const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+const PHONE = { width: 390, height: 844 };
+const DESKTOP = { width: 1280, height: 800 };
+
+const useLanguage = async (page: Page, lang: Lang) =>
+  expect((await apiCall(page, 'patch', '/me/preferences', { language: lang })).status).toBe(200);
+
+/** The screen has its title and its data; nothing is loading. */
+async function settled(page: Page, lang: Lang) {
+  const { state, explore } = messages[lang];
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeAttached();
+  for (const text of [state.loading, state.checkingSession, explore.state.loading]) {
+    await expect(page.getByText(text, { exact: true })).toHaveCount(0);
+  }
+}
+
+/**
+ * The contrast axe could not measure, which it does not count as a violation: a text over a picture or half
+ * covered by something. Not listed: a symbol alone (✕, −, ▲), which is no text, and the credits of the map.
+ */
+function unmeasured(incomplete: AxeResults['incomplete']): string[] {
+  return incomplete
+    .filter(({ id }) => id === 'color-contrast')
+    .flatMap(({ nodes }) => nodes)
+    .filter((node) => !node.any.some((why) => why.data?.messageKey === 'nonBmp'))
+    .map((node) => node.target.join(' '))
+    .filter((target) => !target.includes('maplibregl-ctrl-attrib'));
+}
+
+const analyze = (page: Page) =>
+  new AxeBuilder({ page })
+    .withTags(WCAG_AA)
+    // The development server's own overlay, never part of a page.
+    .exclude('nextjs-portal')
+    .analyze();
+
+/** Runs axe on what is on the screen now, and fails softly with every element it names. */
+async function check(page: Page, name: string, lang: Lang) {
+  await settled(page, lang);
+  const { violations, incomplete } = await analyze(page);
+  const found = [
+    ...violations.flatMap(({ id, nodes }) =>
+      nodes.map((node) => `${id}: ${node.target.join(' ')} ${node.html}`),
+    ),
+    ...unmeasured(incomplete).map((target) => `contrast not measured: ${target}`),
+  ];
+  expect.soft(found, `${name} (${lang})`).toEqual([]);
+  // A wide table scrolls in its own box; the page itself never scrolls sideways.
+  const beyond = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect.soft(beyond, `${name} (${lang}) is wider than the window by`).toBeLessThanOrEqual(0);
+}
+
+test.describe('accessibility (NFR-14, WCAG 2.1 AA)', () => {
+  const stamp = Date.now();
+  const names = { ar: `مشروع الوصول ${stamp}`, en: `E2E Access ${stamp}` };
+  const spot = { lng: 38.61 + (stamp % 97) / 1000, lat: 34.52 + (stamp % 89) / 1000 };
+  let operator: Page;
+  let admin: Page;
+  let broker: Page;
+  let projectId: string;
+  let developerId: string;
+
+  test.beforeAll(async ({ browser }: { browser: Browser }) => {
+    test.setTimeout(120_000);
+    ({ operator, admin } = await createDataOperator(browser));
+    broker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
+    await useLocalMapStyle(broker);
+    await useLocalMapStyle(operator);
+    const project = await publishProject(operator, broker, {
+      nameAr: names.ar,
+      nameEn: names.en,
+      descriptionAr: 'برج سكني من صنع الاختبار.',
+      descriptionEn: 'A residential tower made by the test.',
+      developer: { nameAr: `مطوّر الوصول ${stamp}`, nameEn: `E2E Access developer ${stamp}` },
+      district: { nameAr: `حي الوصول ${stamp}`, nameEn: `E2E Access district ${stamp}` },
+      location: spot,
+      stage: 'upcoming',
+      expectedLaunchDate: '2027-09-01',
+      images: 2,
+      amenities: 3,
+      documents: [{ type: 'brochure', title: 'Brochure', buffer: writtenPdf('Brochure') }],
+      plans: [
+        {
+          name: 'Plan 40/60',
+          milestones: [
+            { labelAr: 'الحجز', labelEn: 'Booking', percentage: '40', timing: 'on_booking' },
+            { labelAr: 'التسليم', labelEn: 'Handover', percentage: '60', timing: 'on_handover' },
+          ],
+        },
+      ],
+      contacts: [{ fullName: 'Rania Saleh', title: 'Sales manager', phone: '+963970000041' }],
+      units: [
+        {
+          unitNumber: 'A1',
+          bedrooms: 1,
+          internalAreaSqm: '78',
+          priceSyp: '1250000',
+          floorLabel: '3',
+        },
+        {
+          unitNumber: 'A2',
+          bedrooms: 2,
+          internalAreaSqm: '121',
+          priceSyp: '1950000',
+          floorLabel: '5',
+          status: 'reserved',
+        },
+      ],
+      verified: { date: marketDay(40), source: 'E2E: price list' },
+    });
+    projectId = project.id;
+    developerId = project.developerId;
+  });
+
+  test.afterAll(() => retireCreated(operator));
+
+  test('NFR-14 control: axe names a text of low contrast, a covered one, and a control without a name', async ({
+    page,
+  }) => {
+    await page.goto(`${BROKER}/ar/login`);
+    await expect(page.getByRole('button', { name: messages.ar.auth.login.submit })).toBeEnabled();
+    await page.getByRole('main').evaluate((main) => {
+      main.querySelector<HTMLElement>('.reih-muted')!.style.color = '#9ca3af';
+      main.querySelector('label')!.remove();
+      main.querySelector('h1')!.style.background = 'linear-gradient(#fff, #000)';
+    });
+    const { violations, incomplete } = await analyze(page);
+    expect(violations.map(({ id }) => id).sort()).toEqual(['color-contrast', 'label']);
+    expect(unmeasured(incomplete)).toEqual(['#login-title']);
+  });
+
+  for (const lang of LANGS) {
+    const text = messages[lang];
+
+    test(`NFR-14 the pages anyone may open (${lang})`, async ({ page }) => {
+      for (const [name, address] of [
+        ['log in', `${BROKER}/${lang}/login`],
+        ['log in, operations', `${OPS}/${lang}/login`],
+        ['forgot password', `${BROKER}/${lang}/forgot-password`],
+        ['reset password, no link', `${BROKER}/${lang}/reset-password`],
+        ['activate, no link', `${BROKER}/${lang}/activate`],
+        ['no access', `${BROKER}/${lang}/no-access`],
+        ['not found', `${BROKER}/${lang}/no-such-page`],
+      ] as const) {
+        await page.goto(address);
+        await check(page, name, lang);
+      }
+      await page.goto(`${BROKER}/${lang}/login`);
+      await page.getByRole('button', { name: text.auth.login.submit }).click();
+      await expect(page.getByRole('main').getByRole('alert').first()).toBeVisible();
+      await check(page, 'log in, refused', lang);
+    });
+
+    test(`NFR-14 the map, the project card and the units list (${lang})`, async () => {
+      test.setTimeout(150_000);
+      const region = broker.getByRole('region', { name: text.explore.region });
+      const pin = broker.locator(`.reih-pin[data-project-id="${projectId}"]`);
+      await broker.setViewportSize(DESKTOP);
+      await openMapAt(broker, { ...spot, zoom: 14 }, lang);
+      await expect(pin).toBeVisible();
+      await expect(region).toHaveAttribute('aria-busy', 'false');
+      await check(broker, 'map', lang);
+
+      const chips = broker.getByRole('group', { name: text.explore.filters.label });
+      for (const group of [
+        'location',
+        'developer',
+        'price',
+        'handover',
+        'stage',
+        'unit',
+      ] as const) {
+        await chips
+          .getByRole('button', { name: new RegExp(`^${text.explore.filters.group[group]}`) })
+          .click();
+        await expect(broker.locator('.reih-popover[role="dialog"]')).toBeVisible();
+        await check(broker, `map, ${group} filter`, lang);
+        await broker.keyboard.press('Escape');
+      }
+      await broker.getByRole('combobox', { name: text.explore.search.label }).fill(names[lang]);
+      await expect(broker.getByRole('option').first()).toBeVisible();
+      await check(broker, 'map, search', lang);
+      await broker.keyboard.press('Escape');
+
+      await pin.click();
+      const panel = broker.getByRole('complementary');
+      const tab = (scope: Locator, key: keyof typeof text.project.tabs) =>
+        scope.getByRole('tab', {
+          name: new RegExp(`^${shown(text.project.tabs[key], { count: '' }).trim()}`),
+        });
+      const tabs = ['information', 'units', 'amenities', 'plans', 'documents', 'seller'] as const;
+      for (const key of tabs) {
+        await tab(panel, key).click();
+        await check(broker, `project card, ${key}`, lang);
+      }
+      await tab(panel, 'units').click();
+      await panel.locator('button.reih-group').first().click();
+      await panel.locator('button.reih-unit-row').first().click();
+      await expect(panel.getByRole('article')).toBeVisible();
+      await check(broker, 'unit card in the panel', lang);
+
+      await broker.goto(`${BROKER}/${lang}/projects/${projectId}/units`);
+      await broker.locator('tbody tr').first().getByRole('button').first().click();
+      await expect(broker.getByRole('article')).toBeVisible();
+      await check(broker, 'units list with a unit', lang);
+
+      // NFR-07: the map and the card on a phone.
+      await broker.setViewportSize(PHONE);
+      await openMapAt(broker, { ...spot, zoom: 14 }, lang);
+      await expect(pin).toBeVisible();
+      await check(broker, 'phone, map', lang);
+      await pin.click();
+      await broker.getByRole('button', { name: text.project.open, exact: true }).click();
+      await expect(broker.getByRole('dialog').getByRole('tab').first()).toBeVisible();
+      // Tall enough for the whole card: axe 4.14 drops its contrast rule ("Element midpoint exceeds the grid
+      // bounds") when a text is scrolled out of the card.
+      await broker.setViewportSize({ ...PHONE, height: 1600 });
+      await check(broker, 'phone, project card', lang);
+      await broker.setViewportSize(DESKTOP);
+    });
+
+    test(`NFR-14 catalogs, the profile and the agency's settings (${lang})`, async () => {
+      await useLanguage(broker, lang);
+      const catalog = await apiCall(broker, 'post', '/catalogs', { title: `E2E Access ${lang}` });
+      expect(catalog.status).toBe(201);
+      const catalogId = String(catalog.body.id);
+      expect(
+        (await apiCall(broker, 'post', `/catalogs/${catalogId}/items`, { projectId })).status,
+      ).toBe(201);
+      await broker.goto(`${BROKER}/${lang}/catalogs`);
+      await check(broker, 'catalog library', lang);
+      await broker.getByRole('button', { name: text.catalogs.new }).first().click();
+      await expect(broker.getByRole('dialog')).toBeVisible();
+      await check(broker, 'catalog library, new catalog', lang);
+      await broker.goto(`${BROKER}/${lang}/catalogs/${catalogId}`);
+      await check(broker, 'catalog builder', lang);
+      await broker.goto(`${BROKER}/${lang}/projects/${projectId}/units`);
+      await broker.locator('tbody tr').first().getByRole('button').first().click();
+      await broker
+        .getByRole('article')
+        .getByRole('button', { name: text.project.addToCatalog })
+        .click();
+      await expect(broker.getByRole('dialog').getByRole('radio').first()).toBeVisible();
+      await check(broker, 'add to catalog', lang);
+
+      await broker.goto(`${BROKER}/${lang}/profile`);
+      await check(broker, 'profile', lang);
+      await broker.goto(`${BROKER}/${lang}/agency-settings`);
+      await check(broker, 'agency branding', lang);
+      for (const key of ['members', 'invitations'] as const) {
+        await broker.getByRole('tab', { name: text.agencySettings.tabs[key] }).click();
+        await check(broker, `agency ${key}`, lang);
+      }
+    });
+
+    test(`NFR-14 the Data Operator's screens (${lang})`, async () => {
+      test.setTimeout(150_000);
+      await useLanguage(operator, lang);
+      const { content } = text;
+      const dialog = operator.getByRole('dialog');
+      const inDialog = async (opener: Locator, name: string) => {
+        await opener.click();
+        await expect(dialog).toBeVisible();
+        await check(operator, name, lang);
+        await operator.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
+      };
+      await operator.goto(`${OPS}/${lang}`);
+      await check(operator, 'operations home', lang);
+      await operator.goto(`${OPS}/${lang}/developers`);
+      await check(operator, 'developers', lang);
+      await inDialog(
+        operator.getByRole('button', { name: content.developers.new }),
+        'new developer',
+      );
+      await operator.goto(`${OPS}/${lang}/developers/${developerId}`);
+      await check(operator, 'developer', lang);
+      await operator.goto(`${OPS}/${lang}/sales-contacts`);
+      await check(operator, 'sales contacts', lang);
+      await inDialog(
+        operator.getByRole('button', { name: content.common.edit }).first(),
+        'edit a sales contact',
+      );
+      await operator.goto(`${OPS}/${lang}/areas`);
+      await check(operator, 'governorates', lang);
+      await operator.getByRole('tab', { name: content.areas.tabs.district, exact: true }).click();
+      await check(operator, 'districts', lang);
+      await operator.goto(`${OPS}/${lang}/projects`);
+      await check(operator, 'projects', lang);
+      await operator.goto(`${OPS}/${lang}/projects/new`);
+      await check(operator, 'new project', lang);
+      const project = `${OPS}/${lang}/projects/${projectId}`;
+      for (const tab of ['details', 'amenities', 'media', 'plans', 'units'] as const) {
+        await operator.goto(`${project}?tab=${tab}`);
+        await expect(operator.getByRole('tab', { selected: true })).toHaveText(
+          content.projects.tabs[tab],
+        );
+        await check(operator, `project, ${tab}`, lang);
+      }
+      const unit = operator.getByRole('row').filter({ hasText: 'A1' });
+      await inDialog(
+        operator.getByRole('button', { name: content.projects.units.new }),
+        'new unit',
+      );
+      await inDialog(
+        unit.getByRole('button', { name: content.projects.units.history.open }),
+        'unit history',
+      );
+      await inDialog(
+        operator.getByRole('button', { name: content.projects.actions.verify }),
+        'verify a project',
+      );
+      await operator.goto(`${OPS}/${lang}/needs-verification`);
+      await check(operator, 'needs verification', lang);
+    });
+
+    test(`NFR-14 the Platform Admin's screens (${lang})`, async () => {
+      await useLanguage(admin, lang);
+      const { items } = await apiGet<{ items: { id: string }[] }>(
+        admin,
+        '/admin/agencies?pageSize=1',
+      );
+      for (const [name, path] of [
+        ['agencies', 'agencies'],
+        ['agency', `agencies/${items[0]!.id}`],
+        ['staff', 'staff'],
+        ['reference data', 'reference-data'],
+        ['currencies and settings', 'currencies-settings'],
+      ] as const) {
+        await admin.goto(`${OPS}/${lang}/${path}`);
+        await check(admin, name, lang);
+      }
+      const rates = admin.getByRole('button', { name: text.admin.currencies.rates }).first();
+      await rates.click();
+      await expect(admin.getByLabel(text.admin.currencies.columns.effectiveDate)).toBeVisible();
+      await check(admin, 'exchange rates', lang);
+    });
+  }
+});
