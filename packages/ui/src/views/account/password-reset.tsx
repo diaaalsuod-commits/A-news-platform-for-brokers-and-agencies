@@ -27,7 +27,7 @@ export function ForgotPasswordScreen() {
   const fieldError = useFieldErrorText();
   const [sent, setSent] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
-  const form = useZodForm(forgotPasswordRequestSchema, { email: '' });
+  const form = useZodForm(forgotPasswordRequestSchema);
   const { errors, isSubmitting, submitCount } = form.formState;
 
   const onSubmit = form.handleSubmit(async (values) => {

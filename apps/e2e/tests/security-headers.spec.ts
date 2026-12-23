@@ -74,10 +74,9 @@ test.describe('NFR-08 security headers of the web apps', () => {
     await page.context().close();
   });
 
-  test('NFR-08 a log-in sent before the page is ready never puts the password in the address', async ({
+  test('NFR-08 without scripts a log-in cannot be sent, and its form would still be a POST', async ({
     browser,
   }) => {
-    // Without scripts the browser sends the form itself, as when the button is pressed too early.
     const context = await browser.newContext({ ignoreHTTPSErrors: true, javaScriptEnabled: false });
     const page = await context.newPage();
     const addresses: string[] = [];
@@ -85,11 +84,17 @@ test.describe('NFR-08 security headers of the web apps', () => {
     for (const origin of [BROKER, OPS]) {
       await page.goto(`${origin}/en/login`);
       await page.getByLabel(messages.en.auth.login.email).fill('early@example.test');
-      await page
-        .getByLabel(messages.en.auth.login.password, { exact: true })
-        .fill('early-password-1');
+      const password = page.getByLabel(messages.en.auth.login.password, { exact: true });
+      await password.fill('early-password-1');
+      await expect(
+        page.getByRole('button', { name: messages.en.auth.login.submit }),
+      ).toBeDisabled();
+      await password.press('Enter');
+      await expect(password).toHaveValue('early-password-1');
+
+      // The second line of defence: were the browser to send the form itself, nothing is in the address.
       const sent = page.waitForRequest((candidate) => candidate.method() === 'POST');
-      await page.getByRole('button', { name: messages.en.auth.login.submit }).click();
+      await page.locator('form').evaluate((form: HTMLFormElement) => form.submit());
       expect((await sent).postData()).toContain('early-password-1');
     }
     expect(addresses.filter((url) => /early|password=/.test(url))).toEqual([]);

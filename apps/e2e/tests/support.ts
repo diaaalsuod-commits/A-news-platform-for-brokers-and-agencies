@@ -94,9 +94,10 @@ export function inviteAgencyAdmin(language: 'en' | 'ar' = 'en'): { email: string
   return JSON.parse(line.slice('E2E_INVITE '.length)) as { email: string };
 }
 
-/** The activation link of the latest invitation email to this address, from Mailpit. */
-export async function activationLinkFor(email: string): Promise<string> {
-  let id: string | undefined;
+/** The one-time link of the latest email to this address that opens this page, from Mailpit. */
+async function linkFor(email: string, page: 'activate' | 'reset-password'): Promise<string> {
+  const pattern = new RegExp(`https://\\S+/${page}#token=[A-Za-z0-9_-]{43}`);
+  let link: string | undefined;
   await expect
     .poll(
       async () => {
@@ -104,19 +105,27 @@ export async function activationLinkFor(email: string): Promise<string> {
         const found = (await (await fetch(`${MAILPIT_API}/search?query=${query}`)).json()) as {
           messages: { ID: string }[];
         };
-        id = found.messages[0]?.ID;
-        return id;
+        // Newest first.
+        for (const { ID } of found.messages) {
+          const { Text } = (await (await fetch(`${MAILPIT_API}/message/${ID}`)).json()) as {
+            Text: string;
+          };
+          link = pattern.exec(Text)?.[0];
+          if (link) break;
+        }
+        return link;
       },
-      { timeout: 20_000, message: `an invitation email to ${email}` },
+      { timeout: 20_000, message: `an email to ${email} with its ${page} link` },
     )
     .toBeTruthy();
-  const message = (await (await fetch(`${MAILPIT_API}/message/${id}`)).json()) as {
-    Text: string;
-  };
-  const link = /https:\/\/\S+\/activate#token=[A-Za-z0-9_-]{43}/.exec(message.Text)?.[0];
-  expect(link, 'the invitation email carries an activation link').toBeTruthy();
   return link as string;
 }
+
+/** The activation link of the latest invitation email to this address. */
+export const activationLinkFor = (email: string) => linkFor(email, 'activate');
+
+/** The link of the latest password reset email to this address. */
+export const resetLinkFor = (email: string) => linkFor(email, 'reset-password');
 
 /**
  * A fresh, active Platform Admin with a random password, through the e2e:platform-admin command

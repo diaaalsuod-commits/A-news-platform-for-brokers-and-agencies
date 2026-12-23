@@ -25,6 +25,7 @@ import {
 import type { z } from 'zod';
 import { ApiError } from '../api/errors';
 import { useErrorText } from '../api/hooks';
+import { usePageReady } from '../hooks/use-page-ready';
 import { issueField, serverIssueKey } from '../utils/form-issues';
 import { richTags } from './text';
 
@@ -60,7 +61,11 @@ export function zodIssueToKey(issue: z.core.$ZodRawIssue): string {
   }
 }
 
-/** react-hook-form with a zod schema from packages/contracts and localized messages. */
+/**
+ * react-hook-form with a zod schema from packages/contracts and localized messages. A form that is in
+ * the server's HTML passes no default values: with them, react-hook-form would write them over what the
+ * user typed before the page was ready; without them it reads the fields as they are.
+ */
 export function useZodForm<S extends z.ZodType<FieldValues, FieldValues>>(
   schema: S,
   defaultValues?: DefaultValues<z.input<S>>,
@@ -313,6 +318,11 @@ export function FormMessage({
   );
 }
 
+/**
+ * The submit button of a form. Until the page is ready it is disabled, which also stops Enter from
+ * sending the form (FR-ACC-02, NFR-08). Its text stays the same, so nothing moves when it is ready;
+ * assistive technology hears that it is busy, and why.
+ */
 export function SubmitButton({
   pending,
   label,
@@ -322,10 +332,27 @@ export function SubmitButton({
   label: ReactNode;
   pendingLabel: ReactNode;
 }) {
+  const t = useTranslations('state');
+  const ready = usePageReady();
+  const reasonId = useId();
+  const waiting = pending || !ready;
   return (
-    <button type="submit" className="reih-primary" disabled={pending} aria-busy={pending}>
-      {pending ? pendingLabel : label}
-    </button>
+    <>
+      <button
+        type="submit"
+        className="reih-primary"
+        disabled={waiting}
+        aria-busy={waiting}
+        aria-describedby={ready ? undefined : reasonId}
+      >
+        {pending ? pendingLabel : label}
+      </button>
+      {!ready && (
+        <span id={reasonId} hidden>
+          {t('loading')}
+        </span>
+      )}
+    </>
   );
 }
 
