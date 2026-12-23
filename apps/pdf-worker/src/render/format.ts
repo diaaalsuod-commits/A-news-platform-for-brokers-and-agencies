@@ -21,6 +21,9 @@ export function ltr(value: string): string {
   return `<bdi dir="ltr">${escapeHtml(value)}</bdi>`;
 }
 
+/** What a line never breaks in two: a unit number, a size, one amount with its currency. */
+export const whole = (html: string): string => `<span class="whole">${html}</span>`;
+
 /**
  * A decimal string with group separators, without float math: the integer part is grouped as a
  * string, and the fraction is kept when it is not zero.
@@ -71,9 +74,9 @@ export function formatAmount(
     : ltr(`${currency} ${number}`);
 }
 
-/** BR-03: the SYP amount, with the converted one beside it. */
+/** BR-03: the SYP amount, with the converted one beside it; a line may break between the two only. */
 export function formatMoney(money: Money, language: LangCode, sypLabel: string): string {
-  const syp = formatAmount(money.syp, BASE_CURRENCY, language, sypLabel);
+  const syp = whole(formatAmount(money.syp, BASE_CURRENCY, language, sypLabel));
   if (!money.converted) return syp;
   const converted = formatAmount(
     money.converted.amount,
@@ -81,15 +84,15 @@ export function formatMoney(money: Money, language: LangCode, sypLabel: string):
     language,
     sypLabel,
   );
-  return `${syp} <span class="converted">≈ ${converted}</span>`;
+  return `${syp} <span class="converted whole">≈ ${converted}</span>`;
 }
 
 /** An area in m² (BR-04), with the unit's label. */
 export function formatArea(value: string, language: LangCode, label: string): string {
   const number = formatDecimal(value, language, 2);
-  return language === 'ar'
-    ? `${ltr(number)} ${escapeHtml(label)}`
-    : escapeHtml(`${number} ${label}`);
+  return whole(
+    language === 'ar' ? `${ltr(number)} ${escapeHtml(label)}` : escapeHtml(`${number} ${label}`),
+  );
 }
 
 /**

@@ -23,21 +23,23 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
   it('BR-03 the SYP amount always comes first, the converted one beside it', () => {
     const money = { syp: '2180000.00', converted: { currency: 'EUR', amount: '593601.09' } };
     expect(formatMoney(money, 'en', 'SYP')).toBe(
-      'SYP 2,180,000 <span class="converted">≈ EUR 593,601.09</span>',
+      '<span class="whole">SYP 2,180,000</span> <span class="converted whole">≈ EUR 593,601.09</span>',
     );
     expect(formatMoney(money, 'ar', 'ل.س')).toBe(
-      '<bdi dir="ltr">2,180,000</bdi> ل.س <span class="converted">≈ <bdi dir="ltr">EUR 593,601.09</bdi></span>',
+      '<span class="whole"><bdi dir="ltr">2,180,000</bdi> ل.س</span> <span class="converted whole">≈ <bdi dir="ltr">EUR 593,601.09</bdi></span>',
     );
-    expect(formatMoney({ syp: '5', converted: null }, 'en', 'SYP')).toBe('SYP 5');
+    expect(formatMoney({ syp: '5', converted: null }, 'en', 'SYP')).toBe(
+      '<span class="whole">SYP 5</span>',
+    );
   });
 
   it('BR-03 SYP is printed in whole pounds, rounded half up; the converted amount keeps decimals', () => {
     const money = { syp: '2180000.50', converted: { currency: 'EUR', amount: '15571.43' } };
     expect(formatMoney(money, 'en', 'SYP')).toBe(
-      'SYP 2,180,001 <span class="converted">≈ EUR 15,571.43</span>',
+      '<span class="whole">SYP 2,180,001</span> <span class="converted whole">≈ EUR 15,571.43</span>',
     );
     expect(formatMoney({ syp: '2180000.49', converted: null }, 'ar', 'ل.س')).toBe(
-      '<bdi dir="ltr">2,180,000</bdi> ل.س',
+      '<span class="whole"><bdi dir="ltr">2,180,000</bdi> ل.س</span>',
     );
   });
 
@@ -49,9 +51,11 @@ describe('catalog formats (NFR-06, BR-03, BR-04)', () => {
   });
 
   it('BR-04 areas are always in m², with decimals when needed', () => {
-    expect(formatArea('94.00', 'en', 'm²')).toBe('94 m²');
-    expect(formatArea('94.50', 'ar', 'م²')).toBe('<bdi dir="ltr">94.5</bdi> م²');
-    expect(formatArea('1012.00', 'en', 'm²')).toBe('1,012 m²');
+    expect(formatArea('94.00', 'en', 'm²')).toBe('<span class="whole">94 m²</span>');
+    expect(formatArea('94.50', 'ar', 'م²')).toBe(
+      '<span class="whole"><bdi dir="ltr">94.5</bdi> م²</span>',
+    );
+    expect(formatArea('1012.00', 'en', 'm²')).toBe('<span class="whole">1,012 m²</span>');
   });
 
   it('NFR-06 dates are Syria days in the catalog language, with Latin digits', () => {

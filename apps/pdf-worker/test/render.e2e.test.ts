@@ -85,6 +85,85 @@ describe('PDF rendering (FR-CAT-04)', () => {
     expect(pages.map((page) => page.text).join(' ')).toContain(en.disclaimerTitle);
   });
 
+  it.each(['en', 'ar'] as const)(
+    'FR-CAT-04 BR-03 no unit number, size or amount is broken by a line, and nothing leaves the page (%s)',
+    async (language) => {
+      const base = language === 'en' ? englishSnapshot() : arabicSnapshot();
+      const [first] = base.projects;
+      const [unit] = first!.units;
+      const long = 'TOWER-A-BLOCK-12-FLOOR-03-B-01'; // 30 characters, the longest one allowed
+      const price = { syp: '99999999.00', converted: { currency: 'TRY', amount: '38461538.08' } };
+      const wide = language === 'en' ? 'Ground-floor apartment with garden' : 'شقة أرضية مع حديقة';
+      const units = [
+        { unitNumber: 'A-B-01', size: '115.00' },
+        { unitNumber: 'A-1201', size: '1012.55' },
+        { unitNumber: long, size: '259.00' },
+      ].map((own) => ({
+        ...unit!,
+        ...own,
+        propertyType: wide,
+        floorLabel: '12',
+        view: 'Courtyard view',
+        status: 'on_request' as const,
+        price,
+      }));
+      const plan = first!.paymentPlan!;
+      const { pages } = await readPdf(
+        new Uint8Array(
+          await render({
+            ...base,
+            projects: [
+              {
+                ...first!,
+                units,
+                serviceCharge: price,
+                paymentPlan: {
+                  ...plan,
+                  forUnit: {
+                    unitNumber: long,
+                    amounts: plan.milestones.map(() => price),
+                    total: price,
+                  },
+                },
+              },
+            ],
+          }),
+        ),
+      );
+      const lines = pages.flatMap((page) => page.lines.map((line) => comparable(line.text)));
+      const count = (text: string) =>
+        lines.filter((line) => line.includes(comparable(text))).length;
+      // Each is whole on one line, as many times as it is printed.
+      expect(count('A-B-01')).toBe(1);
+      expect(count('A-1201')).toBe(1);
+      expect(count(long), 'the row and the heading of the plan').toBe(2);
+      // The service charge, three units, two payments and their total.
+      expect(count('TRY 38,461,538.08')).toBe(7);
+      // In Arabic the text layer reads the ² with the Latin text of the next column.
+      const area = language === 'en' ? en.areaUnit : ar.areaUnit.replace('²', '');
+      for (const size of ['115', '1,012.55', '259']) expect(count(`${size} ${area}`), size).toBe(1);
+      // The amount and its currency on one line: between them the Arabic text layer may read a percentage.
+      const syp = messages[language].catalogPdf.syp;
+      expect(
+        lines.filter((line) => line.includes('99,999,999') && line.includes(comparable(syp)))
+          .length,
+      ).toBe(7);
+      // A4 with margins of 14 mm (40 pt): nothing beyond them, and nothing made smaller to fit.
+      for (const page of pages) {
+        for (const line of page.lines) {
+          expect(line.left, line.text).toBeGreaterThan(38);
+          expect(line.right, line.text).toBeLessThan(page.width - 38);
+        }
+      }
+      const plain = await readPdf(new Uint8Array(await render({ ...base, projects: [first!] })));
+      const heading = (all: typeof pages) => {
+        const [title] = all[1]!.lines.filter((line) => containsWords(line.text, first!.name));
+        return title!.right - title!.left;
+      };
+      expect(heading(pages)).toBeCloseTo(heading(plain.pages), 0);
+    },
+  );
+
   it('FR-CAT-04 FR-ADM-05 the last page is the disclaimer, with each verification date and the rate used, in Arabic and English', async () => {
     const rate = { currency: 'EUR', sypPerUnit: '3.6725', effectiveDate: '2026-10-21' };
 

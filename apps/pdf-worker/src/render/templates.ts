@@ -1,5 +1,6 @@
 import type { CatalogSnapshot, LangCode } from '@reih/contracts';
 import { localeDirection, messages } from '@reih/i18n';
+import { DARK_TEXT, LARGE_TEXT, readableOnWhite, SMALL_TEXT } from './brand-colors.js';
 import {
   escapeHtml,
   fill,
@@ -10,6 +11,7 @@ import {
   formatPercent,
   isolated,
   ltr,
+  whole,
 } from './format.js';
 
 // FR-CAT-04: the HTML of one catalog, drawn from its frozen snapshot only (BR-11). Pure: the same
@@ -239,7 +241,7 @@ function unitsTable(snapshot: CatalogSnapshot, project: Project, t: Texts): stri
       .filter(Boolean)
       .join(' · ');
     const cells = [
-      ltr(unit.unitNumber),
+      whole(ltr(unit.unitNumber)),
       `${escapeHtml(unit.layout)} · ${escapeHtml(unit.propertyType)}`,
       formatArea(unit.size, language, t.areaUnit),
       floorView || '—',
@@ -300,7 +302,7 @@ function paymentPlan(snapshot: CatalogSnapshot, project: Project, t: Texts): str
     ? `<tr class="total"><td>${escapeHtml(t.total)}</td><td>${ltr(formatPercent('100', language))}</td><td>${formatMoney(forUnit.total, language, t.syp)}</td></tr>`
     : '';
   return `<h3>${escapeHtml(t.paymentPlan)} · ${escapeHtml(plan.name)}${
-    forUnit ? ` · ${fill(t.forUnit, { unit: ltr(forUnit.unitNumber) })}` : ''
+    forUnit ? ` · ${fill(t.forUnit, { unit: whole(ltr(forUnit.unitNumber)) })}` : ''
   }</h3>
   <table class="plan"><tbody>${rows.join('')}${totalRow}</tbody></table>`;
 }
@@ -338,22 +340,22 @@ function safeColor(value: string, fallback: string): string {
 function styles(snapshot: CatalogSnapshot): string {
   const primary = safeColor(snapshot.agency.primaryColor, '#0F766E');
   const secondary = safeColor(snapshot.agency.secondaryColor, '#134E4A');
+  const text = (color: string, minimum: number) => readableOnWhite(color, primary, minimum);
   return `@page { size: A4; margin: 14mm 14mm 16mm; }
-:root { --primary: ${primary}; --secondary: ${secondary}; }
 * { box-sizing: border-box; }
-html { font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', sans-serif; font-size: 10.5pt; color: #1f2937; }
+html { font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', sans-serif; font-size: 10.5pt; color: ${DARK_TEXT}; }
 html[lang='ar'] { font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif; }
 body { margin: 0; }
 .page { break-after: page; }
 .page:last-of-type { break-after: auto; }
-h1 { font-size: 26pt; margin: 4mm 0; color: var(--secondary); }
-h2 { font-size: 17pt; margin: 0 0 2mm; color: var(--secondary); }
-h3 { font-size: 11.5pt; margin: 5mm 0 2mm; color: var(--primary); }
-.kicker { text-transform: uppercase; letter-spacing: .04em; color: var(--primary); font-weight: 600; margin: 0; }
+h1 { font-size: 26pt; margin: 4mm 0; color: ${text(secondary, LARGE_TEXT)}; }
+h2 { font-size: 17pt; margin: 0 0 2mm; color: ${text(secondary, LARGE_TEXT)}; }
+h3 { font-size: 11.5pt; margin: 5mm 0 2mm; color: ${text(primary, SMALL_TEXT)}; }
+.kicker { text-transform: uppercase; letter-spacing: .04em; color: ${text(primary, SMALL_TEXT)}; font-weight: 600; margin: 0; }
 .muted { color: #4b5563; }
-.brand { display: flex; align-items: center; gap: 4mm; border-bottom: 2px solid var(--primary); padding-bottom: 3mm; }
+.brand { display: flex; align-items: center; gap: 4mm; border-bottom: 2px solid ${secondary}; padding-bottom: 3mm; }
 .logo { height: 16mm; max-width: 50mm; object-fit: contain; }
-.agency { font-weight: 700; font-size: 13pt; color: var(--secondary); }
+.agency { font-weight: 700; font-size: 13pt; color: ${text(secondary, SMALL_TEXT)}; }
 .cover-body { margin-top: 18mm; }
 .client { font-size: 13pt; }
 .cover-image { width: 100%; height: 95mm; object-fit: cover; border-radius: 3mm; margin-top: 6mm; }
@@ -380,6 +382,8 @@ th { text-align: start; color: #6b7280; font-weight: 500; border-bottom: 1px sol
 td { border-bottom: 1px solid #e5e7eb; padding: 1.5mm 1mm; vertical-align: top; }
 tr { break-inside: avoid; }
 .total td { font-weight: 600; }
+/* A unit number, a size, one amount: a line breaks between them, never inside. */
+.whole { white-space: nowrap; }
 .converted { color: #4b5563; font-size: 8.5pt; }
 .unit-note td, .note { color: #374151; font-style: italic; }
 .amenities div { margin-bottom: 1mm; }
