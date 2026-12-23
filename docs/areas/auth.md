@@ -11,7 +11,7 @@ UC-01; NFR-08, NFR-09).
 | Table                   | What a row is                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------- |
 | `users`                 | One account: email, role, agency, profile, preferences and the Argon2id password hash |
-| `sessions`              | One login; only the SHA-256 of its token is stored                                    |
+| `sessions`              | One login; only the SHA-256 of its token, and no IP address or browser name           |
 | `invitations`           | One invitation link                                                                   |
 | `password_reset_tokens` | One password reset link, valid for 60 minutes                                         |
 
