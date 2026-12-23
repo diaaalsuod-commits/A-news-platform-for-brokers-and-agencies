@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "e2e": "playwright test",
+    "browsers": "playwright test -c playwright.browsers.config.ts",
     "screens": "playwright test -c playwright.screens.config.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
