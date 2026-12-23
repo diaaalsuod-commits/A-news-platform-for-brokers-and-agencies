@@ -102,7 +102,7 @@ describe('Catalog library (FR-CAT-07, BR-12, reference 09)', () => {
     expect(disabled('Business Bay investors', 'Download the PDF of Business')).toBe(true);
     expect(disabled('Ready units under 2M', 'Generate Ready units under 2M again')).toBe(true);
     expect(disabled('Business Bay investors', 'Generate Business Bay investors again')).toBe(false);
-    expect(rowOf(html, 'Palm villas')).toContain('aria-label="Generate a PDF of Palm villas"');
+    expect(rowOf(html, 'Palm villas')).toContain('aria-label="Generate PDF of Palm villas"');
     expect(rowOf(html, 'Palm villas')).toContain('aria-label="More actions for Palm villas"');
   });
 

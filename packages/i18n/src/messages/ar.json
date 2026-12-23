@@ -1405,7 +1405,7 @@
       "download": "تنزيل",
       "downloadLabel": "تنزيل ملف PDF الخاص بـ {title}",
       "generate": "إنشاء PDF",
-      "generateLabel": "إنشاء ملف PDF لـ {title}",
+      "generateLabel": "إنشاء PDF للكتالوج {title}",
       "generateAgain": "إنشاء مرة أخرى",
       "generateAgainLabel": "إنشاء {title} مرة أخرى",
       "more": "إجراءات أخرى",

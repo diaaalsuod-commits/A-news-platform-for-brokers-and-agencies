@@ -1405,7 +1405,7 @@
       "download": "Download",
       "downloadLabel": "Download the PDF of {title}",
       "generate": "Generate PDF",
-      "generateLabel": "Generate a PDF of {title}",
+      "generateLabel": "Generate PDF of {title}",
       "generateAgain": "Generate again",
       "generateAgainLabel": "Generate {title} again",
       "more": "More actions",
