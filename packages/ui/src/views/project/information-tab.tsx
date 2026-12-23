@@ -3,9 +3,10 @@
 import type { ProjectCard } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
-import { Ltr, richTags } from '../../components/text';
+import { DayText, QuarterText } from '../../components/dates';
+import { richTags } from '../../components/text';
 import { Price } from './price';
-import { formatAmount, handoverText } from '../../view-models/project-model';
+import { formatAmount } from '../../view-models/project-model';
 
 const MONEY_FACTS = new Set(['priceRange', 'pricePerArea', 'serviceCharge']);
 
@@ -31,14 +32,14 @@ export function InformationTab({ card }: { card: ProjectCard }) {
     [
       'expectedHandover',
       t('expectedHandover'),
-      info.expectedHandover ? <Ltr>{handoverText(info.expectedHandover)}</Ltr> : t('notGiven'),
+      info.expectedHandover ? <QuarterText value={info.expectedHandover} /> : t('notGiven'),
     ],
   ];
   if (info.actualHandoverDate) {
     facts.push([
       'actualHandover',
       t('actualHandover'),
-      <Ltr key="v">{info.actualHandoverDate}</Ltr>,
+      <DayText key="v" day={info.actualHandoverDate} />,
     ]);
   }
   facts.push(

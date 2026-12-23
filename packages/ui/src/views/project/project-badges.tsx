@@ -3,6 +3,7 @@
 import type { ProjectCard, ProjectStage } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { useDates } from '../../components/dates';
 import { richTags } from '../../components/text';
 
 /** Names and sources can be in the other language (FR-LOC-03): each keeps its own direction. */
@@ -19,6 +20,7 @@ export function StageBadges({
   const t = useTranslations('project');
   const tExplore = useTranslations('explore');
   const tStage = useTranslations('content.projects.stage');
+  const dates = useDates();
   return (
     <>
       <span className="reih-badge">{tStage(stage)}</span>
@@ -29,7 +31,7 @@ export function StageBadges({
       )}
       {stage === 'upcoming' && expectedLaunchDate && (
         <span className="reih-launch">
-          {t.rich('launch', { date: expectedLaunchDate, ...richTags })}
+          {t.rich('launch', { date: dates.day(expectedLaunchDate), ...richTags })}
         </span>
       )}
     </>
@@ -39,7 +41,8 @@ export function StageBadges({
 /** FR-PRJ-03, BR-07: the date and source of the last verification, amber when it is too old. */
 export function FreshnessBadge({ verification }: { verification: ProjectCard['verification'] }) {
   const t = useTranslations('project');
-  const values = { date: verification.date, source: verification.source, ...nameTags };
+  const dates = useDates();
+  const values = { date: dates.day(verification.date), source: verification.source, ...nameTags };
   return (
     <span
       className="reih-badge reih-freshness"

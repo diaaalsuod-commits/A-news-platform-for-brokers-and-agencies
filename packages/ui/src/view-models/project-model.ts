@@ -66,10 +66,6 @@ export const formatPercent = (text: string): string => `${formatRate(text)}%`;
 export const plansTotal = (milestones: readonly { percentage: string }[]): string =>
   fromHundredths(sumHundredths(milestones.map(({ percentage }) => percentage)).total);
 
-/** FR-PRJ-02: a handover quarter, written the same in both languages (the map's handover tag). */
-export const handoverText = ({ quarter, year }: { quarter: number; year: number }): string =>
-  `Q${quarter} ${year}`;
-
 /** The two ends of a range, or one value when they are the same. */
 export function rangeEnds(range: MoneyRange): Money | MoneyRange {
   return range.min.syp === range.max.syp ? range.min : range;

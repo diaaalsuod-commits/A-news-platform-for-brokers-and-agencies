@@ -25,7 +25,8 @@ import {
 import { Link, useRouter } from '../../navigation';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
 import { Ltr, phoneHintValues, richTags } from '../../components/text';
-import { DateTime, InvitationsTable } from '../../components/parts';
+import { DateTime } from '../../components/dates';
+import { InvitationsTable } from '../../components/parts';
 
 const PLATFORM_ADMIN = ['platform_admin'] as const;
 

@@ -6,7 +6,6 @@ import {
   formatMoneyAmount,
   formatPercent,
   formatRate,
-  handoverText,
   LINK_MAX_AGE_MS,
   linksAreOld,
   openProjectSchema,
@@ -83,10 +82,6 @@ describe('amounts on the project card (FR-LOC-01, BR-03)', () => {
 describe('the card query and its links', () => {
   it('FR-LOC-01 asks for the display currency', () => {
     expect(displaySearch({ currency: 'EUR' })).toBe('currency=EUR');
-  });
-
-  it('FR-PRJ-02 a handover is its quarter and year', () => {
-    expect(handoverText({ quarter: 4, year: 2027 })).toBe('Q4 2027');
   });
 
   it('FR-PRJ-06 links are old four minutes after the card arrived, or when the clock went back', () => {

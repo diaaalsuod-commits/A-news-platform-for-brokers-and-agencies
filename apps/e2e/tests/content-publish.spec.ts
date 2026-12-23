@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, type Route, test } from '@playwright/t
 import { messages } from '@reih/i18n';
 import { retireCreated, runAll } from './e2e-content';
 import {
+  dayText,
   apiCall,
   createDataOperator,
   OPS,
@@ -353,7 +354,7 @@ test.describe.serial('content: a project from draft to published', () => {
     await verify.getByRole('button', { name: copy.verify.submit }).click();
     await expect(verify).toBeHidden();
 
-    await expect(lastVerified()).toHaveText(marketDay());
+    await expect(lastVerified()).toHaveText(dayText(marketDay()));
     await expect(header().getByRole('status')).toHaveText(copy.statusChanged.verified);
     await expect(header().getByText(copy.status.draft, { exact: true })).toBeVisible();
     expect(
@@ -571,7 +572,7 @@ test.describe.serial('content: a project from draft to published', () => {
     expect(old380, `${names.old380} is listed after the older one`).toBeGreaterThan(old400);
     // Every row is stale (design phase D3): an amber "Never verified" or "Stale · day" badge, and the
     // source of the last verification beside it.
-    const stale = (day: string) => shown(needs.stale, { date: day });
+    const stale = (day: string) => shown(needs.stale, { date: dayText(day) });
     expect(seen[never]?.verified).toBe(copy.neverVerified);
     expect(seen[never]?.source).toBe('—');
     expect(seen[old400]?.verified).toBe(stale(marketDay(400)));
@@ -585,10 +586,8 @@ test.describe.serial('content: a project from draft to published', () => {
     const firstDated = seen.findIndex((row) => row.verified !== copy.neverVerified);
     const dated = seen
       .slice(firstDated)
-      .map((row) => /\d{4}-\d{2}-\d{2}$/.exec(row.verified)?.[0] ?? '');
-    expect(dated.every((day, index) => stale(day) === seen[firstDated + index]?.verified)).toBe(
-      true,
-    );
-    expect(dated).toEqual([...dated].sort());
+      .map((row) => Date.parse(/\d{1,2} \w+ \d{4}$/.exec(row.verified)?.[0] ?? ''));
+    expect(dated).not.toContain(NaN);
+    expect(dated).toEqual([...dated].sort((a, b) => a - b));
   });
 });

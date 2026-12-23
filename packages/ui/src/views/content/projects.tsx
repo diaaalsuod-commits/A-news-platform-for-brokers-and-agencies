@@ -39,8 +39,8 @@ import { Link, useRouter } from '../../navigation';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
 import { TABLE_PAGE_SIZE } from '../../view-models/table-model';
 import { Tabs } from '../../components/tabs';
-import { boundsHintValues, Ltr, richTags } from '../../components/text';
-import { DateTime } from '../../components/parts';
+import { boundsHintValues, richTags } from '../../components/text';
+import { DateTime, DayText } from '../../components/dates';
 import { LocationFields } from './location-fields';
 import { asOptionalNumber, DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { MediaTab } from './project-media';
@@ -142,7 +142,8 @@ function ProjectList() {
     {
       key: 'verified',
       header: t('columns.lastVerified'),
-      cell: (row) => (row.lastVerifiedAt ? <Ltr>{row.lastVerifiedAt}</Ltr> : t('neverVerified')),
+      cell: (row) =>
+        row.lastVerifiedAt ? <DayText day={row.lastVerifiedAt} /> : t('neverVerified'),
     },
     {
       key: 'updated',
@@ -365,7 +366,11 @@ function ProjectHeader({ project }: { project: Project }) {
           <div>
             <dt>{t('columns.lastVerified')}</dt>
             <dd>
-              {project.lastVerifiedAt ? <Ltr>{project.lastVerifiedAt}</Ltr> : t('neverVerified')}
+              {project.lastVerifiedAt ? (
+                <DayText day={project.lastVerifiedAt} />
+              ) : (
+                t('neverVerified')
+              )}
             </dd>
           </div>
         </dl>

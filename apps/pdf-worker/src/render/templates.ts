@@ -8,6 +8,7 @@ import {
   formatInstantDay,
   formatMoney,
   formatPercent,
+  isolated,
   ltr,
 } from './format.js';
 
@@ -88,7 +89,7 @@ function coverPage(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): str
     <p class="kicker">${escapeHtml(t.coverTitle)}</p>
     <h1>${escapeHtml(catalog.title)}</h1>
     ${catalog.clientName ? `<p class="client">${fill(t.preparedFor, { name: escapeHtml(catalog.clientName) })}</p>` : ''}
-    <p class="muted">${escapeHtml(formatInstantDay(snapshot.requestedAt, language))}</p>
+    <p class="muted">${isolated(formatInstantDay(snapshot.requestedAt, language))}</p>
     ${cover ? `<img class="cover-image" src="${escapeHtml(assets.file(cover.key))}" alt="${escapeHtml(cover.title)}" />` : ''}
   </div>
   ${broker ? `<footer class="broker">${brokerBlock(snapshot, t, assets)}</footer>` : ''}
@@ -116,7 +117,7 @@ function projectPage(
       : ''
   }</h2>
   <p class="muted">${subtitle.join(' · ')}</p>
-  ${project.isPreliminary && project.expectedLaunchDate ? `<p class="launch">${escapeHtml(t.expectedLaunch)}: ${escapeHtml(formatDay(project.expectedLaunchDate, language))}</p>` : ''}
+  ${project.isPreliminary && project.expectedLaunchDate ? `<p class="launch">${escapeHtml(t.expectedLaunch)}: ${isolated(formatDay(project.expectedLaunchDate, language))}</p>` : ''}
   <div class="media">
     ${first ? `<img class="hero" src="${escapeHtml(assets.file(first.key))}" alt="${escapeHtml(first.title)}" />` : ''}
     <figure class="map-figure"><img class="map" id="map-${index}" alt="${escapeHtml(t.location)}" /><span class="pin" aria-hidden="true"></span><figcaption dir="ltr">${escapeHtml(MAP_ATTRIBUTION)}</figcaption></figure>
@@ -136,14 +137,14 @@ function contactPage(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): s
   const verified = snapshot.projects
     .map(
       (project) =>
-        `${escapeHtml(project.name)} ${escapeHtml(formatDay(project.verification.date, language))}`,
+        `<bdi>${escapeHtml(project.name)}</bdi> ${isolated(formatDay(project.verification.date, language))}`,
     )
     .join(listSeparator(language));
   const rate = snapshot.rate
     ? `<p>${fill(t.disclaimerRate, {
         rate: ltr(snapshot.rate.sypPerUnit),
         currency: ltr(snapshot.rate.currency),
-        date: escapeHtml(formatDay(snapshot.rate.effectiveDate, language)),
+        date: isolated(formatDay(snapshot.rate.effectiveDate, language)),
       })}</p>`
     : '';
   const agencyLines = [
@@ -167,7 +168,7 @@ function contactPage(snapshot: CatalogSnapshot, t: Texts, assets: PageAssets): s
     <p>${escapeHtml(t.disclaimerVerified)} ${verified}.</p>
     <p>${escapeHtml(t.disclaimerSyp)}</p>
     ${rate}
-    <p>${fill(t.disclaimerFrozen, { date: escapeHtml(formatInstantDay(snapshot.requestedAt, language)) })}</p>
+    <p>${fill(t.disclaimerFrozen, { date: isolated(formatInstantDay(snapshot.requestedAt, language)) })}</p>
     ${snapshot.projects.some((project) => project.isPreliminary) ? `<p>${escapeHtml(t.disclaimerPreliminary)}</p>` : ''}
   </div>
 </section>`;
@@ -213,7 +214,7 @@ function keyFacts(snapshot: CatalogSnapshot, project: Project, t: Texts): string
       `${formatMoney(project.serviceCharge, language, t.syp)} / ${escapeHtml(t.areaUnit)}`,
     ]);
   }
-  rows.push([t.lastVerified, escapeHtml(formatDay(project.verification.date, language))]);
+  rows.push([t.lastVerified, isolated(formatDay(project.verification.date, language))]);
   return `<dl class="facts">${rows
     .map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${value}</dd></div>`)
     .join('')}</dl>`;
@@ -264,7 +265,7 @@ function timingText(
   switch (milestone.timing) {
     case 'on_date':
       return milestone.dueDate
-        ? fill(t.timing.on_date, { date: escapeHtml(formatDay(milestone.dueDate, language)) })
+        ? fill(t.timing.on_date, { date: isolated(formatDay(milestone.dueDate, language)) })
         : escapeHtml(t.timing.on_booking);
     case 'construction_stage':
       return fill(t.timing.construction_stage, {

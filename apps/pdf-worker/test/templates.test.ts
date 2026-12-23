@@ -17,11 +17,15 @@ const en = messages.en.catalogPdf;
 
 /** The visible text of the page: tags, the style and the scripts removed. */
 function textOf(html: string): string {
-  return html
-    .replace(/<style>[\s\S]*?<\/style>/g, ' ')
-    .replace(/<script[\s\S]*?<\/script>/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ');
+  return (
+    html
+      .replace(/<style>[\s\S]*?<\/style>/g, ' ')
+      .replace(/<script[\s\S]*?<\/script>/g, ' ')
+      // An isolate is inside its sentence: it adds no space.
+      .replace(/<\/?bdi[^>]*>/g, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+  );
 }
 
 describe('catalog page (FR-CAT-04)', () => {
@@ -144,6 +148,10 @@ describe('catalog page (FR-CAT-04)', () => {
     expect(arabic).toContain(ar.disclaimerTitle);
     expect(arabic).toContain(
       `${ar.disclaimerVerified} مارينا فيستا ريزيدنسز 17 تشرين الأول 2026، كريكلاين غاردنز 14 تشرين الأول 2026.`,
+    );
+    // NFR-06: without its own isolate the day would join a name in Latin letters before it.
+    expect(catalogHtml(arabicSnapshot({ rate }), assets)).toContain(
+      '<bdi>مارينا فيستا ريزيدنسز</bdi> <bdi>17 تشرين الأول 2026</bdi>',
     );
     expect(arabic).toMatch(/سعر صرف 3\.6725 ل.س لكل EUR بتاريخ 21 تشرين الأول 2026\./);
 

@@ -44,7 +44,7 @@ Type: IBM Plex Sans (Latin) and IBM Plex Sans Arabic (Arabic), tabular figures. 
 3. **Operations keeps the current structure.** Data Operator: Developers, Sales contacts, Areas, Projects, Needs verification. Units, payment plans and media are tabs of the project editor (approved and tested in P4.4), not sidebar pages as in PDF page 6.
 4. **Needs verification** lists never-verified projects first, then the oldest verification (API order), and names the stale threshold as a setting (default 14 days), never a fixed text. The Verify panel uses the implemented fields: date (today in Syria, not in the future), source, optional notes.
 5. **Password rule:** 10 characters (SRS FR-ACC-01). The PDF said 12.
-6. **Copy:** button labels say the action, no trailing arrows; every screen exists in Arabic (RTL) and English (LTR); numbers and dates inside Arabic text are wrapped left-to-right.
+6. **Copy:** button labels say the action, no trailing arrows; every screen exists in Arabic (RTL) and English (LTR); numbers inside Arabic text are wrapped left-to-right, and dates ("21 تشرين الأول 2026، 14:10", "21 Oct 2026, 14:10") keep their own direction.
 
 ## Screens
 
@@ -102,10 +102,8 @@ Places where the built screen differs from these files on purpose.
 | "⋯" in the catalog library | 09 | Rename, Duplicate and Delete open in a small dialog, not a menu under the button: the table scrolls inside its box, which would cut a menu off | P7.3 |
 | Download in the catalog library | 09 | Active only when the newest version is ready; an older ready PDF is downloaded from the builder's versions | Approved (P7.3, owner's answer 1) |
 | Catalogs in the broker top bar | 08 to 10 | A plain "Catalogs" link, with no count, as Needs verification has none | Approved (P7.3, owner's answer 4) |
-| Dates in the catalog screens | 09, 10 | "2026-10-21 14:10" (Syria time) as on every other screen, not "21 Oct 2026, 14:10" | Open item for P8.3 (NFR-06) |
 | Units table of the PDF | 11 | A Status column (Available, Reserved, Sold, On request) beside Unit, Type, Size, Floor and view and Price: a client sees at once which units are still free | Approved (owner, after the P7.3 report) |
 | Price history of a unit, "Reveals today: 4 of 30" | 07 | Should items, not built | Phase 9 (FR-UNT-05, FR-CNT-02) |
-| Dates | 05–07 | ISO dates ("2026-10-17") as on every other screen, not "17 Oct 2026" | Open item for P8.3 (NFR-06) |
 | Masked phone number | 06 | Dots only, without "+963": no digit of a number is sent before a reveal, so the real country code is not known to the page (FR-CNT-01) | Built in P6.3d |
 | Documents: View | 06 | A PDF opens in a new browser tab and a video in a dialog; both have Download | Approved (P6.3 plan) |
 

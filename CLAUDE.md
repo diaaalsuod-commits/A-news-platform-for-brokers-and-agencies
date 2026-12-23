@@ -101,7 +101,10 @@ Rules:
 - Every data view has loading, empty, and error-with-retry states (SRS 3.1, NFR-12, NFR-17).
 - Keyboard usable, visible focus, WCAG 2.1 AA contrast (NFR-14).
 - Forms: react-hook-form + the zod schemas from packages/contracts.
-- Wrap numbers, units, dates and Latin tokens inside Arabic text in <bdi dir="ltr"> (web and PDF).
+- Wrap numbers, units and Latin tokens inside Arabic text in <bdi dir="ltr"> (web and PDF).
+- Dates are "9 تشرين الثاني 2026، 00:30" in Arabic and "9 Nov 2026, 00:30" in English, in Syria time. A date or a
+  quarter holds words, so it goes in a plain <bdi>, which follows its own direction (web and PDF), never in
+  <bdi dir="ltr">. Sort by the date itself, never by its text.
 - Map snapshots for PDFs need preserveDrawingBuffer and a check that the image is not blank.
 
 ## Security (NFR-08, NFR-10)

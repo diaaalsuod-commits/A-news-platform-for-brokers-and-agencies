@@ -7,16 +7,11 @@ import { useApi } from '../api/hooks';
 import { useFullList, useRefreshLists } from '../api/lists';
 import { type Column, DataTable } from './data-table';
 import { ConfirmDialog, Dialog } from './dialog';
-import { formatDateTime } from '../utils/format';
+import { DateTime } from './dates';
 import { ApiForm, SelectField, useApiForm } from './forms';
 import { Avatar } from './shell';
 import { Ltr } from './text';
 import { z } from 'zod';
-
-/** A time in Syria time, inside <bdi dir="ltr">; a dash when there is none. */
-export function DateTime({ iso }: { iso: string | null }) {
-  return iso ? <Ltr>{formatDateTime(iso)}</Ltr> : <span aria-hidden="true">—</span>;
-}
 
 export function UserStatusBadge({ status }: { status: UserStatus }) {
   const t = useTranslations('accounts.status');

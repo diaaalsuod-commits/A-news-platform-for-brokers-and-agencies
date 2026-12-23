@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useErrorText } from '../../api/hooks';
 import { useRefreshLists } from '../../api/lists';
-import { formatDateTime } from '../../utils/format';
+import { useDates } from '../../components/dates';
 import { richTags } from '../../components/text';
 import { CATALOGS_PATH, useCatalogActions, useVersionPoll } from '../../hooks/use-catalogs';
 import {
@@ -188,6 +188,7 @@ export function VersionRow({
   onRetry: () => void;
   onDownload: () => void;
 }) {
+  const dates = useDates();
   const t = useTranslations('catalogs');
   const tVersions = useTranslations('catalogs.versions');
   const running = isRunning(version.status);
@@ -252,11 +253,11 @@ export function VersionRow({
         {' · '}
         {version.status === 'ready' && version.generatedAt
           ? tVersions.rich('generated', {
-              date: formatDateTime(version.generatedAt),
+              date: dates.dateTime(version.generatedAt),
               ...richTags,
             })
           : tVersions.rich('requested', {
-              date: formatDateTime(version.requestedAt),
+              date: dates.dateTime(version.requestedAt),
               ...richTags,
             })}
       </p>

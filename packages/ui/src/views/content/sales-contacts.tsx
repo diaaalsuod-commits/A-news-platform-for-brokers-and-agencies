@@ -31,6 +31,7 @@ import { marketToday } from '../../utils/format';
 import { formatLanguageList, parseLanguageList } from '../../utils/language-list';
 import { localName } from '../../utils/names';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
+import { DayText } from '../../components/dates';
 import { Ltr, phoneHintValues, richTags } from '../../components/text';
 import { ActiveBadge, DATA_OPERATOR } from './parts';
 
@@ -127,9 +128,8 @@ function ContactList() {
     {
       key: 'verified',
       header: t('columns.verified'),
-      cell: (row) =>
-        row.verifiedAt ? <Ltr>{row.verifiedAt}</Ltr> : <span aria-hidden="true">—</span>,
-      sortValue: (row) => row.verifiedAt,
+      cell: (row) => <DayText day={row.verifiedAt} />,
+      sortValue: (row) => (row.verifiedAt ? new Date(row.verifiedAt) : null),
     },
     {
       key: 'projects',

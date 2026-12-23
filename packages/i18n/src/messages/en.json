@@ -87,6 +87,9 @@
       "en": "English"
     }
   },
+  "dates": {
+    "quarter": "Q{quarter} {year}"
+  },
   "broker": {
     "title": "REIH Broker"
   },
@@ -216,7 +219,7 @@
       "checking": "Checking your invitation…",
       "missingToken": "This page needs the link from your invitation email. Open the link from the email again.",
       "invitedAs": "You are invited as <strong>{role}</strong> with the email <ltr>{email}</ltr>.",
-      "expires": "This link is valid until <ltr>{date}</ltr>.",
+      "expires": "This link is valid until <auto>{date}</auto>.",
       "password": "Password",
       "confirmPassword": "Repeat the password",
       "passwordHint": "At least <ltr>10</ltr> characters.",
@@ -499,7 +502,7 @@
         "enteredAt": "Entered"
       },
       "rateValue": "<ltr>{value}</ltr> SYP per <ltr>1 {code}</ltr>",
-      "rateDate": "from <ltr>{date}</ltr>",
+      "rateDate": "from <auto>{date}</auto>",
       "alwaysOn": "Always on",
       "enabled": "Enabled",
       "disabled": "Disabled",
@@ -960,7 +963,7 @@
           "construction_stage": "At a construction stage",
           "on_handover": "On handover",
           "after_handover": "After handover",
-          "onDateValue": "on <ltr>{date}</ltr>",
+          "onDateValue": "on <auto>{date}</auto>",
           "constructionStageValue": "at <ltr>{pct}%</ltr> construction",
           "afterHandoverValue": "<ltr>{months}</ltr> months after handover"
         },
@@ -1056,7 +1059,7 @@
       }
     },
     "needsVerification": {
-      "stale": "Stale · <ltr>{date}</ltr>",
+      "stale": "Stale · <auto>{date}</auto>",
       "title": "Needs verification",
       "intro": "Draft and published projects whose last verification is older than the stale threshold: never verified first, then the oldest.",
       "statusFilter": "Status",
@@ -1180,12 +1183,12 @@
       "priceTagMax": "Up to {currency} <ltr>{max}</ltr>",
       "priceTagMaxPlain": "Price up to {currency} {max}",
       "sypShort": "SYP",
-      "priceTagSyp": "({syp} <ltr>{min}</ltr> – <ltr>{max}</ltr>, rate of <ltr>{date}</ltr>)",
-      "handoverTag": "Handover <ltr>{from}</ltr> – <ltr>{to}</ltr>",
+      "priceTagSyp": "({syp} <ltr>{min}</ltr> – <ltr>{max}</ltr>, rate of <auto>{date}</auto>)",
+      "handoverTag": "Handover <auto>{from}</auto> – <auto>{to}</auto>",
       "handoverTagPlain": "Handover {from} – {to}",
-      "handoverTagFrom": "Handover from <ltr>{from}</ltr>",
+      "handoverTagFrom": "Handover from <auto>{from}</auto>",
       "handoverTagFromPlain": "Handover from {from}",
-      "handoverTagTo": "Handover by <ltr>{to}</ltr>",
+      "handoverTagTo": "Handover by <auto>{to}</auto>",
       "handoverTagToPlain": "Handover by {to}",
       "sizeTag": "Internal area <ltr>{min}</ltr> – <ltr>{max}</ltr> {unit}",
       "sizeTagPlain": "Internal area {min} – {max} {unit}",
@@ -1213,9 +1216,9 @@
     "gone": "This project is no longer available.",
     "showMore": "Show more",
     "showLess": "Show less",
-    "verified": "Verified <ltr>{date}</ltr> · <name>{source}</name>",
-    "stale": "Stale data · last verified <ltr>{date}</ltr> · <name>{source}</name>",
-    "launch": "Launch expected <ltr>{date}</ltr>",
+    "verified": "Verified <auto>{date}</auto> · <name>{source}</name>",
+    "stale": "Stale data · last verified <auto>{date}</auto> · <name>{source}</name>",
+    "launch": "Launch expected <auto>{date}</auto>",
     "addToCatalog": "Add to catalog",
     "gallery": {
       "label": "Project images",
@@ -1238,7 +1241,7 @@
     "price": {
       "one": "{currency} <ltr>{amount}</ltr>",
       "range": "{currency} <ltr>{min}</ltr> – <ltr>{max}</ltr>",
-      "rate": "rate <ltr>{rate}</ltr> on <ltr>{date}</ltr>"
+      "rate": "rate <ltr>{rate}</ltr> on <auto>{date}</auto>"
     },
     "info": {
       "developer": "Developer",
@@ -1440,7 +1443,7 @@
       "empty": "This catalog is empty.",
       "addMore": "Add projects or units from the map",
       "position": "<ltr>{position}</ltr> · <user>{name}</user>",
-      "handover": "Handover <ltr>{quarter}</ltr>",
+      "handover": "Handover <auto>{quarter}</auto>",
       "dragHandle": "Drag to reorder",
       "moveUp": "Move {name} up",
       "moveDown": "Move {name} down",
@@ -1493,8 +1496,8 @@
       "progressLabel": "Version {number}",
       "percent": "<ltr>{progress}%</ltr>",
       "leave": "You can leave this page; generation continues.",
-      "requested": "Requested <ltr>{date}</ltr>",
-      "generated": "<ltr>{date}</ltr> · prices frozen at generation",
+      "requested": "Requested <auto>{date}</auto>",
+      "generated": "<auto>{date}</auto> · prices frozen at generation",
       "language": "{language, select, ar {Arabic} other {English}}",
       "retry": "Retry",
       "retryLabel": "Retry version {number}",

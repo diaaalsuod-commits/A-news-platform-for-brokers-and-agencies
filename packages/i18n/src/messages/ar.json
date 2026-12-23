@@ -87,6 +87,9 @@
       "en": "English"
     }
   },
+  "dates": {
+    "quarter": "الربع {quarter} من {year}"
+  },
   "broker": {
     "title": "REIH للوسطاء"
   },
@@ -216,7 +219,7 @@
       "checking": "جارٍ التحقق من الدعوة…",
       "missingToken": "تحتاج هذه الصفحة إلى الرابط الموجود في بريد الدعوة. افتح الرابط من البريد مرة أخرى.",
       "invitedAs": "أنت مدعو بصفة <strong>{role}</strong> بالبريد الإلكتروني <ltr>{email}</ltr>.",
-      "expires": "هذا الرابط صالح حتى <ltr>{date}</ltr>.",
+      "expires": "هذا الرابط صالح حتى <auto>{date}</auto>.",
       "password": "كلمة المرور",
       "confirmPassword": "أعد كتابة كلمة المرور",
       "passwordHint": "<ltr>10</ltr> أحرف على الأقل.",
@@ -499,7 +502,7 @@
         "enteredAt": "تاريخ الإدخال"
       },
       "rateValue": "<ltr>{value}</ltr> ل.س لكل <ltr>1 {code}</ltr>",
-      "rateDate": "اعتبارًا من <ltr>{date}</ltr>",
+      "rateDate": "اعتبارًا من <auto>{date}</auto>",
       "alwaysOn": "مفعّلة دائمًا",
       "enabled": "مفعّلة",
       "disabled": "معطّلة",
@@ -960,7 +963,7 @@
           "construction_stage": "عند مرحلة بناء",
           "on_handover": "عند التسليم",
           "after_handover": "بعد التسليم",
-          "onDateValue": "في <ltr>{date}</ltr>",
+          "onDateValue": "في <auto>{date}</auto>",
           "constructionStageValue": "عند إنجاز <ltr>{pct}%</ltr> من البناء",
           "afterHandoverValue": "بعد التسليم بـ <ltr>{months}</ltr> شهرًا"
         },
@@ -1056,7 +1059,7 @@
       }
     },
     "needsVerification": {
-      "stale": "متقادم · <ltr>{date}</ltr>",
+      "stale": "متقادم · <auto>{date}</auto>",
       "title": "بحاجة إلى تحقق",
       "intro": "المشاريع المسودة والمنشورة التي مضى على آخر تحقق منها أكثر من حدّ التقادم: التي لم يُتحقَّق منها قط أولًا، ثم الأقدم.",
       "statusFilter": "الحالة",
@@ -1180,12 +1183,12 @@
       "priceTagMax": "حتى <ltr>{max}</ltr> {currency}",
       "priceTagMaxPlain": "السعر حتى {max} {currency}",
       "sypShort": "ل.س",
-      "priceTagSyp": "(<ltr>{min}</ltr> – <ltr>{max}</ltr> {syp}، سعر صرف <ltr>{date}</ltr>)",
-      "handoverTag": "التسليم <ltr>{from}</ltr> – <ltr>{to}</ltr>",
+      "priceTagSyp": "(<ltr>{min}</ltr> – <ltr>{max}</ltr> {syp}، سعر صرف <auto>{date}</auto>)",
+      "handoverTag": "التسليم <auto>{from}</auto> – <auto>{to}</auto>",
       "handoverTagPlain": "التسليم {from} – {to}",
-      "handoverTagFrom": "التسليم من <ltr>{from}</ltr>",
+      "handoverTagFrom": "التسليم من <auto>{from}</auto>",
       "handoverTagFromPlain": "التسليم من {from}",
-      "handoverTagTo": "التسليم حتى <ltr>{to}</ltr>",
+      "handoverTagTo": "التسليم حتى <auto>{to}</auto>",
       "handoverTagToPlain": "التسليم حتى {to}",
       "sizeTag": "المساحة الداخلية <ltr>{min}</ltr> – <ltr>{max}</ltr> {unit}",
       "sizeTagPlain": "المساحة الداخلية {min} – {max} {unit}",
@@ -1213,9 +1216,9 @@
     "gone": "لم يعد هذا المشروع متاحًا.",
     "showMore": "عرض المزيد",
     "showLess": "عرض أقل",
-    "verified": "تحقق في <ltr>{date}</ltr> · <name>{source}</name>",
-    "stale": "بيانات قديمة · آخر تحقق في <ltr>{date}</ltr> · <name>{source}</name>",
-    "launch": "الإطلاق المتوقّع في <ltr>{date}</ltr>",
+    "verified": "تحقق في <auto>{date}</auto> · <name>{source}</name>",
+    "stale": "بيانات قديمة · آخر تحقق في <auto>{date}</auto> · <name>{source}</name>",
+    "launch": "الإطلاق المتوقّع في <auto>{date}</auto>",
     "addToCatalog": "أضف إلى الكتالوج",
     "gallery": {
       "label": "صور المشروع",
@@ -1238,7 +1241,7 @@
     "price": {
       "one": "<ltr>{amount}</ltr> {currency}",
       "range": "<ltr>{min}</ltr> – <ltr>{max}</ltr> {currency}",
-      "rate": "سعر الصرف <ltr>{rate}</ltr> بتاريخ <ltr>{date}</ltr>"
+      "rate": "سعر الصرف <ltr>{rate}</ltr> بتاريخ <auto>{date}</auto>"
     },
     "info": {
       "developer": "المطوّر",
@@ -1440,7 +1443,7 @@
       "empty": "هذا الكتالوج فارغ.",
       "addMore": "إضافة مشاريع أو وحدات من الخريطة",
       "position": "<ltr>{position}</ltr> · <user>{name}</user>",
-      "handover": "التسليم <ltr>{quarter}</ltr>",
+      "handover": "التسليم <auto>{quarter}</auto>",
       "dragHandle": "اسحب لتغيير الترتيب",
       "moveUp": "نقل {name} إلى الأعلى",
       "moveDown": "نقل {name} إلى الأسفل",
@@ -1493,8 +1496,8 @@
       "progressLabel": "النسخة {number}",
       "percent": "<ltr>{progress}%</ltr>",
       "leave": "يمكنك مغادرة هذه الصفحة؛ يستمر الإنشاء.",
-      "requested": "طُلبت في <ltr>{date}</ltr>",
-      "generated": "<ltr>{date}</ltr> · الأسعار مثبتة كما كانت عند الإنشاء",
+      "requested": "طُلبت في <auto>{date}</auto>",
+      "generated": "<auto>{date}</auto> · الأسعار مثبتة كما كانت عند الإنشاء",
       "language": "{language, select, ar {عربي} other {إنجليزي}}",
       "retry": "إعادة المحاولة",
       "retryLabel": "إعادة محاولة النسخة {number}",

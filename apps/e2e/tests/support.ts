@@ -16,6 +16,20 @@ export function shown(message: string, values: Record<string, string | number> =
     .replace(/<\/?[a-z]+>/g, '');
 }
 
+const MONTHS = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'],
+  ar: [
+    ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران'],
+    ['تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'],
+  ].flat(),
+};
+
+/** A day (YYYY-MM-DD) as the screens show it (NFR-06), written here on its own. */
+export function dayText(day: string, language: 'ar' | 'en' = 'en'): string {
+  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
+  return `${date} ${MONTHS[language][month - 1]} ${year}`;
+}
+
 /** A 1×1 PNG made here (D-02): the API judges the type by these bytes. */
 export const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',

@@ -2,7 +2,7 @@
 
 import { invitationCheckResponseSchema, passwordSchema } from '@reih/contracts';
 import { useQuery } from '@tanstack/react-query';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
@@ -19,6 +19,7 @@ import {
 import { isFinalLinkRefusal, useLinkToken } from '../../utils/link-token';
 import { Link } from '../../navigation';
 import { LoadState, PublicFrame } from '../../components/shell';
+import { useDates } from '../../components/dates';
 import { richTags } from '../../components/text';
 
 /** FR-ACC-01: the password rule of packages/contracts, typed twice, and the terms accepted. */
@@ -42,7 +43,7 @@ export function ActivateScreen() {
   const tLegal = useTranslations('legal');
   const tRoles = useTranslations('roles');
   const tForgot = useTranslations('auth.forgot');
-  const format = useFormatter();
+  const dates = useDates();
   const locale = useLocale();
   const router = useRouter();
   const api = useApi();
@@ -122,10 +123,7 @@ export function ActivateScreen() {
             </p>
             <p className="reih-muted">
               {t.rich('expires', {
-                date: format.dateTime(new Date(data.expiresAt), {
-                  dateStyle: 'long',
-                  timeStyle: 'short',
-                }),
+                date: dates.dateTime(data.expiresAt),
                 ...richTags,
               })}
             </p>

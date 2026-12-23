@@ -15,6 +15,7 @@ import { Dialog } from '../../components/dialog';
 import { groupWhole } from '../../utils/decimal';
 import { marketToday } from '../../utils/format';
 import { localName } from '../../utils/names';
+import { useDates } from '../../components/dates';
 import { Popover } from '../../components/popover';
 import { richTags } from '../../components/text';
 import {
@@ -660,6 +661,7 @@ function HandoverEditor({
 }) {
   const t = useTranslations('explore.filters');
   const id = useId();
+  const dates = useDates();
   const choices = useMemo(quarterChoices, []);
   const select = (key: 'handoverFrom' | 'handoverTo', label: string, issue?: string) => (
     <div className="reih-field" data-invalid={issue ? 'true' : undefined}>
@@ -674,11 +676,11 @@ function HandoverEditor({
         <option value="">{t('anyQuarter')}</option>
         {/* Keeps a saved value that is now out of the list. */}
         {draft[key] && !choices.includes(draft[key]) && (
-          <option value={draft[key]}>{quarterText(draft[key])}</option>
+          <option value={draft[key]}>{dates.quarter(quarterOf(draft[key]))}</option>
         )}
         {choices.map((value) => (
           <option key={value} value={value}>
-            {quarterText(value)}
+            {dates.quarter(quarterOf(value))}
           </option>
         ))}
       </select>
@@ -703,8 +705,11 @@ function HandoverEditor({
   );
 }
 
-/** "2027Q1" as "Q1 2027" (Latin digits in both languages, as everywhere else). */
-export const quarterText = (value: string) => `Q${value.slice(5)} ${value.slice(0, 4)}`;
+/** The quarter and year of a filter value such as "2027Q1". */
+const quarterOf = (value: string) => ({
+  quarter: Number(value.slice(5)),
+  year: Number(value.slice(0, 4)),
+});
 
 /** FR-FLT-06: the three stages; upcoming carries Preliminary (BR-06). */
 function StageEditor({
@@ -817,6 +822,7 @@ function TagButton({
   onRemove: () => void;
 }) {
   const t = useTranslations('explore.filters');
+  const dates = useDates();
   const tStage = useTranslations('content.projects.stage');
   const tUnits = useTranslations('units');
   const locale = useLocale();
@@ -858,8 +864,8 @@ function TagButton({
       break;
     case 'handover': {
       const values = {
-        from: quarterText(filters.handoverFrom || '0000Q0'),
-        to: quarterText(filters.handoverTo || '0000Q0'),
+        from: dates.quarter(quarterOf(filters.handoverFrom)),
+        to: dates.quarter(quarterOf(filters.handoverTo)),
       };
       const key =
         filters.handoverFrom && filters.handoverTo
@@ -907,7 +913,7 @@ function TagButton({
               min: priceFilter.minSyp ? groupWhole(priceFilter.minSyp) : '—',
               max: priceFilter.maxSyp ? groupWhole(priceFilter.maxSyp) : '—',
               syp: t('sypShort'),
-              date: priceFilter.effectiveDate,
+              date: dates.day(priceFilter.effectiveDate),
               ...richTags,
             })
           : null;

@@ -46,6 +46,16 @@ describe('i18n', () => {
     expect(found).toEqual([]);
   });
 
+  it('NFR-06 a date or a quarter is isolated in its own direction, never forced left to right', () => {
+    for (const language of [messages.ar, messages.en]) {
+      const all = keyed(language).filter(([key]) => !key.startsWith('catalogPdf.'));
+      expect(all.filter(([, text]) => /<ltr>\{(date|quarter)\}/.test(text))).toEqual([]);
+      const dated = all.filter(([, text]) => text.includes('{date}'));
+      expect(dated.length).toBeGreaterThan(8);
+      expect(dated.filter(([, text]) => !text.includes('<auto>{date}</auto>'))).toEqual([]);
+    }
+  });
+
   it('D-04 no message names the old market, its licenses, its ownership types or square feet', () => {
     const old =
       /\bUAE\b|emirat|dubai|dirham|communit|\bORN\b|\bBRN\b|trade licen|freehold|leasehold|ft²|square f[eo]{2}t|الإمارات|إمارة|دبي|درهم|الرخصة التجارية|تملّك حر|حق انتفاع|قدم مربع/i;

@@ -15,7 +15,8 @@ import {
 import { Link } from '../../navigation';
 import { LoadState } from '../../components/shell';
 import { Tabs } from '../../components/tabs';
-import { Ltr, richTags } from '../../components/text';
+import { QuarterText } from '../../components/dates';
+import { richTags } from '../../components/text';
 import { compactSyp, type DisplayPrefs } from '../../view-models/explore-model';
 import { AmenitiesTab } from './amenities-tab';
 import { DocumentsTab } from './documents-tab';
@@ -23,12 +24,7 @@ import { Gallery } from './gallery';
 import { InformationTab } from './information-tab';
 import { PlansTab } from './plans-tab';
 import { FreshnessBadge, StageBadges } from './project-badges';
-import {
-  formatAmount,
-  handoverText,
-  type OpenProject,
-  type ProjectTab,
-} from '../../view-models/project-model';
+import { formatAmount, type OpenProject, type ProjectTab } from '../../view-models/project-model';
 import { SellerSection } from './seller-section';
 import { SignedImage } from './signed-image';
 import { UnitsTab } from './units-tab';
@@ -475,7 +471,7 @@ function MiniCard({
               {handover && (
                 <>
                   {' · '}
-                  <Ltr>{handoverText(handover)}</Ltr>
+                  <QuarterText value={handover} />
                 </>
               )}
             </p>

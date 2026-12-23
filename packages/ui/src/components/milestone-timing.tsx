@@ -2,6 +2,7 @@
 
 import type { MilestoneTiming as Timing } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
+import { useDates } from './dates';
 import { richTags } from './text';
 
 /**
@@ -19,9 +20,13 @@ export function MilestoneTiming({
   };
 }) {
   const t = useTranslations('content.projects.plans.timing');
+  const dates = useDates();
   switch (milestone.timing) {
     case 'on_date':
-      return t.rich('onDateValue', { date: milestone.dueDate ?? '', ...richTags });
+      return t.rich('onDateValue', {
+        date: milestone.dueDate ? dates.day(milestone.dueDate) : '',
+        ...richTags,
+      });
     case 'construction_stage':
       return t.rich('constructionStageValue', { pct: milestone.constructionPct ?? 0, ...richTags });
     case 'after_handover':

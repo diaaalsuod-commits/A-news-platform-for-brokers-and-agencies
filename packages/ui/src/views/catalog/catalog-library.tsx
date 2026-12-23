@@ -7,7 +7,7 @@ import { useErrorText } from '../../api/hooks';
 import { type Column, DataTable } from '../../components/data-table';
 import { Dialog } from '../../components/dialog';
 import { TextField } from '../../components/forms';
-import { DateTime } from '../../components/parts';
+import { DateTime } from '../../components/dates';
 import { AuthGate, PageHeader } from '../../components/shell';
 import { richTags } from '../../components/text';
 import { useCatalogActions, useCatalogList } from '../../hooks/use-catalogs';

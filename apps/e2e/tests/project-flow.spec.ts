@@ -14,6 +14,7 @@ import {
   writtenPdf,
 } from './project-fixture';
 import {
+  dayText,
   activateAndLogIn,
   apiCall,
   createDataOperator,
@@ -369,13 +370,13 @@ test.describe.serial('project card, full flow', () => {
         t.plans.default,
       );
       expect((await cells(1)).slice(0, 2)).toEqual([lang === 'ar' ? 'الحجز' : 'Booking', '10%']);
-      expect((await cells(3))[2]).toContain('Q4 2027');
+      expect((await cells(3))[2]).toContain(lang === 'ar' ? 'الربع 4 من 2027' : 'Q4 2027');
       expect((await cells(4))[1]).toBe('100%');
       await panel()
         .getByLabel(t.plans.switch, { exact: true })
         .selectOption({ label: 'Plan thirds' });
       expect((await cells(1))[1]).toBe('33.33%');
-      expect((await cells(1))[2]).toContain('2027-03-01');
+      expect((await cells(1))[2]).toContain(dayText('2027-03-01', lang));
       expect((await cells(4))[1]).toBe('100%');
 
       // FR-PRJ-06, BR-14: each file with its type, to view or to download.
@@ -559,7 +560,7 @@ test.describe.serial('project card, full flow', () => {
   });
 
   test('FR-PRJ-09 BR-06 an upcoming project is Preliminary on the card, the units list and the unit card', async () => {
-    const launch = shown(messages.en.project.launch, { date: '2027-09-01' });
+    const launch = shown(messages.en.project.launch, { date: dayText('2027-09-01') });
     await openCard('en', upcomingId);
     await expect(panel().locator('.reih-card-head')).toContainText(messages.en.explore.preliminary);
     await tab('en', 'units').click();
@@ -597,7 +598,7 @@ test.describe.serial('project card, full flow', () => {
   test('FR-PRJ-03 FR-ADM-06 BR-07 a project verified 20 days ago is stale; a new threshold applies at once', async () => {
     const t = messages.en.project;
     const badge = panel().locator('.reih-freshness');
-    const values = { date: marketDay(20), source };
+    const values = { date: dayText(marketDay(20)), source };
     try {
       await setThreshold(14);
       await openCard();
@@ -616,7 +617,7 @@ test.describe.serial('project card, full flow', () => {
 
   test('FR-ADM-05 FR-LOC-01 BR-03 a new rate applies at once, in the panel, the units and the unit card', async () => {
     const usedRate = (value: string) =>
-      shown(messages.en.project.price.rate, { rate: value, date: marketDay() });
+      shown(messages.en.project.price.rate, { rate: value, date: dayText(marketDay()) });
     const restoreRiyal = await enableCurrency(admin, 'SAR');
     try {
       await addRate('2');

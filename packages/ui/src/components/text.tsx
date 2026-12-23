@@ -2,11 +2,13 @@ import { MARKET } from '@reih/contracts';
 import type { ReactNode } from 'react';
 
 /**
- * Rich-text tags for next-intl's t.rich(). <ltr> wraps numbers, dates and Latin tokens inside
- * Arabic text in <bdi dir="ltr"> (CLAUDE.md, Frontend conventions).
+ * Rich-text tags for next-intl's t.rich() (CLAUDE.md, Frontend conventions). <ltr> wraps numbers and
+ * Latin tokens inside Arabic text in <bdi dir="ltr">. <auto> wraps a date or a quarter, which holds words
+ * of the screen's language, in <bdi>: it is isolated and keeps the direction of its own text.
  */
 export const richTags = {
   ltr: (chunks: ReactNode) => <bdi dir="ltr">{chunks}</bdi>,
+  auto: (chunks: ReactNode) => <bdi>{chunks}</bdi>,
   strong: (chunks: ReactNode) => <strong>{chunks}</strong>,
 };
 
@@ -37,7 +39,7 @@ export const ltrMarkup = {
   ltr: (chunks: string) => `${LEFT_TO_RIGHT_ISOLATE}${chunks}${POP_DIRECTIONAL_ISOLATE}`,
 };
 
-/** A number, date or Latin token placed inside text of either language. */
+/** A number or Latin token placed inside text of either language (a date: components/dates.tsx). */
 export function Ltr({ children }: { children: ReactNode }) {
   return <bdi dir="ltr">{children}</bdi>;
 }

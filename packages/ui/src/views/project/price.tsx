@@ -2,6 +2,7 @@
 
 import { BASE_CURRENCY, type DisplayRate, type Money, type MoneyRange } from '@reih/contracts';
 import { useLocale, useTranslations } from 'next-intl';
+import { useDates } from '../../components/dates';
 import { richTags } from '../../components/text';
 import { useCurrencyLabel } from '../explore/filter-bar';
 import { formatMoneyAmount, formatRate, rangeEnds } from '../../view-models/project-model';
@@ -34,11 +35,12 @@ function Amount({ currency, min, max }: { currency: string; min: string; max?: s
 /** FR-LOC-01: the rate behind the converted amounts, with its date in Syria. */
 export function RateNote({ rate }: { rate: DisplayRate }) {
   const t = useTranslations('project.price');
+  const dates = useDates();
   return (
     <span className="reih-rate">
       {t.rich('rate', {
         rate: formatRate(rate.sypPerUnit),
-        date: rate.effectiveDate,
+        date: dates.day(rate.effectiveDate),
         ...richTags,
       })}
     </span>

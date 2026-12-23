@@ -21,7 +21,7 @@ import { ApiForm, TextField, useApiForm, useFieldErrorText } from '../../compone
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
 import { Ltr, richTags } from '../../components/text';
 import { fieldNumber } from '../../utils/digits';
-import { DateTime } from '../../components/parts';
+import { DateTime, DayText, useDates } from '../../components/dates';
 
 /** FR-ADM-05, FR-ADM-06, FR-LOC-01, UC-06.5, UC-06.6. */
 export function CurrenciesSettingsScreen() {
@@ -49,6 +49,7 @@ export function CurrenciesSettingsScreen() {
 
 function RateValue({ rate }: { rate: ExchangeRate }) {
   const t = useTranslations('admin.currencies');
+  const dates = useDates();
   return (
     <>
       {t.rich('rateValue', {
@@ -57,7 +58,7 @@ function RateValue({ rate }: { rate: ExchangeRate }) {
         ...richTags,
       })}{' '}
       <span className="reih-muted">
-        {t.rich('rateDate', { date: rate.effectiveDate, ...richTags })}
+        {t.rich('rateDate', { date: dates.day(rate.effectiveDate), ...richTags })}
       </span>
     </>
   );
@@ -202,7 +203,7 @@ function RatePanel({ currency }: { currency: AdminCurrency }) {
     {
       key: 'date',
       header: t('columns.effectiveDate'),
-      cell: (row) => <Ltr>{row.effectiveDate}</Ltr>,
+      cell: (row) => <DayText day={row.effectiveDate} />,
       sortValue: (row) => new Date(row.effectiveAt),
     },
     {

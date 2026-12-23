@@ -1,4 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { formatDay } from '../utils/format';
 import { nextSort, pageCount, pageRows, sortRows, tableView } from './table-model';
 
 describe('table model', () => {
@@ -37,6 +40,26 @@ describe('table model', () => {
       'gamma',
       null,
     ]);
+  });
+
+  it('NFR-06 a date column sorts by the date, which its text on the screen would not', () => {
+    const days = ['2026-04-02', '2026-12-10', '2027-01-09'].map((day) => ({ day }));
+    const byDate = sortRows(days, (r) => new Date(r.day), 'asc', 'ar').map((r) => r.day);
+    expect(byDate).toEqual(['2026-04-02', '2026-12-10', '2027-01-09']);
+    const byText = sortRows(days, (r) => formatDay(r.day, 'ar'), 'asc', 'ar').map((r) => r.day);
+    expect(byText).not.toEqual(byDate);
+
+    // No screen gives a date's text to a sortable column.
+    const views = join(import.meta.dirname, '../views');
+    const sources = [...readdirSync(views, { recursive: true })]
+      .map(String)
+      .filter((name) => name.endsWith('.tsx'))
+      .map((name) => readFileSync(join(views, name), 'utf8'));
+    const sorted = sources.flatMap((source) => source.match(/sortValue: .*/g) ?? []);
+    expect(sorted.length).toBeGreaterThan(10);
+    expect(
+      sorted.filter((line) => /(At|Date|Day)\b/.test(line) && !line.includes('new Date(')),
+    ).toEqual([]);
   });
 
   it('sorts Arabic names in Arabic order', () => {

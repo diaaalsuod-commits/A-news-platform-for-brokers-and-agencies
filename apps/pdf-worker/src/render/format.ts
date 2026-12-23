@@ -91,6 +91,12 @@ export function formatArea(value: string, language: LangCode, label: string): st
     : escapeHtml(`${number} ${label}`);
 }
 
+/**
+ * A date inside a sentence or a list, isolated in its own direction: next to a name in Latin letters, its
+ * day would otherwise join the name ("Marina Heights 9 …").
+ */
+export const isolated = (text: string): string => `<bdi>${escapeHtml(text)}</bdi>`;
+
 /** A calendar day (YYYY-MM-DD) as "21 October 2026" / "21 تشرين الأول 2026". */
 export function formatDay(day: string, language: LangCode): string {
   const date = new Date(`${day}T12:00:00Z`);

@@ -10,6 +10,7 @@ import { localName } from '../../utils/names';
 import { Link } from '../../navigation';
 import { AuthGate, PageHeader } from '../../components/shell';
 import { pageCount, TABLE_PAGE_SIZE } from '../../view-models/table-model';
+import { useDates } from '../../components/dates';
 import { richTags } from '../../components/text';
 import { DATA_OPERATOR, PublishStatusBadge } from './parts';
 import { NEEDS_VERIFICATION_PATH } from '../../hooks/use-project-updated';
@@ -39,6 +40,7 @@ export function NeedsVerificationScreen() {
 function NeedsVerificationList() {
   const t = useTranslations('content.needsVerification');
   const tProjects = useTranslations('content.projects');
+  const dates = useDates();
   const tCommon = useTranslations('content.common');
   const locale = useLocale();
   const [status, setStatus] = useState('');
@@ -94,7 +96,7 @@ function NeedsVerificationList() {
       cell: (row) => (
         <span className="reih-badge" data-tone="warning">
           {row.lastVerifiedAt
-            ? t.rich('stale', { date: row.lastVerifiedAt, ...richTags })
+            ? t.rich('stale', { date: dates.day(row.lastVerifiedAt), ...richTags })
             : tProjects('neverVerified')}
         </span>
       ),

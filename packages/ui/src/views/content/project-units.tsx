@@ -32,7 +32,7 @@ import { groupDecimal, groupWhole } from '../../utils/decimal';
 import { localName } from '../../utils/names';
 import { LoadState } from '../../components/shell';
 import { Ltr, richTags } from '../../components/text';
-import { DateTime } from '../../components/parts';
+import { DateTime } from '../../components/dates';
 import { amenityCheckable } from '../../view-models/project-form-model';
 import {
   includeIds,

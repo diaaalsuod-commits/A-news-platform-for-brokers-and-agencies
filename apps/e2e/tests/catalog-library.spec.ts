@@ -129,7 +129,9 @@ test.describe.serial('catalog library through the screens', () => {
       timeout: 150_000,
     });
     // The last generation date, in Syria time (YYYY-MM-DD HH:mm), and Generate again.
-    await expect(row(title).locator('td').nth(2)).toHaveText(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    await expect(row(title).locator('td').nth(2)).toHaveText(
+      /^\d{1,2} [A-Z][a-z]{2,3} \d{4}, \d{2}:\d{2}$/,
+    );
     await expect(
       row(title).getByRole('button', { name: shown(t.library.generateAgainLabel, { title }) }),
     ).toBeEnabled();

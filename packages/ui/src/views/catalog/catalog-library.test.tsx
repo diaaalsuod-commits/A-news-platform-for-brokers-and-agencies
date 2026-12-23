@@ -81,12 +81,12 @@ describe('Catalog library (FR-CAT-07, BR-12, reference 09)', () => {
     const html = renderIn('en', <CatalogLibrary />, [[KEY, page]]);
     const ready = textOf(rowOf(html, 'Marina and Creek options'));
     expect(ready).toContain('Marina and Creek options Khalid Mansour 2 projects, 3 units');
-    expect(ready).toContain('2026-12-15 13:10 Ready');
+    expect(ready).toContain('15 Dec 2026, 13:10 Ready');
     expect(textOf(rowOf(html, 'Ready units under 2M'))).toContain(
-      '2026-12-15 08:02 Generating 40%',
+      '15 Dec 2026, 08:02 Generating 40%',
     );
     expect(textOf(rowOf(html, 'Palm villas'))).toContain('2 projects Never generated Draft');
-    expect(textOf(rowOf(html, 'Business Bay investors'))).toContain('2026-12-02 15:45 Failed');
+    expect(textOf(rowOf(html, 'Business Bay investors'))).toContain('2 Dec 2026, 15:45 Failed');
     expect(rowOf(html, 'Palm villas')).toContain(`href="/catalogs/${id(3)}"`);
   });
 
@@ -111,7 +111,7 @@ describe('Catalog library (FR-CAT-07, BR-12, reference 09)', () => {
     const ar = messages.ar.catalogs;
     expect(textOf(html)).toContain(ar.library.columns.lastGenerated);
     expect(rowOf(html, 'Marina and Creek options')).toContain(
-      '<bdi dir="ltr">2026-12-15 13:10</bdi>',
+      '<bdi>15 كانون الأول 2026، 13:10</bdi>',
     );
     expect(textOf(rowOf(html, 'Marina and Creek options'))).toContain(ar.status.ready);
     expect(rowOf(html, 'Ready units under 2M')).toContain('<bdi dir="ltr">40%</bdi>');

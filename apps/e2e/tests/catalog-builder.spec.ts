@@ -5,6 +5,7 @@ import { retireCreated } from './e2e-content';
 import { arabicLetters, pdfLines, sha256 } from './pdf-text';
 import { apiGet, openMapAt, publishProject, marketDay } from './project-fixture';
 import {
+  dayText,
   activateAndLogIn,
   apiCall,
   createDataOperator,
@@ -288,7 +289,7 @@ test.describe.serial('catalog builder through the screens', () => {
 
     // BR-06, FR-PRJ-09: Preliminary and the expected launch date in the builder.
     await expect(section).toContainText(messages.en.explore.preliminary);
-    await expect(section.locator('.reih-launch')).toContainText(launch);
+    await expect(section.locator('.reih-launch')).toContainText(dayText(launch));
     await expect(broker.getByLabel(t.settings.language, { exact: true })).toHaveValue('en');
 
     // FR-CAT-05: Generate, then leave the page while the version is queued.

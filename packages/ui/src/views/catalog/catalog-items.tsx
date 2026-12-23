@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl';
 import { type DragEvent, type ReactNode, useId, useState } from 'react';
 import { SelectField } from '../../components/forms';
 import { richTags } from '../../components/text';
-import { handoverText } from '../../view-models/project-model';
+import { useDates } from '../../components/dates';
 import { dropPlace, type MoveDirection, moveLimits } from '../../view-models/catalog-order-model';
 import { StageBadges } from '../project/project-badges';
 import { UnitArea, UnitPrice, UnitStatusBadge } from '../project/unit-parts';
@@ -153,6 +153,7 @@ export function ProjectItem({
   callbacks: ItemCallbacks;
 }) {
   const t = useTranslations('catalogs.builder');
+  const dates = useDates();
   const headingId = useId();
   const sectionId = `catalog-item-${item.itemId}`;
   const details = item.details;
@@ -189,7 +190,7 @@ export function ProjectItem({
                 <>
                   {' · '}
                   {t.rich('handover', {
-                    quarter: handoverText(details.expectedHandover),
+                    quarter: dates.quarter(details.expectedHandover),
                     ...richTags,
                   })}
                 </>

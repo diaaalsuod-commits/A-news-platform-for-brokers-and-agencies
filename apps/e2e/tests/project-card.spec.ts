@@ -11,6 +11,7 @@ import {
   unpublishProject,
 } from './project-fixture';
 import {
+  dayText,
   activateAndLogIn,
   apiCall,
   createDataOperator,
@@ -149,14 +150,18 @@ test.describe.serial('project card', () => {
 
       // FR-PRJ-03, BR-07: the day and the source of the last verification.
       await expect(panel().locator('.reih-freshness')).toHaveText(
-        `✓ ${shown(t.verified, { date: marketDay(), source })}`,
+        `✓ ${shown(t.verified, { date: dayText(marketDay(), lang), source })}`,
       );
 
       // FR-PRJ-02: the available units only (the sold one is in no range and no count).
       await expect(fact('developer')).toHaveText(developer[name]);
       await expect(fact('district')).toHaveText(district[name]);
       await expect(fact('stage')).toHaveText(content.stage.under_construction);
-      await expect(fact('expectedHandover')).toHaveText('Q4 2027');
+      await expect(fact('expectedHandover')).toHaveText(
+        lang === 'ar' ? 'الربع 4 من 2027' : 'Q4 2027',
+      );
+      // NFR-06: a date or a quarter holds words, so its isolate follows its own direction.
+      await expect(fact('expectedHandover').locator('bdi')).not.toHaveAttribute('dir');
       await expect(fact('ownership')).toContainText(content.ownership.court_ruling);
       await expect(fact('priceRange')).toHaveText(syp('1,450,000 – 3,200,001'));
       await expect(fact('pricePerArea')).toHaveText(syp('14,500 – 16,000'));
@@ -196,7 +201,7 @@ test.describe.serial('project card', () => {
       };
       const rate = shown(messages.en.project.price.rate, {
         rate: card.rate.sypPerUnit.replace(/\.?0+$/, ''),
-        date: card.rate.effectiveDate,
+        date: dayText(card.rate.effectiveDate),
       });
       for (const key of ['priceRange', 'pricePerArea', 'serviceCharge']) {
         await expect(fact(key)).toContainText('EUR ');
@@ -251,7 +256,7 @@ test.describe.serial('project card', () => {
       await admin.getByRole('button', { name: copy.addRate }).click();
       await expect(admin.getByText(copy.rateSaved)).toBeVisible();
       await expect(row).toContainText(shown(copy.rateValue, { value, code: 'EUR' }));
-      await expect(row).toContainText(shown(copy.rateDate, { date: day }));
+      await expect(row).toContainText(shown(copy.rateDate, { date: dayText(day) }));
 
       // The broker chooses EUR on the map, now that it is offered, and opens the project.
       await openMapAt(broker, { ...spot, zoom: 13 });
@@ -271,7 +276,7 @@ test.describe.serial('project card', () => {
       const syp = fact('priceRange').locator('.reih-price-syp');
       await expect(syp).toContainText('SYP 1,450,000 – 3,200,001');
       await expect(syp).toContainText(
-        shown(messages.en.project.price.rate, { rate: value, date: day }),
+        shown(messages.en.project.price.rate, { rate: value, date: dayText(day) }),
       );
     } finally {
       // As found: the history only grows, so the earlier rate is entered again, dated today.
@@ -293,9 +298,9 @@ test.describe.serial('project card', () => {
     await openMapAt(broker, { ...spot, zoom: 13 });
     await pin(upcomingId).click();
     await expect(panel()).toContainText(messages.en.explore.preliminary);
-    await expect(panel()).toContainText(shown(t.launch, { date: '2027-09-01' }));
+    await expect(panel()).toContainText(shown(t.launch, { date: dayText('2027-09-01') }));
     const badge = panel().locator('.reih-freshness');
-    await expect(badge).toHaveText(shown(t.stale, { date: marketDay(30), source }));
+    await expect(badge).toHaveText(shown(t.stale, { date: dayText(marketDay(30)), source }));
     await expect(badge).toHaveAttribute('data-tone', 'warning');
     await expect(fact('priceRange')).toHaveText(messages.en.explore.panel.noPrice);
     await broker.keyboard.press('Escape');

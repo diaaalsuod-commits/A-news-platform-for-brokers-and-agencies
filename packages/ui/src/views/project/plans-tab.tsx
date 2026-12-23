@@ -3,9 +3,10 @@
 import type { ProjectCard } from '@reih/contracts';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { QuarterText } from '../../components/dates';
 import { Ltr } from '../../components/text';
 import { MilestoneTiming } from '../../components/milestone-timing';
-import { formatPercent, handoverText, plansTotal } from '../../view-models/project-model';
+import { formatPercent, plansTotal } from '../../view-models/project-model';
 
 /**
  * FR-PRJ-05 (reference 06): one payment plan at a time as a table of milestones, the default plan
@@ -86,7 +87,7 @@ export function PlansTab({
                 {milestone.timing === 'on_handover' && handover && (
                   <>
                     {' · '}
-                    <Ltr>{handoverText(handover)}</Ltr>
+                    <QuarterText value={handover} />
                   </>
                 )}
               </td>

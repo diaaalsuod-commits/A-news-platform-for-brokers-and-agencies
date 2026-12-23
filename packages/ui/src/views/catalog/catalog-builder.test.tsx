@@ -191,11 +191,11 @@ describe('Catalog builder (FR-CAT-01 to FR-CAT-04, reference 10)', () => {
   it('BR-06 FR-PRJ-09 an upcoming project carries Preliminary and its launch date, in both languages', () => {
     const en = panelOf(render('en'), 'Creekline Gardens');
     expect(textOf(en)).toContain('Preliminary');
-    expect(en).toContain('<bdi dir="ltr">2027-03-01</bdi>');
+    expect(en).toContain('<bdi>1 Mar 2027</bdi>');
     expect(textOf(panelOf(render('en'), 'Marina Vista Residences'))).not.toContain('Preliminary');
     const ar = panelOf(render('ar'), 'Creekline Gardens');
     expect(textOf(ar)).toContain(messages.ar.explore.preliminary);
-    expect(ar).toContain('<bdi dir="ltr">2027-03-01</bdi>');
+    expect(ar).toContain('<bdi>1 آذار 2027</bdi>');
   });
 
   it('FR-CAT-03 the settings show the language, currency and each section of the PDF', () => {
@@ -210,11 +210,11 @@ describe('Catalog builder (FR-CAT-01 to FR-CAT-04, reference 10)', () => {
     expect(box('My contact details')).toContain('checked');
   });
 
-  it('NFR-06 Arabic: numbers and Latin tokens are wrapped left to right', () => {
+  it('NFR-06 Arabic: numbers are wrapped left to right, a quarter in its own direction', () => {
     const html = render('ar');
     const marina = panelOf(html, 'Marina Vista Residences');
     expect(marina).toContain('<bdi dir="ltr">1407</bdi>');
-    expect(marina).toContain('<bdi dir="ltr">Q4 2027</bdi>');
+    expect(marina).toContain('<bdi>الربع 4 من 2027</bdi>');
     expect(textOf(html)).toContain(messages.ar.catalogs.settings.title);
   });
 });

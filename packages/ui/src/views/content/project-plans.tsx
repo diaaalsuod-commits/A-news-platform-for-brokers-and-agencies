@@ -29,7 +29,7 @@ import {
 import { serverIssueKey } from '../../utils/form-issues';
 import { Ltr, richTags } from '../../components/text';
 import { MilestoneTiming } from '../../components/milestone-timing';
-import { DateTime } from '../../components/parts';
+import { DateTime } from '../../components/dates';
 import {
   emptyMilestone,
   milestoneLabel,

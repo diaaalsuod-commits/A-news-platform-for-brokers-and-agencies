@@ -29,7 +29,7 @@ import { Link, useRouter } from '../../navigation';
 import { AuthGate, LoadState, PageHeader } from '../../components/shell';
 import { Ltr, richTags } from '../../components/text';
 import { LogoUpload } from '../../components/logo-upload';
-import { DateTime } from '../../components/parts';
+import { DateTime } from '../../components/dates';
 import { DATA_OPERATOR, RecordStatusBadge } from './parts';
 
 const PATH = '/content/developers';
