@@ -273,6 +273,19 @@ main:focus {
   min-height: 100vh;
 }
 
+/* The same message in both languages, when the layout broke (views/errors/layout-crash.tsx). */
+.reih-bilingual {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 24px;
+  justify-content: center;
+  padding: 24px;
+}
+
+.reih-bilingual > section {
+  width: 100%;
+}
+
 .reih-auth-column {
   display: flex;
   flex: 1 1 520px;

@@ -244,6 +244,18 @@
     "action": "Open <app>{name}</app>",
     "backToLogin": "Back to log in"
   },
+  "errorPages": {
+    "home": "Home page",
+    "retry": "Try again",
+    "notFound": {
+      "title": "Page not found",
+      "body": "The address may be wrong, or the page was moved or removed."
+    },
+    "crash": {
+      "title": "Something went wrong",
+      "body": "This page could not be shown. Try again, and if it happens again, go back to the home page."
+    }
+  },
   "home": {
     "welcome": "Welcome, {name}",
     "welcomeNoName": "Welcome",

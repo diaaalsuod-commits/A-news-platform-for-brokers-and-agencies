@@ -12,6 +12,12 @@ const config: NextConfig = {
   transpilePackages: ['@reih/ui'],
   // NFR-08: the pages do not name the framework, and every page and file has the same headers.
   poweredByHeader: false,
+  // A file that does not exist, outside /ar and /en (the proxy leaves addresses with a dot alone): the
+  // "not found" page in the language the apps open in (D-04). A pass-through app/layout.tsx with a
+  // not-found.tsx beside it is not the way: `next dev` then reloads some pages for ever (docs/decisions.md).
+  rewrites: async () => [
+    { source: '/:path((?!ar/|en/|api/|_next/).*\\..*)', destination: '/ar/:path' },
+  ],
   headers: async () => [
     {
       source: '/:path*',
