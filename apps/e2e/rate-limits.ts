@@ -12,7 +12,7 @@ const DELETE_MATCHING =
  * Clears rate limit counters of the API in the local Redis, only on a local stack (not production,
  * both apps on *.localhost, Redis on this machine). Job queues and other keys stay as they are.
  */
-export function clearRateLimits(which: '*' | 'invitation-ip:*'): void {
+export function clearRateLimits(which: '*' | 'invitation-ip:*' | 'login-ip:*'): void {
   assertLocalStack(readLocalStackEnv(REPO_ROOT));
   execSync(
     `docker compose exec -T redis redis-cli EVAL "${DELETE_MATCHING}" 0 "rate-limit:${which}"`,

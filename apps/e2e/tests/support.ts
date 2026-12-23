@@ -44,6 +44,9 @@ export async function logIn(page: Page, app: string, email: string, password = P
   await page.goto(`${app}/en/login`);
   await page.getByLabel(en.auth.login.email).fill(email);
   await page.getByLabel(en.auth.login.password, { exact: true }).fill(password);
+  // NFR-08 allows one address 50 log-ins in 15 minutes; the whole suite needs more. The limit itself is
+  // proved by the API's own tests (auth.e2e.test.ts), and the one of each email stays as it is.
+  clearRateLimits('login-ip:*');
   await page.getByRole('button', { name: en.auth.login.submit }).click();
   // The Broker Web App's home is the map explorer (FR-MAP-01); the Operations Dashboard keeps /.
   await expect(page).toHaveURL(app === OPS ? `${app}/en` : `${app}/en/map`);
