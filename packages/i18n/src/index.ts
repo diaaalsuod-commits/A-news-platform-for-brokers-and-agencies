@@ -19,3 +19,5 @@ export function isLocale(value: string): value is Locale {
 export function localeDirection(locale: Locale): 'rtl' | 'ltr' {
   return locale === 'ar' ? 'rtl' : 'ltr';
 }
+
+export { arabicCount, type CountedNoun } from './arabic-number.js';

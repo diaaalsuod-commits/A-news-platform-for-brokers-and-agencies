@@ -1596,5 +1596,104 @@
     "disclaimerRate": "Converted amounts use {rate} SYP per {currency}, the rate of {date}.",
     "disclaimerFrozen": "This catalog was generated on {date} and does not change after generation.",
     "disclaimerPreliminary": "Upcoming projects are marked Preliminary: their details are not final."
+  },
+  "assistant": {
+    "units": {
+      "one": "1 unit",
+      "two": "{count} units",
+      "few": "{count} units",
+      "many": "{count} units",
+      "other": "{count} units"
+    },
+    "unitNoun": {
+      "one": "unit",
+      "two": "units",
+      "few": "units",
+      "many": "units"
+    },
+    "poundNoun": {
+      "one": "Syrian pound",
+      "two": "Syrian pounds",
+      "few": "Syrian pounds",
+      "many": "Syrian pounds"
+    },
+    "separator": ", ",
+    "found": "Yes, {count} match your request ({request}).",
+    "first": "The first {shown}:",
+    "request": {
+      "all": "all available units",
+      "studio": "studio",
+      "bedrooms": "bedrooms: {range}",
+      "price": "price: {range}",
+      "area": "size: {range}",
+      "handover": "handover: {range}",
+      "cheapest": "cheapest first",
+      "dearest": "most expensive first",
+      "newest": "newest first"
+    },
+    "range": {
+      "min": "{min} or more",
+      "max": "up to {max}",
+      "both": "{min} to {max}"
+    },
+    "oldPounds": "{amount} old pounds",
+    "inSyp": "{said} ({syp})",
+    "item": "• {project} ({district}): {type}, {layout}, {size}, {price}. Last verified <auto>{date}</auto>.",
+    "stale": "Stale data.",
+    "preliminary": "Preliminary.",
+    "rate": "Rate: {rate} SYP per {currency} on <auto>{date}</auto>.",
+    "notFound": "Nothing matches your request ({request})",
+    "butPrice": "but outside your request there are {count} in the same place, up to {price} (20% higher).",
+    "butNearby": "but outside your request there are {count} in the nearest districts (within 5 km).",
+    "norPrice": "nor at a price 20% higher",
+    "norNearby": "nor in the nearest districts within 5 km",
+    "noNearby": "and there is no other district within 5 km",
+    "tryOther": "Try another price or place.",
+    "which": {
+      "place": "Which place do you mean?",
+      "project": "Which project do you mean?",
+      "developer": "Which developer do you mean?"
+    },
+    "unknown": {
+      "place": "I found no place with this name. Write the district or governorate as the filters show it.",
+      "project": "I found no published project with this name.",
+      "developer": "I found no developer with this name that has published projects."
+    },
+    "whichProject": "Which project do you ask about? Write its name.",
+    "askOldPounds": "The price you gave is far above the prices of the units. Do you mean old pounds?",
+    "oldPoundsYes": "Yes, old pounds",
+    "oldPoundsNo": "No, new pounds",
+    "currencyUnavailable": "This currency is not available. Write the price in one of these: {currencies}.",
+    "choiceExpired": "This question has expired. Write your request again.",
+    "outOfScope": "I only help to find units and with questions about projects. For example: “Apartment in Mezzeh under 30 million”.",
+    "unavailable": "The assistant is not available now. Use the filters on the map, or try again shortly.",
+    "info": {
+      "expectedHandover": "Expected handover of {project}: <auto>{quarter}</auto>.",
+      "actualHandover": "Actual handover of {project}: <auto>{date}</auto>.",
+      "noHandover": "No handover date is recorded for {project}.",
+      "stage": "Stage of {project}: {stage}.",
+      "launch": "Expected launch: <auto>{date}</auto>.",
+      "plan": "The default payment plan of {project} is {name}: {milestones}.",
+      "milestone": "{percentage} {label} ({when})",
+      "noPlan": "No payment plan is recorded for {project}.",
+      "developer": "Developer of {project}: {developer}.",
+      "ownership": "Ownership in {project}: {ownership}.",
+      "serviceCharge": "Service charge of {project}: {price} per m².",
+      "noServiceCharge": "The service charge of {project} is not recorded.",
+      "amenities": "Amenities of {project}: {amenities}.",
+      "noAmenities": "No amenities are recorded for {project}.",
+      "prices": "Prices of the available units in {project}: {range}. Available: {count}.",
+      "noPrices": "No units are available now in {project}.",
+      "other": "This information is not available in REIH.",
+      "verified": "Project data last verified: <auto>{date}</auto>."
+    },
+    "speech": {
+      "found": "Yes, {count} match your request.",
+      "notFound": "Nothing matches your request.",
+      "butPrice": "But there are {count} outside your request, at a higher price.",
+      "butNearby": "But there are {count} outside your request, in nearby districts.",
+      "first": "The first is {type} in {project}, price {price}, last verified <auto>{date}</auto>.",
+      "stale": "Careful, the data is stale."
+    }
   }
 }

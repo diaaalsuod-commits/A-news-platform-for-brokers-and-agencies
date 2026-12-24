@@ -1596,5 +1596,104 @@
     "disclaimerRate": "تستخدم المبالغ المحوّلة سعر صرف {rate} ل.س لكل {currency} بتاريخ {date}.",
     "disclaimerFrozen": "أُنشئ هذا الكتالوج في {date} ولا يتغير بعد إنشائه.",
     "disclaimerPreliminary": "المشاريع القادمة تحمل وسم «مبدئي»: تفاصيلها غير نهائية."
+  },
+  "assistant": {
+    "units": {
+      "one": "وحدة واحدة",
+      "two": "وحدتان",
+      "few": "<ltr>{count}</ltr> وحدات",
+      "many": "<ltr>{count}</ltr> وحدة",
+      "other": "<ltr>{count}</ltr> وحدة"
+    },
+    "unitNoun": {
+      "one": "وحدة",
+      "two": "وحدتان",
+      "few": "وحدات",
+      "many": "وحدة"
+    },
+    "poundNoun": {
+      "one": "ليرة سورية",
+      "two": "ليرتان سوريتان",
+      "few": "ليرات سورية",
+      "many": "ليرة سورية"
+    },
+    "separator": "، ",
+    "found": "نعم، يوجد {count} ضمن طلبك ({request}).",
+    "first": "هذه أول <ltr>{shown}</ltr>:",
+    "request": {
+      "all": "كل الوحدات المتاحة",
+      "studio": "استوديو",
+      "bedrooms": "غرف النوم: {range}",
+      "price": "السعر: {range}",
+      "area": "المساحة: {range}",
+      "handover": "التسليم: {range}",
+      "cheapest": "الأرخص أولًا",
+      "dearest": "الأغلى أولًا",
+      "newest": "الأحدث أولًا"
+    },
+    "range": {
+      "min": "{min} أو أكثر",
+      "max": "حتى {max}",
+      "both": "من {min} إلى {max}"
+    },
+    "oldPounds": "<ltr>{amount}</ltr> ليرة قديمة",
+    "inSyp": "{said} ({syp})",
+    "item": "• {project} ({district}): {type}، {layout}، {size}، {price}. آخر تحقق <auto>{date}</auto>.",
+    "stale": "بيانات قديمة.",
+    "preliminary": "مبدئي.",
+    "rate": "سعر الصرف: <ltr>{rate}</ltr> ل.س لكل <ltr>{currency}</ltr> بتاريخ <auto>{date}</auto>.",
+    "notFound": "لا يوجد ضمن طلبك ({request})",
+    "butPrice": "لكن يوجد {count} خارج طلبك في المكان نفسه، بسعر حتى {price} (أعلى بنسبة <ltr>20%</ltr>).",
+    "butNearby": "لكن يوجد {count} خارج طلبك في أقرب الأحياء (ضمن <ltr>5</ltr> كم).",
+    "norPrice": "ولا بسعر أعلى بنسبة <ltr>20%</ltr>",
+    "norNearby": "ولا في أقرب الأحياء ضمن <ltr>5</ltr> كم",
+    "noNearby": "ولا يوجد حي آخر ضمن <ltr>5</ltr> كم",
+    "tryOther": "جرّب سعرًا أو مكانًا آخر.",
+    "which": {
+      "place": "أي مكان تقصد؟",
+      "project": "أي مشروع تقصد؟",
+      "developer": "أي مطوّر تقصد؟"
+    },
+    "unknown": {
+      "place": "لم أجد مكانًا بهذا الاسم. اكتب اسم الحي أو المحافظة كما يظهر في المرشحات.",
+      "project": "لم أجد مشروعًا منشورًا بهذا الاسم.",
+      "developer": "لم أجد مطوّرًا بهذا الاسم له مشاريع منشورة."
+    },
+    "whichProject": "عن أي مشروع تسأل؟ اكتب اسمه.",
+    "askOldPounds": "السعر الذي ذكرته أعلى بكثير من أسعار الوحدات. هل تقصد بالليرة القديمة؟",
+    "oldPoundsYes": "نعم، بالليرة القديمة",
+    "oldPoundsNo": "لا، بالليرة الجديدة",
+    "currencyUnavailable": "هذه العملة غير متاحة. اكتب السعر بإحدى العملات المتاحة: {currencies}.",
+    "choiceExpired": "انتهت صلاحية هذا السؤال. اكتب طلبك من جديد.",
+    "outOfScope": "أساعدك في البحث عن الوحدات وفي الأسئلة عن المشاريع فقط. مثلًا: «شقة في المزة بأقل من <ltr>30</ltr> مليون».",
+    "unavailable": "المساعد غير متاح الآن. استخدم المرشحات على الخريطة، أو حاول بعد قليل.",
+    "info": {
+      "expectedHandover": "التسليم المتوقع لمشروع {project}: <auto>{quarter}</auto>.",
+      "actualHandover": "التسليم الفعلي لمشروع {project}: <auto>{date}</auto>.",
+      "noHandover": "لا يوجد موعد تسليم مسجّل لمشروع {project}.",
+      "stage": "مرحلة مشروع {project}: {stage}.",
+      "launch": "الإطلاق المتوقع: <auto>{date}</auto>.",
+      "plan": "خطة الدفع الافتراضية لمشروع {project} هي {name}: {milestones}.",
+      "milestone": "<ltr>{percentage}</ltr> {label} ({when})",
+      "noPlan": "لا توجد خطة دفع مسجّلة لمشروع {project}.",
+      "developer": "مطوّر مشروع {project}: {developer}.",
+      "ownership": "نوع التملك في مشروع {project}: {ownership}.",
+      "serviceCharge": "رسوم الخدمة في مشروع {project}: {price} لكل م².",
+      "noServiceCharge": "رسوم الخدمة غير مسجّلة لمشروع {project}.",
+      "amenities": "مرافق مشروع {project}: {amenities}.",
+      "noAmenities": "لا توجد مرافق مسجّلة لمشروع {project}.",
+      "prices": "أسعار الوحدات المتاحة في مشروع {project}: {range}. المتاح: {count}.",
+      "noPrices": "لا توجد وحدات متاحة الآن في مشروع {project}.",
+      "other": "هذه المعلومة غير متوفرة في REIH.",
+      "verified": "آخر تحقق من بيانات المشروع: <auto>{date}</auto>."
+    },
+    "speech": {
+      "found": "نعم، يوجد {count} ضمن طلبك.",
+      "notFound": "لا يوجد ضمن طلبك.",
+      "butPrice": "لكن يوجد {count} خارج طلبك، بسعر أعلى.",
+      "butNearby": "لكن يوجد {count} خارج طلبك، في أحياء قريبة.",
+      "first": "أولها {type} في مشروع {project}، السعر {price}، وآخر تحقق <auto>{date}</auto>.",
+      "stale": "انتبه، البيانات قديمة."
+    }
   }
 }
