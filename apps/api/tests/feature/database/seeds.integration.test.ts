@@ -85,6 +85,41 @@ describe('seeds', () => {
     return tables;
   };
 
+  /** The owner's rules of 2026-12-24: no villa is a studio of 35 m². */
+  const expectFittingUnits = async (pool: pg.Pool) => {
+    const { rows } = await pool.query<{ code: string; bedrooms: number; area: number }>(
+      `SELECT t.code, min(l.bedrooms)::int AS bedrooms, min(u.internal_area_sqm)::float AS area
+       FROM units u JOIN property_types t ON t.id = u.property_type_id JOIN layouts l ON l.id = u.layout_id
+       GROUP BY t.code`,
+    );
+    const least = Object.fromEntries(rows.map(({ code, ...row }) => [code, row]));
+    expect(Object.keys(least)).toHaveLength(5);
+    expect(least.apartment?.bedrooms).toBe(0);
+    expect(least.garden_apartment?.bedrooms).toBe(1);
+    expect(least.roof_apartment?.bedrooms).toBe(1);
+    expect(least.villa?.bedrooms).toBe(3);
+    expect(least.villa?.area).toBeGreaterThanOrEqual(200);
+    expect(least.attached_villa?.bedrooms).toBe(3);
+    expect(least.attached_villa?.area).toBeGreaterThanOrEqual(160);
+    expect(
+      await count(
+        pool,
+        `units u JOIN property_types t ON t.id = u.property_type_id
+         WHERE (t.code IN ('villa', 'attached_villa', 'garden_apartment') AND u.floor_label <> 'G')
+            OR (t.code = 'roof_apartment' AND u.floor_sort_key < 5)`,
+      ),
+    ).toBe(0);
+    // One price for a square metre in a project, up to the rounding to 10,000 SYP.
+    expect(
+      await count(
+        pool,
+        `(SELECT u.project_id FROM units u WHERE u.price_syp IS NOT NULL GROUP BY u.project_id
+          HAVING max((u.price_syp - 5000) / u.internal_area_sqm)
+               > min((u.price_syp + 5000) / u.internal_area_sqm)) p`,
+      ),
+    ).toBe(0);
+  };
+
   beforeAll(async () => {
     container = await startPostgis();
     admin = new pg.Pool({ connectionString: container.getConnectionUri() });
@@ -437,6 +472,20 @@ describe('seeds', () => {
       expect(await count(pool, 'units WHERE floor_sort_key > 15')).toBe(0);
     });
 
+    it('D-02 the layout, the area and the floor of every unit fit its property type', async () => {
+      await expectFittingUnits(pool);
+    });
+
+    it('D-02 unit views and payment plan names are in Arabic', async () => {
+      for (const [table, column] of [
+        ['units', 'view'],
+        ['payment_plans', 'name'],
+      ]) {
+        expect(await count(pool, `${table} WHERE ${column} !~ '[؀-ۿ]'`)).toBe(0);
+        expect(await count(pool, `${table} WHERE ${column} ~ '[A-Za-z]'`)).toBe(0);
+      }
+    });
+
     it('D-02 FR-AGY-01 adds two fictional agencies with branding and no logo', async () => {
       const { rows } = await pool.query(
         `SELECT a.name_en, a.status, b.marketing_name, b.primary_color, b.website, b.office_license_no, b.logo_path
@@ -617,6 +666,10 @@ describe('seeds', () => {
       const before = await snapshot(pool);
       await runSeedCommand('load', env, { loadSize: SMALL_LOAD });
       expect(await snapshot(pool)).toEqual(before);
+    });
+
+    it('NFR-05 its units fit their property types too, as the demo units do', async () => {
+      await expectFittingUnits(pool);
     });
 
     it('NFR-05 creates exactly the requested projects and units, all published', async () => {

@@ -25,7 +25,7 @@ import { unitTagLinks } from '../../models/content/unit-tag-link.model.js';
 import { units } from '../../models/content/unit.model.js';
 
 export interface ContentSeedReferences {
-  propertyTypeIds: string[];
+  propertyTypes: { id: string; code: string | null }[];
   layouts: { id: string; bedrooms: number }[];
   /** In sort order, so the first is the common simplex. */
   unitLevelIds: string[];
@@ -292,10 +292,11 @@ type MilestoneTemplate = readonly [
   extra?: { constructionPct?: number; monthsAfterHandover?: number; dueInDays?: number },
 ];
 
-// BR-02: each of these totals exactly 100%, which the database checks at commit.
+// BR-02: each of these totals exactly 100%, which the database checks at commit. The name is a field of
+// one language, and the interface opens in Arabic (owner decision of 2026-12-24).
 const PLAN_TEMPLATES: readonly { name: string; milestones: readonly MilestoneTemplate[] }[] = [
   {
-    name: '60/40 plan',
+    name: 'خطة 60/40',
     milestones: [
       ['On booking', 'عند الحجز', '10.00', 'on_booking'],
       [
@@ -309,7 +310,7 @@ const PLAN_TEMPLATES: readonly { name: string; milestones: readonly MilestoneTem
     ],
   },
   {
-    name: 'Post-handover plan',
+    name: 'خطة ما بعد التسليم',
     milestones: [
       ['On booking', 'عند الحجز', '10.00', 'on_booking'],
       [
@@ -324,7 +325,7 @@ const PLAN_TEMPLATES: readonly { name: string; milestones: readonly MilestoneTem
     ],
   },
   {
-    name: 'Dated plan',
+    name: 'خطة بمواعيد محددة',
     milestones: [
       ['On booking', 'عند الحجز', '20.00', 'on_booking'],
       ['Second payment', 'الدفعة الثانية', '30.00', 'on_date', { dueInDays: 180 }],
@@ -362,7 +363,9 @@ function floorOf(label: string) {
   return { floorLabel: floor.label, floorSortKey: floor.sortKey };
 }
 
-function buildFloor(random: SeedRandom) {
+function buildFloor(random: SeedRandom, { floors }: Fit) {
+  if (floors === 'ground') return floorOf('G');
+  if (floors === 'top') return floorOf(String(random.int(5, 14)));
   const roll = random.next();
   if (roll < 0.03) return floorOf('B');
   if (roll < 0.08) return floorOf('G');
@@ -388,7 +391,41 @@ function buildStatus(random: SeedRandom) {
   return 'on_request' as const;
 }
 
-const VIEWS = ['Qasioun view', 'City view', 'Garden view', 'Courtyard view', 'Street view'];
+/** In Arabic, like the names of the payment plans. */
+const VIEWS = [
+  'إطلالة على قاسيون',
+  'إطلالة على المدينة',
+  'إطلالة على الحديقة',
+  'إطلالة على الباحة',
+  'إطلالة على الشارع',
+];
+
+/** What a property type may be: its fewest bedrooms, its floors, and its area for a number of bedrooms. */
+interface Fit {
+  bedroomsMin: number;
+  floors: 'any' | 'ground' | 'top';
+  area: (bedrooms: number) => readonly [min: number, max: number];
+}
+const flatArea: Fit['area'] = (bedrooms) => [35 + bedrooms * 45, 60 + bedrooms * 60];
+const FITS: Readonly<Record<string, Fit>> = {
+  apartment: { bedroomsMin: 0, floors: 'any', area: flatArea },
+  garden_apartment: { bedroomsMin: 1, floors: 'ground', area: flatArea },
+  roof_apartment: { bedroomsMin: 1, floors: 'top', area: flatArea },
+  // From 200 m² with 3 bedrooms.
+  villa: {
+    bedroomsMin: 3,
+    floors: 'ground',
+    area: (bedrooms) => [65 + bedrooms * 45, 120 + bedrooms * 55],
+  },
+  // From 160 m² with 3 bedrooms.
+  attached_villa: {
+    bedroomsMin: 3,
+    floors: 'ground',
+    area: (bedrooms) => [25 + bedrooms * 45, 60 + bedrooms * 60],
+  },
+};
+/** A type an admin added: only an apartment is a studio. */
+const OTHER_FIT: Fit = { bedroomsMin: 1, floors: 'any', area: flatArea };
 
 function buildUnits(
   scope: string,
@@ -402,17 +439,21 @@ function buildUnits(
   const unitNumberOn = unitNumberer();
 
   return Array.from({ length: count }, (_, index) => {
-    const layout = random.pick(references.layouts);
-    const internalArea = random.int(35 + layout.bedrooms * 45, 60 + layout.bedrooms * 60);
+    const type = random.pick(references.propertyTypes);
+    const fit = FITS[type.code ?? ''] ?? OTHER_FIT;
+    const layout = random.pick(
+      references.layouts.filter(({ bedrooms }) => bedrooms >= fit.bedroomsMin),
+    );
+    const internalArea = random.int(...fit.area(layout.bedrooms));
     const status = buildStatus(random);
     // Whole tens of thousands of SYP from whole numbers, so no float reaches a price.
     const price = Math.round((internalArea * pricePerSqm) / 10_000) * 10_000;
-    const floor = buildFloor(random);
+    const floor = buildFloor(random, fit);
     return {
       id: seedId('unit', scope, projectId, index),
       projectId,
       unitNumber: unitNumberOn(floor.floorLabel),
-      propertyTypeId: random.pick(references.propertyTypeIds),
+      propertyTypeId: type.id,
       layoutId: layout.id,
       unitLevelId: (random.next() < 0.85
         ? references.unitLevelIds[0]

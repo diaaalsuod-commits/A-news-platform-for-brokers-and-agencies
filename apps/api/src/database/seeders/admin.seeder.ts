@@ -250,12 +250,10 @@ export async function seedDemoExchangeRates(db: SeedDb, operatorId: string): Pro
 export async function readSeedReferences(db: SeedDb) {
   const ids = (rows: { id: string }[]) => rows.map(({ id }) => id);
   return {
-    propertyTypeIds: ids(
-      await db
-        .select({ id: propertyTypes.id })
-        .from(propertyTypes)
-        .orderBy(asc(propertyTypes.sortOrder)),
-    ),
+    propertyTypes: await db
+      .select({ id: propertyTypes.id, code: propertyTypes.code })
+      .from(propertyTypes)
+      .orderBy(asc(propertyTypes.sortOrder)),
     layouts: await db
       .select({ id: layouts.id, bedrooms: layouts.bedrooms })
       .from(layouts)
