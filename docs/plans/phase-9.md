@@ -271,3 +271,30 @@ pnpm --filter @reih/api assistant:try
 currency, the same cleared fields in any order, and exactly the same filters; a filter given as null counts as absent.
 Names are compared after the letter rules of point 2. For `OUT_OF_SCOPE` only the intent counts (section 5). No question of
 the trial is an example in the prompt (a unit test checks it).
+
+## Built in AI-1 to AI-3 (2026-12-24): what differs from the plan
+
+| Subject | Plan | Built | Why |
+| --- | --- | --- | --- |
+| Time of a question | 8 s for each call | 9 s for all calls together: 4 s for a call of the first model, at least 2.4 s for the fallback | Three calls of 8 s break the 10 s of FR-AIA-07. **Open problem below** |
+| Choice of an option | Not described | `choiceId` in the request, instead of a message | FR-AIA-05 asks which one is meant, and the answer to it needs no model |
+| Response | Section 6 | `price` and `rate` as in the project card; `map` for "Show on map"; `project` for its link | One shape of money in the whole API (BR-03) |
+| Price of a follow-up | Not described | Without a currency word it stays in the currency of the conversation; bounds in another currency are dropped | «خليها 120 ألف» after euros is in euros |
+| Old state after a failed answer | Not described | Unknown name, unavailable or out of scope: the conversation stays as it was | |
+| Name lookup | Thresholds not given | The same letters; else 0.5 and 0.15 ahead of the next; else a question from 0.25 on | Measured on the seeded areas: «المزعة» is 0.38 from المزرعة and 0.29 from المزة |
+| Circuit breaker | One | One for each model | The fallback still answers while the first model rests |
+
+### Open after AI-3
+
+1. **The provider is often slower than 4 seconds.** In the ten questions through the service (AI-3), two of ten ended as "unavailable":
+   the first model passed 4 s, then failed again, and the fallback passed what was left. Within the 10 s of FR-AIA-07 a sequence of
+   three calls cannot do better. Proposal: ask the fallback model when the first has not answered after 2.5 s, without giving the
+   first one up, and take the first valid answer. It costs more calls. Not built: it changes C22.
+2. **The first model fails more than the fallback.** On this evening `gemini-3.1-flash-lite` as first gave 25 of 30 right at the first
+   try, against 16 of 30 for `gemini-3.5-flash-lite`. One evening is not enough to change the order.
+3. **`SYP` for a currency nobody named** stays in some answers. In a new search it changes nothing. In a follow-up of a search in euros it
+   would. Proposal, not built: when the message has no word for a currency (a fixed list in both languages), the code reads
+   `NOT_SAID`, whatever the model says.
+4. «الشام» for دمشق is not found: the two words share no letters. Proposal: a short list of such names, decided by the owner.
+5. Questions 52 to 60 of NFR-19 are not asked yet (docs/assistant-eval.md).
+6. 15 requests a minute for each model are the limit of the whole platform, not of one broker.
