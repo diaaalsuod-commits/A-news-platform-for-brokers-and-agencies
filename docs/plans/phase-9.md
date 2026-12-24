@@ -269,5 +269,5 @@ pnpm --filter @reih/api assistant:try
 
 **How an answer is judged**, fixed before the first run: right means the same intent, mode, topic, price unit and
 currency, the same cleared fields in any order, and exactly the same filters; a filter given as null counts as absent.
-Names are compared after the letter rules of F3. For `OUT_OF_SCOPE` only the intent counts (section 5). No question of
+Names are compared after the letter rules of point 2. For `OUT_OF_SCOPE` only the intent counts (section 5). No question of
 the trial is an example in the prompt (a unit test checks it).

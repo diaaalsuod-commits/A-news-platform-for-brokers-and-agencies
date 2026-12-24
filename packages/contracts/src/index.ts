@@ -1,6 +1,7 @@
 export * from './account.js';
 export * from './admin.js';
 export * from './agency.js';
+export * from './assistant.js';
 export * from './auth.js';
 export * from './catalog.js';
 export * from './contact.js';

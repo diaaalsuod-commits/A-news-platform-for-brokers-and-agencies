@@ -17,6 +17,7 @@
     "db:seed:demo": "node --env-file-if-exists=../../.env dist/console/seed.js demo",
     "db:seed:load": "node --env-file-if-exists=../../.env dist/console/seed.js load",
     "db:seed:load-password": "node --env-file-if-exists=../../.env dist/console/seed.js load-password",
+    "assistant:try": "node --env-file-if-exists=../../.env dist/console/assistant-try.js",
     "e2e:invite": "node --env-file-if-exists=../../.env dist/console/e2e-invite.js",
     "e2e:platform-admin": "node --env-file-if-exists=../../.env dist/console/e2e-platform-admin.js",
     "e2e:read-project": "node --env-file-if-exists=../../.env dist/console/e2e-read-project.js"
