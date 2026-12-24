@@ -147,6 +147,8 @@ describe('FR-AIA-02 the filters of a conversation', () => {
     it('"I meant old pounds" corrects the unit and keeps the amount', () => {
       const merged = mergeSearch(upTo30, answer({}, { price_unit: 'OLD_POUND' }));
       expect(merged.price).toMatchObject({ max: 30_000_000, unit: 'OLD_POUND' });
+      const afterEuros = mergeSearch(euros, answer({}, { price_unit: 'OLD_POUND' }));
+      expect(afterEuros.price).toMatchObject({ currency: 'SYP', unit: 'OLD_POUND' });
     });
   });
 });

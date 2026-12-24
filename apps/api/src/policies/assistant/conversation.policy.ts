@@ -106,11 +106,11 @@ function mergePrice(old: SaidPrice | null, answer: AssistantModelOutput): SaidPr
   const said = answer.price_currency;
   const unit = answer.price_unit === 'UNSPECIFIED' ? null : answer.price_unit;
   if (!isSaid(newMin) && !isSaid(newMax)) {
-    // «قصدي بالقديمة»: the amounts stay, their unit or currency is corrected.
+    // «قصدي بالقديمة»: the amounts stay, their unit or currency is corrected. Old and new pounds are SYP.
     if (!old || (said === 'NOT_SAID' && !unit)) return old;
     return {
       ...old,
-      currency: said === 'NOT_SAID' ? old.currency : said,
+      currency: said === 'NOT_SAID' ? (unit ? 'SYP' : old.currency) : said,
       unit: unit ?? old.unit,
     };
   }

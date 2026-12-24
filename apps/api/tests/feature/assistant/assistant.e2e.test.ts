@@ -295,6 +295,22 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       });
     });
 
+    it.each([
+      ['الشام', 'Al-Midan', 'Damascus'],
+      ['ريف الشام', 'Jaramana', 'Rural Damascus'],
+    ])(
+      '«%s» is the governorate that has another name',
+      async (place_text, district, governorate) => {
+        const id = await unit(await project(district), { priceSyp: '5000000' });
+        const answer = await ask(search({ place_text }));
+        expect(answer.items.map(({ unitId }) => unitId)).toEqual([id]);
+        expect(answer.map?.location).toMatchObject({
+          governorateId: areas.get(governorate),
+          districtId: null,
+        });
+      },
+    );
+
     it('BR-07 a project verified 20 days ago is marked stale, in the text and in the speech', async () => {
       const verifiedAt = new Date(Date.now() - 20 * 86_400_000);
       await unit(await project('Mezzeh', { verifiedAt }), { priceSyp: '5000000' });
@@ -385,6 +401,26 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       });
       expect(next.conversationId).toBe(first.conversationId);
       expect(next.items.map(({ unitId }) => unitId)).toEqual([three, five]);
+    });
+
+    it('FR-AIA-02 BR-03 SYP that nobody named does not turn a search in euros into pounds', async () => {
+      const id = await project('Al-Malki');
+      const within = await unit(id, { priceSyp: '12700000' });
+      await unit(id, { priceSyp: '25400001' });
+      const { conversationId } = await ask(
+        search({ place_text: 'المالكي', price_max: 50_000 }, { price_currency: 'EUR' }),
+        'شقة بالمالكي لحد 50 ألف يورو',
+      );
+      const syp = { price_currency: 'SYP' } as const;
+      const inEuros = await ask(refine({ price_max: 200_000 }, syp), 'خليها لحد 200 ألف', {
+        conversationId,
+      });
+      expect(inEuros.items.map(({ unitId }) => unitId)).toEqual([within]);
+      // Said in pounds, the same amount is in pounds, and nothing costs that little.
+      const inPounds = await ask(refine({ price_max: 200_000 }, syp), 'لحد 200 ألف ليرة', {
+        conversationId,
+      });
+      expect(inPounds.kind).toBe('NO_RESULTS');
     });
 
     it('FR-AIA-02 the conversation ends 30 minutes after its last message', async () => {

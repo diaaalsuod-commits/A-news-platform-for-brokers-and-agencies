@@ -23,9 +23,11 @@ import {
   type Search,
   searchByName,
 } from '../../policies/assistant/conversation.policy.js';
+import { withSaidCurrency } from '../../policies/assistant/currency-words.policy.js';
 import { maskContacts } from '../../policies/assistant/masking.policy.js';
 import { modelOutput } from '../../policies/assistant/model-output.policy.js';
 import { matchName } from '../../policies/assistant/name-match.policy.js';
+import { placeName } from '../../policies/assistant/place-synonyms.policy.js';
 import { mayBeOldPounds, toSypRange } from '../../policies/assistant/price.policy.js';
 import {
   promptInput,
@@ -104,16 +106,17 @@ export class AssistantService {
 
   private async read(before: Conversation, message: string, display: Display): Promise<Turn> {
     const { language } = display;
-    const output = await this.understand(before.search, message);
-    if (!output) {
+    const understood = await this.understand(before.search, message);
+    if (!understood) {
       return { answer: textAnswer('UNAVAILABLE', fixedText('unavailable', language)), next: null };
     }
+    const output = withSaidCurrency(understood, message);
     if (output.intent === 'OUT_OF_SCOPE') {
       return { answer: textAnswer('OUT_OF_SCOPE', fixedText('outOfScope', language)), next: null };
     }
     const names = (['place', 'project', 'developer'] as const).flatMap((field): AskedName[] => {
       const text = output.set[`${field}_text`]?.trim();
-      return text ? [{ field, text }] : [];
+      return text ? [{ field, text: field === 'place' ? placeName(text) : text }] : [];
     });
     const asked = { intent: output.intent, topic: output.topic };
     return this.resolve(mergeSearch(before.search, output), names, asked, display);
