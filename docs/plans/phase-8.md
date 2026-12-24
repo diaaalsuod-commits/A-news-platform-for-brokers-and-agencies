@@ -150,3 +150,6 @@ GET test names the columns that may change and fails on any other.
 Checks of Part A: before each code commit, typecheck and lint with `--force`, Prettier and the affected tests;
 after commit 5 and again after commit 6, the map, account and catalog e2e specs. The full `pnpm test` runs in CI
 after the owner's push; the full local `pnpm test` and `pnpm e2e` run once, at the end of Part B.
+
+**Correction (2026-12-24).** The run in CI did not happen: `pnpm test` stopped in CI on every push, in the PDF worker,
+before the API tests ended (docs/decisions.md, 2026-12-24). The full run at the end of Part B is a local one.

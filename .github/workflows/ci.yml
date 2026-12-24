@@ -37,6 +37,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      # The PDF worker prints with headless Chromium. Its own Playwright downloads the build it is pinned to
+      # (pnpm-workspace.yaml), with the system packages; no other package needs a browser here.
+      - run: pnpm --filter @reih/pdf-worker exec playwright install --with-deps --only-shell chromium
       # API and worker tests start containers through Testcontainers; Docker is preinstalled here.
-      - run: pnpm test
+      # --continue: one package that fails does not stop the others, and the step still fails.
+      - run: pnpm test --continue=dependencies-successful
       - run: pnpm build
