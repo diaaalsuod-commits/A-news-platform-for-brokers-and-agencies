@@ -1,17 +1,22 @@
+import type { AssistantModelOutput } from '@reih/contracts';
+import { modelOutput } from '../policies/assistant/model-output.policy.js';
 import {
-  type AssistantModelOutput,
-  assistantModelOutputJsonSchema,
-  assistantModelOutputSchema,
-} from '@reih/contracts';
-import { promptInput, systemPrompt } from '../policies/assistant/system-prompt.policy.js';
+  promptInput,
+  type PromptToday,
+  systemPrompt,
+} from '../policies/assistant/system-prompt.policy.js';
 import { SeedRefused } from '../database/seeders/seed-helpers.js';
-import { LlmError, type LlmProvider } from '../support/llm/index.js';
+import { askModels, type LlmAttempt, type LlmProvider } from '../support/llm/index.js';
 import { TRY_PROPERTY_TYPES, type TryQuestion } from './assistant-try-questions.js';
 
 /** C4 of docs/plans/ai-assistant.md, section 12. */
 export const TRY_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'] as const;
-/** Passed: every answer is valid and at least this many of the 20 are right. */
-export const TRY_PASS = 16;
+/**
+ * Passed: every final answer is valid, and at least 16 of the 20 questions of the first round and 8 of the
+ * 10 of the second are right.
+ */
+const FIRST_ROUND = { questions: 20, right: 16 };
+const SECOND_ROUND = { questions: 10, right: 8 };
 /** Between two starts, so that a free limit of 15 calls a minute is not passed. Each model has its own. */
 const PACE_MS = 4_100;
 
@@ -68,126 +73,128 @@ export function differences(
   return found;
 }
 
+/** Why an answer is not right; empty when it is. */
+type Wrong = string[];
+
 export interface TryResult {
   question: TryQuestion;
-  /** The model's text, or null when the call failed. */
-  text: string | null;
+  attempts: LlmAttempt[];
+  /** The first call alone, as if there were no retry and no fallback. */
+  first: Wrong;
+  /** What the assistant would work with. */
+  final: Wrong;
   valid: boolean;
-  /** Empty when the answer is right; otherwise why not. */
-  wrong: string[];
   milliseconds: number;
-  outputTokens: number;
 }
 
 export interface TryReport {
   model: string;
-  calls: number;
   results: TryResult[];
   /** Why the run ended before the last question, or null. */
   stopped: string | null;
 }
 
-/** Errors that the next question would meet too: C6 says stop, and work around nothing. */
-const FINAL_ERRORS = new Set(['refused', 'bad_request', 'quota']);
+export const callsOf = ({ results }: TryReport): number =>
+  results.reduce((sum, { attempts }) => sum + attempts.length, 0);
 
-function describe(error: LlmError): string {
-  const facts = [error.kind, error.status, error.code].filter((fact) => fact !== null).join(', ');
-  const said = error.providerMessage();
-  return said ? `${facts}: ${said}` : facts;
+/** What the owner has to see at once: C6 and the rule to stop at the day's limit. */
+const STOPS = new Set<LlmAttempt['outcome']>(['refused', 'bad_request', 'quota']);
+
+function describe({ model, outcome, error, text }: LlmAttempt): string {
+  const facts = [outcome, error?.status, error?.code].filter((fact) => fact != null).join(', ');
+  const said = error?.providerMessage() ?? text;
+  return `${model}: ${facts}${said ? `: ${said.replace(/\s+/g, ' ')}` : ''}`;
 }
 
-function judge(text: string, expected: AssistantModelOutput) {
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    return { valid: false, wrong: ['not JSON'] };
-  }
-  const codes = TRY_PROPERTY_TYPES.map((type) => type.code) as [string, ...string[]];
-  const parsed = assistantModelOutputSchema(codes).safeParse(json);
-  if (!parsed.success) {
-    const issues = parsed.error.issues.map(({ path, code }) => `${path.join('.')} ${code}`);
-    return { valid: false, wrong: [`outside the schema: ${issues.join('; ')}`] };
-  }
-  return { valid: true, wrong: differences(parsed.data, expected) };
-}
-
-/** Asks one model every question, one after the other. One call for each question: no retry. */
+/** Asks every question, one after the other, as the assistant asks: a retry, then the fallback model. */
 export async function runTrial(
-  provider: LlmProvider,
+  models: readonly [LlmProvider, LlmProvider],
   questions: readonly TryQuestion[],
-  paceMs = PACE_MS,
+  today: PromptToday,
+  { paceMs = PACE_MS, waitMs }: { paceMs?: number; waitMs?: number } = {},
 ): Promise<TryReport> {
-  const instructions = systemPrompt(TRY_PROPERTY_TYPES);
-  const codes = TRY_PROPERTY_TYPES.map((type) => type.code) as [string, ...string[]];
-  const schema = assistantModelOutputJsonSchema(codes);
-  const report: TryReport = { model: provider.model, calls: 0, results: [], stopped: null };
+  const instructions = systemPrompt(TRY_PROPERTY_TYPES, today);
+  const { schema, read } = modelOutput(TRY_PROPERTY_TYPES.map(({ code }) => code));
+  const report: TryReport = { model: models[0].model, results: [], stopped: null };
 
   for (const question of questions) {
     const started = performance.now();
-    report.calls += 1;
-    try {
-      const { text, tokens } = await provider.complete({
-        instructions,
-        input: promptInput(question.message, question.state ?? null),
-        schema,
-      });
-      report.results.push({
-        question,
-        text,
-        ...judge(text, question.expected),
-        milliseconds: Math.round(performance.now() - started),
-        outputTokens: tokens.output + tokens.thought,
-      });
-    } catch (error) {
-      if (!(error instanceof LlmError)) throw error;
-      const why = describe(error);
-      report.results.push({
-        question,
-        text: null,
-        valid: false,
-        wrong: [why],
-        milliseconds: Math.round(performance.now() - started),
-        outputTokens: 0,
-      });
-      if (FINAL_ERRORS.has(error.kind)) {
-        report.stopped = why;
-        break;
-      }
+    const input = promptInput(question.message, question.state ?? null);
+    const { value, attempts } = await askModels(
+      models,
+      { instructions, input, schema },
+      read,
+      waitMs,
+    );
+    const [firstCall] = attempts as [LlmAttempt, ...LlmAttempt[]];
+    const first = firstCall.text === null ? null : read(firstCall.text);
+    const judge = (answer: AssistantModelOutput | null, attempt: LlmAttempt): Wrong =>
+      answer === null ? [describe(attempt)] : differences(answer, question.expected);
+    report.results.push({
+      question,
+      attempts,
+      first: judge(first, firstCall),
+      final: judge(value, attempts.at(-1) as LlmAttempt),
+      valid: value !== null,
+      milliseconds: Math.round(performance.now() - started),
+    });
+    const stop = attempts.find(({ outcome }) => STOPS.has(outcome));
+    if (stop) {
+      report.stopped = describe(stop);
+      break;
     }
     const rest = paceMs - (performance.now() - started);
-    if (report.calls < questions.length && rest > 0) {
+    if (report.results.length < questions.length && rest > 0) {
       await new Promise((resolve) => setTimeout(resolve, rest));
     }
   }
   return report;
 }
 
-export const hasPassed = ({ results, stopped }: TryReport, questions: number): boolean =>
-  stopped === null &&
-  results.length === questions &&
-  results.every(({ valid }) => valid) &&
-  results.filter(({ wrong }) => wrong.length === 0).length >= TRY_PASS;
+const rightIn = (results: readonly TryResult[]) =>
+  results.filter(({ final }) => final.length === 0).length;
 
-export function formatReport(report: TryReport, questions: number): string {
-  const { model, calls, results, stopped } = report;
-  const lines = [`== ${model}`];
-  results.forEach(({ question, text, valid, wrong, milliseconds }, index) => {
+/** For the 30 questions of both rounds, in their order. */
+export function hasPassed({ results, stopped }: TryReport): boolean {
+  const { questions } = FIRST_ROUND;
+  return (
+    stopped === null &&
+    results.length === questions + SECOND_ROUND.questions &&
+    results.every(({ valid }) => valid) &&
+    rightIn(results.slice(0, questions)) >= FIRST_ROUND.right &&
+    rightIn(results.slice(questions)) >= SECOND_ROUND.right
+  );
+}
+
+export function formatReport(report: TryReport): string {
+  const { model, results, stopped } = report;
+  const lines = [`== ${model} first`];
+  results.forEach(({ question, attempts, first, final, valid, milliseconds }, index) => {
+    const verdict = (wrong: Wrong) => (wrong.length === 0 ? 'right' : 'WRONG');
+    const text = valid ? attempts.at(-1)?.text?.replace(/\s+/g, ' ') : '-';
     lines.push(
       `${String(index + 1).padStart(2, '0')} [${question.kind}] ${question.message}`,
       ...(question.state ? [`   state: ${JSON.stringify(question.state)}`] : []),
-      `   json:  ${text === null ? '-' : text.replace(/\s+/g, ' ')}`,
-      `   ${valid ? 'valid' : 'NOT VALID'}, ${wrong.length === 0 ? 'right' : 'WRONG'}, ${milliseconds} ms`,
-      ...wrong.map((difference) => `   - ${difference}`),
+      `   json:  ${text}`,
+      `   first try ${verdict(first)}; final ${valid ? 'valid' : 'NOT VALID'}, ${verdict(final)}; ` +
+        `${attempts.length} calls, ${milliseconds} ms`,
+      ...(attempts.length > 1 ? attempts.slice(0, -1).map((a) => `   ~ ${describe(a)}`) : []),
+      ...final.map((difference) => `   - ${difference}`),
     );
   });
+  const sum = (from: number, to: number) => {
+    const part = results.slice(from, to);
+    const first = part.filter((result) => result.first.length === 0).length;
+    return `first try ${first}, final ${rightIn(part)} of ${to - from} right`;
+  };
   const times = results.map(({ milliseconds }) => milliseconds).sort((a, b) => a - b);
-  const right = results.filter(({ wrong }) => wrong.length === 0).length;
+  const split = FIRST_ROUND.questions;
+  const tokens = results.flatMap(({ attempts }) => attempts.map((a) => a.outputTokens));
   lines.push(
-    `-- ${model}: ${right} of ${questions} right, ${results.filter(({ valid }) => valid).length} valid, ` +
-      `${calls} calls; time median ${times[Math.floor(times.length / 2)] ?? 0} ms, ` +
-      `longest ${times.at(-1) ?? 0} ms; at most ${Math.max(0, ...results.map((r) => r.outputTokens))} output tokens; ` +
-      (hasPassed(report, questions) ? 'PASSED' : 'NOT PASSED'),
+    `-- ${model} first: round 1: ${sum(0, split)}; round 2: ${sum(split, split + SECOND_ROUND.questions)}; ` +
+      `${results.filter(({ valid }) => valid).length} valid; ${callsOf(report)} calls; ` +
+      `time median ${times[Math.floor(times.length / 2)] ?? 0} ms, longest ${times.at(-1) ?? 0} ms; ` +
+      `at most ${Math.max(0, ...tokens)} output tokens; ${hasPassed(report) ? 'PASSED' : 'NOT PASSED'}`,
     ...(stopped ? [`-- stopped by the provider: ${stopped}`] : []),
   );
   return `${lines.join('\n')}\n`;

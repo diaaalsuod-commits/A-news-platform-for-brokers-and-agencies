@@ -43,7 +43,7 @@ const errorSchema = z.object({
 
 /** An HTTP status, and for 400 the code, as what the caller can do about it. */
 function kindOf(status: number, code: string | null): LlmErrorKind {
-  if (status === 429) return 'quota';
+  if (status === 429) return code === 'quota_exceeded' ? 'quota' : 'rate_limited';
   if (status === 408 || status === 504) return 'timeout';
   if (status >= 500) return 'unavailable';
   if (status === 401 || status === 402 || status === 403) return 'refused';
@@ -70,7 +70,7 @@ export class GeminiProvider implements LlmProvider {
     this.timeoutMs = timeoutMs;
   }
 
-  async complete({ instructions, input, schema }: LlmRequest): Promise<LlmReply> {
+  async complete({ instructions, input, schema, timeoutMs }: LlmRequest): Promise<LlmReply> {
     let status: number;
     let body: string;
     try {
@@ -93,7 +93,7 @@ export class GeminiProvider implements LlmProvider {
         // A redirect would send the key to another address.
         redirect: 'error',
         // Covers the body too, not only the first byte.
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: AbortSignal.timeout(Math.min(timeoutMs ?? this.timeoutMs, this.timeoutMs)),
       });
       status = response.status;
       body = await response.text();

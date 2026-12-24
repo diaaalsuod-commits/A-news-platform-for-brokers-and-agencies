@@ -3,6 +3,8 @@ export interface LlmRequest {
   instructions: string;
   input: string;
   schema: Record<string, unknown>;
+  /** Shorter than the provider's own limit when the caller has less time left. */
+  timeoutMs?: number;
 }
 
 export interface LlmReply {
@@ -21,12 +23,12 @@ export interface LlmProvider {
 /**
  * - refused: the key, the project or the region is not accepted; asking again cannot help.
  * - bad_request: the provider does not accept the request itself.
- * - quota: too many requests, or the free limit of the day is used up.
+ * - rate_limited: too many requests just now; quota: the limit of the day is used up.
  * - timeout, unavailable: no answer now.
  * - incomplete: an answer without a finished text.
  */
 export type LlmErrorKind =
-  'refused' | 'bad_request' | 'quota' | 'timeout' | 'unavailable' | 'incomplete';
+  'refused' | 'bad_request' | 'rate_limited' | 'quota' | 'timeout' | 'unavailable' | 'incomplete';
 
 /**
  * A failed call. The provider's own words may quote the request, so they are not in the message nor in a

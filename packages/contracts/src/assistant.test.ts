@@ -9,7 +9,7 @@ const answer = {
   clear: [],
   topic: null,
   price_unit: 'UNSPECIFIED',
-  price_currency: null,
+  price_currency: 'NOT_SAID',
 };
 const withSet = (set: Record<string, unknown>) => ({ ...answer, set });
 
@@ -30,6 +30,7 @@ describe("the language model's answer (docs/plans/ai-assistant.md, section 5)", 
     ['a fifth quarter', withSet({ handover_to_quarter: 5 })],
     ['an unknown intent', { ...answer, intent: 'CHAT' }],
     ['a missing topic', { ...answer, topic: undefined }],
+    ['a currency left empty', { ...answer, price_currency: null }],
   ])('refuses %s', (_name, value) => {
     expect(schema.safeParse(value).success).toBe(false);
   });

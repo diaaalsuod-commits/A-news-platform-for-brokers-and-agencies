@@ -113,6 +113,8 @@ describe('GeminiProvider', () => {
     [403, 'permission_denied', 'refused'],
     [404, 'model_not_found', 'bad_request'],
     [429, 'quota_exceeded', 'quota'],
+    [429, 'rate_limit_exceeded', 'rate_limited'],
+    [429, 'too_many_requests', 'rate_limited'],
     [500, 'api_error', 'unavailable'],
     [503, 'service_unavailable', 'unavailable'],
     [504, 'deadline_exceeded', 'timeout'],

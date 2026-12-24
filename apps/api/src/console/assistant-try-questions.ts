@@ -12,6 +12,13 @@ export type QuestionKind =
   | 'old pounds'
   | 'currency'
   | 'follow-up'
+  | 'no currency'
+  | 'studio'
+  | 'budget'
+  | 'rooms'
+  | 'handover in a year'
+  | 'follow-up in euros'
+  | 'price without a place'
   | 'project'
   | 'out of scope';
 
@@ -42,12 +49,13 @@ const search: AssistantModelOutput = {
   clear: [],
   topic: null,
   price_unit: 'UNSPECIFIED',
-  price_currency: null,
+  price_currency: 'NOT_SAID',
 };
 
 /**
  * AI-T: 20 invented questions, each with the answer expected of the model. Written before the first run
- * on 2026-12-24. An expected answer is never changed to make a run pass (docs/plans/ai-assistant.md, 12).
+ * on 2026-12-24. An expected answer is never changed to make a run pass (docs/plans/ai-assistant.md, 12);
+ * for the second round only the spelling of "no currency" changed, from null to NOT_SAID.
  */
 export const TRY_QUESTIONS: readonly TryQuestion[] = [
   {

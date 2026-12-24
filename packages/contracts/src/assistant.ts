@@ -31,7 +31,16 @@ export const assistantTopicValues = [
   'OTHER',
 ] as const;
 export const assistantPriceUnitValues = ['NEW_POUND', 'OLD_POUND', 'UNSPECIFIED'] as const;
-export const assistantCurrencyValues = ['SYP', 'EUR', 'AED', 'SAR', 'TRY', 'OTHER'] as const;
+/** NOT_SAID: the message names no currency. A word of its own, because models filled a null with SYP. */
+export const assistantCurrencyValues = [
+  'SYP',
+  'EUR',
+  'AED',
+  'SAR',
+  'TRY',
+  'OTHER',
+  'NOT_SAID',
+] as const;
 
 /** 6 bedrooms means 6 or more. */
 export const ASSISTANT_BEDROOMS_MAX = 6;
@@ -61,6 +70,8 @@ export function assistantModelOutputSchema(propertyTypeCodes: readonly [string, 
       area_min_m2: whole(0),
       area_max_m2: whole(0),
       stage: z.enum(assistantStageValues).nullable().optional(),
+      handover_from_year: whole(2026, 2100),
+      handover_from_quarter: whole(1, 4),
       handover_to_year: whole(2026, 2100),
       handover_to_quarter: whole(1, 4),
       sort: z.enum(assistantSortValues).nullable().optional(),
@@ -68,7 +79,7 @@ export function assistantModelOutputSchema(propertyTypeCodes: readonly [string, 
     clear: z.array(z.enum(assistantClearValues)),
     topic: z.enum(assistantTopicValues).nullable(),
     price_unit: z.enum(assistantPriceUnitValues),
-    price_currency: z.enum(assistantCurrencyValues).nullable(),
+    price_currency: z.enum(assistantCurrencyValues),
   });
 }
 export type AssistantModelOutput = z.infer<ReturnType<typeof assistantModelOutputSchema>>;

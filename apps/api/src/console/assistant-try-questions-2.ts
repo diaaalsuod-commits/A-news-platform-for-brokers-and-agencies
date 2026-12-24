@@ -1,16 +1,7 @@
 import type { AssistantModelOutput } from '@reih/contracts';
-import type { PromptState } from '../policies/assistant/system-prompt.policy.js';
+import type { TryQuestion } from './assistant-try-questions.js';
 
-/** The answer of the second round: a currency that is not named has a word of its own, and "from" exists. */
-interface ExpectedAnswer extends Omit<AssistantModelOutput, 'set' | 'price_currency'> {
-  set: AssistantModelOutput['set'] & {
-    handover_from_year?: number;
-    handover_from_quarter?: number;
-  };
-  price_currency: NonNullable<AssistantModelOutput['price_currency']> | 'NOT_SAID';
-}
-
-const search: ExpectedAnswer = {
+const search: AssistantModelOutput = {
   intent: 'SEARCH_UNITS',
   mode: 'NEW',
   set: {},
@@ -24,12 +15,7 @@ const search: ExpectedAnswer = {
  * AI-T, second round: 10 new questions, written with their expected answers before the prompt was changed
  * on 2026-12-24. An expected answer is never changed after a run.
  */
-export const TRY_QUESTIONS_2: readonly {
-  kind: string;
-  message: string;
-  state?: PromptState;
-  expected: ExpectedAnswer;
-}[] = [
+export const TRY_QUESTIONS_2: readonly TryQuestion[] = [
   {
     kind: 'no currency',
     message: 'بدي شقة بالمزرعة لحد 22 مليون',

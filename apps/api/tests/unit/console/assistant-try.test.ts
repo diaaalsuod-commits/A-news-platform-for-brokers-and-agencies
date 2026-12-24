@@ -7,15 +7,18 @@ import {
 } from '../../../src/console/assistant-try-questions.js';
 import {
   assertTryAllowed,
+  callsOf,
   differences,
   formatReport,
   hasPassed,
   runTrial,
 } from '../../../src/console/assistant-try-run.js';
+import { TRY_QUESTIONS_2 } from '../../../src/console/assistant-try-questions-2.js';
 import { SeedRefused } from '../../../src/database/seeders/seed-helpers.js';
 import {
   PROMPT_EXAMPLES,
   promptInput,
+  promptToday,
   systemPrompt,
 } from '../../../src/policies/assistant/system-prompt.policy.js';
 import { LlmError, type LlmProvider, type LlmRequest } from '../../../src/support/llm/index.js';
@@ -24,23 +27,35 @@ const codes = TRY_PROPERTY_TYPES.map((type) => type.code) as [string, ...string[
 const schema = assistantModelOutputSchema(codes);
 const [first] = TRY_QUESTIONS as readonly [TryQuestion];
 
+const QUESTIONS = [...TRY_QUESTIONS, ...TRY_QUESTIONS_2];
+const TODAY = { year: 2026, quarter: 4 };
+/** A valid answer that is right for none of the questions. */
+const OTHER = JSON.stringify({ ...first.expected, set: { place_text: 'x' } });
+const indexOf = (input: string) =>
+  QUESTIONS.findIndex(({ message, state }) => promptInput(message, state ?? null) === input);
+
 /** Answers from a function instead of a service. */
-function fake(answer: (request: LlmRequest, call: number) => string): LlmProvider & {
-  requests: LlmRequest[];
-} {
+function fake(
+  model: string,
+  answer: (input: string) => string,
+): LlmProvider & { requests: LlmRequest[] } {
   const requests: LlmRequest[] = [];
   return {
-    model: 'fake',
+    model,
     requests,
     complete: async (request) => {
       requests.push(request);
-      const text = answer(request, requests.length);
-      return { text, tokens: { input: 1, output: 2, thought: 0 } };
+      return { text: answer(request.input), tokens: { input: 1, output: 2, thought: 0 } };
     },
   };
 }
-const rightAnswers = () =>
-  fake((_request, call) => JSON.stringify(TRY_QUESTIONS[call - 1]?.expected));
+const rightAnswers = (model: string) =>
+  fake(model, (input) => JSON.stringify(QUESTIONS[indexOf(input)]?.expected));
+const nobody = (): never => {
+  throw new Error('not to be asked');
+};
+const run = (models: readonly [LlmProvider, LlmProvider]) =>
+  runTrial(models, QUESTIONS, TODAY, { paceMs: 0, waitMs: 0 });
 
 describe('assistant:try', () => {
   it('refuses to start without a key, and in CI even with one', () => {
@@ -52,24 +67,25 @@ describe('assistant:try', () => {
     expect(assertTryAllowed({ ASSISTANT_API_KEY: ' k ' })).toBe('k');
   });
 
-  it('has 20 different questions whose expected answers follow the schema', () => {
+  it('has 20 and 10 different questions whose expected answers follow the schema', () => {
     expect(TRY_QUESTIONS).toHaveLength(20);
-    expect(new Set(TRY_QUESTIONS.map(({ message }) => message)).size).toBe(20);
-    for (const { message, expected } of TRY_QUESTIONS) {
+    expect(TRY_QUESTIONS_2).toHaveLength(10);
+    expect(new Set(QUESTIONS.map(({ message }) => message)).size).toBe(30);
+    for (const { message, expected } of QUESTIONS) {
       expect(schema.safeParse(expected).success, message).toBe(true);
     }
   });
 
   it('a follow-up has a state, and every other question is new', () => {
-    for (const { kind, state, expected, message } of TRY_QUESTIONS) {
-      expect(expected.mode, message).toBe(kind === 'follow-up' ? 'REFINE' : 'NEW');
-      expect(state !== undefined, message).toBe(kind === 'follow-up');
+    for (const { kind, state, expected, message } of QUESTIONS) {
+      expect(expected.mode, message).toBe(kind.startsWith('follow-up') ? 'REFINE' : 'NEW');
+      expect(state !== undefined, message).toBe(kind.startsWith('follow-up'));
     }
   });
 
   it('no question of the trial is an example of the prompt', () => {
-    const prompt = systemPrompt(TRY_PROPERTY_TYPES);
-    for (const { message } of TRY_QUESTIONS) expect(prompt).not.toContain(message);
+    const prompt = systemPrompt(TRY_PROPERTY_TYPES, TODAY);
+    for (const { message } of QUESTIONS) expect(prompt).not.toContain(message);
   });
 
   it('every example of the prompt follows the schema it teaches', () => {
@@ -79,64 +95,71 @@ describe('assistant:try', () => {
   });
 
   it('the prompt offers the property types it is given', () => {
-    const prompt = systemPrompt([{ code: 'tower', nameAr: 'برج', nameEn: 'Tower' }]);
+    const prompt = systemPrompt([{ code: 'tower', nameAr: 'برج', nameEn: 'Tower' }], TODAY);
     expect(prompt).toContain('- tower: برج / Tower');
     expect(prompt).not.toContain('roof_apartment');
   });
 
+  it('the prompt knows the current quarter of Syria', () => {
+    expect(systemPrompt(TRY_PROPERTY_TYPES, promptToday('2027-04-01'))).toContain(
+      'It is now quarter 2 of 2027',
+    );
+    expect(promptToday('2026-12-31')).toEqual({ year: 2026, quarter: 4 });
+  });
+
   it('counts right answers, one call for each question', async () => {
-    const provider = rightAnswers();
-    const report = await runTrial(provider, TRY_QUESTIONS, 0);
-    expect(report.calls).toBe(20);
-    expect(hasPassed(report, 20)).toBe(true);
-    expect(formatReport(report, 20)).toContain('20 of 20 right, 20 valid, 20 calls');
-    expect(provider.requests[15]?.input).toBe(
-      promptInput(TRY_QUESTIONS[15]?.message ?? '', TRY_QUESTIONS[15]?.state ?? null),
+    const primary = rightAnswers('a');
+    const report = await run([primary, fake('b', nobody)]);
+    expect(callsOf(report)).toBe(30);
+    expect(hasPassed(report)).toBe(true);
+    expect(formatReport(report)).toContain('round 1: first try 20, final 20 of 20 right');
+    expect(formatReport(report)).toContain('round 2: first try 10, final 10 of 10 right');
+    expect(primary.requests[15]?.input).toBe(
+      promptInput(QUESTIONS[15]?.message ?? '', QUESTIONS[15]?.state ?? null),
     );
   });
 
-  it('does not pass with one answer that is not valid, nor with 15 right ones', async () => {
-    const oneBroken = fake((_request, call) =>
-      call === 3 ? 'no JSON' : JSON.stringify(TRY_QUESTIONS[call - 1]?.expected),
-    );
-    const broken = await runTrial(oneBroken, TRY_QUESTIONS, 0);
-    expect(broken.results[2]).toMatchObject({ valid: false, wrong: ['not JSON'] });
-    expect(hasPassed(broken, 20)).toBe(false);
+  it('reports the first try alone beside the final answer', async () => {
+    const primary = fake('a', () => {
+      throw new LlmError('unavailable', 503, 'service_unavailable', 'High demand.');
+    });
+    const report = await run([primary, rightAnswers('b')]);
+    expect(callsOf(report)).toBe(90);
+    expect(report.results.every(({ first, valid }) => first.length > 0 && valid)).toBe(true);
+    expect(hasPassed(report)).toBe(true);
+    const text = formatReport(report);
+    expect(text).toContain('first try WRONG; final valid, right; 3 calls');
+    expect(text).toContain('a: unavailable, 503, service_unavailable: High demand.');
+  });
 
-    const outside = fake((_request, call) =>
-      JSON.stringify(call > 15 ? first.expected : TRY_QUESTIONS[call - 1]?.expected),
-    );
-    const report = await runTrial(outside, TRY_QUESTIONS, 0);
-    expect(report.results.every(({ valid }) => valid)).toBe(true);
-    expect(report.results.filter(({ wrong }) => wrong.length === 0)).toHaveLength(15);
-    expect(hasPassed(report, 20)).toBe(false);
+  it.each([
+    ['an answer that is not valid', (index: number) => (index === 3 ? 'no JSON' : null)],
+    ['15 right ones of the first round', (index: number) => (index < 5 ? OTHER : null)],
+    ['7 right ones of the second round', (index: number) => (index >= 27 ? OTHER : null)],
+  ])('does not pass with %s', async (_name, instead) => {
+    const answer = (input: string) => {
+      const index = indexOf(input);
+      return instead(index) ?? JSON.stringify(QUESTIONS[index]?.expected);
+    };
+    const report = await run([fake('a', answer), fake('b', answer)]);
+    expect(report.results).toHaveLength(30);
+    expect(hasPassed(report)).toBe(false);
   });
 
   it.each(['refused', 'bad_request', 'quota'] as const)(
     'stops at the first "%s" and shows what the provider said',
     async (kind) => {
-      const provider = fake(() => {
-        throw new LlmError(kind, 403, 'permission_denied', 'Not from this region.');
+      const primary = fake('a', () => {
+        throw new LlmError(kind, 403, 'some_code', 'Not from this region.');
       });
-      const report = await runTrial(provider, TRY_QUESTIONS, 0);
-      expect(report.calls).toBe(1);
-      expect(hasPassed(report, 20)).toBe(false);
-      expect(formatReport(report, 20)).toContain(
-        `stopped by the provider: ${kind}, 403, permission_denied: Not from this region.`,
+      const report = await run([primary, rightAnswers('b')]);
+      expect(report.results).toHaveLength(1);
+      expect(hasPassed(report)).toBe(false);
+      expect(formatReport(report)).toContain(
+        `stopped by the provider: a: ${kind}, 403, some_code: Not from this region.`,
       );
     },
   );
-
-  it('goes on after a timeout, which counts as an answer that is not valid', async () => {
-    const provider = fake((_request, call) => {
-      if (call === 1) throw new LlmError('timeout');
-      return JSON.stringify(TRY_QUESTIONS[call - 1]?.expected);
-    });
-    const report = await runTrial(provider, TRY_QUESTIONS, 0);
-    expect(report.calls).toBe(20);
-    expect(report.results.filter(({ valid }) => !valid)).toHaveLength(1);
-    expect(hasPassed(report, 20)).toBe(false);
-  });
 
   describe('right or wrong', () => {
     const expected = first.expected;
