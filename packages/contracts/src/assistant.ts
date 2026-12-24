@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { projectStageSchema } from './enums.js';
+import { displayRateSchema, moneySchema, projectDisplayQuerySchema } from './project-card.js';
 
 // The AI assistant (docs/plans/ai-assistant.md, section 5): what the language model may answer. The model
 // only turns a question into filters; its text is never shown to anyone.
@@ -107,3 +109,107 @@ export function assistantModelOutputJsonSchema(
   );
   return schema;
 }
+
+/* ------------------------------------------------------------------ POST /assistant/messages */
+
+export const ASSISTANT_MESSAGE_MAX = 300;
+export const ASSISTANT_ITEMS_MAX = 5;
+
+/**
+ * A message, or the choice of one option of the last question (FR-AIA-05): never both. The currency is
+ * the user's display currency (FR-LOC-01), as in the project card.
+ */
+export const assistantMessageRequestSchema = z
+  .strictObject({
+    conversationId: z.uuid().optional(),
+    message: z.string().trim().min(1).max(ASSISTANT_MESSAGE_MAX).optional(),
+    choiceId: z.string().min(1).max(40).optional(),
+    currency: projectDisplayQuerySchema.shape.currency,
+  })
+  .refine(({ message, choiceId }) => (message === undefined) !== (choiceId === undefined), {
+    path: ['message'],
+    message: 'message_or_choice',
+  });
+export type AssistantMessageRequest = z.infer<typeof assistantMessageRequestSchema>;
+
+export const assistantKindValues = [
+  'RESULTS',
+  'ALTERNATIVES',
+  'NO_RESULTS',
+  'PROJECT_INFO',
+  'CLARIFY',
+  'OUT_OF_SCOPE',
+  'UNAVAILABLE',
+] as const;
+export type AssistantKind = (typeof assistantKindValues)[number];
+
+const named = { id: z.uuid(), name: z.string() };
+
+/** FR-AIA-01: an available unit of a published project. No sales contact is ever here (FR-AIA-05). */
+export const assistantItemSchema = z.object({
+  unitId: z.uuid(),
+  unitNumber: z.string(),
+  project: z.object({
+    ...named,
+    stage: projectStageSchema,
+    /** BR-06 */
+    preliminary: z.boolean(),
+  }),
+  district: z.object(named),
+  propertyType: z.object(named),
+  layout: z.object(named),
+  /** The internal area in m² (BR-04). */
+  size: z.string(),
+  price: moneySchema,
+  /** BR-07: the Syria day of the project's last verification. */
+  lastVerifiedOn: z.iso.date(),
+  stale: z.boolean(),
+});
+export type AssistantItem = z.infer<typeof assistantItemSchema>;
+
+/**
+ * "Show on map": the search as the map's filters take it. A district comes with its governorate, and the
+ * amounts are in the display currency, the maximum rounded up and the minimum down.
+ */
+export const assistantMapSchema = z.object({
+  location: z
+    .object({
+      governorateId: z.uuid(),
+      districtId: z.uuid().nullable(),
+      center: z.object({ lng: z.number(), lat: z.number() }),
+    })
+    .nullable(),
+  developerId: z.uuid().nullable(),
+  currency: z.string().length(3),
+  priceMin: z.string().nullable(),
+  priceMax: z.string().nullable(),
+  handoverFrom: z.string().nullable(),
+  handoverTo: z.string().nullable(),
+  stages: z.array(projectStageSchema),
+  propertyTypeIds: z.array(z.uuid()),
+  layoutIds: z.array(z.uuid()),
+  sizeMin: z.string().nullable(),
+  sizeMax: z.string().nullable(),
+});
+export type AssistantMap = z.infer<typeof assistantMapSchema>;
+
+/**
+ * BR-17: displayText and speechText are written by the API from its own data. Numbers inside them are
+ * isolated with Unicode marks, the text form of <bdi>.
+ */
+export const assistantResponseSchema = z.object({
+  conversationId: z.uuid(),
+  kind: z.enum(assistantKindValues),
+  displayText: z.string(),
+  speechText: z.string(),
+  items: z.array(assistantItemSchema).max(ASSISTANT_ITEMS_MAX),
+  /** How many units match, of which `items` are the first. */
+  total: z.number().int().min(0),
+  /** CLARIFY: what the broker may choose; empty when only a new message can answer. */
+  options: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** PROJECT_INFO, for the link to its card. */
+  project: z.object(named).nullable(),
+  map: assistantMapSchema.nullable(),
+  rate: displayRateSchema.nullable(),
+});
+export type AssistantResponse = z.infer<typeof assistantResponseSchema>;

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { assistantModelOutputJsonSchema, assistantModelOutputSchema } from './assistant.js';
+import {
+  assistantMessageRequestSchema,
+  assistantModelOutputJsonSchema,
+  assistantModelOutputSchema,
+} from './assistant.js';
 
 const schema = assistantModelOutputSchema(['apartment', 'villa']);
 const answer = {
@@ -64,5 +68,28 @@ describe("the language model's answer (docs/plans/ai-assistant.md, section 5)", 
     expect(set.properties.property_type).toEqual({
       anyOf: [{ type: 'string', enum: ['apartment', 'villa'] }, { type: 'null' }],
     });
+  });
+});
+
+describe('POST /assistant/messages', () => {
+  const ok = (body: unknown) => assistantMessageRequestSchema.safeParse(body).success;
+
+  it('FR-AIA-07 a message has 1 to 300 characters', () => {
+    expect(ok({ message: 'x'.repeat(300) })).toBe(true);
+    expect(ok({ message: 'x'.repeat(301) })).toBe(false);
+    expect(ok({ message: '   ' })).toBe(false);
+  });
+
+  it('is a message or the choice of an option, never both and never neither', () => {
+    expect(ok({ choiceId: 'OLD_POUND' })).toBe(true);
+    expect(ok({ message: 'x', choiceId: 'OLD_POUND' })).toBe(false);
+    expect(ok({})).toBe(false);
+  });
+
+  it('names no user and no agency', () => {
+    expect(ok({ message: 'x', userId: '1' })).toBe(false);
+    expect(assistantMessageRequestSchema.parse({ message: 'x', currency: 'eur' }).currency).toBe(
+      'EUR',
+    );
   });
 });
