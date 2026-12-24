@@ -156,7 +156,7 @@ describe('assistant:try', () => {
       expect(report.results).toHaveLength(1);
       expect(hasPassed(report)).toBe(false);
       expect(formatReport(report)).toContain(
-        `stopped by the provider: a: ${kind}, 403, some_code: Not from this region.`,
+        `stopped: a: ${kind}, 403, some_code: Not from this region.`,
       );
     },
   );

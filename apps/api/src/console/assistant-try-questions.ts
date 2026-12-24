@@ -19,6 +19,7 @@ export type QuestionKind =
   | 'handover in a year'
   | 'follow-up in euros'
   | 'price without a place'
+  | 'new search'
   | 'project'
   | 'out of scope';
 

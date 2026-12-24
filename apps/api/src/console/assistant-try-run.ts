@@ -20,11 +20,14 @@ const SECOND_ROUND = { questions: 10, right: 8 };
 /** Between two starts, so that a free limit of 15 calls a minute is not passed. Each model has its own. */
 const PACE_MS = 4_100;
 
-/** The key, or a refusal. The trial never runs in CI and never without a key. */
-export function assertTryAllowed(env: Record<string, string | undefined>): string {
-  if (env.CI) throw new SeedRefused('assistant:try never runs in CI: it calls the real provider.');
+/** The key, or a refusal: the commands that call the real provider never run in CI or without a key. */
+export function assertTryAllowed(
+  env: Record<string, string | undefined>,
+  command = 'assistant:try',
+): string {
+  if (env.CI) throw new SeedRefused(`${command} never runs in CI: it calls the real provider.`);
   const key = env.ASSISTANT_API_KEY?.trim();
-  if (!key) throw new SeedRefused('assistant:try needs ASSISTANT_API_KEY in .env.');
+  if (!key) throw new SeedRefused(`${command} needs ASSISTANT_API_KEY in .env.`);
   return key;
 }
 
@@ -111,13 +114,22 @@ export async function runTrial(
   models: readonly [LlmProvider, LlmProvider],
   questions: readonly TryQuestion[],
   today: PromptToday,
-  { paceMs = PACE_MS, waitMs }: { paceMs?: number; waitMs?: number } = {},
+  {
+    paceMs = PACE_MS,
+    waitMs,
+    maxCalls = Infinity,
+  }: { paceMs?: number; waitMs?: number; maxCalls?: number } = {},
 ): Promise<TryReport> {
   const instructions = systemPrompt(TRY_PROPERTY_TYPES, today);
   const { schema, read } = modelOutput(TRY_PROPERTY_TYPES.map(({ code }) => code));
   const report: TryReport = { model: models[0].model, results: [], stopped: null };
 
   for (const question of questions) {
+    // One question may take three calls.
+    if (callsOf(report) + 3 > maxCalls) {
+      report.stopped = `the limit of ${maxCalls} calls for this run`;
+      break;
+    }
     const started = performance.now();
     const input = promptInput(question.message, question.state ?? null);
     const { value, attempts } = await askModels(
@@ -166,14 +178,14 @@ export function hasPassed({ results, stopped }: TryReport): boolean {
   );
 }
 
-export function formatReport(report: TryReport): string {
-  const { model, results, stopped } = report;
-  const lines = [`== ${model} first`];
+/** Every question with its answer; `from` is the number of the first one. */
+export function questionLines(results: readonly TryResult[], from = 1): string[] {
+  const lines: string[] = [];
   results.forEach(({ question, attempts, first, final, valid, milliseconds }, index) => {
     const verdict = (wrong: Wrong) => (wrong.length === 0 ? 'right' : 'WRONG');
     const text = valid ? attempts.at(-1)?.text?.replace(/\s+/g, ' ') : '-';
     lines.push(
-      `${String(index + 1).padStart(2, '0')} [${question.kind}] ${question.message}`,
+      `${String(index + from).padStart(2, '0')} [${question.kind}] ${question.message}`,
       ...(question.state ? [`   state: ${JSON.stringify(question.state)}`] : []),
       `   json:  ${text}`,
       `   first try ${verdict(first)}; final ${valid ? 'valid' : 'NOT VALID'}, ${verdict(final)}; ` +
@@ -182,6 +194,12 @@ export function formatReport(report: TryReport): string {
       ...final.map((difference) => `   - ${difference}`),
     );
   });
+  return lines;
+}
+
+export function formatReport(report: TryReport): string {
+  const { model, results, stopped } = report;
+  const lines = [`== ${model} first`, ...questionLines(results)];
   const sum = (from: number, to: number) => {
     const part = results.slice(from, to);
     const first = part.filter((result) => result.first.length === 0).length;
@@ -195,7 +213,7 @@ export function formatReport(report: TryReport): string {
       `${results.filter(({ valid }) => valid).length} valid; ${callsOf(report)} calls; ` +
       `time median ${times[Math.floor(times.length / 2)] ?? 0} ms, longest ${times.at(-1) ?? 0} ms; ` +
       `at most ${Math.max(0, ...tokens)} output tokens; ${hasPassed(report) ? 'PASSED' : 'NOT PASSED'}`,
-    ...(stopped ? [`-- stopped by the provider: ${stopped}`] : []),
+    ...(stopped ? [`-- stopped: ${stopped}`] : []),
   );
   return `${lines.join('\n')}\n`;
 }
