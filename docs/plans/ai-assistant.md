@@ -304,3 +304,16 @@ BR-17 has no box.
 2. Before AI-6: read the terms and the regions of the Gemini API, and choose the provider.
 3. Before AI-6: create the key, keep it only in `.env` (never in the chat, never in the repository), and read the free
    limits of the models on the provider's page.
+
+## 12. Change of 2026-12-24 (owner): the real provider from the first step. It wins over the sections above where they differ
+
+- **C1.** AI-T, the provider trial, comes right after AI-0a and before AI-1.
+- **C2.** Every later step is also tried with the real key: AI-2 and AI-3 by command, AI-4 and AI-5 by the owner in the
+  browser. AI-6 keeps the 60 questions of NFR-19.
+- **C3.** `pnpm test`, `pnpm e2e` and CI keep the fake provider (limited free quota, same result on every run).
+- **C4.** Models: `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, instead of Gemma. AI-T confirms them.
+- **C5.** The key is in `.env` as `ASSISTANT_API_KEY`, typed by the owner. Claude Code may run commands that load
+  `.env`, but never opens, prints or logs it. At most 100 real calls a day; the number is given in each report.
+- **C6.** If the provider refuses the key or the region: stop and show its message (without the key). Work around
+  nothing.
+- **C7.** Only invented questions are sent, never the details of a real client.
