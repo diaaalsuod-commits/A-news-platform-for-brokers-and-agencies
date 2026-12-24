@@ -209,6 +209,25 @@ describe('database schema', () => {
     expect(actual.rows).toEqual(expected.rows);
   });
 
+  it('BR-01 only a unit has a price and a sale status, and no table holds listings or resale offers', async () => {
+    // Not catalogs.show_prices: a yes or no, whether a catalog prints them (FR-CAT-03).
+    const { rows } = await migrated.query<{ table: string; column: string }>(
+      `SELECT table_name AS "table", column_name AS "column" FROM information_schema.columns
+       WHERE table_schema = 'public' AND data_type <> 'boolean'
+         AND (column_name LIKE '%price%' OR udt_name = 'unit_status')
+       ORDER BY 1, 2`,
+    );
+    expect(rows).toEqual([
+      { table: 'units', column: 'price_syp' },
+      { table: 'units', column: 'status' },
+    ]);
+    const tables = await migrated.query(
+      `SELECT table_name FROM information_schema.tables
+       WHERE table_schema = 'public' AND table_name ~ 'listing|offer|resale'`,
+    );
+    expect(tables.rows).toEqual([]);
+  });
+
   it('BR-02 rejects a payment plan totalling 50%', async () => {
     await expect(createPlan('Half', [50])).rejects.toThrow(/BR-02/);
     const { rows } = await migrated.query(`SELECT id FROM payment_plans WHERE name = 'Half'`);
