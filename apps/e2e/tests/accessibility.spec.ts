@@ -15,7 +15,8 @@ import {
 
 /**
  * NFR-14: axe-core on every screen, its tabs and its dialogs, in both languages, against the rules of
- * WCAG 2.1 A and AA. axe finds about half of what a review finds: the keyboard has its own review
+ * WCAG 2.1 A and AA. It also reads the title of each
+ * page (WCAG 2.4.2), which axe does not judge. axe finds about half of what a review finds: the keyboard has its own review
  * (apps/e2e/screens/keyboard.spec.ts), and the rest is in docs/test-matrix.md.
  */
 const BROKER = 'https://app.localhost';
@@ -58,9 +59,52 @@ const analyze = (page: Page) =>
     .exclude('nextjs-portal')
     .analyze();
 
+/** Written here on its own: the heading of each page in both languages, by its address (WCAG 2.4.2). */
+const PAGES: [address: RegExp, title: Record<Lang, string>][] = [
+  [/^\/login$/, { ar: 'تسجيل الدخول', en: 'Log in' }],
+  [/^\/forgot-password$/, { ar: 'نسيت كلمة المرور', en: 'Forgot password' }],
+  [/^\/reset-password$/, { ar: 'اختر كلمة مرور جديدة', en: 'Choose a new password' }],
+  [/^\/activate$/, { ar: 'تفعيل حسابك', en: 'Activate your account' }],
+  [/^\/no-access$/, { ar: 'لا يمكنك الوصول إلى هذا التطبيق', en: 'No access to this app' }],
+  [/^\/no-such-page$/, { ar: 'الصفحة غير موجودة', en: 'Page not found' }],
+  [/^\/profile$/, { ar: 'الملف الشخصي والتفضيلات', en: 'Profile and preferences' }],
+  [/^\/map$/, { ar: 'مستكشف الخريطة', en: 'Map explorer' }],
+  [/^\/projects\/[^/]+\/units$/, { ar: 'كل الوحدات', en: 'Full units list' }],
+  [/^\/catalogs$/, { ar: 'الكتالوجات', en: 'Catalogs' }],
+  [/^\/catalogs\/[^/]+$/, { ar: 'منشئ الكتالوج', en: 'Catalog builder' }],
+  [/^\/agency-settings$/, { ar: 'إعدادات الوكالة', en: 'Agency settings' }],
+  [/^$/, { ar: 'الرئيسية', en: 'Home' }],
+  [/^\/developers$/, { ar: 'المطورون', en: 'Developers' }],
+  [/^\/developers\/[^/]+$/, { ar: 'بيانات المطوّر', en: 'Developer details' }],
+  [/^\/sales-contacts$/, { ar: 'جهات اتصال المبيعات', en: 'Sales contacts' }],
+  [/^\/areas$/, { ar: 'المناطق', en: 'Areas' }],
+  [/^\/projects$/, { ar: 'المشاريع', en: 'Projects' }],
+  [/^\/projects\/new$/, { ar: 'مشروع جديد', en: 'New project' }],
+  [/^\/projects\/[^/]+$/, { ar: 'تفاصيل المشروع', en: 'Project details' }],
+  [/^\/needs-verification$/, { ar: 'بحاجة إلى تحقق', en: 'Needs verification' }],
+  [/^\/agencies$/, { ar: 'الوكالات', en: 'Agencies' }],
+  [/^\/agencies\/[^/]+$/, { ar: 'بيانات الوكالة', en: 'Agency details' }],
+  [/^\/staff$/, { ar: 'الموظفون', en: 'Staff' }],
+  [/^\/reference-data$/, { ar: 'البيانات المرجعية', en: 'Reference data' }],
+  [/^\/currencies-settings$/, { ar: 'العملات والإعدادات', en: 'Currencies and settings' }],
+];
+const APP_TITLES = {
+  [BROKER]: { ar: 'REIH للوسطاء', en: 'REIH Broker' },
+  [OPS]: { ar: 'REIH للعمليات', en: 'REIH Operations' },
+};
+
+/** The title the browser should show for the page on the screen, such as "المشاريع · REIH للعمليات". */
+function titleOf(page: Page, lang: Lang): string {
+  const { origin, pathname } = new URL(page.url());
+  const address = pathname.replace(/^\/(ar|en)/, '');
+  const title = PAGES.find(([pattern]) => pattern.test(address))?.[1][lang];
+  return `${title ?? `(no title is written here for ${address})`} · ${APP_TITLES[origin as keyof typeof APP_TITLES][lang]}`;
+}
+
 /** Runs axe on what is on the screen now, and fails softly with every element it names. */
 async function check(page: Page, name: string, lang: Lang) {
   await settled(page, lang);
+  await expect.soft(page, `the title of ${name} (${lang})`).toHaveTitle(titleOf(page, lang));
   const { violations, incomplete } = await analyze(page);
   const found = [
     ...violations.flatMap(({ id, nodes }) =>
@@ -159,17 +203,21 @@ test.describe('accessibility (NFR-14, WCAG 2.1 AA)', () => {
     const text = messages[lang];
 
     test(`NFR-14 the pages anyone may open (${lang})`, async ({ page }) => {
-      for (const [name, address] of [
-        ['log in', `${BROKER}/${lang}/login`],
-        ['log in, operations', `${OPS}/${lang}/login`],
-        ['forgot password', `${BROKER}/${lang}/forgot-password`],
-        ['reset password, no link', `${BROKER}/${lang}/reset-password`],
-        ['activate, no link', `${BROKER}/${lang}/activate`],
-        ['no access', `${BROKER}/${lang}/no-access`],
-        ['not found', `${BROKER}/${lang}/no-such-page`],
+      for (const [app, origin] of [
+        ['', BROKER],
+        [', operations', OPS],
       ] as const) {
-        await page.goto(address);
-        await check(page, name, lang);
+        for (const [name, path] of [
+          ['log in', 'login'],
+          ['forgot password', 'forgot-password'],
+          ['reset password, no link', 'reset-password'],
+          ['activate, no link', 'activate'],
+          ['no access', 'no-access'],
+          ['not found', 'no-such-page'],
+        ] as const) {
+          await page.goto(`${origin}/${lang}/${path}`);
+          await check(page, `${name}${app}`, lang);
+        }
       }
       await page.goto(`${BROKER}/${lang}/login`);
       await page.getByRole('button', { name: text.auth.login.submit }).click();
@@ -293,6 +341,8 @@ test.describe('accessibility (NFR-14, WCAG 2.1 AA)', () => {
       };
       await operator.goto(`${OPS}/${lang}`);
       await check(operator, 'operations home', lang);
+      await operator.goto(`${OPS}/${lang}/profile`);
+      await check(operator, 'profile, operations', lang);
       await operator.goto(`${OPS}/${lang}/developers`);
       await check(operator, 'developers', lang);
       await inDialog(

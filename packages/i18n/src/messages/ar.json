@@ -1445,6 +1445,7 @@
       "confirm": "حذف الكتالوج"
     },
     "builder": {
+      "title": "منشئ الكتالوج",
       "back": "كل الكتالوجات",
       "client": "العميل: <user>{name}</user>",
       "noClient": "بلا اسم عميل",

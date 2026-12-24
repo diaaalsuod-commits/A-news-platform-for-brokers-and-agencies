@@ -1445,6 +1445,7 @@
       "confirm": "Delete catalog"
     },
     "builder": {
+      "title": "Catalog builder",
       "back": "All catalogs",
       "client": "Client: <user>{name}</user>",
       "noClient": "No client name",

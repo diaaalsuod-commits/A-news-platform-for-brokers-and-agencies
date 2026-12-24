@@ -10,6 +10,7 @@
     "./health-panel": "./src/components/health-panel.tsx",
     "./i18n-request": "./src/i18n-request.ts",
     "./navigation": "./src/navigation.ts",
+    "./page-title": "./src/page-title.ts",
     "./proxy": "./src/proxy.ts",
     "./plain-zod": "./src/plain-zod.ts",
     "./providers": "./src/api/hooks.tsx",

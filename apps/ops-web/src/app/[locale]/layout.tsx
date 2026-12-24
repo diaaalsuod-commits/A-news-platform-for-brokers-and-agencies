@@ -17,7 +17,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Omit<Props, 'children'>) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'ops' });
-  return { title: t('title') };
+  // A page's own title comes first (@reih/ui/page-title).
+  return { title: { default: t('title'), template: `%s · ${t('title')}` } };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
