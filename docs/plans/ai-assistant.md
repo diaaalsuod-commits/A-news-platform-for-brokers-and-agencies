@@ -317,3 +317,54 @@ BR-17 has no box.
 - **C6.** If the provider refuses the key or the region: stop and show its message (without the key). Work around
   nothing.
 - **C7.** Only invented questions are sent, never the details of a real client.
+
+### Decided after AI-0a and AI-T (owner, 2026-12-24)
+
+Every finding of docs/plans/phase-9.md is accepted. Where this list differs from the sections above, it wins.
+
+- **C8. Names.** The letters are normalised first (ة/ه, أ إ آ/ا, ى/ي, spaces, the article). Then an exact match; then
+  similarity; and a clarifying question when two are close. Governorates are found too. "No nearby district" is a normal
+  answer.
+- **C9. R13 is withdrawn:** no `compatible` provider and no `ASSISTANT_BASE_URL`. The port stays.
+- **C10. No JSON is taken out of other text.** An invalid answer means one retry, then the fallback model.
+- **C11. The region risk becomes "watch"**: Syria is on the provider's list of 24 December 2026.
+- **C12. «شقة»** means the three apartment types. The model says `apartment`, the backend widens it, and the answer names the
+  type of each unit.
+- **C13. Handover has both ends:** `handover_from_year` and `handover_from_quarter` join the schema. "In 2027" is from and to
+  2027; "by 2027" is only to.
+- **C14. `NEWEST`** is the project's publication date.
+- **C15. 100 messages a day** are counted by the Syria calendar day, with a small counter of its own.
+- **C16. The free key** serves nobody in the EEA, Switzerland or the United Kingdom (SRS 2.6).
+- **C17. The prompt** knows the current year and quarter of Syria.
+- **C18. «بأقل من 30 مليون»** includes 30,000,000.
+- **C19. The global counter** uses an environment value with a low default until the owner gives the key's daily limits. It counts
+  by the provider's day, which starts at midnight Pacific time.
+- **C20. All active property types** stay in the enum. The owner resets the local database before the trials of AI-4.
+- **C21. The currency** has the value `NOT_SAID` instead of null.
+- **C22. Primary `gemini-3.5-flash-lite`, fallback `gemini-3.1-flash-lite`.** On 503, 429, a timeout or an invalid answer: one
+  retry after a short wait, then the fallback.
+- **C23.** At most 200 real calls a day (C5 said 100).
+
+### Results of AI-T
+
+|                          | Round 1 (67666cc): no retry, no fallback   | Round 2 (94e1249), 3.5 first | Round 2, 3.1 first   |
+| ------------------------ | ------------------------------------------ | ---------------------------- | -------------------- |
+| Questions                | 20                                         | 30                           | 30                   |
+| Right, first try         | 3.5: 12 of 20; 3.1: 11 of 20               | 10 of 20 and 6 of 10         | 17 of 20 and 8 of 10 |
+| Right, final answer      | the same                                   | **17 of 20 and 9 of 10**     | 18 of 20 and 9 of 10 |
+| Valid, final answer      | 3.5: 17 of 20; 3.1: 19 of 20               | **30 of 30**                 | 30 of 30             |
+| Time, median and longest | 3.5: 1.5 s and 4.7 s; 3.1: 2.4 s and 8.0 s | 2.3 s and 8.8 s              | 1.4 s and 2.4 s      |
+| Calls                    | 40 for both                                | 45                           | 32                   |
+| Verdict                  | **Not passed**                             | **Passed**                   | Passed               |
+
+- Round 1 failed on understanding (SYP for a currency nobody named, a studio read as an apartment) and on the service (three
+  times 503, one timeout).
+- In round 2, 14 first tries of 3.5 failed or were wrong; eleven of them because the service did not answer: 4 timeouts of 4 s
+  that a retry solved, 2 that needed the fallback, 503 three times, and the limit of requests twice. The retry and the
+  fallback are therefore not a luxury.
+- What stayed wrong with 3.5 first: SYP instead of `NOT_SAID` in questions 1, 10 and 23, which changes nothing in a new
+  search; and a lost place («بالمهاجرين», question 13), which does.
+- **The free limit is 15 requests a minute for each model**, read in the provider's own message. It is for the whole platform, not
+  for one broker.
+- The second round is optimistic for the 20 old questions, because the rules were written after their first run. The 60 questions of
+  NFR-19 are the real measure.
