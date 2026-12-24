@@ -64,7 +64,7 @@ describe('askModels: one retry, then the fallback model', () => {
     expect(outcomes(answer)).toEqual(['a invalid', 'a invalid', 'b valid']);
   });
 
-  it.each(['quota', 'bad_request'] as const)(
+  it.each(['quota', 'bad_request', 'not_called'] as const)(
     '"%s" goes to the fallback without a retry',
     async (fails) => {
       const models = [provider('a', { fails }), provider('b', 'ok 4')] as const;

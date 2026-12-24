@@ -26,9 +26,17 @@ export interface LlmProvider {
  * - rate_limited: too many requests just now; quota: the limit of the day is used up.
  * - timeout, unavailable: no answer now.
  * - incomplete: an answer without a finished text.
+ * - not_called: we did not ask: the day's own limit is reached, or the model is left alone for a minute.
  */
 export type LlmErrorKind =
-  'refused' | 'bad_request' | 'rate_limited' | 'quota' | 'timeout' | 'unavailable' | 'incomplete';
+  | 'refused'
+  | 'bad_request'
+  | 'rate_limited'
+  | 'quota'
+  | 'timeout'
+  | 'unavailable'
+  | 'incomplete'
+  | 'not_called';
 
 /**
  * A failed call. The provider's own words may quote the request, so they are not in the message nor in a
