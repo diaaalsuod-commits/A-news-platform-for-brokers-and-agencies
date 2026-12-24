@@ -109,7 +109,7 @@ function answerOf(kind: AnswerKind, lang: Lang) {
   });
   const nothing = {
     conversationId: id(1),
-    speechText: '',
+    speechText: `summary: ${kind}`,
     items: [],
     total: 0,
     options: [],

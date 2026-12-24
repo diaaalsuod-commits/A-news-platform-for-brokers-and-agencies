@@ -1728,6 +1728,22 @@
     "contact": "Contact",
     "contactOf": "Contact for unit {number} in {project}",
     "openProject": "Open project",
-    "showOnMap": "{count, plural, one {Show on map (<ltr>{count}</ltr> unit)} other {Show on map (<ltr>{count}</ltr> units)}}"
+    "showOnMap": "{count, plural, one {Show on map (<ltr>{count}</ltr> unit)} other {Show on map (<ltr>{count}</ltr> units)}}",
+    "voice": {
+      "readAloud": "Voice",
+      "readAloudLabel": "Voice: read the answers aloud",
+      "start": "Ask with your voice",
+      "stop": "Stop listening",
+      "listening": "Listening… speak now.",
+      "notice": "When you speak, your browser's own service turns your speech into text.",
+      "noVoice": "This device has no English voice, so the answers stay written only.",
+      "problem": {
+        "refused": "This page may not use the microphone. Allow it in the site settings of your browser, or type your question.",
+        "noMicrophone": "I found no microphone on this device. Type your question.",
+        "noSpeech": "I heard nothing. Press the microphone and try again, or type your question.",
+        "noConnection": "The service that turns speech into text cannot be reached. Check your connection, or type your question.",
+        "failed": "Your speech could not be turned into text. Type your question."
+      }
+    }
   }
 }

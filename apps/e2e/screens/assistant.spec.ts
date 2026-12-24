@@ -18,6 +18,21 @@ for (const lang of ['ar', 'en'] as const) {
     test(`assistant, ${lang}, ${size}`, async ({ page }) => {
       mkdirSync(OUT, { recursive: true });
       await page.setViewportSize(viewport);
+      await page.addInitScript(() => {
+        class Microphone extends EventTarget {
+          start() {
+            Object.assign(window, { heard: this });
+          }
+          stop() {
+            this.dispatchEvent(new Event('end'));
+          }
+          abort() {}
+        }
+        Object.assign(window, {
+          webkitSpeechRecognition: Microphone,
+          SpeechRecognition: undefined,
+        });
+      });
       const next = await openMockedMap(page, lang);
       const t = messages[lang].assistantPanel;
       await expect(page.locator('.reih-explore-map')).toHaveAttribute('aria-busy', 'false');
@@ -51,6 +66,16 @@ for (const lang of ['ar', 'en'] as const) {
         }
         await page.getByRole('button', { name: t.newConversation }).click();
       }
+
+      // Listening, with a microphone that is played.
+      await page.getByRole('button', { name: t.voice.start }).click();
+      await page.evaluate((text) => {
+        const results = [[{ transcript: text }]];
+        const { heard } = window as unknown as { heard: EventTarget };
+        heard.dispatchEvent(Object.assign(new Event('result'), { results }));
+      }, QUESTIONS.results[lang]);
+      await shot('8-listening');
+      await page.getByRole('button', { name: t.voice.stop }).click();
 
       let release = (): void => undefined;
       next.hold = new Promise((resolve) => (release = resolve));

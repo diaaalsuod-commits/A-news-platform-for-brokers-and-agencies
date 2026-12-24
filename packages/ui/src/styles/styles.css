@@ -3150,6 +3150,7 @@ button.reih-reveal:not([aria-disabled='true']):hover {
 .reih-assistant-head {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 12px 16px 8px;
@@ -3158,6 +3159,55 @@ button.reih-reveal:not([aria-disabled='true']):hover {
 .reih-assistant-head h2 {
   flex: 1 1 auto;
   margin: 0;
+}
+
+.reih-assistant-voice {
+  min-height: 34px;
+  padding-inline: 10px;
+  font-size: 13px;
+}
+
+.reih-assistant-voice[aria-pressed='true'] {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+
+.reih-assistant-mic {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+
+.reih-assistant-mic[data-listening='true'] {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.reih-assistant-listening {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.reih-assistant-listening::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  content: '';
+  animation: reih-listening 1.2s ease-in-out infinite;
+}
+
+@keyframes reih-listening {
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .reih-assistant-notice {

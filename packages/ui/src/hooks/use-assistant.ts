@@ -26,8 +26,13 @@ const NOTHING: Conversation = { id: null, turns: [] };
  * after a change of language or a visit to another screen (SRS 3.1). In memory only: a question may name a
  * client, so it is never written to the browser's storage (NFR-18).
  */
-let kept: { userId: string; open: boolean; conversation: Conversation; draft: string } | null =
-  null;
+let kept: {
+  userId: string;
+  open: boolean;
+  conversation: Conversation;
+  draft: string;
+  readAloud: boolean;
+} | null = null;
 
 /** UC-02.10: the conversation with the assistant, and whether its panel is open. */
 export function useAssistant(userId: string, prefs: DisplayPrefs) {
@@ -36,13 +41,15 @@ export function useAssistant(userId: string, prefs: DisplayPrefs) {
   const [open, setOpen] = useState(initial?.open ?? false);
   const [conversation, setConversation] = useState(initial?.conversation ?? NOTHING);
   const [draft, setDraft] = useState(initial?.draft ?? '');
+  /** FR-AIA-06: off until the broker turns it on. */
+  const [readAloud, setReadAloud] = useState(initial?.readAloud ?? false);
   const [pending, setPending] = useState<Sent | null>(null);
   const [failure, setFailure] = useState<AssistantFailure | null>(null);
   const running = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    kept = { userId, open, conversation, draft };
-  }, [userId, open, conversation, draft]);
+    kept = { userId, open, conversation, draft, readAloud };
+  }, [userId, open, conversation, draft, readAloud]);
   useEffect(() => () => running.current?.abort(), []);
 
   const send = async (sent: Sent): Promise<AssistantResponse | null> => {
@@ -91,6 +98,8 @@ export function useAssistant(userId: string, prefs: DisplayPrefs) {
     turns: conversation.turns,
     draft,
     setDraft,
+    readAloud,
+    setReadAloud,
     pending,
     failure,
     ask: (message: string) => {

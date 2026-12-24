@@ -7,6 +7,7 @@ import { useErrorText } from '../../api/hooks';
 import { richTags } from '../../components/text';
 import type { Assistant, AssistantFailure } from '../../hooks/use-assistant';
 import { useIsPhone } from '../../hooks/use-is-phone';
+import { useDictation, useReadAloud } from '../../hooks/use-speech';
 import { limitOf } from '../../view-models/assistant-model';
 import type { DisplayPrefs } from '../../view-models/explore-model';
 import { AssistantAnswer, type AssistantLinks } from './assistant-answer';
@@ -91,13 +92,17 @@ function PanelBody({
   takeFocus,
 }: AssistantPanelProps & { titleId: string; phone: boolean; takeFocus: boolean }) {
   const t = useTranslations('assistantPanel');
-  const { turns, pending, failure, draft } = assistant;
+  const { turns, pending, failure, draft, readAloud } = assistant;
   const id = useId();
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const lastText = useRef<HTMLParagraphElement>(null);
   const waiting = useWaiting(pending !== null);
   const last = turns.at(-1);
+  const dictation = useDictation(assistant.setDraft);
+  const voice = useReadAloud();
+  const { listening } = dictation;
+  const { read, stop: hush } = voice;
 
   useEffect(() => {
     if (takeFocus) input.current?.focus();
@@ -121,9 +126,27 @@ function PanelBody({
     if (phone || document.activeElement !== input.current) {
       lastText.current?.focus({ preventScroll: true });
     }
-  }, [last, phone]);
+    if (readAloud) read(last.answer.speechText);
+  }, [last, phone, readAloud, read]);
 
-  const send = () => assistant.ask(draft);
+  // FR-AIA-06: the voice stops at a new question, and does not speak into the microphone.
+  const busy = pending !== null || listening;
+  useEffect(() => {
+    if (busy) hush();
+  }, [busy, hush]);
+
+  // What was heard is in the input, where it can be corrected before it is sent.
+  const wasListening = useRef(false);
+  useEffect(() => {
+    if (wasListening.current && !listening && !phone && !pending) input.current?.focus();
+    wasListening.current = listening;
+  }, [listening, phone, pending]);
+
+  const send = () => {
+    if (!draft.trim()) return;
+    dictation.cancel();
+    assistant.ask(draft);
+  };
   const onKeyDown = (event: KeyboardEvent) => {
     // Enter also ends a word that an input method is composing.
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
@@ -138,11 +161,29 @@ function PanelBody({
         <h2 id={titleId} tabIndex={-1}>
           {t('title')}
         </h2>
+        {voice.supported && (
+          <button
+            type="button"
+            className="reih-assistant-voice"
+            aria-pressed={readAloud}
+            aria-label={t('voice.readAloudLabel')}
+            onClick={() => {
+              if (readAloud) hush();
+              else voice.allow();
+              assistant.setReadAloud(!readAloud);
+            }}
+          >
+            <Icon path="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+            {t('voice.readAloud')}
+          </button>
+        )}
         {(turns.length > 0 || failure) && (
           <button
             type="button"
             className="reih-link-button"
             onClick={() => {
+              dictation.cancel();
+              hush();
               assistant.reset();
               input.current?.focus();
             }}
@@ -161,7 +202,13 @@ function PanelBody({
       </header>
       <p id={`${id}-notice`} className="reih-assistant-notice">
         {t('notice')}
+        {dictation.supported && ` ${t('voice.notice')}`}
       </p>
+      {readAloud && !voice.hasVoice && (
+        <p role="status" className="reih-assistant-notice">
+          {t('voice.noVoice')}
+        </p>
+      )}
       {/* The short text only: a list of cards with their buttons is too long to be read out. */}
       <p className="reih-visually-hidden" aria-live="polite">
         {waiting ? t(waiting) : last?.answer.displayText}
@@ -180,9 +227,10 @@ function PanelBody({
               <button
                 key={example}
                 type="button"
-                onClick={() =>
-                  assistant.ask(t.markup(`examples.${example}`, { ltr: (chunks) => chunks }))
-                }
+                onClick={() => {
+                  dictation.cancel();
+                  assistant.ask(t.markup(`examples.${example}`, { ltr: (chunks) => chunks }));
+                }}
               >
                 <span>{t.rich(`examples.${example}`, richTags)}</span>
               </button>
@@ -242,11 +290,30 @@ function PanelBody({
             placeholder={t('placeholder')}
             aria-describedby={`${id}-notice`}
             value={draft}
-            readOnly={pending !== null}
+            readOnly={busy}
             onChange={(event) => assistant.setDraft(event.target.value)}
             onKeyDown={onKeyDown}
           />
         </div>
+        {dictation.supported && (
+          <button
+            type="button"
+            className="reih-assistant-mic"
+            data-listening={listening || undefined}
+            aria-label={listening ? t('voice.stop') : t('voice.start')}
+            aria-disabled={pending !== null}
+            onClick={() => {
+              if (listening) dictation.stop();
+              else if (!pending) dictation.start(draft);
+            }}
+          >
+            {listening ? (
+              <Icon path="M7 7h10v10H7z" />
+            ) : (
+              <Icon path="M12 4a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4" />
+            )}
+          </button>
+        )}
         <button
           type="submit"
           className="reih-primary"
@@ -254,6 +321,17 @@ function PanelBody({
         >
           {t('send')}
         </button>
+        {listening ? (
+          <p role="status" className="reih-assistant-hint reih-assistant-listening">
+            {t('voice.listening')}
+          </p>
+        ) : (
+          dictation.problem && (
+            <p role="alert" className="reih-assistant-hint reih-inline-error">
+              {t(`voice.problem.${dictation.problem}`)}
+            </p>
+          )
+        )}
         {left <= FEW_LEFT && (
           <p className="reih-assistant-hint reih-small reih-muted">
             {t.rich('left', { left, ...richTags })}
@@ -261,6 +339,21 @@ function PanelBody({
         )}
       </form>
     </>
+  );
+}
+
+function Icon({ path }: { path: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d={path}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
