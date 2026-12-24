@@ -23,7 +23,6 @@ const right = new FakeProvider('a', ({ input }) => JSON.stringify(expectedOf(inp
 const run = (provider: FakeProvider, maxCalls?: number) =>
   runTrial([provider, provider], EVAL_QUESTIONS, TODAY, {
     paceMs: 0,
-    waitMs: 0,
     ...(maxCalls === undefined ? {} : { maxCalls }),
   });
 
@@ -77,6 +76,7 @@ describe('NFR-19 assistant:eval', () => {
     for (const args of [
       ['--from', '61'],
       ['--from', '0'],
+      ['--max-calls', '1'],
       ['--max-calls', '201'],
       ['--max-calls', 'x'],
       ['--all'],
@@ -110,9 +110,9 @@ describe('NFR-19 assistant:eval', () => {
 
   it('stops before it could pass its number of calls, and then gives no verdict', async () => {
     const report = await run(right, 10);
-    expect(report.results).toHaveLength(8);
+    expect(report.results).toHaveLength(9);
     const text = formatEval(report, 1, 60);
-    expect(text).toContain('questions 1 to 8 of 60');
+    expect(text).toContain('questions 1 to 9 of 60');
     expect(text).toContain('no verdict');
     expect(formatEval(await run(right), 1, 60)).toContain('   PASSED');
   });

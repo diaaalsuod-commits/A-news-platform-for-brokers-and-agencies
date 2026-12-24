@@ -148,6 +148,14 @@ describe('GeminiProvider', () => {
     expect(performance.now() - started).toBeLessThan(2_000);
   });
 
+  it('ends at once when nobody waits for the answer any more', async () => {
+    const giveUp = new AbortController();
+    handler = () => giveUp.abort();
+    await expect(provider().complete({ ...REQUEST, signal: giveUp.signal })).rejects.toMatchObject({
+      kind: 'aborted',
+    });
+  });
+
   it('an answer cut at the token limit is incomplete, not a result', async () => {
     answer(200, completed('{"ok":', { status: 'incomplete' }));
     expect(await failure()).toMatchObject({ kind: 'incomplete', code: 'incomplete' });

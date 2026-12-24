@@ -6,7 +6,7 @@ import { EVAL_QUESTIONS } from './assistant-eval-questions.js';
 import { formatEval, parseEvalArgs } from './assistant-eval-run.js';
 import { assertTryAllowed, runTrial, TRY_MODELS } from './assistant-try-run.js';
 
-/** One question every 5.5 s: a question takes 1.3 calls on average, and the limit is 15 a minute. */
+/** One question every 5.5 s: a model gets one call of it at most, and its limit is 15 a minute. */
 const PACE_MS = 5_500;
 
 /** NFR-19: the 60 questions to the real provider, asked as the assistant asks. */

@@ -94,6 +94,21 @@ describe('the calls to the provider are limited (FR-AIA-07)', () => {
     expect(calls()).toBe(4);
   });
 
+  it('a call that was given up because the other model was faster is counted, and is no failure', async () => {
+    const { redis, counts } = memoryRedis();
+    let calls = 0;
+    const provider: LlmProvider = {
+      model: 'm',
+      complete: () => Promise.reject(new LlmError((calls += 1) < 5 ? 'aborted' : 'timeout')),
+    };
+    const guarded = new GuardedProvider(provider, new DailyCalls(redis, 1_000, () => 'd'));
+    for (let index = 0; index < 5; index += 1) {
+      await expect(guarded.complete(REQUEST)).rejects.toBeInstanceOf(LlmError);
+    }
+    await expect(guarded.complete(REQUEST)).rejects.toMatchObject({ kind: 'timeout' });
+    expect(counts.get('assistant:calls:d')).toBe(6);
+  });
+
   it('a success in between starts the count of failures again', async () => {
     const outcomes = [false, false, true, false, false, true];
     const provider = new FakeProvider('m', () => (outcomes.shift() ? 'ok' : null));

@@ -5,6 +5,8 @@ export interface LlmRequest {
   schema: Record<string, unknown>;
   /** Shorter than the provider's own limit when the caller has less time left. */
   timeoutMs?: number;
+  /** Aborted when nobody waits for this answer any more. */
+  signal?: AbortSignal;
 }
 
 export interface LlmReply {
@@ -26,6 +28,7 @@ export interface LlmProvider {
  * - rate_limited: too many requests just now; quota: the limit of the day is used up.
  * - timeout, unavailable: no answer now.
  * - incomplete: an answer without a finished text.
+ * - aborted: the other model has answered first, so we gave this call up.
  * - not_called: we did not ask: the day's own limit is reached, or the model is left alone for a minute.
  */
 export type LlmErrorKind =
@@ -36,6 +39,7 @@ export type LlmErrorKind =
   | 'timeout'
   | 'unavailable'
   | 'incomplete'
+  | 'aborted'
   | 'not_called';
 
 /**

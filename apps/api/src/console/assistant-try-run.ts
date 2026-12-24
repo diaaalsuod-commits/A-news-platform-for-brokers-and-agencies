@@ -82,7 +82,7 @@ type Wrong = string[];
 export interface TryResult {
   question: TryQuestion;
   attempts: LlmAttempt[];
-  /** The first call alone, as if there were no retry and no fallback. */
+  /** The first model alone, as if there were no fallback. */
   first: Wrong;
   /** What the assistant would work with. */
   final: Wrong;
@@ -103,30 +103,34 @@ export const callsOf = ({ results }: TryReport): number =>
 /** What the owner has to see at once: C6 and the rule to stop at the day's limit. */
 const STOPS = new Set<LlmAttempt['outcome']>(['refused', 'bad_request', 'quota']);
 
+/** The valid one, or the last when there is none. */
+const answerOf = (attempts: readonly LlmAttempt[]): LlmAttempt =>
+  (attempts.find(({ outcome }) => outcome === 'valid') ?? attempts.at(-1)) as LlmAttempt;
+
 function describe({ model, outcome, error, text }: LlmAttempt): string {
   const facts = [outcome, error?.status, error?.code].filter((fact) => fact != null).join(', ');
   const said = error?.providerMessage() ?? text;
   return `${model}: ${facts}${said ? `: ${said.replace(/\s+/g, ' ')}` : ''}`;
 }
 
-/** Asks every question, one after the other, as the assistant asks: a retry, then the fallback model. */
+/** Asks every question, one after the other, as the assistant asks: the fallback model beside a slow one. */
 export async function runTrial(
   models: readonly [LlmProvider, LlmProvider],
   questions: readonly TryQuestion[],
   today: PromptToday,
   {
     paceMs = PACE_MS,
-    waitMs,
+    headStartMs,
     maxCalls = Infinity,
-  }: { paceMs?: number; waitMs?: number; maxCalls?: number } = {},
+  }: { paceMs?: number; headStartMs?: number; maxCalls?: number } = {},
 ): Promise<TryReport> {
   const instructions = systemPrompt(TRY_PROPERTY_TYPES, today);
   const { schema, read } = modelOutput(TRY_PROPERTY_TYPES.map(({ code }) => code));
   const report: TryReport = { model: models[0].model, results: [], stopped: null };
 
   for (const question of questions) {
-    // One question may take three calls.
-    if (callsOf(report) + 3 > maxCalls) {
+    // One question may take two calls.
+    if (callsOf(report) + 2 > maxCalls) {
       report.stopped = `the limit of ${maxCalls} calls for this run`;
       break;
     }
@@ -136,7 +140,7 @@ export async function runTrial(
       models,
       { instructions, input, schema },
       read,
-      waitMs,
+      headStartMs,
     );
     const [firstCall] = attempts as [LlmAttempt, ...LlmAttempt[]];
     const first = firstCall.text === null ? null : read(firstCall.text);
@@ -146,7 +150,7 @@ export async function runTrial(
       question,
       attempts,
       first: judge(first, firstCall),
-      final: judge(value, attempts.at(-1) as LlmAttempt),
+      final: judge(value, answerOf(attempts)),
       valid: value !== null,
       milliseconds: Math.round(performance.now() - started),
     });
@@ -183,14 +187,14 @@ export function questionLines(results: readonly TryResult[], from = 1): string[]
   const lines: string[] = [];
   results.forEach(({ question, attempts, first, final, valid, milliseconds }, index) => {
     const verdict = (wrong: Wrong) => (wrong.length === 0 ? 'right' : 'WRONG');
-    const text = valid ? attempts.at(-1)?.text?.replace(/\s+/g, ' ') : '-';
+    const text = valid ? answerOf(attempts).text?.replace(/\s+/g, ' ') : '-';
     lines.push(
       `${String(index + from).padStart(2, '0')} [${question.kind}] ${question.message}`,
       ...(question.state ? [`   state: ${JSON.stringify(question.state)}`] : []),
       `   json:  ${text}`,
       `   first try ${verdict(first)}; final ${valid ? 'valid' : 'NOT VALID'}, ${verdict(final)}; ` +
         `${attempts.length} calls, ${milliseconds} ms`,
-      ...(attempts.length > 1 ? attempts.slice(0, -1).map((a) => `   ~ ${describe(a)}`) : []),
+      ...attempts.filter((a) => a !== answerOf(attempts)).map((a) => `   ~ ${describe(a)}`),
       ...final.map((difference) => `   - ${difference}`),
     );
   });

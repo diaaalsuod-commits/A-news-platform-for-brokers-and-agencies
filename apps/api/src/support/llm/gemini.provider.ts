@@ -70,7 +70,14 @@ export class GeminiProvider implements LlmProvider {
     this.timeoutMs = timeoutMs;
   }
 
-  async complete({ instructions, input, schema, timeoutMs }: LlmRequest): Promise<LlmReply> {
+  async complete({
+    instructions,
+    input,
+    schema,
+    timeoutMs,
+    signal,
+  }: LlmRequest): Promise<LlmReply> {
+    const limit = AbortSignal.timeout(Math.min(timeoutMs ?? this.timeoutMs, this.timeoutMs));
     let status: number;
     let body: string;
     try {
@@ -93,13 +100,13 @@ export class GeminiProvider implements LlmProvider {
         // A redirect would send the key to another address.
         redirect: 'error',
         // Covers the body too, not only the first byte.
-        signal: AbortSignal.timeout(Math.min(timeoutMs ?? this.timeoutMs, this.timeoutMs)),
+        signal: signal ? AbortSignal.any([limit, signal]) : limit,
       });
       status = response.status;
       body = await response.text();
-    } catch (error) {
-      const timedOut = error instanceof Error && error.name === 'TimeoutError';
-      throw new LlmError(timedOut ? 'timeout' : 'unavailable');
+    } catch {
+      if (signal?.aborted) throw new LlmError('aborted');
+      throw new LlmError(limit.aborted ? 'timeout' : 'unavailable');
     }
 
     const json = parseJson(body);

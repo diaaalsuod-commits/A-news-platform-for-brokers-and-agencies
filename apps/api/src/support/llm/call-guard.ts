@@ -59,6 +59,8 @@ export class GuardedProvider implements LlmProvider {
       this.failures = 0;
       return reply;
     } catch (error) {
+      // Given up by us: it says nothing about the model.
+      if (error instanceof LlmError && error.kind === 'aborted') throw error;
       this.failures += 1;
       if (this.failures >= FAILURES) {
         this.failures = 0;

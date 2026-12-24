@@ -55,7 +55,7 @@ const nobody = (): never => {
   throw new Error('not to be asked');
 };
 const run = (models: readonly [LlmProvider, LlmProvider]) =>
-  runTrial(models, QUESTIONS, TODAY, { paceMs: 0, waitMs: 0 });
+  runTrial(models, QUESTIONS, TODAY, { paceMs: 0 });
 
 describe('assistant:try', () => {
   it('refuses to start without a key, and in CI even with one', () => {
@@ -124,11 +124,11 @@ describe('assistant:try', () => {
       throw new LlmError('unavailable', 503, 'service_unavailable', 'High demand.');
     });
     const report = await run([primary, rightAnswers('b')]);
-    expect(callsOf(report)).toBe(90);
+    expect(callsOf(report)).toBe(60);
     expect(report.results.every(({ first, valid }) => first.length > 0 && valid)).toBe(true);
     expect(hasPassed(report)).toBe(true);
     const text = formatReport(report);
-    expect(text).toContain('first try WRONG; final valid, right; 3 calls');
+    expect(text).toContain('first try WRONG; final valid, right; 2 calls');
     expect(text).toContain('a: unavailable, 503, service_unavailable: High demand.');
   });
 

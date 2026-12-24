@@ -625,8 +625,8 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       expect(performance.now() - started).toBeLessThan(10_000);
       expect(answer.kind).toBe('UNAVAILABLE');
       expect(answer.displayText).toContain('المرشحات');
-      // One retry, then the fallback model.
-      expect(model.requests).toHaveLength(3);
+      // The first model and the fallback, once each.
+      expect(model.requests).toHaveLength(2);
     });
 
     it('an answer outside the schema is never used', async () => {

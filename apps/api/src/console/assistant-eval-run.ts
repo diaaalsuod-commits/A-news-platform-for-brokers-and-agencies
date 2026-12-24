@@ -28,7 +28,7 @@ export function parseEvalArgs(
   const from = whole(values.from, 1);
   // Never more than the owner's limit of 200 real calls a day.
   const maxCalls = whole(values['max-calls'], 200);
-  if (!(from >= 1 && from <= questions) || !(maxCalls >= 3 && maxCalls <= 200)) {
+  if (!(from >= 1 && from <= questions) || !(maxCalls >= 2 && maxCalls <= 200)) {
     throw new SeedRefused(USAGE);
   }
   return { from, maxCalls };
