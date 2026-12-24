@@ -108,13 +108,14 @@ function PanelBody({
     if (takeFocus) input.current?.focus();
   }, [takeFocus]);
 
-  // An answer is read from its question on, and its first line comes before its list.
+  // An answer is read from its question on; waiting and a failure stand at the end, after the last answer.
   useEffect(() => {
     const element = log.current;
     if (!element) return;
     const turn = element.querySelector<HTMLElement>('li[data-last]');
-    element.scrollTop = pending ? element.scrollHeight : (turn?.offsetTop ?? 0) - LOG_PADDING;
-  }, [last?.id, pending]);
+    element.scrollTop =
+      pending || failure ? element.scrollHeight : (turn?.offsetTop ?? 0) - LOG_PADDING;
+  }, [last?.id, pending, failure]);
 
   // The button that asked (an example, an option, Retry) is gone: the answer takes the focus. A broker who
   // typed stays in the input, except on a phone, where the keyboard would cover the answer.

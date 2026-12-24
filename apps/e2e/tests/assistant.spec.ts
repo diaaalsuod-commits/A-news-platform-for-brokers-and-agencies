@@ -317,6 +317,8 @@ test.describe.serial('the assistant (FR-AIA)', () => {
       await input(lang).fill('x');
       await input(lang).press('Enter');
       await expect(alert).toContainText(messages[lang].clientErrors.NETWORK_ERROR);
+      // Below the cards of the last answer, and still on the screen.
+      await expect(alert.getByRole('button', { name: t.retry })).toBeInViewport({ ratio: 1 });
       for (const [headers, text] of [
         [{ 'retry-after': '1200' }, shown(t.hourLimit, { minutes: 20 })],
         [{}, t.dayLimit],
