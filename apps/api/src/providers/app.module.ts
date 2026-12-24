@@ -4,6 +4,7 @@ import { ContentPortsModule } from './content-ports.module.js';
 import { IdentityPortsModule } from './identity-ports.module.js';
 import { AdminModule } from './admin.module.js';
 import { AgencyModule } from './agency.module.js';
+import { AssistantModule } from './assistant.module.js';
 import { CatalogModule } from './catalog.module.js';
 import { ContactModule } from './contact.module.js';
 import { ContentModule } from './content.module.js';
@@ -49,6 +50,7 @@ import { HttpModule } from './http.module.js';
     ContactModule,
     CatalogModule,
     FavoritesModule,
+    AssistantModule,
   ],
 })
 export class AppModule {}

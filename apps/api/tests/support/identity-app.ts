@@ -107,6 +107,8 @@ export function useIdentityApp(
       URL_SIGNING_SECRET: 'a-test-secret-of-at-least-32-characters',
       APP_URL: 'https://app.localhost',
       OPS_URL: 'https://ops.localhost',
+      // Never the real provider, whatever the machine's own environment says (C3 of the assistant's plan).
+      ASSISTANT_PROVIDER: 'fake',
     });
 
     let builder = Test.createTestingModule({

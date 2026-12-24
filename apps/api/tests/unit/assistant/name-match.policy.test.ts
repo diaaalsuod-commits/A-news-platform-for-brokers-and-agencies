@@ -34,13 +34,20 @@ describe('FR-AIA-05 which stored name is meant', () => {
     });
   });
 
+  it('asks about «المزعة»: المزرعة at 0.38 and المزة at 0.29', () => {
+    expect(matchName([name('mazraa', 0.38), name('mezzeh', 0.29)])).toMatchObject({
+      outcome: 'ambiguous',
+      options: [{ id: 'mazraa' }, { id: 'mezzeh' }],
+    });
+  });
+
   it('offers three names at most, the most similar first', () => {
     const match = matchName([name('d', 0.31), name('a', 0.4), name('b', 0.39), name('c', 0.38)]);
     expect(match).toMatchObject({ options: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] });
   });
 
   it('finds nothing in names that have nothing in common', () => {
-    expect(matchName([name('a', 0.29)])).toEqual({ outcome: 'none' });
+    expect(matchName([name('a', 0.24)])).toEqual({ outcome: 'none' });
     expect(matchName([])).toEqual({ outcome: 'none' });
   });
 });

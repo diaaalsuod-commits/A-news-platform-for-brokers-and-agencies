@@ -95,6 +95,16 @@ const SCOPES: Scope[] = [
     ],
   },
   {
+    label: 'Own conversation',
+    why: "The answers are of published content, the same for every agency (BR-08). A conversation is kept under its user, so another user's id finds nothing. The agency must be active.",
+    tests: [
+      ['feature/assistant/assistant.e2e.test.ts', "NFR-09 another user's conversation is never"],
+      ['feature/assistant/assistant.e2e.test.ts', 'BR-13 an agency suspended meanwhile'],
+      ['feature/assistant/assistant.e2e.test.ts', 'BR-08 a draft project is not known'],
+    ],
+    routes: ['POST assistant/messages'],
+  },
+  {
     label: 'Published content',
     why: 'Not scoped: published projects are the same for every agency. A draft or archived project is 404 (BR-08).',
     tests: [
@@ -265,6 +275,7 @@ const COUNTED_PER: Record<string, string> = {
   'invitation-token': 'link',
   'password-change': 'user',
   'contact-reveal': 'user',
+  'assistant-hour': 'user',
 };
 
 const ROLE_NAMES: Record<UserRole, string> = {

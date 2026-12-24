@@ -36,6 +36,7 @@ const AREAS = new Set([
   'contacts',
   'catalog',
   'favorites',
+  'assistant',
 ]);
 
 function filesUnder(directory: string): string[] {

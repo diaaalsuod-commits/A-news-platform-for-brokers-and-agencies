@@ -7,8 +7,11 @@ export interface NameCandidate {
 export type NameMatch<T> =
   { outcome: 'found'; value: T } | { outcome: 'ambiguous'; options: T[] } | { outcome: 'none' };
 
-/** Below this a name has nothing to do with what was asked. */
-export const SIMILARITY_FLOOR = 0.3;
+/**
+ * Below this a name has nothing to do with what was asked. Short Arabic names share few trigrams: «المزعة» is
+ * 0.29 from «المزة» and 0.38 from «المزرعة», and either may be meant.
+ */
+export const SIMILARITY_FLOOR = 0.25;
 /** From this on, a name far ahead of the others is taken without asking. */
 const SURE = 0.5;
 const AHEAD = 0.15;

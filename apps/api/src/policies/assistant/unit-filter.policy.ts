@@ -35,7 +35,7 @@ const APARTMENTS = ['apartment', 'garden_apartment', 'roof_apartment'];
 /** The last layout stands for 6 bedrooms or more. */
 const MANY_BEDROOMS = 6;
 
-const STAGES: Record<NonNullable<Search['stage']>, ProjectStage> = {
+export const STAGES: Record<NonNullable<Search['stage']>, ProjectStage> = {
   UPCOMING: 'upcoming',
   UNDER_CONSTRUCTION: 'under_construction',
   READY: 'ready',
