@@ -109,6 +109,14 @@ describe('seeds', () => {
             OR (t.code = 'roof_apartment' AND u.floor_sort_key < 5)`,
       ),
     ).toBe(0);
+    // Most units are apartments, so a tower does not stand on its ground floor.
+    const all = (await count(pool, 'units')) as number;
+    expect(
+      await count(
+        pool,
+        `units u JOIN property_types t ON t.id = u.property_type_id WHERE t.code = 'apartment'`,
+      ),
+    ).toBeGreaterThan(all / 2);
     // One price for a square metre in a project, up to the rounding to 10,000 SYP.
     expect(
       await count(

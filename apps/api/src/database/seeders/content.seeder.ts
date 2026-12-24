@@ -400,32 +400,38 @@ const VIEWS = [
   'إطلالة على الشارع',
 ];
 
-/** What a property type may be: its fewest bedrooms, its floors, and its area for a number of bedrooms. */
+/**
+ * What a property type may be: its fewest bedrooms, its floors, and its area for a number of bedrooms. Its
+ * share says how often it is built: most units are apartments.
+ */
 interface Fit {
+  share: number;
   bedroomsMin: number;
   floors: 'any' | 'ground' | 'top';
   area: (bedrooms: number) => readonly [min: number, max: number];
 }
 const flatArea: Fit['area'] = (bedrooms) => [35 + bedrooms * 45, 60 + bedrooms * 60];
 const FITS: Readonly<Record<string, Fit>> = {
-  apartment: { bedroomsMin: 0, floors: 'any', area: flatArea },
-  garden_apartment: { bedroomsMin: 1, floors: 'ground', area: flatArea },
-  roof_apartment: { bedroomsMin: 1, floors: 'top', area: flatArea },
+  apartment: { share: 6, bedroomsMin: 0, floors: 'any', area: flatArea },
+  garden_apartment: { share: 1, bedroomsMin: 1, floors: 'ground', area: flatArea },
+  roof_apartment: { share: 1, bedroomsMin: 1, floors: 'top', area: flatArea },
   // From 200 m² with 3 bedrooms.
   villa: {
+    share: 1,
     bedroomsMin: 3,
     floors: 'ground',
     area: (bedrooms) => [65 + bedrooms * 45, 120 + bedrooms * 55],
   },
   // From 160 m² with 3 bedrooms.
   attached_villa: {
+    share: 1,
     bedroomsMin: 3,
     floors: 'ground',
     area: (bedrooms) => [25 + bedrooms * 45, 60 + bedrooms * 60],
   },
 };
 /** A type an admin added: only an apartment is a studio. */
-const OTHER_FIT: Fit = { bedroomsMin: 1, floors: 'any', area: flatArea };
+const OTHER_FIT: Fit = { share: 1, bedroomsMin: 1, floors: 'any', area: flatArea };
 
 function buildUnits(
   scope: string,
@@ -437,10 +443,14 @@ function buildUnits(
   const random = createSeedRandom(`units:${scope}:${projectId}`);
   const pricePerSqm = random.int(...priceRange);
   const unitNumberOn = unitNumberer();
+  const fitOf = (code: string | null) => FITS[code ?? ''] ?? OTHER_FIT;
+  const types = references.propertyTypes.flatMap((type) =>
+    Array.from({ length: fitOf(type.code).share }, () => type),
+  );
 
   return Array.from({ length: count }, (_, index) => {
-    const type = random.pick(references.propertyTypes);
-    const fit = FITS[type.code ?? ''] ?? OTHER_FIT;
+    const type = random.pick(types);
+    const fit = fitOf(type.code);
     const layout = random.pick(
       references.layouts.filter(({ bedrooms }) => bedrooms >= fit.bedroomsMin),
     );
