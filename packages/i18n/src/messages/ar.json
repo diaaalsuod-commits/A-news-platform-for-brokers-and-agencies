@@ -1618,7 +1618,7 @@
       "many": "ليرة سورية"
     },
     "separator": "، ",
-    "found": "نعم، يوجد {count} ضمن طلبك ({request}).",
+    "found": "نعم، توجد {count} ضمن طلبك ({request}).",
     "first": "هذه أول <ltr>{shown}</ltr>:",
     "request": {
       "all": "كل الوحدات المتاحة",
@@ -1643,8 +1643,8 @@
     "preliminary": "مبدئي.",
     "rate": "سعر الصرف: <ltr>{rate}</ltr> ل.س لكل <ltr>{currency}</ltr> بتاريخ <auto>{date}</auto>.",
     "notFound": "لا يوجد ضمن طلبك ({request})",
-    "butPrice": "لكن يوجد {count} خارج طلبك في المكان نفسه، بسعر حتى {price} (أعلى بنسبة <ltr>20%</ltr>).",
-    "butNearby": "لكن يوجد {count} خارج طلبك في أقرب الأحياء (ضمن <ltr>5</ltr> كم).",
+    "butPrice": "لكن توجد {count} خارج طلبك في المكان نفسه، بسعر حتى {price} (أعلى بنسبة <ltr>20%</ltr>).",
+    "butNearby": "لكن توجد {count} خارج طلبك في أقرب الأحياء (ضمن <ltr>5</ltr> كم).",
     "norPrice": "ولا بسعر أعلى بنسبة <ltr>20%</ltr>",
     "norNearby": "ولا في أقرب الأحياء ضمن <ltr>5</ltr> كم",
     "noNearby": "ولا يوجد حي آخر ضمن <ltr>5</ltr> كم",
@@ -1688,10 +1688,10 @@
       "verified": "آخر تحقق من بيانات المشروع: <auto>{date}</auto>."
     },
     "speech": {
-      "found": "نعم، يوجد {count} ضمن طلبك.",
+      "found": "نعم، توجد {count} ضمن طلبك.",
       "notFound": "لا يوجد ضمن طلبك.",
-      "butPrice": "لكن يوجد {count} خارج طلبك، بسعر أعلى.",
-      "butNearby": "لكن يوجد {count} خارج طلبك، في أحياء قريبة.",
+      "butPrice": "لكن توجد {count} خارج طلبك، بسعر أعلى.",
+      "butNearby": "لكن توجد {count} خارج طلبك، في أحياء قريبة.",
       "first": "أولها {type} في مشروع {project}، السعر {price}، وآخر تحقق <auto>{date}</auto>.",
       "stale": "انتبه، البيانات قديمة."
     }

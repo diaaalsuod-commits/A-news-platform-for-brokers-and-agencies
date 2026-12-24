@@ -88,7 +88,7 @@ describe('FR-AIA-01 the request as it was understood', () => {
 describe('FR-AIA-01 the units that match', () => {
   it('shows price, size, type, layout, district and verification of each', () => {
     expect(seen(resultsText(list([item()], 1), 'المزة', 'ar'))).toBe(
-      'نعم، يوجد وحدة واحدة ضمن طلبك (المزة).\n' +
+      'نعم، توجد وحدة واحدة ضمن طلبك (المزة).\n' +
         '• واحة قاسيون (المزة): شقة روف، 3 غرف نوم وصالون، 95 م²، 27,500,000 ل.س. ' +
         'آخر تحقق 15 كانون الأول 2026.',
     );
@@ -96,9 +96,32 @@ describe('FR-AIA-01 the units that match', () => {
 
   it('says how many there are when it shows only the first', () => {
     const text = seen(resultsText(list([item(), item()], 12), 'المزة', 'ar'));
-    expect(text).toContain('يوجد 12 وحدة ضمن');
+    expect(text).toContain('توجد 12 وحدة ضمن');
     expect(text).toContain('هذه أول 2:');
   });
+
+  it.each([
+    [1, 'وحدة واحدة', 'وحدة واحدة'],
+    [2, 'وحدتان', 'وحدتان'],
+    [3, '3 وحدات', 'ثلاث وحدات'],
+    [8, '8 وحدات', 'ثماني وحدات'],
+    [10, '10 وحدات', 'عشر وحدات'],
+    [11, '11 وحدة', 'إحدى عشرة وحدة'],
+    [40, '40 وحدة', 'أربعون وحدة'],
+  ])(
+    'counts %i in Arabic with a feminine verb, in the text and in the speech',
+    (total, text, speech) => {
+      const units = list([item()], total);
+      const found = resultsText(units, 'المزة', 'ar');
+      expect(seen(found)).toContain(`نعم، توجد ${text} ضمن طلبك (المزة).`);
+      expect(found.speechText).toContain(`نعم، توجد ${speech} ضمن طلبك.`);
+      for (const rule of [{ rule: 'price', maxSyp: '1' }, { rule: 'nearby' }] as const) {
+        const other = alternativesText(units, 'المزة', rule, 'ar');
+        expect(seen(other)).toContain(`لكن توجد ${text} خارج طلبك`);
+        expect(other.speechText).toContain(`لكن توجد ${speech} خارج طلبك`);
+      }
+    },
+  );
 
   it('BR-07 BR-06 a stale and an upcoming project say so, in the text and stale in the speech', () => {
     const old = item({
@@ -122,7 +145,7 @@ describe('FR-AIA-01 the units that match', () => {
 
   it('FR-AIA-06 the speech is short, in words, with no marks and no list', () => {
     expect(resultsText(list([item(), item()], 4), 'المزة', 'ar').speechText).toBe(
-      'نعم، يوجد أربع وحدات ضمن طلبك. أولها شقة روف في مشروع واحة قاسيون، السعر سبعة وعشرون ' +
+      'نعم، توجد أربع وحدات ضمن طلبك. أولها شقة روف في مشروع واحة قاسيون، السعر سبعة وعشرون ' +
         'مليونًا وخمسمئة ألف ليرة سورية، وآخر تحقق 15 كانون الأول 2026.',
     );
     expect(resultsText(list([item()], 1), 'x', 'en').speechText).toContain(
@@ -146,7 +169,7 @@ describe('FR-AIA-03 when nothing matches', () => {
       'ar',
     );
     expect(seen(price)).toMatch(
-      /^لا يوجد ضمن طلبك \(المزة\)، لكن يوجد وحدة واحدة خارج طلبك .*36,000,000 ل\.س/,
+      /^لا يوجد ضمن طلبك \(المزة\)، لكن توجد وحدة واحدة خارج طلبك .*36,000,000 ل\.س/,
     );
     const nearby = alternativesText(list([item()]), 'المزة', { rule: 'nearby' }, 'ar');
     expect(seen(nearby)).toMatch(/^لا يوجد ضمن طلبك \(المزة\)، لكن .* أقرب الأحياء/);

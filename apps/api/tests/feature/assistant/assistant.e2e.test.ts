@@ -265,7 +265,7 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       expect(answer).toMatchObject({ kind: 'RESULTS', total: 2 });
       expect(answer.items.map(({ unitId }) => unitId)).toEqual(wanted);
       expect(plain(answer.displayText)).toMatch(
-        /^نعم، يوجد وحدتان ضمن طلبك \(المزة، شقة، السعر: حتى 30,000,000 ل\.س\)\./,
+        /^نعم، توجد وحدتان ضمن طلبك \(المزة، شقة، السعر: حتى 30,000,000 ل\.س\)\./,
       );
       expect(answer.speechText).toContain('عشرون مليون ليرة سورية');
       expect(answer.map).toMatchObject({
@@ -282,7 +282,7 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       const answer = await ask(search({ place_text: 'المزة' }));
       expect(answer.total).toBe(7);
       expect(answer.items).toHaveLength(5);
-      expect(plain(answer.displayText)).toContain('يوجد 7 وحدات');
+      expect(plain(answer.displayText)).toContain('توجد 7 وحدات');
     });
 
     it('a governorate is all its districts', async () => {
