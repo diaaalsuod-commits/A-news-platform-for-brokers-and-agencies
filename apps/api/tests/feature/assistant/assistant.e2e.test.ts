@@ -761,7 +761,7 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
   it('answers in English for an English interface', async () => {
     await unit(await project('Mezzeh'), { priceSyp: '20000000' });
     const answer = await ask(search({ place_text: 'المزة' }), 'x', { language: 'en' });
-    expect(answer.displayText).toMatch(/^Yes, 1 unit match/);
+    expect(answer.displayText).toMatch(/^Yes, 1 unit found for your request/);
     expect(answer.speechText).toContain('20,000,000 Syrian pounds');
   });
 });

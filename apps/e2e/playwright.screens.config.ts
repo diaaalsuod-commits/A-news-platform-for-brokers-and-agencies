@@ -34,6 +34,8 @@ export default defineConfig({
   webServer: {
     command: 'pnpm dev',
     cwd: '../..',
+    // No picture asks the real language model (docs/plans/ai-assistant.md, C3).
+    env: { ASSISTANT_PROVIDER: 'fake' },
     url: 'https://app.localhost/api/v1/health',
     ignoreHTTPSErrors: true,
     reuseExistingServer: true,

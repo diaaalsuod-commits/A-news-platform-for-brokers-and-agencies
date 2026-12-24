@@ -3080,6 +3080,266 @@ button.reih-reveal:not([aria-disabled='true']):hover {
   }
 }
 
+/* ---------------------------------------------------------------- assistant (AI-4) */
+
+.reih-assistant-open {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  gap: 8px;
+  box-shadow: var(--shadow-float);
+}
+
+.reih-assistant-open[hidden] {
+  display: none;
+}
+
+/* The project card floats at the inline end and the assistant at the inline start, so both can be open. */
+.reih-assistant {
+  position: absolute;
+  z-index: 3;
+  /* Ends above the map credits, which stay readable (NFR-15). */
+  inset-block: 12px 32px;
+  inset-inline-start: 12px;
+  display: flex;
+  flex-direction: column;
+  width: min(385px, calc(100% - 88px));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+/* The legend moves beside the panel. */
+.reih-explore-map:has(.reih-assistant) .reih-map-legend {
+  inset-inline-start: 409px;
+}
+
+/* A tablet: two panels share the width, and nothing is left for the legend. */
+@media (max-width: 63.99rem) {
+  .reih-explore-map:has(.reih-project-panel) .reih-assistant,
+  .reih-explore-map:has(.reih-assistant) .reih-project-panel {
+    width: calc(50% - 44px);
+  }
+
+  .reih-explore-map:has(.reih-assistant):has(.reih-project-panel) .reih-map-legend {
+    display: none;
+  }
+}
+
+/* On a phone, over the whole page. */
+.reih-assistant-full {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.reih-assistant-full[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.reih-assistant-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 8px;
+}
+
+.reih-assistant-head h2 {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.reih-assistant-notice {
+  flex: none;
+  margin: 0;
+  padding: 0 16px 10px;
+  border-block-end: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.reih-assistant-log {
+  /* The questions are measured from here when the log scrolls to one. */
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 14px 16px;
+}
+
+/* The panel clips what is drawn outside it, so this focus ring is drawn inside. */
+.reih-assistant-log:focus-visible {
+  outline-offset: -2px;
+}
+
+.reih-assistant-log ol {
+  display: grid;
+  /* Cards never make the column wider than the panel. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reih-assistant-start {
+  display: grid;
+  gap: 8px;
+}
+
+.reih-assistant-start p {
+  margin: 0 0 4px;
+}
+
+.reih-assistant-start button {
+  justify-content: flex-start;
+  padding-block: 8px;
+  text-align: start;
+}
+
+.reih-assistant-question {
+  width: fit-content;
+  max-width: 90%;
+  margin-block: 0 10px;
+  margin-inline: auto 0;
+  padding: 8px 12px;
+  border-radius: var(--r-panel);
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+  overflow-wrap: anywhere;
+}
+
+.reih-assistant-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.reih-assistant-answer > p {
+  margin: 0;
+}
+
+.reih-assistant-text {
+  overflow-wrap: anywhere;
+}
+
+.reih-assistant-units {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reih-assistant-unit {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+/* FR-AIA-03: not what was asked for. The badge says it in words. */
+.reih-assistant-unit[data-outside='true'] {
+  border-color: var(--note-line);
+  border-inline-start-width: 4px;
+  background: var(--note-tint);
+}
+
+.reih-assistant-unit h3,
+.reih-assistant-unit p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.reih-assistant-unit[data-outside='true'] .reih-muted {
+  color: var(--ink-2);
+}
+
+.reih-assistant-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.reih-assistant-price strong {
+  font-size: 16px;
+}
+
+.reih-assistant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reih-assistant-actions button {
+  min-height: 36px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+.reih-assistant-waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: var(--mute);
+}
+
+.reih-assistant-form {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-block-start: 1px solid var(--line);
+}
+
+.reih-assistant-form .reih-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.reih-assistant-form .reih-field textarea {
+  min-height: 0;
+  /* Grows with the question where the browser can, and scrolls after that. */
+  max-height: 8.5em;
+  field-sizing: content;
+  resize: none;
+}
+
+.reih-assistant-form .reih-field textarea[readonly] {
+  background: var(--chip);
+  color: var(--ink-2);
+}
+
+.reih-assistant-hint {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+@media (max-width: 47.99rem) {
+  /* Room for the assistant's button beside the zoom buttons. */
+  .reih-map-loading {
+    inset-block-start: 60px;
+  }
+}
+
 /* ---------------------------------------------------------------- catalogs (P7.3) */
 
 /* Add to catalog (reference 08): the broker's catalogs as cards with a radio, then "New catalog". */

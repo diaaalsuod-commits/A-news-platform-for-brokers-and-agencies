@@ -8,7 +8,7 @@ import { useCurrencyLabel } from '../explore/filter-bar';
 import { formatMoneyAmount, formatRate, rangeEnds } from '../../view-models/project-model';
 
 /** An amount, or the two ends of a range, in one currency. */
-function Amount({ currency, min, max }: { currency: string; min: string; max?: string }) {
+export function Amount({ currency, min, max }: { currency: string; min: string; max?: string }) {
   const t = useTranslations('project.price');
   const locale = useLocale();
   const label = useCurrencyLabel(currency);

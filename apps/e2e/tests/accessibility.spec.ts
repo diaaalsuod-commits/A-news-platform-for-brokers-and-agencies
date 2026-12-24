@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 import { messages } from '@reih/i18n';
+import { openMockedMap, PROJECTS, QUESTIONS } from '../assistant-mock';
 import { retireCreated } from './e2e-content';
 import { apiGet, marketDay, openMapAt, publishProject, writtenPdf } from './project-fixture';
 import {
@@ -291,6 +292,44 @@ test.describe('accessibility (NFR-14, WCAG 2.1 AA)', () => {
       await broker.setViewportSize({ ...PHONE, height: 1600 });
       await check(broker, 'phone, project card', lang);
       await broker.setViewportSize(DESKTOP);
+    });
+
+    test(`NFR-14 the assistant's panel in each of its states (${lang})`, async ({ page }) => {
+      test.setTimeout(150_000);
+      const { assistantPanel: t } = text;
+      for (const [size, viewport] of [
+        ['desktop', DESKTOP],
+        ['tablet', { width: 768, height: 1024 }],
+        // Tall enough for a whole answer, for the reason given above.
+        ['phone', { ...PHONE, height: 2400 }],
+      ] as const) {
+        await page.unrouteAll();
+        await useLocalMapStyle(page);
+        await page.setViewportSize(viewport);
+        const next = await openMockedMap(page, lang, [PROJECTS.mulberry]);
+        await page.getByRole('button', { name: t.title, exact: true }).click();
+        await check(page, `assistant, first time, ${size}`, lang);
+        for (const kind of [
+          'results',
+          'alternatives',
+          'clarify',
+          'project',
+          'unavailable',
+        ] as const) {
+          next.kind = kind;
+          await page.getByRole('textbox', { name: t.inputLabel }).fill(QUESTIONS[kind][lang]);
+          await page.getByRole('button', { name: t.send }).click();
+          await expect(
+            kind === 'unavailable'
+              ? page.locator('.reih-assistant-log').getByRole('alert')
+              : page.locator('li[data-last] .reih-assistant-question', {
+                  hasText: QUESTIONS[kind][lang],
+                }),
+          ).toBeVisible();
+          await check(page, `assistant, ${kind}, ${size}`, lang);
+          await page.getByRole('button', { name: t.newConversation }).click();
+        }
+      }
     });
 
     test(`NFR-14 catalogs, the profile and the agency's settings (${lang})`, async () => {

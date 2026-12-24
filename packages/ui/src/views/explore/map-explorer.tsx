@@ -9,6 +9,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '../../api/hooks';
+import { useIsPhone } from '../../hooks/use-is-phone';
 import { localName } from '../../utils/names';
 import { AuthGate, TopbarControls } from '../../components/shell';
 import { readTab, writeTab } from '../../utils/tab-storage';
@@ -34,9 +35,11 @@ import {
   serializeState,
   toggled,
 } from '../../view-models/explore-model';
+import { mapFilters, mapViewOf } from '../../view-models/assistant-model';
+import { MapAssistant } from '../assistant/assistant';
 import { FilterBar } from './filter-bar';
 import { PreferenceButtons } from './preference-buttons';
-import type { OpenProject } from '../../view-models/project-model';
+import type { OpenProject, ProjectTab } from '../../view-models/project-model';
 import { type PanelProject, ProjectPanel } from '../project/project-panel';
 import { SearchBox } from './search-box';
 
@@ -77,6 +80,8 @@ function MapExplorer({ me }: { me: MeResponse }) {
   /** A project picked in search: what the panel shows until the map has the project too. */
   const [picked, setPicked] = useState<PanelProject | null>(null);
   const mapRef = useRef<ExploreMapHandle>(null);
+  const region = useRef<HTMLElement>(null);
+  const phone = useIsPhone();
 
   // Answer 9: the filters, the view and the open card are kept for this tab only, never in the
   // address; a language switch reads them back (SRS 3.1).
@@ -92,6 +97,17 @@ function MapExplorer({ me }: { me: MeResponse }) {
     setOpen((current) =>
       current?.id === id ? current : { id, tab: 'information', unitId: null, full: false },
     );
+  };
+
+  /** FR-AIA-01: a unit, a project or its Seller tab from the assistant; the map does not move (FR-PRJ-01). */
+  const openCard = (project: PanelProject, tab: ProjectTab, unitId: string | null = null) => {
+    setPicked(project);
+    setOpened(true);
+    setOpen({ id: project.id, tab, unitId, full: phone });
+    // A card that is already there takes the focus only when it is given.
+    if (open?.id === project.id) {
+      document.querySelector<HTMLElement>('.reih-project-panel h2')?.focus();
+    }
   };
 
   const search = filterSearch(filters, prefs);
@@ -213,7 +229,12 @@ function MapExplorer({ me }: { me: MeResponse }) {
           total={total}
           priceFilter={projects.data?.priceFilter}
         />
-        <section className="reih-explore-map" aria-label={t('region')} aria-busy={loading}>
+        <section
+          ref={region}
+          className="reih-explore-map"
+          aria-label={t('region')}
+          aria-busy={loading}
+        >
           <p className="reih-visually-hidden" aria-live="polite">
             {total === undefined ? '' : t('liveCount', { count: total })}
           </p>
@@ -245,6 +266,22 @@ function MapExplorer({ me }: { me: MeResponse }) {
             </button>
           </div>
           <Legend />
+          <MapAssistant
+            userId={me.user.id}
+            prefs={prefs}
+            links={{
+              onUnit: ({ project, unitId }) =>
+                openCard({ ...project, minPriceSyp: null }, 'units', unitId),
+              onProject: ({ id, name }, tab) =>
+                openCard({ id, name, stage: undefined, minPriceSyp: null }, tab),
+              onMap: (map) => {
+                const box = region.current?.getBoundingClientRect();
+                const view = mapViewOf(map, Math.min(box?.width ?? 0, box?.height ?? 0));
+                setFilters(mapFilters(map));
+                mapRef.current?.centerOn(view.lng, view.lat, view.zoom);
+              },
+            }}
+          />
           {open && (
             <ProjectPanel
               open={open}

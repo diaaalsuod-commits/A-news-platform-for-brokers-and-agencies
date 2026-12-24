@@ -1692,5 +1692,42 @@
       "first": "أولها {type} في مشروع {project}، السعر {price}، وآخر تحقق <auto>{date}</auto>.",
       "stale": "انتبه، البيانات قديمة."
     }
+  },
+  "assistantPanel": {
+    "title": "المساعد",
+    "close": "أغلق المساعد",
+    "newConversation": "محادثة جديدة",
+    "notice": "تعالج خدمة لغوية خارجية رسائلك، فلا تكتب بيانات زبائنك.",
+    "conversation": "المحادثة",
+    "start": "اسأل عن الوحدات أو عن مشروع. مثلًا:",
+    "examples": {
+      "price": "شقة في المزة بأقل من <ltr>30</ltr> مليون",
+      "cheapest": "أرخص فيلا في ريف دمشق",
+      "ready": "شقق جاهزة بثلاث غرف نوم في دمشق"
+    },
+    "you": "سؤالك:",
+    "inputLabel": "سؤالك",
+    "placeholder": "اكتب سؤالك…",
+    "send": "إرسال",
+    "left": "الأحرف المتبقية: <ltr>{left}</ltr>",
+    "waiting": "أبحث…",
+    "stillWaiting": "ما زلت أبحث…",
+    "retry": "إعادة المحاولة",
+    "useFilters": "استخدم المرشحات",
+    "hourLimit": "وصلت إلى حد الرسائل في الساعة. حاول بعد <ltr>{minutes}</ltr> دقيقة، أو استخدم المرشحات.",
+    "dayLimit": "وصلت إلى حد الرسائل لهذا اليوم. حاول غدًا، أو استخدم المرشحات.",
+    "options": "الخيارات",
+    "units": "الوحدات المطابقة",
+    "alternatives": "وحدات خارج طلبك",
+    "outside": "خارج طلبك",
+    "firstOf": "أول <ltr>{shown}</ltr> من <ltr>{total}</ltr>",
+    "verified": "آخر تحقق <auto>{date}</auto>",
+    "stale": "بيانات قديمة",
+    "openUnit": "افتح الوحدة",
+    "openUnitOf": "افتح الوحدة {number} في {project}",
+    "contact": "جهة الاتصال",
+    "contactOf": "جهة الاتصال للوحدة {number} في {project}",
+    "openProject": "افتح المشروع",
+    "showOnMap": "{count, plural, one {عرض على الخريطة (وحدة واحدة)} two {عرض على الخريطة (وحدتان)} few {عرض على الخريطة (<ltr>{count}</ltr> وحدات)} many {عرض على الخريطة (<ltr>{count}</ltr> وحدة)} other {عرض على الخريطة (<ltr>{count}</ltr> وحدة)}}"
   }
 }

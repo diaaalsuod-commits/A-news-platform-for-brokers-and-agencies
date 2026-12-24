@@ -1618,7 +1618,7 @@
       "many": "Syrian pounds"
     },
     "separator": ", ",
-    "found": "Yes, {count} match your request ({request}).",
+    "found": "Yes, {count} found for your request ({request}).",
     "request": {
       "all": "all available units",
       "studio": "studio",
@@ -1640,8 +1640,8 @@
     "stale": "Stale data.",
     "preliminary": "Preliminary.",
     "notFound": "Nothing matches your request ({request})",
-    "butPrice": "but outside your request there are {count} in the same place, up to {price} (20% higher).",
-    "butNearby": "but outside your request there are {count} in the nearest districts (within 5 km).",
+    "butPrice": "but outside your request: {count} in the same place, up to {price} (20% higher).",
+    "butNearby": "but outside your request: {count} in the nearest districts (within 5 km).",
     "norPrice": "nor at a price 20% higher",
     "norNearby": "nor in the nearest districts within 5 km",
     "noNearby": "and there is no other district within 5 km",
@@ -1685,12 +1685,49 @@
       "verified": "Project data last verified: <auto>{date}</auto>."
     },
     "speech": {
-      "found": "Yes, {count} match your request.",
+      "found": "Yes, {count} found for your request.",
       "notFound": "Nothing matches your request.",
-      "butPrice": "But there are {count} outside your request, at a higher price.",
-      "butNearby": "But there are {count} outside your request, in nearby districts.",
+      "butPrice": "But outside your request: {count}, at a higher price.",
+      "butNearby": "But outside your request: {count}, in nearby districts.",
       "first": "The first is {type} in {project}, price {price}, last verified <auto>{date}</auto>.",
       "stale": "Careful, the data is stale."
     }
+  },
+  "assistantPanel": {
+    "title": "Assistant",
+    "close": "Close the assistant",
+    "newConversation": "New conversation",
+    "notice": "An external language service processes your messages, so do not type client details.",
+    "conversation": "Conversation",
+    "start": "Ask about units or about a project. For example:",
+    "examples": {
+      "price": "Apartment in Mezzeh under <ltr>30</ltr> million",
+      "cheapest": "Cheapest villa in Rural Damascus",
+      "ready": "Ready apartments with three bedrooms in Damascus"
+    },
+    "you": "You asked:",
+    "inputLabel": "Your question",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "left": "Characters left: <ltr>{left}</ltr>",
+    "waiting": "Searching…",
+    "stillWaiting": "Still searching…",
+    "retry": "Try again",
+    "useFilters": "Use the filters",
+    "hourLimit": "You have reached the limit of messages for one hour. Try again in <ltr>{minutes}</ltr> min, or use the filters.",
+    "dayLimit": "You have reached the limit of messages for today. Try again tomorrow, or use the filters.",
+    "options": "Options",
+    "units": "Matching units",
+    "alternatives": "Units outside your request",
+    "outside": "Outside your request",
+    "firstOf": "First <ltr>{shown}</ltr> of <ltr>{total}</ltr>",
+    "verified": "Last verified <auto>{date}</auto>",
+    "stale": "Stale data",
+    "openUnit": "Open unit",
+    "openUnitOf": "Open unit {number} in {project}",
+    "contact": "Contact",
+    "contactOf": "Contact for unit {number} in {project}",
+    "openProject": "Open project",
+    "showOnMap": "{count, plural, one {Show on map (<ltr>{count}</ltr> unit)} other {Show on map (<ltr>{count}</ltr> units)}}"
   }
 }

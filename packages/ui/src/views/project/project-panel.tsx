@@ -37,7 +37,8 @@ import { isGone, useProjectCard } from '../../hooks/use-project-card';
 export interface PanelProject {
   id: string;
   name: string;
-  stage: ProjectStage;
+  /** Undefined until the card has loaded, when only the name is known. */
+  stage: ProjectStage | undefined;
   /** Null when there is no price, or when the map has not loaded the project yet. */
   minPriceSyp: string | null;
 }
