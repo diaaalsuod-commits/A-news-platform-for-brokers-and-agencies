@@ -102,8 +102,24 @@ function titleOf(page: Page, lang: Lang): string {
   return `${title ?? `(no title is written here for ${address})`} · ${APP_TITLES[origin as keyof typeof APP_TITLES][lang]}`;
 }
 
+/**
+ * The assistant's button, when the open filter lies over a part of it: the filter must be the one on top there.
+ * Its contrast is measured on the same map without a filter.
+ */
+const coveredButton = (page: Page) =>
+  page.evaluate(() => {
+    const popover = document.querySelector('.reih-popover[role="dialog"]')!;
+    const a = popover.getBoundingClientRect();
+    const b = document.querySelector('.reih-assistant-open')!.getBoundingClientRect();
+    const [left, right] = [Math.max(a.left, b.left), Math.min(a.right, b.right)];
+    const [top, bottom] = [Math.max(a.top, b.top), Math.min(a.bottom, b.bottom)];
+    if (left >= right || top >= bottom) return [];
+    const onTop = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+    return popover.contains(onTop) ? ['.reih-assistant-open'] : [];
+  });
+
 /** Runs axe on what is on the screen now, and fails softly with every element it names. */
-async function check(page: Page, name: string, lang: Lang) {
+async function check(page: Page, name: string, lang: Lang, covered: string[] = []) {
   await settled(page, lang);
   await expect.soft(page, `the title of ${name} (${lang})`).toHaveTitle(titleOf(page, lang));
   const { violations, incomplete } = await analyze(page);
@@ -111,7 +127,9 @@ async function check(page: Page, name: string, lang: Lang) {
     ...violations.flatMap(({ id, nodes }) =>
       nodes.map((node) => `${id}: ${node.target.join(' ')} ${node.html}`),
     ),
-    ...unmeasured(incomplete).map((target) => `contrast not measured: ${target}`),
+    ...unmeasured(incomplete)
+      .filter((target) => !covered.includes(target))
+      .map((target) => `contrast not measured: ${target}`),
   ];
   expect.soft(found, `${name} (${lang})`).toEqual([]);
   // A wide table scrolls in its own box; the page itself never scrolls sideways.
@@ -249,7 +267,7 @@ test.describe('accessibility (NFR-14, WCAG 2.1 AA)', () => {
           .getByRole('button', { name: new RegExp(`^${text.explore.filters.group[group]}`) })
           .click();
         await expect(broker.locator('.reih-popover[role="dialog"]')).toBeVisible();
-        await check(broker, `map, ${group} filter`, lang);
+        await check(broker, `map, ${group} filter`, lang, await coveredButton(broker));
         await broker.keyboard.press('Escape');
       }
       await broker.getByRole('combobox', { name: text.explore.search.label }).fill(names[lang]);
