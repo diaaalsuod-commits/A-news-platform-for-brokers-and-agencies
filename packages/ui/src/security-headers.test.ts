@@ -43,7 +43,14 @@ describe('security headers of both web apps (NFR-08)', () => {
     expect(new URL(MAP_STYLE_URL).origin).toBe(MAP_HOST);
   });
 
-  it('NFR-08 no camera, microphone or location, and no HSTS on the local sites', () => {
+  it('NFR-08 FR-AIA-06 the microphone for an app that asks for it, and for its own pages only', () => {
+    const headers = webSecurityHeaders({ development: false, microphone: true });
+    expect(headers.find(({ key }) => key === 'Permissions-Policy')?.value).toBe(
+      'camera=(), microphone=(self), geolocation=()',
+    );
+  });
+
+  it('NFR-08 no camera, microphone or location otherwise, and no HSTS on the local sites', () => {
     const headers = headersOf(false);
     expect(headers['Permissions-Policy']).toBe('camera=(), microphone=(), geolocation=()');
     expect(headers['X-Content-Type-Options']).toBe('nosniff');

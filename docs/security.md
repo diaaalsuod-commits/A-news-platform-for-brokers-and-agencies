@@ -44,7 +44,7 @@ Every line names the test that proves it. Paths are under `apps/api/tests` unles
 | Referrer-Policy | `no-referrer` | `no-referrer` | `same-origin` |
 | Cross-Origin-Resource-Policy | `same-origin` | `same-origin` | `same-origin` |
 | Cross-Origin-Opener-Policy | — | — | `same-origin-allow-popups` (a document or WhatsApp opens in its own tab) |
-| Permissions-Policy | — | — | `camera=(), microphone=(), geolocation=()` |
+| Permissions-Policy | — | — | `camera=(), microphone=(), geolocation=()`; broker-web has `microphone=(self)` (FR-AIA-06) |
 | X-Powered-By | removed | removed | removed |
 
 The web policy: `default-src 'self'`; scripts and styles from the site itself and inline; images also from `data:`
@@ -53,8 +53,8 @@ address and no form to another site. Production has no `unsafe-eval`; the develo
 
 Confirmed by reading the code: nothing uses `dangerouslySetInnerHTML`, `innerHTML` or `document.write`; no page shows
 a PDF or any other file in a frame (a PDF opens in a new tab, a video in a `<video>` element); nothing uses the
-camera, the microphone or the location. **The assistant phase must allow the microphone for broker-web** in
-`Permissions-Policy`.
+camera or the location. The microphone is for the assistant of broker-web only: its own pages, after the browser has asked
+the broker, while the panel says that it listens. The browser's own service turns the speech into text, and REIH never gets the sound.
 
 ## OWASP Top 10 (2025)
 

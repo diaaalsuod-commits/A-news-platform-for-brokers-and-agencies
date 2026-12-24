@@ -21,7 +21,10 @@ const config: NextConfig = {
   headers: async () => [
     {
       source: '/:path*',
-      headers: webSecurityHeaders({ development: process.env.NODE_ENV === 'development' }),
+      headers: webSecurityHeaders({
+        development: process.env.NODE_ENV === 'development',
+        microphone: true,
+      }),
     },
   ],
   // Off in both apps, as in the Operations Dashboard, where the dev-mode indicator covered the

@@ -11,9 +11,10 @@ import {
 const BROKER = 'https://app.localhost';
 
 test.describe('NFR-08 security headers of the web apps', () => {
-  for (const [name, origin] of [
-    ['Broker Web App', BROKER],
-    ['Operations Dashboard', OPS],
+  // FR-AIA-06: a broker may speak to the assistant; no page of the Operations Dashboard listens.
+  for (const [name, origin, microphone] of [
+    ['Broker Web App', BROKER, 'microphone=(self)'],
+    ['Operations Dashboard', OPS, 'microphone=()'],
   ] as const) {
     test(`NFR-08 the ${name} sends its headers on a page, on an unknown one and on a file`, async ({
       page,
@@ -44,7 +45,7 @@ test.describe('NFR-08 security headers of the web apps', () => {
           expect(policy.split('; '), `${what}: ${part}`).toContain(part);
         }
         expect(headers['permissions-policy'], what).toBe(
-          'camera=(), microphone=(), geolocation=()',
+          `camera=(), ${microphone}, geolocation=()`,
         );
         expect(headers['referrer-policy'], what).toBe('same-origin');
         expect(headers['x-content-type-options'], what).toBe('nosniff');

@@ -13,10 +13,13 @@ export const MAP_HOST = 'https://tiles.openfreemap.org';
  * needs eval for its error overlay and hot reload; production never gets it. HSTS is not here: it
  * belongs to the real server's Caddy (P0.3), not to the local sites.
  *
- * @param {{ development: boolean }} options
+ * `microphone` allows it to the site itself: broker-web, where a question to the assistant can be spoken
+ * (FR-AIA-06). The browser still asks the user first.
+ *
+ * @param {{ development: boolean, microphone?: boolean }} options
  * @returns {{ key: string, value: string }[]}
  */
-export function webSecurityHeaders({ development }) {
+export function webSecurityHeaders({ development, microphone = false }) {
   const policy = {
     'default-src': ["'self'"],
     'script-src': ["'self'", "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])],
@@ -36,8 +39,10 @@ export function webSecurityHeaders({ development }) {
         .map(([name, sources]) => `${name} ${sources.join(' ')}`)
         .join('; '),
     },
-    // Nothing uses these today. The assistant phase must allow the microphone for broker-web.
-    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+    {
+      key: 'Permissions-Policy',
+      value: `camera=(), microphone=(${microphone ? 'self' : ''}), geolocation=()`,
+    },
     { key: 'Referrer-Policy', value: 'same-origin' },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     // A document or WhatsApp opens in a tab of its own, so popups are allowed.
