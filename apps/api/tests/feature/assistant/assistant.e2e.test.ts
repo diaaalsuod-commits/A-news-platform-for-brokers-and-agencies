@@ -159,11 +159,10 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
   /** BR-17: every price, size, name, day and count of a list of units, read again from the tables. */
   async function comparedWithDatabase(answer: AssistantResponse, language: string): Promise<void> {
     const name = language === 'ar' ? 'name_ar' : 'name_en';
-    const lines = plain(answer.displayText)
-      .split('\n')
-      .filter((line) => line.startsWith('•'));
-    expect(lines).toHaveLength(answer.items.length);
-    for (const [index, item] of answer.items.entries()) {
+    // The text counts the units and repeats none of them: the cards are the only list.
+    expect(answer.displayText).not.toContain('\n');
+    if (answer.items.length > 0) expect(digitsOf(answer.displayText).length).toBeLessThan(8);
+    for (const item of answer.items) {
       const { rows } = await h.db.query<Record<string, string>>(
         `SELECT p.${name} AS project, a.${name} AS district, t.${name} AS type, l.${name} AS layout,
            u.internal_area_sqm::text AS size, u.price_syp::text AS price, u.status, p.status AS published,
@@ -192,17 +191,6 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
         price: row.price,
         verified: row.verified,
       });
-      if (item.price.converted) continue;
-      // Every number of the line, in its order, comes from that row.
-      const [year = '', , day = ''] = (row.verified as string).split('-');
-      const { project: p, district: d, type: t, layout: l, size, price } = row;
-      expect(digitsOf(lines[index] as string)).toEqual([
-        ...digitsOf(`${p} ${d} ${t} ${l}`),
-        String(Number(size)),
-        String(Math.round(Number(price))),
-        String(Number(day)),
-        year,
-      ]);
     }
   }
 
@@ -269,7 +257,8 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       );
       expect(answer.speechText).toContain('عشرون مليون ليرة سورية');
       expect(answer.map).toMatchObject({
-        location: { governorateId: areas.get('Damascus'), districtId: areas.get('Mezzeh') },
+        locations: [{ governorateId: areas.get('Damascus'), districtIds: [areas.get('Mezzeh')] }],
+        view: { area: 'district' },
         priceMax: '30000000',
         currency: 'SYP',
       });
@@ -289,9 +278,9 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       const id = await unit(await project('Jaramana'), { priceSyp: '5000000' });
       const answer = await ask(search({ place_text: 'ريف دمشق' }));
       expect(answer.items.map(({ unitId }) => unitId)).toEqual([id]);
-      expect(answer.map?.location).toMatchObject({
-        governorateId: areas.get('Rural Damascus'),
-        districtId: null,
+      expect(answer.map).toMatchObject({
+        locations: [{ governorateId: areas.get('Rural Damascus'), districtIds: [] }],
+        view: { area: 'governorate' },
       });
     });
 
@@ -304,19 +293,17 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
         const id = await unit(await project(district), { priceSyp: '5000000' });
         const answer = await ask(search({ place_text }));
         expect(answer.items.map(({ unitId }) => unitId)).toEqual([id]);
-        expect(answer.map?.location).toMatchObject({
-          governorateId: areas.get(governorate),
-          districtId: null,
-        });
+        expect(answer.map?.locations).toEqual([
+          { governorateId: areas.get(governorate), districtIds: [] },
+        ]);
       },
     );
 
-    it('BR-07 a project verified 20 days ago is marked stale, in the text and in the speech', async () => {
+    it('BR-07 a project verified 20 days ago is marked stale, on its unit and in the speech', async () => {
       const verifiedAt = new Date(Date.now() - 20 * 86_400_000);
       await unit(await project('Mezzeh', { verifiedAt }), { priceSyp: '5000000' });
       const answer = await ask(search({ place_text: 'المزة' }));
       expect(answer.items[0]?.stale).toBe(true);
-      expect(answer.displayText).toContain('بيانات قديمة');
       expect(answer.speechText).toContain('البيانات قديمة');
     });
 
@@ -324,7 +311,6 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       await unit(await project('Mezzeh', { stage: 'upcoming' }), { priceSyp: '5000000' });
       const answer = await ask(search({ place_text: 'المزة', stage: 'UPCOMING' }));
       expect(answer.items[0]?.project.preliminary).toBe(true);
-      expect(answer.displayText).toContain('مبدئي');
     });
 
     it('BR-03 a price in euros is compared in SYP with the latest rate, and both are shown', async () => {
@@ -342,7 +328,6 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
         converted: { currency: 'EUR', amount: '100000.00' },
       });
       expect(answer.rate).toMatchObject({ currency: 'EUR' });
-      expect(answer.displayText).toContain('SYP 12,700,000 (EUR 100,000)');
       expect(answer.map).toMatchObject({ currency: 'EUR', priceMax: '100000' });
     });
 
@@ -459,8 +444,8 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       expect(answer.displayText).toMatch(/^لا يوجد/);
       expect(plain(answer.displayText)).toContain('36,000,000');
       expect(answer.speechText).toMatch(/^لا يوجد/);
-      // The map shows what was asked, not the alternative.
-      expect(answer.map?.priceMax).toBe('30000000');
+      // The map shows the units that are listed, and those cost more than was asked.
+      expect(answer.map?.priceMax).toBe('36000000');
     });
 
     it('FR-AIA-03 then the three nearest districts within 5 km, at the price that was asked', async () => {
@@ -473,12 +458,17 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       expect(answer.items.map(({ unitId }) => unitId)).toEqual([near]);
       expect(answer.displayText).toMatch(/^لا يوجد/);
       expect(answer.displayText).toContain('أقرب الأحياء');
+      expect(answer.map?.view?.area).toBe('nearby');
+      expect(answer.map?.locations).toHaveLength(1);
+      expect(new Set(answer.map?.locations[0]?.districtIds)).toEqual(
+        new Set(['Kafr Sousa', 'Al-Malki', 'Al-Muhajirin'].map((name) => areas.get(name))),
+      );
     });
 
     it('FR-AIA-03 a district with no neighbour says so, and nothing is offered', async () => {
       await unit(await project('Mezzeh'), { priceSyp: '20000000' });
       const answer = await ask(search({ place_text: 'يعفور', price_max: 30_000_000 }));
-      expect(answer).toMatchObject({ kind: 'NO_RESULTS', total: 0, items: [] });
+      expect(answer).toMatchObject({ kind: 'NO_RESULTS', total: 0, items: [], map: null });
       expect(plain(answer.displayText)).toContain('ولا يوجد حي آخر ضمن 5 كم');
     });
 
@@ -508,6 +498,13 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       const answer = await ask(about('HANDOVER', 'Yasmin'));
       expect(answer).toMatchObject({ kind: 'PROJECT_INFO', project: { id }, items: [] });
       expect(plain(answer.displayText)).toContain('الربع 3 من 2028');
+    });
+
+    it('the units of one project link to its card, because the map cannot filter by project', async () => {
+      const id = await project('Mezzeh', { nameAr: 'مشروع النخيل', nameEn: 'Palm Court' });
+      await unit(id, { priceSyp: '20000000' });
+      const answer = await ask(search({ project_text: 'Palm Court' }));
+      expect(answer).toMatchObject({ kind: 'RESULTS', total: 1, project: { id }, map: null });
     });
 
     it('answers every topic from the tables', async () => {

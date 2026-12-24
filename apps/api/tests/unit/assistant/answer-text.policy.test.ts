@@ -30,7 +30,7 @@ const item = (over: Partial<AssistantItem> = {}): AssistantItem => ({
   stale: false,
   ...over,
 });
-const list = (items: AssistantItem[], total = items.length) => ({ items, total, rate: null });
+const list = (items: AssistantItem[], total = items.length) => ({ items, total });
 /** Without the marks that are only for the direction of the text. */
 const seen = (text: { displayText: string }) => spoken(text.displayText);
 const NO_NAMES = { place: null, project: null, developer: null, propertyType: null };
@@ -86,18 +86,9 @@ describe('FR-AIA-01 the request as it was understood', () => {
 });
 
 describe('FR-AIA-01 the units that match', () => {
-  it('shows price, size, type, layout, district and verification of each', () => {
-    expect(seen(resultsText(list([item()], 1), 'المزة', 'ar'))).toBe(
-      'نعم، توجد وحدة واحدة ضمن طلبك (المزة).\n' +
-        '• واحة قاسيون (المزة): شقة روف، 3 غرف نوم وصالون، 95 م²، 27,500,000 ل.س. ' +
-        'آخر تحقق 15 كانون الأول 2026.',
-    );
-  });
-
-  it('says how many there are when it shows only the first', () => {
+  it('says how many match what was understood, and lists no unit: each is a card', () => {
     const text = seen(resultsText(list([item(), item()], 12), 'المزة', 'ar'));
-    expect(text).toContain('توجد 12 وحدة ضمن');
-    expect(text).toContain('هذه أول 2:');
+    expect(text).toBe('نعم، توجد 12 وحدة ضمن طلبك (المزة).');
   });
 
   it.each([
@@ -123,24 +114,10 @@ describe('FR-AIA-01 the units that match', () => {
     },
   );
 
-  it('BR-07 BR-06 a stale and an upcoming project say so, in the text and stale in the speech', () => {
-    const old = item({
-      stale: true,
-      project: { id: ID, name: 'X', stage: 'upcoming', preliminary: true },
-    });
-    const { displayText, speechText } = resultsText(list([old]), 'x', 'ar');
-    expect(displayText).toContain('بيانات قديمة. مبدئي.');
-    expect(speechText).toContain('البيانات قديمة');
-  });
-
-  it('BR-03 a converted price stands beside the SYP price, with the rate and its date', () => {
-    const converted = item({
-      price: { syp: '27500000.00', converted: { currency: 'EUR', amount: '196428.50' } },
-    });
-    const rate = { currency: 'EUR', sypPerUnit: '140', effectiveDate: '2026-12-01' };
-    const text = seen(resultsText({ items: [converted], total: 1, rate }, 'x', 'ar'));
-    expect(text).toContain('27,500,000 ل.س (EUR 196,428.50)');
-    expect(text).toContain('سعر الصرف: 140 ل.س لكل EUR بتاريخ 1 كانون الأول 2026.');
+  it('BR-07 the speech warns that the first unit is of a stale project', () => {
+    expect(resultsText(list([item({ stale: true })]), 'x', 'ar').speechText).toContain(
+      'البيانات قديمة',
+    );
   });
 
   it('FR-AIA-06 the speech is short, in words, with no marks and no list', () => {
@@ -154,9 +131,7 @@ describe('FR-AIA-01 the units that match', () => {
   });
 
   it('numbers inside Arabic are isolated left to right', () => {
-    expect(resultsText(list([item()]), 'x', 'ar').displayText).toContain(
-      '\u206627,500,000\u2069 ل.س',
-    );
+    expect(resultsText(list([item()], 40), 'x', 'ar').displayText).toContain('\u206640\u2069 وحدة');
   });
 });
 

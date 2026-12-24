@@ -10,6 +10,24 @@ const search: AssistantModelOutput = {
   price_currency: 'NOT_SAID',
 };
 
+const apartment = (place_text: string, millions: string): AssistantModelOutput => ({
+  ...search,
+  set: { place_text, property_type: 'apartment', price_max: Number(millions) * 1_000_000 },
+});
+const handover = (project_text: string): AssistantModelOutput => ({
+  ...search,
+  intent: 'PROJECT_INFO',
+  set: { project_text },
+  topic: 'HANDOVER',
+});
+/** The same answers with another name or price in them, for the e2e specs, which name their own content. */
+const SENTENCES: readonly [RegExp, (name: string, number: string) => AssistantModelOutput][] = [
+  [/^شقة في (.+) بأقل من (\d+) مليون$/, apartment],
+  [/^Apartment in (.+) under (\d+) million$/, apartment],
+  [/^متى تسليم مشروع (.+)؟$/, handover],
+  [/^When is the handover of (.+)\?$/, handover],
+];
+
 /** Answers of the real model in AI-T, for ASSISTANT_PROVIDER=fake. The key is the broker's message. */
 const RECORDED: Readonly<Record<string, AssistantModelOutput>> = {
   'في شقة بالمزة بأقل من 30 مليون؟': {
@@ -17,6 +35,7 @@ const RECORDED: Readonly<Record<string, AssistantModelOutput>> = {
     set: { place_text: 'المزة', property_type: 'apartment', price_max: 30_000_000 },
   },
   'وبثلاث غرف؟': { ...search, mode: 'REFINE', set: { bedrooms_min: 3 } },
+  'With three bedrooms?': { ...search, mode: 'REFINE', set: { bedrooms_min: 3 } },
   'طيب وبالمالكي؟': { ...search, mode: 'REFINE', set: { place_text: 'المالكي' } },
   'إيمتى تسليم مشروع الياسمين؟': {
     ...search,
@@ -25,11 +44,16 @@ const RECORDED: Readonly<Record<string, AssistantModelOutput>> = {
     topic: 'HANDOVER',
   },
   'اكتب لي قصيدة عن الشام': { ...search, intent: 'OUT_OF_SCOPE' },
+  'Write me a poem': { ...search, intent: 'OUT_OF_SCOPE' },
 };
 
 /** The recorded answer for an input of the model (promptInput), or null for any other message. */
 export function recordedAnswer(input: string): string | null {
   const { message } = JSON.parse(input) as { message: string };
-  const answer = Object.hasOwn(RECORDED, message) ? RECORDED[message] : undefined;
-  return answer ? JSON.stringify(answer) : null;
+  if (Object.hasOwn(RECORDED, message)) return JSON.stringify(RECORDED[message]);
+  for (const [sentence, answer] of SENTENCES) {
+    const [, name, number = ''] = sentence.exec(message) ?? [];
+    if (name) return JSON.stringify(answer(name, number));
+  }
+  return null;
 }

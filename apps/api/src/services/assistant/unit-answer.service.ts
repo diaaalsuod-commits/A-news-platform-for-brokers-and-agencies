@@ -12,7 +12,12 @@ import {
   ReferenceDataReader,
   SettingsReader,
 } from '../admin/index.js';
-import { type AvailableUnit, isStale, ProjectReadModel } from '../content/index.js';
+import {
+  type AvailableUnit,
+  isStale,
+  type NearbyDistrict,
+  ProjectReadModel,
+} from '../content/index.js';
 import {
   alternativesText,
   noResultsText,
@@ -76,7 +81,14 @@ export class UnitAnswerService {
       price,
       language,
     );
-    const base = { options: [], project: null, map: mapOf(search, price, types, layouts, display) };
+    const { project } = search;
+    const base = {
+      options: [],
+      project: project && { id: project.id, name: pickName(project, language) },
+    };
+    /** The map for the units that are listed, whichever rule found them. */
+    const map = (range: SypRange, nearby?: readonly NearbyDistrict[]) =>
+      project ? null : mapOf(search, range, types, layouts, display, nearby);
     const find = async (filter: UnitFilter) => {
       const sort = SORTS[search.sort ?? 'PRICE_ASC'];
       const found = await this.readModel.searchAvailableUnits(filter, sort, ASSISTANT_ITEMS_MAX);
@@ -93,8 +105,8 @@ export class UnitAnswerService {
     if (filter) {
       const found = await find(filter);
       if (found.total > 0) {
-        const list = { ...found, rate };
-        return { ...base, ...list, kind: 'RESULTS', text: resultsText(list, request, language) };
+        const text = resultsText(found, request, language);
+        return { ...base, ...found, rate, map: map(price), kind: 'RESULTS', text };
       }
 
       // Rule 1: the same place, the maximum price raised by 20%.
@@ -104,10 +116,9 @@ export class UnitAnswerService {
         const unit = { ...filter.unit, priceMaxSyp: raised.max };
         const dearer = await find({ ...filter, unit });
         if (dearer.total > 0) {
-          const list = { ...dearer, rate };
           const alternative = { rule: 'price', maxSyp: raised.max } as const;
-          const text = alternativesText(list, request, alternative, language);
-          return { ...base, ...list, kind: 'ALTERNATIVES', text };
+          const text = alternativesText(dearer, request, alternative, language);
+          return { ...base, ...dearer, rate, map: map(raised), kind: 'ALTERNATIVES', text };
         }
       }
 
@@ -122,9 +133,8 @@ export class UnitAnswerService {
         if (near.length > 0) {
           const around = await find({ ...filter, districtIds: near.map(({ id }) => id) });
           if (around.total > 0) {
-            const list = { ...around, rate };
-            const text = alternativesText(list, request, { rule: 'nearby' }, language);
-            return { ...base, ...list, kind: 'ALTERNATIVES', text };
+            const text = alternativesText(around, request, { rule: 'nearby' }, language);
+            return { ...base, ...around, rate, map: map(price, near), kind: 'ALTERNATIVES', text };
           }
         }
       }
@@ -135,6 +145,7 @@ export class UnitAnswerService {
       text: noResultsText(request, tried, language),
       items: [],
       total: 0,
+      map: null,
       rate: null,
     };
   }
@@ -207,22 +218,36 @@ export class UnitAnswerService {
   }
 }
 
-/** The search for "Show on map", in the user's display currency. */
+/** "Show on map", in the user's display currency; `nearby` are the districts instead of the one asked for. */
 function mapOf(
   search: Search,
   price: SypRange,
   types: ReferenceItem[],
   layouts: ReferenceItem[],
   { rate }: Display,
+  nearby?: readonly NearbyDistrict[],
 ): AssistantMap {
   const { place } = search;
+  const governorates = [...new Set(nearby?.map(({ governorateId }) => governorateId))];
+  const area = place?.level === 'district' ? 'district' : 'governorate';
   const shown = toDisplayRange(price, rate?.sypPerUnit ?? null);
   return {
-    location: place && {
-      governorateId: place.governorateId,
-      districtId: place.level === 'district' ? place.id : null,
-      center: place.center,
-    },
+    locations: nearby
+      ? governorates.map((governorateId) => ({
+          governorateId,
+          districtIds: nearby
+            .filter((item) => item.governorateId === governorateId)
+            .map(({ id }) => id),
+        }))
+      : place
+        ? [
+            {
+              governorateId: place.governorateId,
+              districtIds: place.level === 'district' ? [place.id] : [],
+            },
+          ]
+        : [],
+    view: place && { ...place.center, area: nearby ? 'nearby' : area },
     developerId: search.developer?.id ?? null,
     currency: rate?.code ?? 'SYP',
     priceMin: shown.min,

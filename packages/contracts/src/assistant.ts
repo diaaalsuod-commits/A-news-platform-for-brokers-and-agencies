@@ -168,15 +168,18 @@ export const assistantItemSchema = z.object({
 export type AssistantItem = z.infer<typeof assistantItemSchema>;
 
 /**
- * "Show on map": the search as the map's filters take it. A district comes with its governorate, and the
- * amounts are in the display currency, the maximum rounded up and the minimum down.
+ * "Show on map": the listed units as the map's filters find them, so alternatives have their own prices and
+ * districts. The amounts are in the display currency, the maximum rounded up and the minimum down.
  */
 export const assistantMapSchema = z.object({
-  location: z
+  /** Each governorate with its districts; none of them means all. Empty when no place was named. */
+  locations: z.array(z.object({ governorateId: z.uuid(), districtIds: z.array(z.uuid()) })),
+  /** Where the map goes and how much it shows; null when no place was named. */
+  view: z
     .object({
-      governorateId: z.uuid(),
-      districtId: z.uuid().nullable(),
-      center: z.object({ lng: z.number(), lat: z.number() }),
+      lng: z.number(),
+      lat: z.number(),
+      area: z.enum(['district', 'nearby', 'governorate']),
     })
     .nullable(),
   developerId: z.uuid().nullable(),
@@ -195,7 +198,7 @@ export type AssistantMap = z.infer<typeof assistantMapSchema>;
 
 /**
  * BR-17: displayText and speechText are written by the API from its own data. Numbers inside them are
- * isolated with Unicode marks, the text form of <bdi>.
+ * isolated with Unicode marks, the text form of <bdi>. The units of an answer are in `items` only.
  */
 export const assistantResponseSchema = z.object({
   conversationId: z.uuid(),
@@ -207,8 +210,9 @@ export const assistantResponseSchema = z.object({
   total: z.number().int().min(0),
   /** CLARIFY: what the broker may choose; empty when only a new message can answer. */
   options: z.array(z.object({ id: z.string(), name: z.string() })),
-  /** PROJECT_INFO, for the link to its card. */
+  /** The project the answer is about, for the link to its card. */
   project: z.object(named).nullable(),
+  /** Null without units, and for the units of one project: the map has no filter for a project. */
   map: assistantMapSchema.nullable(),
   rate: displayRateSchema.nullable(),
 });

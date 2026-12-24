@@ -10,7 +10,6 @@ import {
   GuardedProvider,
   LLM_MODELS,
   type LlmModels,
-  type LlmProvider,
 } from '../support/llm/index.js';
 import { REDIS } from '../support/queue/index.js';
 import { RedisModule } from './redis.module.js';
@@ -18,19 +17,17 @@ import { RedisModule } from './redis.module.js';
 /** The language model of the assistant: Gemini, or recorded answers in development and tests. */
 export function llmModels(env: Env, redis: Redis): LlmModels {
   const names = [env.ASSISTANT_MODEL_PRIMARY, env.ASSISTANT_MODEL_FALLBACK] as const;
-  let provider: (model: string) => LlmProvider;
   if (env.ASSISTANT_PROVIDER === 'fake') {
-    provider = (model) => new FakeProvider(model, ({ input }) => recordedAnswer(input));
-  } else {
-    const apiKey = env.ASSISTANT_API_KEY;
-    if (!apiKey) return null;
-    provider = (model) => new GeminiProvider({ apiKey, model });
+    // No quota to protect: an e2e run must not use up the real calls of the same day.
+    const fake = (model: string) => new FakeProvider(model, ({ input }) => recordedAnswer(input));
+    return [fake(names[0]), fake(names[1])];
   }
+  const apiKey = env.ASSISTANT_API_KEY;
+  if (!apiKey) return null;
   const calls = new DailyCalls(redis, env.ASSISTANT_DAILY_CALLS, () => providerDay(new Date()));
-  return [
-    new GuardedProvider(provider(names[0]), calls),
-    new GuardedProvider(provider(names[1]), calls),
-  ];
+  const gemini = (model: string) =>
+    new GuardedProvider(new GeminiProvider({ apiKey, model }), calls);
+  return [gemini(names[0]), gemini(names[1])];
 }
 
 @Module({

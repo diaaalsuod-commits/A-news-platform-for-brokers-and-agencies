@@ -21,6 +21,11 @@ export function formatAnswer(shows: string, message: string, answer: AssistantRe
     `السؤال: ${message}`,
     `kind: ${answer.kind}, total: ${answer.total}`,
     text(answer.displayText),
+    ...answer.items.map(
+      ({ project, district, propertyType, layout, size, price, lastVerifiedOn, stale }) =>
+        `• ${project.name} (${district.name}) | ${propertyType.name} | ${layout.name} | ${size} m² | ` +
+        `${price.syp} SYP | ${lastVerifiedOn}${stale ? ' | stale' : ''}`,
+    ),
     ...(answer.options.length > 0
       ? [`الخيارات: ${answer.options.map(({ name }) => name).join(' | ')}`]
       : []),

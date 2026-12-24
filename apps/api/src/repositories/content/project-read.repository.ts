@@ -216,6 +216,7 @@ export interface NameCandidate {
 /** FR-AIA-03: a district near another one. */
 export interface NearbyDistrict {
   id: string;
+  governorateId: string;
   nameAr: string;
   nameEn: string;
 }
@@ -960,7 +961,12 @@ export class ProjectReadRepository {
   ): Promise<NearbyDistrict[]> {
     const origin = alias(areas, 'origin');
     return this.db
-      .select({ id: district.id, nameAr: district.nameAr, nameEn: district.nameEn })
+      .select({
+        id: district.id,
+        governorateId: sql<string>`${district.parentId}`,
+        nameAr: district.nameAr,
+        nameEn: district.nameEn,
+      })
       .from(district)
       .innerJoin(origin, eq(origin.id, districtId))
       .where(

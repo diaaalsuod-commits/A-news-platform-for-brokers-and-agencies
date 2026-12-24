@@ -1619,7 +1619,6 @@
     },
     "separator": ", ",
     "found": "Yes, {count} match your request ({request}).",
-    "first": "The first {shown}:",
     "request": {
       "all": "all available units",
       "studio": "studio",
@@ -1638,10 +1637,8 @@
     },
     "oldPounds": "{amount} old pounds",
     "inSyp": "{said} ({syp})",
-    "item": "• {project} ({district}): {type}, {layout}, {size}, {price}. Last verified <auto>{date}</auto>.",
     "stale": "Stale data.",
     "preliminary": "Preliminary.",
-    "rate": "Rate: {rate} SYP per {currency} on <auto>{date}</auto>.",
     "notFound": "Nothing matches your request ({request})",
     "butPrice": "but outside your request there are {count} in the same place, up to {price} (20% higher).",
     "butNearby": "but outside your request there are {count} in the nearest districts (within 5 km).",

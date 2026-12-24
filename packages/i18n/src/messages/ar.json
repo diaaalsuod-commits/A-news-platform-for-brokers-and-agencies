@@ -1619,7 +1619,6 @@
     },
     "separator": "، ",
     "found": "نعم، توجد {count} ضمن طلبك ({request}).",
-    "first": "هذه أول <ltr>{shown}</ltr>:",
     "request": {
       "all": "كل الوحدات المتاحة",
       "studio": "استوديو",
@@ -1638,10 +1637,8 @@
     },
     "oldPounds": "<ltr>{amount}</ltr> ليرة قديمة",
     "inSyp": "{said} ({syp})",
-    "item": "• {project} ({district}): {type}، {layout}، {size}، {price}. آخر تحقق <auto>{date}</auto>.",
     "stale": "بيانات قديمة.",
     "preliminary": "مبدئي.",
-    "rate": "سعر الصرف: <ltr>{rate}</ltr> ل.س لكل <ltr>{currency}</ltr> بتاريخ <auto>{date}</auto>.",
     "notFound": "لا يوجد ضمن طلبك ({request})",
     "butPrice": "لكن توجد {count} خارج طلبك في المكان نفسه، بسعر حتى {price} (أعلى بنسبة <ltr>20%</ltr>).",
     "butNearby": "لكن توجد {count} خارج طلبك في أقرب الأحياء (ضمن <ltr>5</ltr> كم).",

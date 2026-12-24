@@ -164,6 +164,26 @@ describe('which provider answers', () => {
     ).rejects.toMatchObject({ kind: 'unavailable' });
   });
 
+  it('the fake one leaves the calls of the day alone', async () => {
+    const { redis: counter, counts } = memoryRedis();
+    const [model] = llmModels(env({ ASSISTANT_PROVIDER: 'fake' }), counter) ?? [];
+    await model?.complete({ ...REQUEST, input: promptInput('Write me a poem', null) });
+    expect(counts.size).toBe(0);
+  });
+
+  it('the fake one reads a name and a price of the sentences the e2e specs use', () => {
+    const answer = (message: string) =>
+      JSON.parse(recordedAnswer(promptInput(message, null)) ?? 'null') as unknown;
+    expect(answer('شقة في حي الاختبار 17 بأقل من 30 مليون')).toMatchObject({
+      set: { place_text: 'حي الاختبار 17', price_max: 30_000_000 },
+    });
+    expect(answer('When is the handover of E2E Tower 1?')).toMatchObject({
+      intent: 'PROJECT_INFO',
+      set: { project_text: 'E2E Tower 1' },
+    });
+    expect(answer('Apartment in Mezzeh')).toBeNull();
+  });
+
   it('the fake one is refused in production', () => {
     const production = { NODE_ENV: 'production', ASSISTANT_PROVIDER: 'fake' };
     expect(() => env(production)).toThrow('ASSISTANT_PROVIDER');

@@ -1,9 +1,4 @@
-import type {
-  AssistantItem,
-  AssistantModelOutput,
-  DisplayRate,
-  ProjectStage,
-} from '@reih/contracts';
+import type { AssistantItem, AssistantModelOutput, ProjectStage } from '@reih/contracts';
 import { type Locale, messages } from '@reih/i18n';
 import type { SaidPrice, SaidQuarter, Search } from './conversation.policy.js';
 import type { SypRange } from './price.policy.js';
@@ -125,45 +120,10 @@ export const stageName = (stage: ProjectStage, language: Locale): string =>
 
 /* ------------------------------------------------------------------ units */
 
-function itemLine(item: AssistantItem, language: Locale): string {
-  const copy = copyOf(language);
-  const line = fill(copy.item, {
-    project: isolated(item.project.name),
-    district: isolated(item.district.name),
-    type: item.propertyType.name,
-    layout: item.layout.name,
-    size: areaText(item.size, language),
-    price: moneyText(item.price, language),
-    date: dayText(item.lastVerifiedOn, language),
-  });
-  return [
-    line,
-    ...(item.stale ? [copy.stale] : []),
-    ...(item.project.preliminary ? [copy.preliminary] : []),
-  ].join(' ');
-}
-
+/** The units themselves are in the answer as data: the panel shows each as a card. */
 interface UnitList {
   items: readonly AssistantItem[];
   total: number;
-  rate: DisplayRate | null;
-}
-
-function listLines({ items, total, rate }: UnitList, language: Locale): string[] {
-  const copy = copyOf(language);
-  return [
-    ...(total > items.length ? [fill(copy.first, { shown: items.length })] : []),
-    ...items.map((item) => itemLine(item, language)),
-    ...(rate && items.some(({ price }) => price.converted)
-      ? [
-          fill(copy.rate, {
-            rate: formatNumber(rate.sypPerUnit, language, 6),
-            currency: rate.currency,
-            date: dayText(rate.effectiveDate, language),
-          }),
-        ]
-      : []),
-  ];
 }
 
 /** The first unit of the list for a voice, with its age (BR-07). */
@@ -184,9 +144,8 @@ function spokenFirst([first]: readonly AssistantItem[], language: Locale): strin
 /** FR-AIA-01 */
 export function resultsText(list: UnitList, request: string, language: Locale): AnswerText {
   const copy = copyOf(language);
-  const count = unitCount(list.total, language);
   return {
-    displayText: [fill(copy.found, { count, request }), ...listLines(list, language)].join('\n'),
+    displayText: fill(copy.found, { count: unitCount(list.total, language), request }),
     speechText: spoken(
       [
         fill(copy.speech.found, { count: spokenUnitCount(list.total, language) }),
@@ -213,10 +172,7 @@ export function alternativesText(
       : fill(copy.butNearby, { count });
   const spokenBut = alternative.rule === 'price' ? copy.speech.butPrice : copy.speech.butNearby;
   return {
-    displayText: [
-      `${fill(copy.notFound, { request })}${copy.separator}${but}`,
-      ...listLines(list, language),
-    ].join('\n'),
+    displayText: `${fill(copy.notFound, { request })}${copy.separator}${but}`,
     speechText: spoken(
       [
         copy.speech.notFound,
