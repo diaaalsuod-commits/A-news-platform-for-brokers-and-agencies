@@ -92,7 +92,7 @@ Places where the built screen differs from these files on purpose.
 | Element | File | What was built | Status |
 |---|---|---|---|
 | Project panel | 05, 05-ar | The panel floats over the map at the inline end instead of taking its own column, so the map never moves or resizes when a project opens (FR-PRJ-01) | Approved (P5.2) |
-| Phone top bar and the "Filters · N" button | 06b | The top bar is taller than in 06b, and "Filters · N" sits in the filter row instead of the top bar | Accepted for now; revisit in P8 |
+| Phone top bar and the "Filters · N" button | 06b | The top bar is taller than in 06b, and "Filters · N" sits in the filter row instead of the top bar | Reviewed in P8.3: about 370 of 844 px. Phase 9, redesigned together with FR-MAP-05 (owner decision, 2026-12-24) |
 | Full units list by layout | 07 | One flat table with a Layout column, status, sort and order controls and pages of 20, instead of one table per layout: FR-UNT-03 asks for one list sorted by floor, price, size or layout, and a sort across layouts needs one list. The groups by layout of FR-UNT-01 are the Units tab of the project panel | Approved (P6.3, question 5) |
 | Exchange rate in a list of units | 07 | The rate and its date are shown once above the rows; every row still has the converted price with the SYP price beside it (BR-03) | Approved (P6.3, question 3) |
 | Unit card picture | 07 | The project's first image with a "Floor plan (PDF)" button when one is linked: floor plans are PDF files, so there is no picture of one to show | Approved (Phase 6, answer 10) |
@@ -106,6 +106,14 @@ Places where the built screen differs from these files on purpose.
 | Price history of a unit, "Reveals today: 4 of 30" | 07 | Should items, not built | Phase 9 (FR-UNT-05, FR-CNT-02) |
 | Masked phone number | 06 | Dots only, without "+963": no digit of a number is sent before a reveal, so the real country code is not known to the page (FR-CNT-01) | Built in P6.3d |
 | Documents: View | 06 | A PDF opens in a new browser tab and a video in a dialog; both have Download | Approved (P6.3 plan) |
+
+## Screens without a reference file
+
+| Screen | Built in |
+|---|---|
+| Page not found, and "Something went wrong" with Try again, in the language of the address; when the layout itself breaks, one document in both languages | P8.3 |
+| "This image could not load", with Try again: gallery, unit card, profile photo, agency logo, developer logo | P6.3, P8.3 |
+| Submit buttons, before the page is ready: disabled, the same text and size, "busy" for assistive technology | P8.3 |
 
 ## Not yet built
 
@@ -130,4 +138,4 @@ Reference elements of the screens restyled in design phase D (files 01–04, 14�
 | Catalog themes tab in Reference data | 24 | Should item | Phase 9 (FR-CAT-09) |
 | Currencies: the "Shown to users" checkbox and the rate form under the table | 25 | Enable / Disable buttons and the Rates panel of P3.3 stay (behaviour unchanged) | No phase yet |
 
-Native controls seen in the D4 review, not reference elements: a date field shows Eastern Arabic digits on an Arabic page (Chromium takes them from the page language, and a `lang` on the field does not change it), and the file picker's "Choose File / No file chosen" follows the browser's language. Both stay until those fields get their own controls; no phase yet.
+Native controls seen in the D4 and P8.3 reviews, not reference elements: a date field can show Eastern Arabic digits, on an Arabic page and, on the development machine, on an English one too (the browser decides, and a `lang` on the field does not change it), and the file picker's "Choose File / No file chosen" follows the browser's language. Both stay until those fields get their own controls; no phase yet.

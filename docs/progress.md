@@ -2,7 +2,7 @@
 
 One box per FR and NFR in docs/srs.md (SRS v4.0). When you tick an ID, update its module counter and the total.
 
-**Total: 64 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
+**Total: 67 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
 
 ## ACC: Accounts and access
 
@@ -144,7 +144,7 @@ One box per FR and NFR in docs/srs.md (SRS v4.0). When you tick an ID, update it
 
 ## NFR: Non-functional requirements
 
-**0 / 17 done**
+**3 / 17 done**
 
 - [ ] NFR-01 (Performance) Map query within 1 s at the 95th percentile
 - [ ] NFR-02 (Performance) Search suggestions within 500 ms at the 95th percentile
@@ -154,12 +154,12 @@ One box per FR and NFR in docs/srs.md (SRS v4.0). When you tick an ID, update it
 - [ ] NFR-06 (Localization) Complete Arabic and English, local formats, Syria time
 - [ ] NFR-07 (Compatibility) Supported browsers, desktop and tablet, phones for map and card
 - [ ] NFR-08 (Security) Security baseline: HTTPS, Argon2id, CSRF, rate limits, upload checks
-- [ ] NFR-09 (Security) Server-side authorization and data scoping on every request
-- [ ] NFR-10 (Configuration) No secrets in the repository, .env.example lists names only
+- [x] NFR-09 (Security) Server-side authorization and data scoping on every request
+- [x] NFR-10 (Configuration) No secrets in the repository, .env.example lists names only
 - [ ] NFR-11 (Privacy) Limited personal data, logs kept 12 months
 - [ ] NFR-12 (Reliability) Daily backups kept 7 days, restore test, error states with retry
 - [ ] NFR-13 (Maintainability) Modular monolith, versioned migrations, automated tests, linting
-- [ ] NFR-14 (Accessibility) Keyboard use, visible focus, WCAG 2.1 AA contrast
+- [x] NFR-14 (Accessibility) Keyboard use, visible focus, WCAG 2.1 AA contrast
 - [ ] NFR-15 (Content licensing) Only licensed or self-produced data and media
 - [ ] NFR-16 (Deployment) Docker Compose on one Linux server behind HTTPS
 - [ ] NFR-17 (Usability) Visible states, first-time broker done within 10 minutes
