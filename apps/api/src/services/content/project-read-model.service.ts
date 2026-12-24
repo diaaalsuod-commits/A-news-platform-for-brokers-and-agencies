@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { DatabaseReader } from '../../support/database/index.js';
 import {
+  type AvailableUnit,
+  type AvailableUnitsFilter,
+  type AvailableUnitsSort,
   type FilterGovernorate,
+  type NameCandidate,
+  type NameKind,
+  type NearbyDistrict,
   type PriceAndArea,
   type PublishedMedia,
   type PublishedPaymentPlan,
@@ -16,7 +22,13 @@ import {
 } from '../../repositories/content/project-read.repository.js';
 
 export type {
+  AvailableUnit,
+  AvailableUnitsFilter,
+  AvailableUnitsSort,
   FilterGovernorate,
+  NameCandidate,
+  NameKind,
+  NearbyDistrict,
   PriceAndArea,
   PublishedMedia,
   PublishedPaymentPlan,
@@ -105,6 +117,30 @@ export class ProjectReadModel {
   /** FR-FLT-07: ids of property types and layouts used by available units of published projects. */
   usedUnitReferenceIds(): Promise<{ propertyTypeIds: string[]; layoutIds: string[] }> {
     return this.repository.usedUnitReferenceIds();
+  }
+
+  /** FR-AIA-01: the first available units that match across projects, and how many there are. */
+  searchAvailableUnits(
+    filter: AvailableUnitsFilter,
+    sort: AvailableUnitsSort,
+    limit: number,
+  ): Promise<{ items: AvailableUnit[]; total: number }> {
+    return this.repository.searchAvailableUnits(filter, sort, limit);
+  }
+
+  /** The highest price of an available unit, to notice an amount in old pounds. */
+  highestAvailablePrice(): Promise<string | null> {
+    return this.repository.highestAvailablePrice();
+  }
+
+  /** FR-AIA-05: stored names that may be the one a broker wrote, the same letters first. */
+  nameCandidates(kind: NameKind, text: string, limit: number): Promise<NameCandidate[]> {
+    return this.repository.nameCandidates(kind, text, limit);
+  }
+
+  /** FR-AIA-03: the nearest offered districts within the distance. */
+  nearbyDistricts(districtId: string, meters: number, limit: number): Promise<NearbyDistrict[]> {
+    return this.repository.nearbyDistricts(districtId, meters, limit);
   }
 
   /**

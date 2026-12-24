@@ -149,9 +149,13 @@ export interface PublishedPaymentPlan {
  * AND; an empty list or a null group does not filter. Amounts are already in SYP and m² (BR-03,
  * BR-04), as exact decimal strings.
  */
-export interface PublishedProjectFilter {
+export interface PublishedProjectFilter extends PublishedFilter {
   /** WGS 84, west-south-east-north; compared as the flat lng/lat rectangle the map shows. */
   bbox: { minLng: number; minLat: number; maxLng: number; maxLat: number };
+}
+
+/** The filter groups without a place on the map: what the map and the assistant share. */
+export interface PublishedFilter {
   /** FR-FLT-02: a project matches its district, or any district of a listed governorate. */
   governorateIds: readonly string[];
   districtIds: readonly string[];
@@ -171,6 +175,49 @@ export interface PublishedProjectFilter {
     sizeMinSqm: string | null;
     sizeMaxSqm: string | null;
   } | null;
+}
+
+/** FR-AIA-01: the available units the assistant asks for. */
+export interface AvailableUnitsFilter extends PublishedFilter {
+  /** Only this project, or null for all. */
+  projectId: string | null;
+}
+
+export type AvailableUnitsSort = 'cheapest' | 'dearest' | 'newest';
+
+/** An available unit with what a list across projects has to say about its project. */
+export interface AvailableUnit {
+  id: string;
+  unitNumber: string;
+  propertyTypeId: string;
+  layoutId: string;
+  internalAreaSqm: string;
+  priceSyp: string;
+  project: { id: string; nameAr: string; nameEn: string; stage: ProjectStage };
+  district: { id: string; nameAr: string; nameEn: string };
+  lastVerifiedAt: Date;
+}
+
+export type NameKind = 'place' | 'project' | 'developer';
+
+/** FR-AIA-05: a stored name that may be the one a broker wrote, compared without spelling differences. */
+export interface NameCandidate {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  /** The same letters, in Arabic or in English. */
+  exact: boolean;
+  /** pg_trgm, 0 to 1, of the normalised letters. */
+  similarity: number;
+  /** For a place only. */
+  place: { level: 'governorate' | 'district'; governorateId: string; center: Point } | null;
+}
+
+/** FR-AIA-03: a district near another one. */
+export interface NearbyDistrict {
+  id: string;
+  nameAr: string;
+  nameEn: string;
 }
 
 /** A published project as a map marker (FR-MAP-02). */
@@ -302,14 +349,9 @@ function sortValue({ sort, layoutOrder }: PublishedUnitsQuery): SQL {
   }
 }
 
-/** Everything a project must meet to be on the map (FR-MAP-04, BR-08); needs the district join. */
-function markerConditions(filter: PublishedProjectFilter): SQL[] {
-  const { bbox } = filter;
-  const conditions: SQL[] = [
-    published,
-    sql`ST_Intersects(${projects.location}::geometry, ST_MakeEnvelope(${bbox.minLng}::float8,
-      ${bbox.minLat}::float8, ${bbox.maxLng}::float8, ${bbox.maxLat}::float8, 4326))`,
-  ];
+/** What the filter groups ask of a project itself, published first of all (BR-08); needs the district join. */
+function projectConditions(filter: PublishedFilter): SQL[] {
+  const conditions: SQL[] = [published];
 
   const location: SQL[] = [];
   if (filter.districtIds.length) {
@@ -337,7 +379,17 @@ function markerConditions(filter: PublishedProjectFilter): SQL[] {
     if (handover.ready) either.push(eq(projects.stage, 'ready'));
     if (either.length) conditions.push(or(...either) as SQL);
   }
+  return conditions;
+}
 
+/** Everything a project must meet to be on the map (FR-MAP-04, BR-08); needs the district join. */
+function markerConditions(filter: PublishedProjectFilter): SQL[] {
+  const { bbox } = filter;
+  const conditions: SQL[] = [
+    ...projectConditions(filter),
+    sql`ST_Intersects(${projects.location}::geometry, ST_MakeEnvelope(${bbox.minLng}::float8,
+      ${bbox.minLat}::float8, ${bbox.maxLng}::float8, ${bbox.maxLat}::float8, 4326))`,
+  ];
   if (filter.unit) {
     conditions.push(
       sql`EXISTS (SELECT 1 FROM ${units} WHERE ${and(...unitConditions(filter.unit))})`,
@@ -345,6 +397,24 @@ function markerConditions(filter: PublishedProjectFilter): SQL[] {
   }
   return conditions;
 }
+
+/**
+ * A name without the spelling differences of Arabic and of its Latin forms: ة/ه, أ إ آ/ا, ى/ي, marks, spaces,
+ * hyphens, case and the article. The one rule for stored names and for what a broker writes: both go
+ * through this SQL.
+ */
+const plainName = (text: SQL | typeof projects.nameAr): SQL => sql`regexp_replace(
+  regexp_replace(
+    translate(lower(${text}), 'أإآٱةىؤئ', 'ااااهيوي'),
+    '^\\s*(ال|al[ -]|el[ -])', ''),
+  '[^[:alnum:]]|[ً-ْـ]', '', 'g')`;
+
+const UNIT_ORDER: Record<AvailableUnitsSort, SQL[]> = {
+  cheapest: [sql`${units.priceSyp} ASC`],
+  dearest: [sql`${units.priceSyp} DESC`],
+  // C14 of docs/plans/ai-assistant.md: the newest is the project published last.
+  newest: [sql`${projects.publishedAt} DESC NULLS LAST`, sql`${units.priceSyp} ASC`],
+};
 
 /**
  * The SQL behind ProjectReadModel. Every query filters on status = 'published' (BR-08) and media
@@ -746,6 +816,163 @@ export class ProjectReadRepository {
           center: { lng: item.lng, lat: item.lat },
         })),
     }));
+  }
+
+  /**
+   * FR-AIA-01: the first available units that match, and how many there are, in one statement. The same
+   * conditions as the map's filters: published projects (BR-08), available units only (BR-09), so a unit
+   * on request is never here.
+   */
+  async searchAvailableUnits(
+    filter: AvailableUnitsFilter,
+    sort: AvailableUnitsSort,
+    limit: number,
+  ): Promise<{ items: AvailableUnit[]; total: number }> {
+    const rows = await this.db
+      .select({
+        id: units.id,
+        unitNumber: units.unitNumber,
+        propertyTypeId: units.propertyTypeId,
+        layoutId: units.layoutId,
+        internalAreaSqm: units.internalAreaSqm,
+        priceSyp: units.priceSyp,
+        projectId: projects.id,
+        projectNameAr: projects.nameAr,
+        projectNameEn: projects.nameEn,
+        stage: projects.stage,
+        districtId: district.id,
+        districtNameAr: district.nameAr,
+        districtNameEn: district.nameEn,
+        lastVerifiedAt: projects.lastVerifiedAt,
+        total: sql<number>`count(*) OVER ()`.mapWith(Number),
+      })
+      .from(units)
+      .innerJoin(projects, eq(projects.id, units.projectId))
+      .innerJoin(district, eq(district.id, projects.districtId))
+      .where(
+        and(
+          ...projectConditions(filter),
+          ...unitConditions(filter.unit),
+          filter.projectId === null ? undefined : eq(projects.id, filter.projectId),
+        ),
+      )
+      .orderBy(...UNIT_ORDER[sort], asc(units.id))
+      .limit(limit);
+    return {
+      total: rows[0]?.total ?? 0,
+      items: rows.map((row) => ({
+        id: row.id,
+        unitNumber: row.unitNumber,
+        propertyTypeId: row.propertyTypeId,
+        layoutId: row.layoutId,
+        internalAreaSqm: row.internalAreaSqm,
+        // An available unit has a price and a published project a verification (FR-DAT-08, FR-DAT-05).
+        priceSyp: row.priceSyp as string,
+        project: {
+          id: row.projectId,
+          nameAr: row.projectNameAr,
+          nameEn: row.projectNameEn,
+          stage: row.stage,
+        },
+        district: {
+          id: row.districtId,
+          nameAr: row.districtNameAr,
+          nameEn: row.districtNameEn,
+        },
+        lastVerifiedAt: row.lastVerifiedAt as Date,
+      })),
+    };
+  }
+
+  /** The highest price of an available unit of a published project, or null when there is none. */
+  async highestAvailablePrice(): Promise<string | null> {
+    const [row] = await this.db
+      .select({ price: sql<string | null>`max(${units.priceSyp})` })
+      .from(units)
+      .innerJoin(projects, eq(projects.id, units.projectId))
+      .where(and(published, ...unitConditions(null)));
+    return row?.price ?? null;
+  }
+
+  /**
+   * FR-AIA-05: the names nearest to what a broker wrote, the same letters first. Places are the offered
+   * governorates and districts, projects the published ones (BR-08), developers those with one.
+   */
+  async nameCandidates(kind: NameKind, text: string, limit: number): Promise<NameCandidate[]> {
+    const asked = plainName(sql`${text}::text`);
+    const place = alias(areas, 'place');
+    const offeredPlace = sql`CASE WHEN ${place.level} = 'governorate'
+      THEN ${place.isActive} OR EXISTS (SELECT 1 FROM projects pp JOIN areas cc
+        ON cc.id = pp.district_id WHERE cc.parent_id = ${place.id} AND pp.status = 'published')
+      ELSE ${place.isActive} OR EXISTS (SELECT 1 FROM projects pp
+        WHERE pp.district_id = ${place.id} AND pp.status = 'published') END`;
+    const table = { place, project: projects, developer: developers }[kind];
+    const offered = { place: offeredPlace, project: published, developer: developerHasPublished };
+
+    const [ar, en] = [plainName(sql`${table.nameAr}`), plainName(sql`${table.nameEn}`)];
+    const similarity = sql<number>`greatest(similarity(${ar}, ${asked}), similarity(${en}, ${asked}))`;
+    const exact = sql<boolean>`(${asked} <> '' AND ${asked} IN (${ar}, ${en}))`;
+    const rows = await this.db
+      .select({
+        id: table.id,
+        nameAr: table.nameAr,
+        nameEn: table.nameEn,
+        exact,
+        similarity: similarity.mapWith(Number),
+        ...(kind === 'place'
+          ? {
+              level: place.level,
+              governorateId: sql<string>`coalesce(${place.parentId}, ${place.id})`,
+              lng: lng(sql`${place.center}`),
+              lat: lat(sql`${place.center}`),
+            }
+          : {}),
+      })
+      .from(table)
+      .where(sql`${offered[kind]} AND (${exact} OR ${similarity} > 0)`)
+      .orderBy(sql`${exact} DESC`, sql`${similarity} DESC`, sql`${table.nameEn}`, sql`${table.id}`)
+      .limit(limit);
+    return rows.map((row) => {
+      const { id, nameAr, nameEn, level, governorateId } = row;
+      return {
+        id,
+        nameAr,
+        nameEn,
+        exact: row.exact,
+        similarity: row.similarity,
+        place:
+          level === undefined || governorateId === undefined
+            ? null
+            : {
+                level,
+                governorateId,
+                center: { lng: row.lng as number, lat: row.lat as number },
+              },
+      };
+    });
+  }
+
+  /** FR-AIA-03: the offered districts whose centre lies within the distance, the nearest first. */
+  async nearbyDistricts(
+    districtId: string,
+    meters: number,
+    limit: number,
+  ): Promise<NearbyDistrict[]> {
+    const origin = alias(areas, 'origin');
+    return this.db
+      .select({ id: district.id, nameAr: district.nameAr, nameEn: district.nameEn })
+      .from(district)
+      .innerJoin(origin, eq(origin.id, districtId))
+      .where(
+        and(
+          eq(district.level, 'district'),
+          sql`${district.id} <> ${origin.id}`,
+          offeredDistrict,
+          sql`ST_DWithin(${district.center}, ${origin.center}, ${meters})`,
+        ),
+      )
+      .orderBy(sql`ST_Distance(${district.center}, ${origin.center})`, asc(district.id))
+      .limit(limit);
   }
 
   /** FR-FLT-03: the developers that have a published project, by English name. */
