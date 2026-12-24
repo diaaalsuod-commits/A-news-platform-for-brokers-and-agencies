@@ -1,8 +1,8 @@
 # REIH v1.0 progress
 
-One box per FR and NFR in docs/srs.md (SRS v4.0). When you tick an ID, update its module counter and the total.
+One box per FR and NFR in docs/srs.md (SRS v4.1, a draft that waits for the supervisor's approval). When you tick an ID, update its module counter and the total.
 
-**Total: 67 / 95 done** (78 FR: 64 Must, 14 Should; 17 NFR)
+**Total: 67 / 104 done** (85 FR: 71 Must, 14 Should; 19 NFR)
 
 ## ACC: Accounts and access
 
@@ -142,9 +142,21 @@ One box per FR and NFR in docs/srs.md (SRS v4.0). When you tick an ID, update it
 - [ ] FR-ADM-09 (Should) Member limit per agency
 - [ ] FR-ADM-10 (Should) Operations Dashboard overview
 
+## AIA: AI assistant
+
+**0 / 7 done** (7 Must, 0 Should)
+
+- [ ] FR-AIA-01 (Must) Ask in Arabic or English for units, answered from REIH data
+- [ ] FR-AIA-02 (Must) Refine the previous search in the same conversation
+- [ ] FR-AIA-03 (Must) Alternatives by fixed rules when nothing matches
+- [ ] FR-AIA-04 (Must) Questions about a named project
+- [ ] FR-AIA-05 (Must) No contact numbers, fixed reply out of scope, ask which one is meant
+- [ ] FR-AIA-06 (Must) Speak a question and hear a short summary
+- [ ] FR-AIA-07 (Must) Limits per user, clear message when the service is unavailable
+
 ## NFR: Non-functional requirements
 
-**3 / 17 done**
+**3 / 19 done**
 
 - [ ] NFR-01 (Performance) Map query within 1 s at the 95th percentile
 - [ ] NFR-02 (Performance) Search suggestions within 500 ms at the 95th percentile
@@ -163,6 +175,8 @@ One box per FR and NFR in docs/srs.md (SRS v4.0). When you tick an ID, update it
 - [ ] NFR-15 (Content licensing) Only licensed or self-produced data and media
 - [ ] NFR-16 (Deployment) Docker Compose on one Linux server behind HTTPS
 - [ ] NFR-17 (Usability) Visible states, first-time broker done within 10 minutes
+- [ ] NFR-18 (Privacy) Only the masked question and filters by name leave the server; no conversation text stored or logged
+- [ ] NFR-19 (Quality) 60 questions: 90% right intent, 85% exactly the right filters
 
 ## Notes
 

@@ -1,12 +1,12 @@
 <!-- Converted from docs/srs/REIH_SRS_v3.1.pdf (48 pages). Page headers and footers are omitted. -->
 
-> **Change note.** v4.0 (2026-12-18): the market moves from the UAE to Syria (all governorates, Damascus first): the Syrian pound (SYP) is the base currency, square metres are the only area unit, areas are governorates and districts, times are shown in Syria time, and the interface opens in Arabic. Section 1.7 and decision D-04 list the changes. The counts of requirements, rules, and use cases are unchanged. v3.2 (2026-12-15): NFR-13 reworded for the layered MVC layout.
+> **Change note.** v4.1 (2026-12-24, **draft, waits for the supervisor's approval**): the AI assistant for brokers is added as module AIA (decision D-05). Section 1.7 lists the changes. v4.0 (2026-12-18): the market moves from the UAE to Syria (all governorates, Damascus first): the Syrian pound (SYP) is the base currency, square metres are the only area unit, areas are governorates and districts, times are shown in Syria time, and the interface opens in Arabic. Section 1.7 and decision D-04 list the changes. The counts of requirements, rules, and use cases are unchanged. v3.2 (2026-12-15): NFR-13 reworded for the layered MVC layout.
 
-# REIH SRS v4.0
+# REIH SRS v4.1
 
-18 December 2026 · Deaa Al-Deen Al-Soud
+24 December 2026 · Draft, waits for the supervisor's approval · Deaa Al-Deen Al-Soud
 
-REIH SRS v4.0 is the baseline of the graduation project (v3.1 as presented in Seminar 1, retargeted to the Syrian market in 4.0): the analysis ends with it, and the design and the code start from it. It covers the GenieMap core for developers' off-plan projects in Syria, starting with Damascus, that one student can build between October 2026 and January 2027. It defines 78 functional requirements (64 Must, 14 Should), 17 non-functional requirements, and 16 business rules, organized into 6 high-level and 50 detailed use cases. Four roles use the system (Broker, Agency Admin, Data Operator, Platform Admin), with two external services (map tiles and email). It covers 31 of the 32 requirements observed in GenieMap's interface; only places nearby is deferred.
+REIH SRS v4.1 is the baseline of the graduation project (v3.1 as presented in Seminar 1, retargeted to the Syrian market in 4.0, with the AI assistant in 4.1): the analysis ends with it, and the design and the code start from it. It covers the GenieMap core for developers' off-plan projects in Syria, starting with Damascus, that one student can build between October 2026 and January 2027. It defines 85 functional requirements (71 Must, 14 Should), 19 non-functional requirements, and 17 business rules, organized into 6 high-level and 51 detailed use cases. Four roles use the system (Broker, Agency Admin, Data Operator, Platform Admin), with three external services (map tiles, email, and a language model). It covers 31 of the 32 requirements observed in GenieMap's interface; only places nearby is deferred.
 
 ## 1. Introduction
 
@@ -18,12 +18,12 @@ This SRS is the baseline for building REIH v1.0 as a graduation project between 
 | --- | --- |
 | Product | REIH (Real Estate Intelligence Hub) |
 | Document | Software Requirements Specification |
-| Version | 4.0 (graduation scope, baseline, Syrian market) |
-| Date | 18 December 2026 |
+| Version | 4.1 (graduation scope, Syrian market, AI assistant) |
+| Date | 24 December 2026 |
 | Prepared by | Deaa Al-Deen Al-Soud |
 | Supervisor | Dr. Modar Kewan |
 | University | Syrian Private University (SPU) |
-| Status | Baseline: final version of the analysis; v4.0 retargets the market to Syria and is submitted to the supervisor for approval. Later changes are made only through a new version recorded in Section 1.7. |
+| Status | **Draft, waits for the supervisor's approval.** v4.0 is the baseline until then; v4.1 adds the AI assistant (module AIA). Later changes are made only through a new version recorded in Section 1.7. |
 | Relation to v2.3 | Replaces SRS v2.3 as the baseline of the graduation project. v2.3 remains the long-term product vision. |
 
 ### 1.2 Purpose
@@ -40,6 +40,7 @@ v1.0 includes:
 - Interactive map, search, and filters.
 - Project card with information, units, amenities, payment plans, documents, and seller details.
 - Sales contact reveal with logging.
+- Assistant that turns a broker's question, typed or spoken, into a search of units or an answer about a project.
 - Branded PDF catalogs in Arabic and English.
 - Agency branding and team management.
 - Content management and data verification for the data team.
@@ -76,6 +77,9 @@ Every functional requirement names its source, so the scope stays close to what 
 | Catalog | Branded PDF of selected projects and units that a broker prepares for a client |
 | Verification | Confirmation of a project's prices and availability, recorded with a date and a source |
 | Stale data | Data whose last verification is older than the configured threshold |
+| Assistant | The chat panel where a broker asks for units or about a project. It answers from REIH data only (BR-17). |
+| Language model | External service that turns the text of a question into search filters. It never writes the answer. |
+| Old pound | The Syrian pound before January 2026, still used in speech: 100 old pounds are 1 SYP |
 | Broker license number / office license number | Optional license numbers of a broker and of a brokerage office, recorded as given |
 | SYP | Syrian pound, the base currency: the new pound introduced in January 2026 (1 new pound = 100 old pounds) |
 | m² | Square metre, the only area unit |
@@ -101,6 +105,7 @@ Every functional requirement names its source, so the scope stays close to what 
 | 3.1 | 27 October 2026 | Audit and baseline. Off-plan, primary-market scope stated. Gaps closed: resending staff and first-admin invitations, session timeout, password length, upload limits, time zone, catalog items whose project is unpublished, and backups outside the application. Exact table list (Section 8). Decisions D-01 to D-03 taken (Section 10.3). The counts of requirements, rules, and use cases are unchanged. | Deaa Al-Deen Al-Soud |
 | 3.2 | 15 December 2026 | NFR-13 reworded for the layered MVC layout; no FR, BR or acceptance criterion changed | Deaa Al-Deen Al-Soud |
 | 4.0 | 18 December 2026 | Market changed from the UAE to Syria (decision D-04): Syrian pound (SYP) as the base currency (BR-03, FR-LOC-01, FR-UNT-02, FR-DAT-08); square metres only (BR-04, FR-LOC-02, FR-ACC-06, FR-CAT-03, FR-CAT-08); governorates and districts instead of emirates and communities (FR-DAT-03, FR-FLT-01, FR-FLT-02, FR-PRJ-01, FR-PRJ-02, FR-LOC-03, FR-DAT-04, FR-DAT-05, FR-DAT-11); map of Syria opening on Damascus (FR-MAP-01); location inside Syria (FR-DAT-05, FR-LOC-04); Syria time (NFR-06, FR-CNT-02); Arabic as the default interface language (FR-ACC-06); license and registration numbers instead of the UAE BRN, ORN, and trade license (FR-ACC-05, FR-AGY-01, FR-ADM-01); ownership types of the Syrian market and no lease term (FR-DAT-04). The counts of requirements, rules, and use cases are unchanged. | Deaa Al-Deen Al-Soud |
+| 4.1 (draft) | 24 December 2026 | AI assistant for brokers added before the Should requirements (decision D-05), waiting for the supervisor's approval: module AIA (FR-AIA-01 to FR-AIA-07, all Must), BR-17, NFR-18, NFR-19, use case UC-02.10, and the Language Model Service as an actor (Section 2.2). NFR-07 covers voice. Section 9 keeps only answers written by a language model as future work. Counts: 85 functional requirements (71 Must, 14 Should), 19 non-functional requirements, 17 business rules, 51 use cases. No new table. | Deaa Al-Deen Al-Soud |
 
 ## 2. Overall description
 
@@ -115,15 +120,15 @@ The system has two web interfaces on one backend:
 - **Broker Web App**, used by Brokers and Agency Admins: the map, search and filters, project cards, catalogs, profile, and agency settings.
 - **Operations Dashboard**, used by Data Operators and the Platform Admin: content management, data verification, and platform administration.
 
-![Context diagram: 4 roles, 2 interfaces, 2 external systems](srs/figures/context_diagram.png)
+![Context diagram: 4 roles, 2 interfaces, external systems](srs/figures/context_diagram.png)
 
-Context diagram · 4 roles, 2 interfaces, 2 external systems
+Context diagram · 4 roles, 2 interfaces, 3 external systems. The figure shows v4.0; the Language Model Service is added when the diagrams are redrawn.
 
-Brokers and Agency Admins use the Broker Web App; Data Operators and the Platform Admin use the Operations Dashboard. The backend sends emails through the email service, and browsers load map tiles directly from the tile service.
+Brokers and Agency Admins use the Broker Web App; Data Operators and the Platform Admin use the Operations Dashboard. The backend sends emails through the email service, and browsers load map tiles directly from the tile service. The backend, never the browser, sends a broker's question to the language model service.
 
 ### 2.2 Actors
 
-An actor is a role outside the system that interacts with it. v1.0 has four human roles, one abstract parent role, and two external systems.
+An actor is a role outside the system that interacts with it. v1.0 has four human roles, one abstract parent role, and three external systems.
 
 | Actor | Type | Who | Use cases |
 | --- | --- | --- | --- |
@@ -134,6 +139,7 @@ An actor is a role outside the system that interacts with it. v1.0 has four huma
 | Platform Admin | Primary | Staff member of the company that runs REIH who manages agencies, staff, reference data, and settings | UC-01, UC-06 |
 | Map Tile Service | Secondary; external system | Supplies the base map tiles (OpenFreeMap) | UC-02 |
 | Email Service | Secondary; external system | Delivers invitation and password-reset emails | UC-01, UC-04, UC-06 |
+| Language Model Service | Secondary; external system | Turns the text of a broker's question into search filters (FR-AIA-01 to FR-AIA-05) | UC-02 |
 
 The two staff roles are separate: the Platform Admin cannot edit content, and a Data Operator cannot manage agencies or staff. One person may hold one account of each role.
 
@@ -152,12 +158,13 @@ v2.3 used the abstract actors Authenticated User and Organization Member for log
 | Support / Sales | Merged into Platform Admin | Its remaining task, onboarding agencies, moves to the Platform Admin. Subscriptions, trials, and privacy requests are out of scope. |
 | Super Admin | Renamed Platform Admin | Same role, without subscriptions and plans. |
 | Scheduler | Removed | No time-triggered use case remains, and it was an internal component, not an outside actor. |
-| Exchange-rate, places, and language model services | Removed | The Platform Admin enters exchange rates; nearby places and the AI assistant are future work. |
+| Exchange-rate and places services | Removed | The Platform Admin enters exchange rates; nearby places is future work. The language model service came back in v4.1. |
 
 ### 2.3 Product functions
 
 - **Explore:** map with clustered project markers, search with suggestions, and filters by location, developer, price, handover, stage, and unit.
 - **Inspect:** project card with information, units, amenities, payment plans, documents, and seller details, and the data freshness of every project.
+- **Ask:** chat and voice search of units, and questions about a project, in Arabic or English.
 - **Contact:** reveal a developer sales manager's number, with a log of every reveal.
 - **Sell:** build a catalog of projects and units and generate a branded PDF in Arabic or English; present it full screen in an online meeting (Should).
 - **Manage the agency:** branding and team.
@@ -166,14 +173,15 @@ v2.3 used the abstract actors Authenticated User and Organization Member for log
 
 ### 2.4 Operating environment
 
-- **Browsers:** the latest two versions of Chrome, Edge, Firefox, and Safari, on desktop (1280 px and wider) and tablet (768 px and wider). Phones are supported for the map and the project card.
+- **Browsers:** the latest two versions of Chrome, Edge, Firefox, and Safari, on desktop (1280 px and wider) and tablet (768 px and wider). Phones are supported for the map, the project card, and the assistant.
+- **Voice:** speaking to the assistant needs a browser with speech recognition (Chrome, Edge, Safari) and permission to use the microphone; Firefox offers text chat only. Chrome and Edge send the recording to the browser vendor's service, and the panel says so.
 - **Server:** one Linux server (4 vCPU, 8 GB RAM, 100 GB disk) running Docker Compose, reachable over HTTPS.
 - **Languages:** Arabic (right to left) and English (left to right) in the interface and in catalogs.
 - **Market:** Syria (all governorates, Damascus first), with the Syrian pound (SYP) as the base currency and square metres as the only area unit.
 
 ### 2.5 Design and implementation constraints
 
-- **Technology (decided):** Next.js with TypeScript for the web interfaces; NestJS as a modular monolith for the backend; PostgreSQL 16 with PostGIS 3.4 and pg_trgm; Drizzle ORM; Redis with BullMQ for background jobs; Playwright (headless Chromium) for PDFs; MapLibre GL JS with OpenFreeMap tiles; Caddy as the HTTPS reverse proxy; Docker Compose.
+- **Technology (decided):** Next.js with TypeScript for the web interfaces; NestJS as a modular monolith for the backend; PostgreSQL 16 with PostGIS 3.4 and pg_trgm; Drizzle ORM; Redis with BullMQ for background jobs; Playwright (headless Chromium) for PDFs; MapLibre GL JS with OpenFreeMap tiles; Caddy as the HTTPS reverse proxy; Docker Compose. The assistant uses a language model (Gemini API) behind a replaceable provider, and the browser's Web Speech API.
 - **Team and time:** one developer, from 1 October 2026 to 31 January 2027, supervised by Dr. Modar Kewan.
 - **Content and licensing:** only licensed or self-produced data and media. Nothing is taken from GenieMap or other platforms, and no prototype asset (project images, PDFs, videos, statistics images, developer descriptions) is used without a written license.
 - **Prototype security:** the token hard-coded in the prototype's chat.php must be revoked, and chat.php and gpu.php are neither reused nor deployed.
@@ -188,6 +196,8 @@ v2.3 used the abstract actors Authenticated User and Organization Member for log
 - A transactional email account is available for invitations and password resets.
 - OpenFreeMap tiles stay available; otherwise the map provider is replaced behind the map layer.
 - Syria is the only market, and the Syrian pound (SYP) is the base currency.
+- The free tier of the language model service stays available, and its published regions include Syria (checked on 24 December 2026); otherwise the provider is replaced behind its port, or the assistant shows that it is unavailable while the rest of the system works.
+- **Limit:** the terms of that service allow the free tier only when no user is in the European Economic Area, Switzerland, or the United Kingdom. Nobody there uses the assistant with the free key; a paid key would be needed first.
 
 ## 3. External interface requirements
 
@@ -207,6 +217,7 @@ Rules for every screen:
 | Log in, activate account, reset password | Both | All roles | Email, password, terms acceptance | FR-ACC-01 to FR-ACC-03 |
 | Map explorer | Broker Web App | Broker, Agency Admin | Map, search bar, filter groups, active filters, results list (Should) | FR-MAP, FR-FLT |
 | Project panel | Broker Web App | Broker, Agency Admin | Gallery and header; tabs Information, Units, Amenities, Payment Plans, Documents & Videos, Seller | FR-PRJ, FR-CNT |
+| Assistant panel | Broker Web App | Broker, Agency Admin | Chat beside the map: question by text or voice, answer with units and links, notice about the external service, switch for spoken answers | FR-AIA |
 | Units list and unit card | Broker Web App | Broker, Agency Admin | Groups by layout, sortable list, unit card with actions | FR-UNT |
 | Catalog builder | Broker Web App | Broker, Agency Admin | Items and their order, notes, settings, generation status | FR-CAT-01 to FR-CAT-06 |
 | Catalog library | Broker Web App | Broker, Agency Admin | The user's catalogs with their versions and actions | FR-CAT-07 |
@@ -232,6 +243,8 @@ Rules for every screen:
 | File storage: local disk (a Docker volume) | Images, documents, and generated PDFs | Files are served through short-lived signed links; S3-compatible storage can replace the disk later |
 | PDF rendering: Playwright with headless Chromium | Catalog PDFs | Runs inside the system as a background worker |
 | Job queue: Redis with BullMQ | Catalog generation jobs | A failed job is retried twice, then marked failed |
+| Language model: Gemini API over HTTPS | Turns a question into filters (JSON that follows a schema) | Called by the backend only; the key comes from an environment variable (NFR-10); requests are not stored by the service's interactions (NFR-18); the provider can be replaced behind its port |
+| Speech: the browser's Web Speech API | Spoken question and spoken summary | Works in the browser; the backend never receives sound |
 
 ### 3.3 Communication interfaces
 
@@ -242,7 +255,7 @@ Rules for every screen:
 
 ## 4. Functional requirements
 
-v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each one states what the system shall do, one acceptance criterion for testing, its priority, and its source tag (Section 1.4). Wherever a requirement names the Broker, the Agency Admin can do the same.
+v1.0 has 85 functional requirements in 13 modules: 71 Must and 14 Should. Each one states what the system shall do, one acceptance criterion for testing, its priority, and its source tag (Section 1.4). Wherever a requirement names the Broker, the Agency Admin can do the same.
 
 | Module | Main actor | Must | Should |
 | --- | --- | --- | --- |
@@ -258,7 +271,8 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 | LOC Localization | All roles | 4 | 0 |
 | DAT Content management | Data Operator | 10 | 2 |
 | ADM Platform administration | Platform Admin | 6 | 4 |
-| **Total** |  | **64** | **14** |
+| AIA AI assistant | Broker | 7 | 0 |
+| **Total** |  | **71** | **14** |
 
 ### 4.1 Accounts and access (ACC)
 
@@ -398,22 +412,36 @@ v1.0 has 78 functional requirements in 12 modules: 64 Must and 14 Should. Each o
 | FR-ADM-09 | The Platform Admin shall set a member limit for each agency; invitations beyond the limit are refused. | An invitation beyond the limit is refused with a message. | Should | S |
 | FR-ADM-10 | The Operations Dashboard shall open on an overview with counts of agencies, brokers, published projects, projects needing verification, and catalogs generated in the last 7 days. | Each count opens its list. | Should | S |
 
+### 4.13 AI assistant (AIA)
+
+The assistant is a filter assistant: a language model turns the question into filters, and the system writes the answer from its own data (BR-17).
+
+| ID | Requirement | Acceptance criterion | Priority | Source |
+| --- | --- | --- | --- | --- |
+| FR-AIA-01 | The Broker Web App shall offer a chat panel where a broker asks in Arabic or English for units by place (district or governorate), price, property type, layout, size, stage, and handover, and gets the matching available units of published projects with their price in SYP (and the display currency), size, type, layout, district, and verification date. | «شقة بالمزة بأقل من 30 مليون» returns only available units of published projects in Mezzeh at or below 30,000,000 SYP; no unit of a draft project and no on-request unit appears. | Must | R |
+| FR-AIA-02 | A follow-up message shall refine the previous search of the same conversation (30 minutes without activity ends it). | After the first question, «وبثلاث غرف؟» keeps the district and the price and adds three bedrooms or more. | Must | R |
+| FR-AIA-03 | When nothing matches, the assistant shall offer alternatives by fixed rules: the same place with the maximum price raised by 20%, then the 3 nearest districts within 5 km at the original price, clearly marked as outside the request; when there is none, it says so. | With no unit up to 30,000,000 SYP in Mezzeh but one at 34,000,000 SYP, the answer starts with «لا يوجد» and lists that unit as an alternative. | Must | R |
+| FR-AIA-04 | The assistant shall answer questions about a named project from its stored data: handover, stage, default payment plan, developer, ownership type, service charge, amenities, and price range; any other topic gets a "not available" answer. | Asking the handover of a project returns its stored expected handover quarter and year. | Must | R |
+| FR-AIA-05 | The assistant shall never show sales contact numbers (it links to the Seller tab instead), shall answer questions outside real estate with a fixed reply, and shall ask which one is meant when a name matches several. | No assistant response contains a phone number or email; «اكتب لي قصيدة» gets the fixed reply. | Must | R |
+| FR-AIA-06 | The broker shall be able to speak a question in Arabic or English and to hear a short spoken summary of the answer in Chrome, Edge, and Safari; the full answer is always shown as text, and in a browser without speech recognition the microphone is hidden and text chat works. | In Chrome, the spoken question «شقة بالمزة» appears as text and gets an answer, and with spoken answers on, the summary is read aloud; in Firefox the microphone button is hidden and text chat works. | Must | R |
+| FR-AIA-07 | Each user shall have assistant limits (30 messages per hour, 100 per calendar day in Syria time, 300 characters per message); when the language model service is unavailable or over its quota, the panel shows a clear message with a link to the filters. | The 101st message of the day is refused; with the service failing, the panel shows the message within 10 s. | Must | R |
+
 ## 5. Use case model
 
-Six high-level use cases cover the system, and they break into 50 detailed use cases: 44 Must and 6 Should. Every functional requirement belongs to at least one detailed use case, and FR-ACC-04 (roles) applies to all of them. The report draws one high-level diagram and one detailed diagram per high-level use case from these tables.
+Six high-level use cases cover the system, and they break into 51 detailed use cases: 45 Must and 6 Should. Every functional requirement belongs to at least one detailed use case, and FR-ACC-04 (roles) applies to all of them. The report draws one high-level diagram and one detailed diagram per high-level use case from these tables.
 
 ### 5.1 Actor relationships
 
 - Broker, Agency Admin, Data Operator, and Platform Admin specialize the abstract Registered User, so all four use UC-01.
 - Agency Admin specializes Broker, so it inherits UC-02 and UC-03.
-- The Email Service and the Map Tile Service are secondary actors: the system calls them; they never start a use case.
+- The Email Service, the Map Tile Service, and the Language Model Service are secondary actors: the system calls them; they never start a use case.
 
 ### 5.2 High-level use cases
 
 | UC | Use case | Primary actor | Secondary actor | Detailed use cases | Must / Should |
 | --- | --- | --- | --- | --- | --- |
 | UC-01 | Manage Account | Registered User | Email Service | UC-01.1 to UC-01.6 | 6 / 0 |
-| UC-02 | Explore Projects | Broker | Map Tile Service | UC-02.1 to UC-02.9 | 8 / 1 |
+| UC-02 | Explore Projects | Broker | Map Tile Service, Language Model Service | UC-02.1 to UC-02.10 | 9 / 1 |
 | UC-03 | Manage Catalogs | Broker | — | UC-03.1 to UC-03.8 | 7 / 1 |
 | UC-04 | Manage Agency | Agency Admin | Email Service | UC-04.1 to UC-04.7 | 7 / 0 |
 | UC-05 | Manage Content | Data Operator | — | UC-05.1 to UC-05.11 | 10 / 1 |
@@ -444,6 +472,7 @@ In the relationship column, «extend» marks an optional behavior the actor choo
 | UC-02.7 | View Documents and Videos | «extend» UC-02.4 | Broker | FR-PRJ-06 | Must |
 | UC-02.8 | Reveal Sales Contact | «extend» UC-02.4 | Broker | FR-PRJ-07, FR-CNT-01 to FR-CNT-03 | Must |
 | UC-02.9 | Manage Favorites | «extend» UC-02 | Broker | FR-FAV-01 | Should |
+| UC-02.10 | Ask Assistant | «extend» UC-02 | Broker, Language Model Service | FR-AIA-01 to FR-AIA-07 | Must |
 | UC-03.1 | Create Catalog | «extend» UC-03 | Broker | FR-CAT-01 | Must |
 | UC-03.2 | Add Project or Unit | «extend» UC-03 | Broker | FR-CAT-01, FR-PRJ-08, FR-UNT-04 | Must |
 | UC-03.3 | Edit Catalog Items | «extend» UC-03 | Broker | FR-CAT-02 | Must |
@@ -482,7 +511,7 @@ In the relationship column, «extend» marks an optional behavior the actor choo
 
 ## 6. Non-functional requirements
 
-v1.0 has 17 non-functional requirements, each with the way it will be checked. Together they cover the eight recommendations of the GenieMap video analysis (its NFR-01 to NFR-08).
+v1.0 has 19 non-functional requirements, each with the way it will be checked. Together they cover the eight recommendations of the GenieMap video analysis (its NFR-01 to NFR-08).
 
 | ID | Category | Requirement | How it is checked |
 | --- | --- | --- | --- |
@@ -492,7 +521,7 @@ v1.0 has 17 non-functional requirements, each with the way it will be checked. T
 | NFR-04 | Performance | A PDF catalog of up to 10 projects shall be ready within 60 s. | Timed generation of a 10-project catalog |
 | NFR-05 | Capacity | The system shall hold 5,000 projects and 250,000 units and serve 100 concurrent users while meeting NFR-01 to NFR-03. | Load test with 100 virtual users |
 | NFR-06 | Localization | The interface and PDFs shall be complete in Arabic (right to left) and English (left to right), with local formats for dates and currencies, Latin digits for numbers, and an Arabic font. Times are stored in UTC and shown in Syria time (UTC+3, Asia/Damascus). | Review of every screen and one catalog in both languages |
-| NFR-07 | Compatibility | The interfaces shall work in the latest two versions of Chrome, Edge, Firefox, and Safari, on desktop (1280 px and wider) and tablet (768 px and wider); the map and project card shall also work on phones. | Manual test matrix |
+| NFR-07 | Compatibility | The interfaces shall work in the latest two versions of Chrome, Edge, Firefox, and Safari, on desktop (1280 px and wider) and tablet (768 px and wider); the map, the project card, and the assistant shall also work on phones. Voice needs a browser with speech recognition (Chrome, Edge, Safari); text chat works in all of them. | Manual test matrix |
 | NFR-08 | Security | HTTPS only; passwords hashed with Argon2id; secure, HTTP-only, SameSite cookies; CSRF protection; validation of all input; rate limits on login, password reset, and reveals; uploads checked by file type and size, with SVG logos sanitized; protection against the OWASP Top 10. | Security checklist and an automated baseline scan |
 | NFR-09 | Security | Authorization shall be checked on the server for every request, including the scoping of data to the user and to the agency. | Automated tests for every role and endpoint |
 | NFR-10 | Configuration | No secrets shall be stored in the source code or the repository; configuration comes from environment variables, and the .env.example file lists names without values. | Secret scan of the repository |
@@ -503,10 +532,12 @@ v1.0 has 17 non-functional requirements, each with the way it will be checked. T
 | NFR-15 | Content licensing | Only licensed or self-produced data and media shall be used, with the source of every file and price recorded; nothing is copied from GenieMap or other platforms. | Review of data and media sources before the demonstration |
 | NFR-16 | Deployment | The whole system shall run with Docker Compose on one Linux server (4 vCPU, 8 GB RAM) behind HTTPS. | Fresh installation from the repository instructions |
 | NFR-17 | Usability | Active filters, loading states, and errors shall always be visible, and a first-time broker shall find a project and generate a catalog within 10 minutes without help. | Usability test with 3 participants |
+| NFR-18 | Privacy | Only the question's text, with phone numbers and email addresses masked, and the current filters by name are sent to the language model service: no user or agency identifiers, no record ids, no database rows. The text of a conversation is stored neither in the database nor in the logs, and its state ends after 30 minutes without activity. | API tests that read the request to the service and the log |
+| NFR-19 | Quality | On a fixed set of 60 broker questions (dialect and standard Arabic, English, numbers in words, old pounds, follow-ups, project questions, out of scope), at least 90% shall get the right intent and at least 85% exactly the right filters. | `assistant:eval` with the real service; its report is kept in docs/ |
 
 ## 7. Business rules
 
-Sixteen rules hold everywhere in the system; the code enforces each one in the place named in the last column, and the tests check them (NFR-13).
+Seventeen rules hold everywhere in the system; the code enforces each one in the place named in the last column, and the tests check them (NFR-13).
 
 | ID | Rule | Enforced in |
 | --- | --- | --- |
@@ -526,10 +557,11 @@ Sixteen rules hold everywhere in the system; the code enforces each one in the p
 | BR-14 | Every media file has a recorded source and license; files without them are never shown to brokers or used in catalogs. | FR-DAT-06, FR-PRJ-06 |
 | BR-15 | No data, text, images, or brand elements are copied from GenieMap or other platforms, and their access controls are never bypassed. | NFR-15 |
 | BR-16 | Price and status history is append-only. | FR-DAT-09 |
+| BR-17 | The assistant answers only from REIH data: every price, size, date, name, and count in an answer comes from the database. The language model only turns the question into filters, and its own text is never shown. | FR-AIA-01 to FR-AIA-05 |
 
 ## 8. Data requirements
 
-v1.0 needs 36 tables in six groups: the 33 entity tables below and 3 join tables for the many-to-many links (project_amenities, project_sales_contacts, and unit_tag_links). The ERD and the SQL migrations will be built from this list. All tables use UUID keys and creation and update times; every price is stored in SYP, every area in m², and every time in UTC.
+v1.0 needs 36 tables in six groups: the 33 entity tables below and 3 join tables for the many-to-many links (project_amenities, project_sales_contacts, and unit_tag_links). The ERD and the SQL migrations will be built from this list. All tables use UUID keys and creation and update times; every price is stored in SYP, every area in m², and every time in UTC. The assistant adds no table: a conversation's state is kept in Redis for 30 minutes.
 
 | Group | Entity | Holds | Main relationships |
 | --- | --- | --- | --- |
@@ -573,7 +605,7 @@ The features below are part of the long-term vision in SRS v2.3 but are not buil
 | Second review before publishing | One Data Operator publishes after automatic validation, and the history keeps every change. | v2 |
 | Scheduled jobs inside the application (daily tasks, automatic expiry, exchange-rate feed) | No time-triggered use case remains: links are checked for expiry when used, rates are entered by hand, and backups run on the server (NFR-12). | v2 |
 | Places nearby tab | Needs a licensed places provider. | v2 |
-| AI assistant (retrieval-augmented generation) | Reviewed in Chapter 2 as future work. | v2 |
+| Assistant answers written by the language model (retrieval-augmented generation) | Reviewed in Chapter 2 as future work. The assistant of v1.0 only turns questions into filters (BR-17). | v2 |
 | Resale listings and "Our units" | Outside the GenieMap core; needs listings and their review. | v2 |
 | Saved searches and alerts | Need notifications and scheduled jobs. | v2 |
 | Market transactions and knowledge center | Need licensed data sources. | Later |
@@ -639,3 +671,4 @@ v1.0 covers 31 of the 32 requirements observed in GenieMap's interface: 29 as Mu
 | D-02 | Source of the demonstration data | Fictional sample data created by the team: invented developers, projects, and units, with self-made or freely licensed images whose license is recorded (BR-14). Real data is used only with written permission, and GenieMap data never (BR-15). | Data entry |
 | D-03 | Email provider | Provider-independent SMTP configured by environment variables (NFR-10). Mailpit catches all mail in development; the demonstration uses any transactional provider with SMTP and a verified sender domain. | Invitations |
 | D-04 | Target market | Syria, all governorates, with Damascus first: the map opens on Damascus and the demonstration data covers Damascus and Rural Damascus. The base currency is the Syrian pound (SYP, the new pound introduced in January 2026), and every price and rate is expressed against it. Areas are in square metres only. The interface opens in Arabic, and English stays complete. Replaces the UAE market of v3.x. | Phase S (December 2026) |
+| D-05 | AI assistant in v1.0 | The module AIA is built before the 14 Should requirements, once docs/gate-must.md says "Must passing: 64/64" for the 64 Must requirements of v4.0. Its 7 Must requirements have their own gate at the end of the assistant work. The Should requirements follow in the D-01 order; those not finished when final testing starts are reported as future work. If no free provider works, the module moves to future work with the supervisor's approval. | Phase 9 (December 2026) |

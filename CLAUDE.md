@@ -1,10 +1,10 @@
 # REIH v1.0 — rules for AI coding assistants
 
 ## What this is
-REIH (Real Estate Intelligence Hub) is a B2B web platform for real-estate brokers in Syria (Damascus first; SRS v4.0, D-04):
+REIH (Real Estate Intelligence Hub) is a B2B web platform for real-estate brokers in Syria (Damascus first; SRS v4.1, D-04, D-05):
 a map of developers' off-plan projects, filters, project and unit details, sales-contact reveal,
-and branded PDF catalogs. Graduation project, one developer, deadline 31 January 2027.
-Source of truth: docs/srs.md (SRS v4.0). Every feature traces to an ID: FR-XXX-nn, NFR-nn, BR-nn, UC-nn.n, D-nn.
+branded PDF catalogs, and a chat assistant that turns a question into filters. Graduation project, one developer, deadline 31 January 2027.
+Source of truth: docs/srs.md (SRS v4.1, a draft that waits for the supervisor's approval; v4.0 plus module AIA). Every feature traces to an ID: FR-XXX-nn, NFR-nn, BR-nn, UC-nn.n, D-nn.
 Never invent requirements. If the SRS is silent or ambiguous, stop and ask me.
 
 ## Stack (decided in SRS 2.5 — do not change)
@@ -29,7 +29,7 @@ apps/api/src/                    layers, Laravel style, one folder per area insi
   policies/<area>/               *.policy.ts, pure business rules
   events/ listeners/ mail/ config/
   providers/                     every Nest *.module.ts, app.module.ts and the ports modules
-  support/                       database, files, localization, queue, http, security (password hasher)
+  support/                       database, files, localization, queue, http, security (password hasher), llm (the language model port)
   console/                       command-line entry points (seed, e2e commands)
   database/                      migrations/ (drizzle-kit), seeders/ (<area>.seeder.ts)
 apps/api/tests/                  feature/<area>/ (Testcontainers), unit/<area>/, support/
@@ -51,6 +51,7 @@ Areas and the tables they OWN, in models/<area>/. Only the owner writes its tabl
 | contacts      | CNT      | contact_reveals |
 | catalog       | CAT      | catalogs, catalog_items, catalog_versions |
 | favorites     | FAV      | favorites |
+| assistant     | AIA      | none — reads through content's ProjectReadModel; the conversation's state is in Redis |
 | audit         | ADM-08   | audit_logs |
 
 Rules:
@@ -106,6 +107,12 @@ Rules:
   quarter holds words, so it goes in a plain <bdi>, which follows its own direction (web and PDF), never in
   <bdi dir="ltr">. Sort by the date itself, never by its text.
 - Map snapshots for PDFs need preserveDrawingBuffer and a check that the image is not blank.
+
+## Assistant (AIA, docs/plans/ai-assistant.md)
+- The language model only turns a question into filters. Every price, name and count of an answer comes from the
+  database, and the model's own text is never shown (BR-17).
+- Only the masked text and the filters by name leave the server; the text of a question never reaches a log (NFR-18).
+- `pnpm test`, `pnpm e2e` and CI use the fake provider. Never open or print `.env`; at most 200 real calls a day.
 
 ## Security (NFR-08, NFR-10)
 Argon2id; rate limits on login, password reset and reveal; uploads checked by real file type and size;
