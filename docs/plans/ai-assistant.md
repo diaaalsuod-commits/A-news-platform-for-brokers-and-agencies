@@ -345,6 +345,16 @@ Every finding of docs/plans/phase-9.md is accepted. Where this list differs from
   retry after a short wait, then the fallback.
 - **C23.** At most 200 real calls a day (C5 said 100).
 
+### Decided after AI-3 (owner, 2026-12-24)
+
+- **C24. The first valid answer wins; this replaces the retry of C10 and C22.** The primary model is asked first. If it has
+  not given a valid answer after 2.5 seconds, or fails earlier, the fallback is asked too. At most two calls for a question, 9
+  seconds in all; the slower call is aborted. Both count in the day's limit.
+- **C25. SYP needs its word.** When the model says SYP but the message names no lira or pound, in words, symbol or code, the code
+  uses `NOT_SAID`. Any other currency of the model stays.
+- **C26. Places with another name** are one small list: «الشام» is دمشق (the governorate), «ريف الشام» is ريف دمشق.
+- **C27. The units of an answer are cards**, not lines of text.
+
 ### Results of AI-T
 
 |                          | Round 1 (67666cc): no retry, no fallback   | Round 2 (94e1249), 3.5 first | Round 2, 3.1 first   |

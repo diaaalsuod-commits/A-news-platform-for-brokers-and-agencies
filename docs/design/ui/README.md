@@ -113,6 +113,7 @@ Places where the built screen differs from these files on purpose.
 |---|---|
 | Page not found, and "Something went wrong" with Try again, in the language of the address; when the layout itself breaks, one document in both languages | P8.3 |
 | "This image could not load", with Try again: gallery, unit card, profile photo, agency logo, developer logo | P6.3, P8.3 |
+| The assistant over the map (UC-02.10): a floating panel at the inline start on a large screen, the whole page on a phone; its first time, results as cards, alternatives in amber with «خارج طلبك», the clarifying buttons, waiting, unavailable and listening. Sketch: docs/plans/phase-9.md | AI-4, AI-5 |
 | Submit buttons, before the page is ready: disabled, the same text and size, "busy" for assistive technology | P8.3 |
 
 ## Not yet built

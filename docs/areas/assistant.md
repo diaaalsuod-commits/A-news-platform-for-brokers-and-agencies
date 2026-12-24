@@ -1,7 +1,8 @@
 # assistant
 
 **Purpose.** The broker's assistant (module AIA, UC-02.10): a message in Arabic or English becomes filters, and the filters
-an answer from REIH data (FR-AIA-01 to FR-AIA-05, FR-AIA-07). The panel and the voice (FR-AIA-06) are not built yet.
+an answer from REIH data (FR-AIA-01 to FR-AIA-05, FR-AIA-07). The panel and the voice (FR-AIA-06) are in
+`packages/ui`: "The panel" below.
 
 ## Tables it owns
 
@@ -27,8 +28,8 @@ All paths are under `apps/api/src/`.
 | `services/assistant/` | `assistant.service.ts` | One message: masks it, asks the model, finds the names, answers |
 | `services/assistant/` | `unit-answer.service.ts`, `project-answer.service.ts` | Units with their alternatives; one project |
 | `services/assistant/` | `conversation.store.ts` | The state in Redis, and the day's messages of a user |
-| `policies/assistant/` | `system-prompt`, `model-output`, `conversation`, `price`, `unit-filter`, `name-match`, `masking`, `limits`, `text-format`, `answer-text`, `recorded-answers` | Every rule and every text, without Nest or a database |
-| `support/llm/` | `gemini.provider.ts`, `ask-models.ts`, `call-guard.ts`, `fake.provider.ts` | The port to a language model, the retry and the fallback, the day's limit and the pause |
+| `policies/assistant/` | `system-prompt`, `model-output`, `conversation`, `price`, `unit-filter`, `name-match`, `masking`, `limits`, `currency-words`, `place-synonyms`, `text-format`, `answer-text`, `recorded-answers` | Every rule and every text, without Nest or a database |
+| `support/llm/` | `gemini.provider.ts`, `ask-models.ts`, `call-guard.ts`, `fake.provider.ts` | The port to a language model, the first model and the fallback beside it, the day's limit and the pause |
 | `providers/` | `assistant.module.ts`, `llm.module.ts` | Nest wiring; which provider answers |
 | `console/` | `assistant-try`, `assistant-eval`, `assistant-ask` | The commands that call the real provider |
 
@@ -50,13 +51,32 @@ All paths are under `apps/api/src/`.
 1. The guards check the session, the CSRF token, the role and the hour's limit.
 2. The service checks the agency, counts the message in the day and loads the conversation.
 3. Phone numbers and emails are masked. The model gets the prompt, the masked text and the filters by name.
-4. The model's JSON is read by the schema of `packages/contracts/src/assistant.ts`. One that is not valid is never used: one
-   retry, then the fallback model, all within 9 seconds.
-5. The answer is merged into the conversation. Each name is looked up: the same letters, then a similar name, else a question.
+4. The model's JSON is read by the schema of `packages/contracts/src/assistant.ts`. One that is not valid is never used. The
+   fallback model is asked too when the first has failed or has not answered after 2.5 seconds; the first valid answer wins, all
+   within 9 seconds. SYP that the message does not name counts as not said.
+5. The answer is merged into the conversation. «الشام» is looked up as دمشق. Each name is looked up: the same letters, then a similar name, else a question.
 6. The units are read. When there are none: the price raised by 20%, then the three nearest districts within 5 km.
-7. `answer-text.policy.ts` writes the text and the spoken summary. Nothing of the model's own text is in them (BR-17).
+7. `answer-text.policy.ts` writes the short text and the spoken summary; the units themselves are data, for the cards. Nothing of the model's own text is in them (BR-17).
+
+## The panel
+
+Paths under `packages/ui/src/`. The map explorer mounts it (`views/explore/map-explorer.tsx`) and gives it the links to the project
+card and to the map's filters.
+
+| File | Role |
+| --- | --- |
+| `views/assistant/assistant.tsx` | The button over the map, and what closing the panel does with the focus |
+| `views/assistant/assistant-panel.tsx` | The panel: notice, examples, conversation, waiting, failure, input, microphone |
+| `views/assistant/assistant-answer.tsx`, `assistant-unit.tsx` | One answer; one unit as a card |
+| `hooks/use-assistant.ts` | The conversation: ask, choose, retry, new conversation. In memory only (NFR-18) |
+| `hooks/use-speech.ts` | The browser's speech recognition and voices (FR-AIA-06) |
+| `view-models/assistant-model.ts`, `speech-model.ts` | The rules without React |
+
+The microphone is allowed to broker-web alone (`packages/config/next/security-headers.mjs`). `pnpm e2e` starts the API with the fake
+provider, which knows the sentences of `recorded-answers.policy.ts` only (`apps/e2e/dev-server.ts`).
 
 ## Tests
 
 `tests/feature/assistant/`, `tests/feature/content/project-read-model-assistant.e2e.test.ts`, `tests/unit/assistant/`,
-`tests/unit/support/llm/` and `tests/unit/console/assistant-*.test.ts`. None calls the real provider.
+`tests/unit/support/llm/` and `tests/unit/console/assistant-*.test.ts`; `apps/e2e/tests/assistant.spec.ts`, `assistant-voice.spec.ts`
+and the panel's states in `accessibility.spec.ts`. None calls the real provider.

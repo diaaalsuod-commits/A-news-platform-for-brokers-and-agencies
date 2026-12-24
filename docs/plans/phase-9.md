@@ -298,3 +298,31 @@ the trial is an example in the prompt (a unit test checks it).
 4. «الشام» for دمشق is not found: the two words share no letters. Proposal: a short list of such names, decided by the owner.
 5. Questions 52 to 60 of NFR-19 are not asked yet (docs/assistant-eval.md).
 6. 15 requests a minute for each model are the limit of the whole platform, not of one broker.
+
+**After the owner's batch of 2026-12-24:** 1, 3 and 4 are built (C24 to C26 of docs/plans/ai-assistant.md). 2 and 6 stay as they are.
+
+## Built in the corrections, AI-4 and AI-5 (2026-12-24): what differs from the plan
+
+| Subject | Plan | Built | Why |
+| --- | --- | --- | --- |
+| `displayText` | The whole answer with every unit | The short answer; the units are in `items` only | The panel shows each unit as a card, so the lines would be there twice |
+| «عرض على الخريطة» under alternatives | `map` held what was asked for | `map` holds the listed units: the raised price, or the nearby districts | With the old one, "Show on map (2 units)" opened a map without a project |
+| Units of one named project | `map` as for any search | `map` is null and `project` is given: «افتح المشروع» instead | The map has no filter for a project, so it would show other projects too |
+| "Show on map" after a change of the display currency | Not described | Hidden for an older answer that has a price | Its amount would be read in the new currency (BR-03) |
+| Zoom of "Show on map" | `centerOn` | `centerOn` with a zoom at which the whole area fits the screen | The map loads only what it shows |
+| Focus when the panel opens on a phone | The input | The title | The phone's keyboard would cover the examples and the answer |
+| The conversation on the screen | Not described | In memory for the logged-in user: it survives a change of language (SRS 3.1), and a reload ends it | A question may name a client, so nothing is written to the browser's storage (NFR-18) |
+| Limits | One text | The hour says when it ends; the day says tomorrow | FR-AIA-07 |
+| The fake provider | Counted like the real one | Not counted, no pause after failures | An e2e run used up the real calls of the same day |
+| e2e with a `pnpm dev` that already runs | Not described | The assistant spec stops before its first question | That server may have the real provider (C3) |
+| Voice during the waiting time | Not described | The microphone rests while an answer is awaited; reading aloud stops when the broker speaks | |
+| Pictures of the panel | — | `pnpm --filter @reih/e2e screens assistant.spec.ts`, on answers written in `apps/e2e/assistant-mock.ts` | No log-in and no write to the database |
+
+### Open after AI-5
+
+1. Real speech is not tested by any program: recognition of Syrian dialect, the browser's voices, and Safari. FR-AIA-06 waits for
+   the owner's check by hand.
+2. Safari lets a page speak later only after it has spoken in a tap, as far as we know; the Voice button does that with an empty text.
+   It could not be tried here: there is no Apple device.
+3. Not from this work: the Arabic name of a map cluster with one or two projects («مجموعة من مشروعين») does not contain the number
+   that is drawn on it (WCAG 2.5.3). axe found it when a cluster was on the screen; the accessibility spec had none until now.
