@@ -5,6 +5,7 @@ import {
   activateAndLogIn,
   apiCall,
   createDataOperator,
+  dayText,
   failMapStyle,
   inviteAgencyAdmin,
   MAP_STYLE_URL,
@@ -868,7 +869,7 @@ test.describe.serial('map explorer', () => {
         .fill('500000');
       await show('price').click();
       const priceTag = tags.getByRole('button', { name: new RegExp(`Price up to ${other!.code}`) });
-      await expect(priceTag).toContainText(`rate of ${other!.latestRate!.effectiveDate}`);
+      await expect(priceTag).toContainText(`rate of ${dayText(other!.latestRate!.effectiveDate)}`);
       await expect(priceTag).toContainText('SYP');
 
       // FR-LOC-02, BR-04: the internal area is in m² (110 m² and 70 m² units), with no unit to choose.
