@@ -37,18 +37,26 @@ export type Pending =
     }
   | { about: 'price_unit' };
 
+/** One turn of general chat, for "tell me more": masked, and never an answer from the database (NFR-18). */
+export interface ChatExchange {
+  broker: string;
+  assistant: string;
+}
+
 export interface Conversation {
   search: Search;
   pending: Pending | null;
+  /** The last ones, the oldest first. */
+  chat: ChatExchange[];
 }
 
 /** The shape below; another number makes a state of an older release unreadable, so it is dropped. */
-const VERSION = 1;
+const VERSION = 2;
 const TWO_DAYS = 48 * 60 * 60;
 
 /**
- * FR-AIA-02, NFR-18: the state of a conversation, in Redis for 30 minutes: filters, never a word of what
- * was written. The user is part of the key, so nobody reads or continues another user's conversation.
+ * FR-AIA-02, NFR-18: the state of a conversation, in Redis for 30 minutes: filters, and the last masked
+ * exchanges of general chat. The user is part of the key, so nobody reads or continues another user's conversation.
  */
 @Injectable()
 export class ConversationStore {
@@ -72,8 +80,8 @@ export class ConversationStore {
   async load(userId: string, conversationId: string): Promise<Conversation> {
     const text = await this.reach(() => this.redis.get(keyOf(userId, conversationId)));
     const saved = text ? (JSON.parse(text) as Conversation & { v: number }) : null;
-    if (saved?.v !== VERSION) return { search: EMPTY_SEARCH, pending: null };
-    return { search: saved.search, pending: saved.pending };
+    if (saved?.v !== VERSION) return { search: EMPTY_SEARCH, pending: null, chat: [] };
+    return { search: saved.search, pending: saved.pending, chat: saved.chat };
   }
 
   async save(userId: string, conversationId: string, conversation: Conversation): Promise<void> {

@@ -1662,7 +1662,7 @@
     "oldPoundsNo": "No, new pounds",
     "currencyUnavailable": "This currency is not available. Write the price in one of these: {currencies}.",
     "choiceExpired": "This question has expired. Write your request again.",
-    "outOfScope": "I only help to find units and with questions about projects. For example: “Apartment in Mezzeh under 30 million”.",
+    "chatReplaced": "I cannot answer this in general words: prices, units and projects come from REIH data only. Ask me, for example: “Apartment in Mezzeh under 30 million”.",
     "unavailable": "The assistant is not available now. Use the filters on the map, or try again shortly.",
     "info": {
       "expectedHandover": "Expected handover of {project}: <auto>{quarter}</auto>.",

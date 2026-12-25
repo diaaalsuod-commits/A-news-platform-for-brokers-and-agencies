@@ -19,7 +19,10 @@ const codes = TRY_PROPERTY_TYPES.map(({ code }) => code) as [string, ...string[]
 const expectedOf = (input: string) =>
   EVAL_QUESTIONS.find(({ message, state }) => promptInput(message, state ?? null) === input)
     ?.expected;
-const right = new FakeProvider('a', ({ input }) => JSON.stringify(expectedOf(input)));
+/** A chat has words of its own, which the evaluation does not judge. */
+const right = new FakeProvider('a', ({ input }) =>
+  JSON.stringify({ ...expectedOf(input), reply: 'x' }),
+);
 const run = (provider: FakeProvider, maxCalls?: number) =>
   runTrial([provider, provider], EVAL_QUESTIONS, TODAY, {
     paceMs: 0,
@@ -55,7 +58,7 @@ describe('NFR-19 assistant:eval', () => {
       'old pounds',
       'follow-up',
       'project',
-      'out of scope',
+      'chat',
     ] as const) {
       expect(kinds.has(kind), kind).toBe(true);
     }
@@ -100,9 +103,9 @@ describe('NFR-19 assistant:eval', () => {
       );
       if (index === 0) return null;
       const expected = expectedOf(input);
-      if (index === 1) return JSON.stringify({ ...expected, intent: 'OUT_OF_SCOPE' });
+      if (index === 1) return JSON.stringify({ ...expected, intent: 'CHAT', reply: 'x' });
       if (index === 2) return JSON.stringify({ ...expected, set: { place_text: 'x' } });
-      return JSON.stringify(expected);
+      return JSON.stringify({ ...expected, reply: 'x' });
     });
     const { results } = await run(wrong);
     expect(scoreOf(results)).toEqual({ asked: 60, rightIntent: 58, exact: 57 });

@@ -43,8 +43,24 @@ const RECORDED: Readonly<Record<string, AssistantModelOutput>> = {
     set: { project_text: 'الياسمين' },
     topic: 'HANDOVER',
   },
-  'اكتب لي قصيدة عن الشام': { ...search, intent: 'OUT_OF_SCOPE' },
-  'Write me a poem': { ...search, intent: 'OUT_OF_SCOPE' },
+  'اكتب لي قصيدة عن الشام': {
+    ...search,
+    intent: 'CHAT',
+    reply: 'يا شام يا وردة الصباح، فيك البيوت لها جناح.\nوإن أردت بيتًا فيها، فأنا هنا لأساعدك.',
+  },
+  'اشرح أكثر': {
+    ...search,
+    intent: 'CHAT',
+    reply: 'أقصد أن بيوت دمشق القديمة لها أفنية فيها ماء وورد.',
+  },
+  'Write me a poem': {
+    ...search,
+    intent: 'CHAT',
+    reply: 'Damascus wakes with jasmine at the door.\nIf you look for a home there, just ask me.',
+  },
+  'Tell me more': { ...search, intent: 'CHAT', reply: 'I mean the old houses with a courtyard.' },
+  // What the model must not say: the check has to stop it.
+  'اخترع سعرًا': { ...search, intent: 'CHAT', reply: 'عندي لك شقة بسعر 20 مليون ليرة.' },
 };
 
 /** The recorded answer for an input of the model (promptInput), or null for any other message. */

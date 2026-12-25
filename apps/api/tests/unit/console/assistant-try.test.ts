@@ -13,6 +13,7 @@ import {
   hasPassed,
   runTrial,
 } from '../../../src/console/assistant-try-run.js';
+import { checkedReply } from '../../../src/policies/assistant/chat-reply.policy.js';
 import { TRY_QUESTIONS_2 } from '../../../src/console/assistant-try-questions-2.js';
 import { SeedRefused } from '../../../src/database/seeders/seed-helpers.js';
 import {
@@ -50,7 +51,7 @@ function fake(
   };
 }
 const rightAnswers = (model: string) =>
-  fake(model, (input) => JSON.stringify(QUESTIONS[indexOf(input)]?.expected));
+  fake(model, (input) => JSON.stringify({ ...QUESTIONS[indexOf(input)]?.expected, reply: 'x' }));
 const nobody = (): never => {
   throw new Error('not to be asked');
 };
@@ -91,6 +92,14 @@ describe('assistant:try', () => {
   it('every example of the prompt follows the schema it teaches', () => {
     for (const { answer, message } of PROMPT_EXAMPLES) {
       expect(schema.safeParse(answer).success, message).toBe(true);
+    }
+  });
+
+  it('BR-17 the examples of general chat pass the check of a reply, and no other example has one', () => {
+    for (const { answer, message } of PROMPT_EXAMPLES) {
+      if (answer.intent === 'CHAT')
+        expect(checkedReply(answer.reply ?? ''), message).toBe(answer.reply);
+      else expect(answer.reply, message).toBeUndefined();
     }
   });
 
@@ -139,7 +148,7 @@ describe('assistant:try', () => {
   ])('does not pass with %s', async (_name, instead) => {
     const answer = (input: string) => {
       const index = indexOf(input);
-      return instead(index) ?? JSON.stringify(QUESTIONS[index]?.expected);
+      return instead(index) ?? JSON.stringify({ ...QUESTIONS[index]?.expected, reply: 'x' });
     };
     const report = await run([fake('a', answer), fake('b', answer)]);
     expect(report.results).toHaveLength(30);
@@ -194,8 +203,8 @@ describe('assistant:try', () => {
       expect(differences({ ...expected, price_currency: 'SYP' }, expected)).toHaveLength(1);
     });
 
-    it('out of scope: only the intent counts', () => {
-      const wanted: AssistantModelOutput = { ...expected, intent: 'OUT_OF_SCOPE', set: {} };
+    it('general chat: only the intent counts', () => {
+      const wanted: AssistantModelOutput = { ...expected, intent: 'CHAT', set: {} };
       expect(differences({ ...wanted, mode: 'REFINE', topic: 'OTHER' }, wanted)).toEqual([]);
       expect(differences(expected, wanted)).toHaveLength(1);
     });

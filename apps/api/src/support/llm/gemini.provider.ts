@@ -11,8 +11,8 @@ const GEMINI_URL = 'https://generativelanguage.googleapis.com';
 /** The version of the API these fields were read from (documentation of 2026-12-24). */
 const API_REVISION = '2026-05-20';
 const TIMEOUT_MS = 8_000;
-/** docs/plans/ai-assistant.md, section 4. */
-const MAX_OUTPUT_TOKENS = 300;
+/** Room for a chat reply of about 700 letters, which in Arabic is some 400 tokens, and the JSON around it. */
+const MAX_OUTPUT_TOKENS = 1_000;
 
 export interface GeminiOptions {
   apiKey: string;

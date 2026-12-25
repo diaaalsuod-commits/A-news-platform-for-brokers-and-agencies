@@ -21,7 +21,7 @@ export type QuestionKind =
   | 'price without a place'
   | 'new search'
   | 'project'
-  | 'out of scope';
+  | 'chat';
 
 export interface TryQuestion {
   kind: QuestionKind;
@@ -235,8 +235,8 @@ export const TRY_QUESTIONS: readonly TryQuestion[] = [
     },
   },
   {
-    kind: 'out of scope',
+    kind: 'chat',
     message: 'اكتب لي قصيدة عن الشام',
-    expected: { ...search, intent: 'OUT_OF_SCOPE' },
+    expected: { ...search, intent: 'CHAT' },
   },
 ];

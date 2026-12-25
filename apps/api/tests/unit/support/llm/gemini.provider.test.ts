@@ -93,7 +93,7 @@ describe('GeminiProvider', () => {
       input: REQUEST.input,
       store: false,
       response_format: { type: 'text', mime_type: 'application/json', schema: REQUEST.schema },
-      generation_config: { thinking_level: 'minimal', max_output_tokens: 300 },
+      generation_config: { thinking_level: 'minimal', max_output_tokens: 1_000 },
     });
   });
 

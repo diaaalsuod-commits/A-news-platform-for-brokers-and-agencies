@@ -24,6 +24,8 @@ import {
   searchByName,
 } from '../../policies/assistant/conversation.policy.js';
 import { withSaidCurrency } from '../../policies/assistant/currency-words.policy.js';
+import { checkedReply, firstSentences } from '../../policies/assistant/chat-reply.policy.js';
+import { CHAT_MEMORY } from '../../policies/assistant/limits.policy.js';
 import { maskContacts } from '../../policies/assistant/masking.policy.js';
 import { modelOutput } from '../../policies/assistant/model-output.policy.js';
 import { matchName } from '../../policies/assistant/name-match.policy.js';
@@ -41,6 +43,7 @@ import { type Answer, textAnswer } from './answer.js';
 import {
   type Asked,
   type AskedName,
+  type ChatExchange,
   type Conversation,
   ConversationStore,
 } from './conversation.store.js';
@@ -51,15 +54,16 @@ import { type Display, UnitAnswerService } from './unit-answer.service.js';
 const CANDIDATES = 5;
 const UNITS_OF_POUNDS = ['OLD_POUND', 'NEW_POUND'] as const;
 
-/** An answer, with the state the conversation is left in; null leaves it as it was. */
+/** An answer, with what it changes of the conversation; null leaves it as it was. */
 interface Turn {
   answer: Answer;
-  next: Conversation | null;
+  next: Partial<Conversation> | null;
 }
 
 /**
  * UC-02.10: a broker's message becomes filters, and the filters an answer. The language model does the
- * first half only: it never sees data and none of its words are shown (BR-17, NFR-18).
+ * first half only and never sees data. Its own words are shown in general chat alone, checked and marked as
+ * such (BR-17, NFR-18).
  */
 @Injectable()
 export class AssistantService {
@@ -96,7 +100,7 @@ export class AssistantService {
         ? await this.choose(before, request.choiceId ?? '', display)
         : await this.read(before, request.message, display);
     // Saved again even when nothing changed: 30 minutes count from the last message (FR-AIA-02).
-    await this.store.save(user.id, conversationId, next ?? before);
+    await this.store.save(user.id, conversationId, { ...before, ...next });
 
     const { text, ...rest } = answer;
     return { conversationId, ...rest, ...text };
@@ -106,14 +110,13 @@ export class AssistantService {
 
   private async read(before: Conversation, message: string, display: Display): Promise<Turn> {
     const { language } = display;
-    const understood = await this.understand(before.search, message);
+    const understood = await this.understand(before, message);
     if (!understood) {
       return { answer: textAnswer('UNAVAILABLE', fixedText('unavailable', language)), next: null };
     }
     const output = withSaidCurrency(understood, message);
-    if (output.intent === 'OUT_OF_SCOPE') {
-      return { answer: textAnswer('OUT_OF_SCOPE', fixedText('outOfScope', language)), next: null };
-    }
+    if (output.intent === 'CHAT')
+      return this.chat(before.chat, message, output.reply ?? '', language);
     const names = (['place', 'project', 'developer'] as const).flatMap((field): AskedName[] => {
       const text = output.set[`${field}_text`]?.trim();
       return text ? [{ field, text: field === 'place' ? placeName(text) : text }] : [];
@@ -123,7 +126,10 @@ export class AssistantService {
   }
 
   /** The model's reading of the message, or null when no model gives a valid one (FR-AIA-07). */
-  private async understand(search: Search, message: string): Promise<AssistantModelOutput | null> {
+  private async understand(
+    { search, chat }: Conversation,
+    message: string,
+  ): Promise<AssistantModelOutput | null> {
     if (!this.models) return null;
     const types = (await this.reference.listActive('property-types')).flatMap(
       ({ code, nameAr, nameEn }) => (code === null ? [] : [{ code, nameAr, nameEn }]),
@@ -133,7 +139,7 @@ export class AssistantService {
       this.models,
       {
         instructions: systemPrompt(types, promptToday(marketToday())),
-        input: promptInput(maskContacts(message), searchByName(search)),
+        input: promptInput(maskContacts(message), searchByName(search), chat),
         schema,
       },
       read,
@@ -152,6 +158,30 @@ export class AssistantService {
       });
     }
     return value;
+  }
+
+  // ---------------------------------------------------------------- general chat (BR-17)
+
+  /** The model's own words, when nothing in them could be taken for REIH data. The search stays as it was. */
+  private async chat(
+    chat: readonly ChatExchange[],
+    message: string,
+    words: string,
+    language: Locale,
+  ): Promise<Turn> {
+    const reply = checkedReply(words);
+    if (reply === null || (await this.readModel.namesProject(reply))) {
+      return { answer: textAnswer('CHAT', fixedText('chatReplaced', language)), next: null };
+    }
+    const exchange = { broker: maskContacts(message), assistant: reply };
+    return {
+      answer: textAnswer(
+        'CHAT',
+        { displayText: reply, speechText: firstSentences(reply) },
+        { general: true },
+      ),
+      next: { chat: [...chat, exchange].slice(-CHAT_MEMORY) },
+    };
   }
 
   // ---------------------------------------------------------------- a choice (FR-AIA-05)

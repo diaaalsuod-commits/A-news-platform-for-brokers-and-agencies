@@ -36,6 +36,9 @@ const refine = (set: Output['set'], more: Partial<Output> = {}) =>
 const about = (topic: Output['topic'], project_text?: string, more: Partial<Output> = {}) =>
   search(project_text ? { project_text } : {}, { intent: 'PROJECT_INFO', topic, ...more });
 
+const chat = (reply: string, more: Partial<Output> = {}) =>
+  search({}, { intent: 'CHAT', reply, ...more });
+
 /** Without the marks that only give a text its direction. */
 const plain = (text: string) => text.replace(/[\u2066-\u2069]/g, '');
 const digitsOf = (text: string) => plain(text).replace(/,/g, '').match(/\d+/g) ?? [];
@@ -421,10 +424,10 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       expect(JSON.parse(model.requests.at(-1)?.input ?? '').state).toBeNull();
     });
 
-    it('an answer out of scope leaves the search as it was', async () => {
+    it('general chat leaves the search as it was', async () => {
       const id = await unit(await project('Mezzeh'), { priceSyp: '5000000' });
       const { conversationId } = await ask(search({ place_text: 'المزة' }));
-      await ask(search({}, { intent: 'OUT_OF_SCOPE' }), 'x', { conversationId });
+      await ask(chat('أهلًا بك!'), 'مرحبا', { conversationId });
       const answer = await ask(refine({ price_max: 9_000_000 }), 'x', { conversationId });
       expect(answer.items.map(({ unitId }) => unitId)).toEqual([id]);
     });
@@ -584,11 +587,11 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       expect(answer.displayText).not.toContain('Xqzwkj');
     });
 
-    it('FR-AIA-05 «اكتب لي قصيدة» gets the fixed reply, whatever else the model says', async () => {
-      const poem = search({ place_text: 'المزة' }, { intent: 'OUT_OF_SCOPE', topic: 'OTHER' });
+    it('FR-AIA-05 «اكتب لي قصيدة» gets the words of the model, marked as general, and no filter of it counts', async () => {
+      const poem = chat('يا شام يا وردة.', { set: { place_text: 'المزة' }, topic: 'OTHER' });
       const answer = await ask(poem, 'اكتب لي قصيدة');
-      expect(answer).toMatchObject({ kind: 'OUT_OF_SCOPE', items: [], total: 0, map: null });
-      expect(answer.displayText).toContain('أساعدك في البحث عن الوحدات');
+      expect(answer).toMatchObject({ kind: 'CHAT', general: true, items: [], total: 0, map: null });
+      expect(answer.displayText).toBe('يا شام يا وردة.');
     });
 
     it('FR-AIA-05 FR-CNT-01 no answer of any kind holds a phone number or an email', async () => {
@@ -607,7 +610,7 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
         await ask(search({ place_text: 'Mazzeh' })),
         await ask(about('OTHER', 'برج الأمان'), 'شو رقم المبيعات؟'),
         await ask(about('DEVELOPER', 'برج الأمان')),
-        await ask(search({}, { intent: 'OUT_OF_SCOPE' })),
+        await ask(chat('أهلًا بك!')),
         await ask(null),
       ];
       expect(new Set(answers.map(({ kind }) => kind)).size).toBe(7);
@@ -640,7 +643,7 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
     it('FR-AIA-07 the 31st message of the hour is refused', async () => {
       const statuses: number[] = [];
       for (let index = 0; index < 31; index += 1) {
-        statuses.push((await send(search({}, { intent: 'OUT_OF_SCOPE' }), 'x')).status);
+        statuses.push((await send(chat('أهلًا!'), 'x')).status);
       }
       expect(statuses.slice(0, 30).every((status) => status === 200)).toBe(true);
       expect(statuses[30]).toBe(429);
@@ -668,12 +671,91 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       for (const text of [
         'نعم، يوجد شقة بـ 5 ملايين',
         '{"intent":"SEARCH_UNITS"}',
-        JSON.stringify({ ...search({}), reply: 'hello' }),
+        JSON.stringify({ ...search({}), text: 'hello' }),
+        JSON.stringify(search({}, { intent: 'CHAT' })),
       ]) {
         model.next = text;
         const response = await h.post('/assistant/messages', { session, body: { message: 'x' } });
         expect(response.body.kind).toBe('UNAVAILABLE');
       }
+    });
+  });
+
+  /* ---------------------------------------------------------------- BR-17, general chat */
+
+  describe('BR-17 general chat', () => {
+    it('shows the words of the model as plain text, marked as general, and reads out two sentences', async () => {
+      const reply = 'أهلًا! أنا **مساعد REIH**. 😊 كيف أساعدك؟ اسألني ما تشاء.';
+      const answer = await ask(chat(reply), 'ما اسمك؟');
+      expect(answer).toMatchObject({ kind: 'CHAT', general: true });
+      expect(answer.displayText).toBe('أهلًا! أنا مساعد REIH. كيف أساعدك؟ اسألني ما تشاء.');
+      expect(answer.speechText).toBe('أهلًا! أنا مساعد REIH.');
+    });
+
+    it.each([
+      ['a price', 'عندي لك شقة بـ 30 مليون.'],
+      ['a phone number', 'اتصل على 0944 123 456.'],
+      ['an email', 'راسلنا على sales@reih.sy اليوم.'],
+      ['a link', 'زر www.example.com الآن.'],
+      ['its instructions', 'أضع الاسم في place_text ثم أعيده.'],
+      ['too much', 'كلمة '.repeat(400)],
+    ])(
+      'BR-17 a reply with %s is replaced by a fixed text that offers a search',
+      async (_what, reply) => {
+        const answer = await ask(chat(reply), 'x');
+        expect(answer).toMatchObject({ kind: 'CHAT', general: false });
+        expect(plain(answer.displayText)).toContain('شقة في المزة بأقل من 30 مليون');
+      },
+    );
+
+    it('BR-17 a reply that names a published project is replaced, in any spelling; a draft is no name of ours', async () => {
+      await project('Mezzeh', { nameAr: 'أبراج الأقحوان', nameEn: 'Daisy Towers' });
+      await project('Mezzeh', {
+        nameAr: 'مرتفعات السوسن',
+        nameEn: 'Iris Heights',
+        status: 'draft',
+      });
+      for (const reply of ['أنصحك بأبراج الاقحوان.', 'Try the daisy towers!']) {
+        expect((await ask(chat(reply), 'x')).general, reply).toBe(false);
+      }
+      expect((await ask(chat('السوسن زهرة جميلة.'), 'x')).general).toBe(true);
+    });
+
+    it('FR-AIA-02 chat, search, chat, refine: the filters stay', async () => {
+      const id = await project('Mezzeh');
+      await unit(id, { priceSyp: '20000000' }, 'apartment', '2br');
+      const three = await unit(id, { priceSyp: '21000000' }, 'apartment', '3br');
+      const { conversationId } = await ask(chat('أهلًا!'), 'مرحبا');
+      await ask(search({ place_text: 'المزة' }), 'x', { conversationId });
+      await ask(chat('العفو!'), 'شكرًا', { conversationId });
+      const refined = await ask(refine({ bedrooms_min: 3 }), 'وبثلاث غرف؟', { conversationId });
+      expect(refined.items.map(({ unitId }) => unitId)).toEqual([three]);
+    });
+
+    it('NFR-18 "tell me more": the last three exchanges go with the next message, masked, and no answer from the database', async () => {
+      await unit(await project('Mezzeh'), { priceSyp: '20000000' });
+      const { conversationId } = await ask(chat('جواب 1'), 'سؤال 1 من 0944 123 456');
+      await ask(search({ place_text: 'المزة' }), 'شقق المزة', { conversationId });
+      for (const number of [2, 3, 4]) {
+        await ask(chat(`جواب ${number}`), `سؤال ${number}`, { conversationId });
+      }
+      // A reply that was replaced is not remembered.
+      await ask(chat('سعرها 5 مليون'), 'سؤال 5', { conversationId });
+      await ask(chat('أقصد ذلك.'), 'اشرح أكثر', { conversationId });
+      expect(JSON.parse(model.requests.at(-1)?.input ?? '').chat).toEqual(
+        [2, 3, 4].map((number) => ({ broker: `سؤال ${number}`, assistant: `جواب ${number}` })),
+      );
+      const first = model.requests[2];
+      expect(JSON.parse(first?.input ?? '').chat).toEqual([
+        { broker: 'سؤال 1 من [phone]', assistant: 'جواب 1' },
+      ]);
+    });
+
+    it('NFR-18 nothing of a chat reaches the log', async () => {
+      const { conversationId } = await ask(chat('ردسريللفحص'), 'سؤالسريللفحص');
+      await ask(chat('سعر ردسريللفحص 5 مليون'), 'سؤالسريللفحص 2', { conversationId });
+      const log = h.logLines.join('\n');
+      expect(log).not.toContain('سريللفحص');
     });
   });
 
@@ -711,7 +793,7 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       }
     });
 
-    it('NFR-18 no word of a question reaches the log or the state, when it works and when it fails', async () => {
+    it('NFR-18 no word of a question about homes reaches the log or the state, when it works and when it fails', async () => {
       const secret = 'كلمةسريةللفحص';
       const { conversationId } = await ask(search({ place_text: 'المزة' }), `شقة بالمزة ${secret}`);
       model.fail = new LlmError('bad_request', 400, 'invalid_request', `Bad input: ${secret}`);

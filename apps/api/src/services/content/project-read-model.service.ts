@@ -138,6 +138,11 @@ export class ProjectReadModel {
     return this.repository.nameCandidates(kind, text, limit);
   }
 
+  /** BR-17: whether a text of the language model names a published project. */
+  namesProject(text: string): Promise<boolean> {
+    return this.repository.namesProject(text);
+  }
+
   /** FR-AIA-03: the nearest offered districts within the distance. */
   nearbyDistricts(districtId: string, meters: number, limit: number): Promise<NearbyDistrict[]> {
     return this.repository.nearbyDistricts(districtId, meters, limit);

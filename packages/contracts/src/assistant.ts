@@ -2,10 +2,10 @@ import { z } from 'zod';
 import { projectStageSchema } from './enums.js';
 import { displayRateSchema, moneySchema, projectDisplayQuerySchema } from './project-card.js';
 
-// The AI assistant (docs/plans/ai-assistant.md, section 5): what the language model may answer. The model
-// only turns a question into filters; its text is never shown to anyone.
+// The AI assistant (docs/plans/ai-assistant.md, section 5): what the language model may answer. It turns a
+// question into filters; only for general chat does it write a text, which is checked and labelled (BR-17).
 
-export const assistantIntentValues = ['SEARCH_UNITS', 'PROJECT_INFO', 'OUT_OF_SCOPE'] as const;
+export const assistantIntentValues = ['SEARCH_UNITS', 'PROJECT_INFO', 'CHAT'] as const;
 export const assistantModeValues = ['NEW', 'REFINE'] as const;
 export const assistantStageValues = ['UPCOMING', 'UNDER_CONSTRUCTION', 'READY'] as const;
 export const assistantSortValues = ['PRICE_ASC', 'PRICE_DESC', 'NEWEST'] as const;
@@ -82,6 +82,8 @@ export function assistantModelOutputSchema(propertyTypeCodes: readonly [string, 
     topic: z.enum(assistantTopicValues).nullable(),
     price_unit: z.enum(assistantPriceUnitValues),
     price_currency: z.enum(assistantCurrencyValues),
+    /** CHAT only: the model's own words. */
+    reply: text(4_000),
   });
 }
 export type AssistantModelOutput = z.infer<ReturnType<typeof assistantModelOutputSchema>>;
@@ -138,7 +140,7 @@ export const assistantKindValues = [
   'NO_RESULTS',
   'PROJECT_INFO',
   'CLARIFY',
-  'OUT_OF_SCOPE',
+  'CHAT',
   'UNAVAILABLE',
 ] as const;
 export type AssistantKind = (typeof assistantKindValues)[number];
@@ -206,6 +208,8 @@ export const assistantResponseSchema = z.object({
   displayText: z.string(),
   speechText: z.string(),
   items: z.array(assistantItemSchema).max(ASSISTANT_ITEMS_MAX),
+  /** CHAT: the model's own words, checked. The panel says that they are not REIH data (BR-17). */
+  general: z.boolean(),
   /** How many units match, of which `items` are the first. */
   total: z.number().int().min(0),
   /** CLARIFY: what the broker may choose; empty when only a new message can answer. */

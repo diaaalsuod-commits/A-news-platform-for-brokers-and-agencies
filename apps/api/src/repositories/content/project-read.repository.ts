@@ -953,6 +953,29 @@ export class ProjectReadRepository {
     });
   }
 
+  /**
+   * BR-17: whether a text names a published project, in any spelling. Names of fewer than 5 letters are words
+   * of the language as often as names.
+   */
+  async namesProject(text: string): Promise<boolean> {
+    const said = plainName(sql`${text}::text`);
+    const inText = (name: SQL) => sql`(length(${name}) >= 5 AND position(${name} IN ${said}) > 0)`;
+    const rows = await this.db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(
+        and(
+          published,
+          or(
+            inText(plainName(sql`${projects.nameAr}`)),
+            inText(plainName(sql`${projects.nameEn}`)),
+          ),
+        ),
+      )
+      .limit(1);
+    return rows.length > 0;
+  }
+
   /** FR-AIA-03: the offered districts whose centre lies within the distance, the nearest first. */
   async nearbyDistricts(
     districtId: string,

@@ -83,6 +83,7 @@ export class UnitAnswerService {
     );
     const { project } = search;
     const base = {
+      general: false,
       options: [],
       project: project && { id: project.id, name: pickName(project, language) },
     };

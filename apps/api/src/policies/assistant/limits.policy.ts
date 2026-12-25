@@ -9,6 +9,9 @@ export const ASSISTANT_LIMITS = {
 /** FR-AIA-02 */
 export const CONVERSATION_SECONDS = 30 * 60;
 
+/** Exchanges of general chat that are kept, and sent with the next message (NFR-18). */
+export const CHAT_MEMORY = 3;
+
 /** The day a user's messages are counted in. */
 export const userDay = (now: Date): string => marketDate(now);
 

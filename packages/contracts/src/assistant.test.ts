@@ -24,7 +24,7 @@ describe("the language model's answer (docs/plans/ai-assistant.md, section 5)", 
   });
 
   it.each([
-    ['a text of its own', { ...answer, reply: 'text' }],
+    ['a field it does not know', { ...answer, text: 'text' }],
     ['a filter it does not know', withSet({ phone: '1' })],
     ['a property type that is not offered', withSet({ property_type: 'castle' })],
     ['a price that is not whole', withSet({ price_max: 1.5 })],
@@ -32,7 +32,7 @@ describe("the language model's answer (docs/plans/ai-assistant.md, section 5)", 
     ['seven bedrooms', withSet({ bedrooms_min: 7 })],
     ['a place longer than 80 characters', withSet({ place_text: 'x'.repeat(81) })],
     ['a fifth quarter', withSet({ handover_to_quarter: 5 })],
-    ['an unknown intent', { ...answer, intent: 'CHAT' }],
+    ['an unknown intent', { ...answer, intent: 'POEM' }],
     ['a missing topic', { ...answer, topic: undefined }],
     ['a currency left empty', { ...answer, price_currency: null }],
   ])('refuses %s', (_name, value) => {

@@ -15,6 +15,7 @@ describe('assistant:ask', () => {
       kind: 'CLARIFY',
       displayText: 'أي مكان \u20665\u2069 تقصد؟',
       speechText: 'أي مكان تقصد؟',
+      general: false,
       items: [],
       total: 0,
       options: [

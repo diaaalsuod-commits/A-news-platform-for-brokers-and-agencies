@@ -54,8 +54,8 @@ export function differences(
     if (show(got) !== show(want)) found.push(`${field}: ${show(got)}, expected ${show(want)}`);
   };
   compare('intent', actual.intent, expected.intent);
-  // Section 5: every other field of an OUT_OF_SCOPE answer is ignored.
-  if (expected.intent === 'OUT_OF_SCOPE') return found;
+  // Section 5: every other field of a CHAT answer is ignored; its words are not judged here.
+  if (expected.intent === 'CHAT') return found;
 
   compare('mode', actual.mode, expected.mode);
   const names = new Set([...Object.keys(actual.set), ...Object.keys(expected.set)]);

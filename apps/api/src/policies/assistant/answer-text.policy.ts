@@ -348,7 +348,7 @@ export function projectText(
 /* ------------------------------------------------------------------ everything else */
 
 export type FixedText =
-  'whichProject' | 'askOldPounds' | 'choiceExpired' | 'outOfScope' | 'unavailable';
+  'whichProject' | 'askOldPounds' | 'choiceExpired' | 'chatReplaced' | 'unavailable';
 
 export const fixedText = (key: FixedText, language: Locale): AnswerText =>
   both(fill(copyOf(language)[key]));
