@@ -1,13 +1,15 @@
 # assistant
 
 **Purpose.** The broker's assistant (module AIA, UC-02.10): a message in Arabic or English becomes filters, and the filters
-an answer from REIH data (FR-AIA-01 to FR-AIA-05, FR-AIA-07). The panel and the voice (FR-AIA-06) are in
+an answer from REIH data (FR-AIA-01 to FR-AIA-05, FR-AIA-07). General questions are answered in the language model's own words,
+checked and labelled (BR-17). The panel and the voice (FR-AIA-06) are in
 `packages/ui`: "The panel" below.
 
 ## Tables it owns
 
 None, and it writes none. Units, projects and areas come from `content`, names of reference items, rates and settings from
-`admin`. The state of a conversation is in Redis for 30 minutes: filters, never a word of what was written (NFR-18).
+`admin`. The state of a conversation is in Redis for 30 minutes: filters, and the last three
+exchanges of general chat, masked (NFR-18).
 
 ## Endpoints
 
@@ -26,9 +28,9 @@ All paths are under `apps/api/src/`.
 | --- | --- | --- |
 | `controllers/assistant/` | `assistant.controller.ts` | HTTP only |
 | `services/assistant/` | `assistant.service.ts` | One message: masks it, asks the model, finds the names, answers |
-| `services/assistant/` | `unit-answer.service.ts`, `project-answer.service.ts` | Units with their alternatives; one project |
+| `services/assistant/` | `unit-answer.service.ts`, `project-answer.service.ts`, `data-answer.service.ts` | Units with their alternatives; one project; counts, prices, lists and places |
 | `services/assistant/` | `conversation.store.ts` | The state in Redis, and the day's messages of a user |
-| `policies/assistant/` | `system-prompt`, `model-output`, `conversation`, `price`, `unit-filter`, `name-match`, `masking`, `limits`, `currency-words`, `place-synonyms`, `text-format`, `answer-text`, `recorded-answers` | Every rule and every text, without Nest or a database |
+| `policies/assistant/` | `system-prompt`, `model-output`, `conversation`, `price`, `unit-filter`, `name-match`, `masking`, `limits`, `currency-words`, `place-synonyms`, `letters`, `understood` (vague words, wishes), `chat-reply` (the check), `small-talk`, `basic-reader`, `text-format`, `answer-text`, `data-text`, `recorded-answers` | Every rule and every text, without Nest or a database |
 | `support/llm/` | `gemini.provider.ts`, `ask-models.ts`, `call-guard.ts`, `fake.provider.ts` | The port to a language model, the first model and the fallback beside it, the day's limit and the pause |
 | `providers/` | `assistant.module.ts`, `llm.module.ts` | Nest wiring; which provider answers |
 | `console/` | `assistant-try`, `assistant-eval`, `assistant-ask` | The commands that call the real provider |
@@ -40,6 +42,8 @@ All paths are under `apps/api/src/`.
 | `content` | `ProjectReadModel`    | `searchAvailableUnits`                                                             | The units; the map's own conditions (BR-09)  |
 | `content` | `ProjectReadModel`    | `nameCandidates`, `nearbyDistricts`                                                | Names as brokers write them; alternatives    |
 | `content` | `ProjectReadModel`    | `highestAvailablePrice`, `usedUnitReferenceIds`                                    | Old pounds; types and layouts still in use   |
+| `content` | `ProjectReadModel`    | `figuresByDistrict`, `figuresByProject`, `figuresByDeveloper`                      | General questions, with the search's rules   |
+| `content` | `ProjectReadModel`    | `namesProject`, `listFilterAreas`                                                  | The check of a reply; the basic reader       |
 | `content` | `ProjectReadModel`    | `findPublished`, `unitSummary`, `listPublishedPlans`                               | Questions about a project                    |
 | `admin`   | `RatesReader`         | `latest`, `listEnabledCurrencies`                                                  | BR-03                                        |
 | `admin`   | `ReferenceDataReader` | `listActive`, `findByIds`                                                          | Property types, layouts, amenities           |
@@ -50,11 +54,14 @@ All paths are under `apps/api/src/`.
 
 1. The guards check the session, the CSRF token, the role and the hour's limit.
 2. The service checks the agency, counts the message in the day and loads the conversation.
-3. Phone numbers and emails are masked. The model gets the prompt, the masked text and the filters by name.
+3. Phone numbers and emails are masked. The model gets the prompt, the masked text, the filters by name and the last general
+   chat.
 4. The model's JSON is read by the schema of `packages/contracts/src/assistant.ts`. One that is not valid is never used. The
    fallback model is asked too when the first has failed or has not answered after 2.5 seconds; the first valid answer wins, all
    within 9 seconds. SYP that the message does not name counts as not said.
-5. The answer is merged into the conversation. «الشام» is looked up as دمشق. Each name is looked up: the same letters, then a similar name, else a question.
+   When no model answers: small talk gets fixed words, a plain search is read by `basic-reader.policy.ts`, and anything else is
+   told why.
+5. General chat ends here: the reply is checked and shown with its label. Otherwise the answer is merged into the conversation. «الشام» is looked up as دمشق. Each name is looked up: the same letters, then a similar name, else a question.
 6. The units are read. When there are none: the price raised by 20%, then the three nearest districts within 5 km.
 7. `answer-text.policy.ts` writes the short text and the spoken summary; the units themselves are data, for the cards. Nothing of the model's own text is in them (BR-17).
 

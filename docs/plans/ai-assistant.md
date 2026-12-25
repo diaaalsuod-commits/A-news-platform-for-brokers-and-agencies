@@ -355,6 +355,30 @@ Every finding of docs/plans/phase-9.md is accepted. Where this list differs from
 - **C26. Places with another name** are one small list: «الشام» is دمشق (the governorate), «ريف الشام» is ريف دمشق.
 - **C27. The units of an answer are cards**, not lines of text.
 
+### The assistant is a real AI chat (owner, 2026-12-25)
+
+These win over decision 2 of section 2 ("the model never writes the answer text", "no internal rule parser"), section 5 and C10
+where they differ.
+
+- **C28. General chat.** `CHAT` replaces `OUT_OF_SCOPE`; the model fills `reply` for it. Greetings, identity, general
+  knowledge, terms, writing help. Whatever needs REIH data stays a search or a question to the database.
+- **C29. The check of a reply** (`chat-reply.policy.ts`): plain text, at most 1,000 letters (the prompt asks for 700), and no phone
+  number, email, link, amount of money, field name of the prompt, or name of a published project. Otherwise a fixed text.
+- **C30. The label** «إجابة عامة من الذكاء الاصطناعي، وليست من بيانات REIH» under every reply of the model, not under fixed texts.
+- **C31. Chat memory:** the last three exchanges of general chat, masked, in Redis for 30 minutes, sent with the next message. An
+  answer from the database is never among them. The filters stay while chatting.
+- **C32. Vague words are an order:** small, big, cheap, expensive become `AREA_ASC`, `AREA_DESC`, `PRICE_ASC`, `PRICE_DESC`; the
+  answer says how the word was read. A word with its own number ("small, under 70 metres") is not vague: the number counts and
+  no order is added. «غرفة» is a home of up to one bedroom.
+- **C33. Up to three places** (`places`, a list). Content's filter already takes any of them. The answer says what each has.
+- **C34. `DATA_INFO`:** counts, price range, projects, developers, places, cheapest and most expensive place, overview. "Cheapest
+  place" is the lowest price of an available unit there. Published projects and available units only.
+- **C35. Wishes without a filter** (`not_stored`) count only when the broker wrote them. A view and furnishing are stored and shown on
+  the unit's card, so for them the answer says that it cannot search by them; for the others that they are not in REIH's data.
+- **C36. Without a model:** fixed small talk, then the strict basic reader, then the reason (quota with its return time, or a fault).
+- **C37. NFR-19:** the four questions 57 to 60 expect `CHAT` instead of `OUT_OF_SCOPE`, and a place is a list. The four had never been
+  asked. Nothing else of the 60 changed.
+
 ### Results of AI-T
 
 |                          | Round 1 (67666cc): no retry, no fallback   | Round 2 (94e1249), 3.5 first | Round 2, 3.1 first   |
