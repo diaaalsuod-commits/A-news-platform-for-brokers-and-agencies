@@ -24,3 +24,11 @@ export function providerDay(now: Date): string {
     day: '2-digit',
   }).format(now);
 }
+
+/** When the provider's next day begins: the first full hour on which its date is another one. */
+export function nextProviderDay(now: Date): Date {
+  const HOUR = 60 * 60 * 1000;
+  let time = Math.floor(now.getTime() / HOUR) * HOUR + HOUR;
+  while (providerDay(new Date(time)) === providerDay(now)) time += HOUR;
+  return new Date(time);
+}

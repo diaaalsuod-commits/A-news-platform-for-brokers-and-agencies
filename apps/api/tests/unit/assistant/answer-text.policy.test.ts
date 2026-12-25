@@ -275,7 +275,7 @@ describe('the fixed texts', () => {
     for (const language of ['ar', 'en'] as const) {
       const texts = [
         ...(
-          ['whichProject', 'askOldPounds', 'choiceExpired', 'chatReplaced', 'unavailable'] as const
+          ['whichProject', 'askOldPounds', 'choiceExpired', 'chatReplaced', 'whichFilter'] as const
         ).map((key) => fixedText(key, language)),
         ...(['place', 'project', 'developer'] as const).flatMap((field) => [
           whichText(field, language),

@@ -1,6 +1,7 @@
 import type { AssistantItem, AssistantModelOutput, ProjectStage } from '@reih/contracts';
 import { type Locale, messages } from '@reih/i18n';
 import type { SaidPrice, SaidQuarter, Search } from './conversation.policy.js';
+import type { SmallTalk } from './small-talk.policy.js';
 import type { SypRange } from './price.policy.js';
 import {
   areaText,
@@ -13,6 +14,7 @@ import {
   spokenSyp,
   spokenUnitCount,
   sypText,
+  timeText,
   unitCount,
 } from './text-format.policy.js';
 import { formatNumber } from '../../support/localization/index.js';
@@ -365,15 +367,22 @@ export function projectText(
 /* ------------------------------------------------------------------ everything else */
 
 export type FixedText =
-  | 'whichProject'
-  | 'whichFilter'
-  | 'askOldPounds'
-  | 'choiceExpired'
-  | 'chatReplaced'
-  | 'unavailable';
+  'whichProject' | 'whichFilter' | 'askOldPounds' | 'choiceExpired' | 'chatReplaced';
 
 export const fixedText = (key: FixedText, language: Locale): AnswerText =>
   both(fill(copyOf(language)[key]));
+
+/** FR-AIA-07: why nobody answers. The quota has a time when it is there again; a fault has none. */
+export const unavailableText = (returnsAt: Date | null, language: Locale): AnswerText =>
+  both(
+    returnsAt
+      ? fill(copyOf(language).unavailableUntil, { time: isolated(timeText(returnsAt, language)) })
+      : copyOf(language).unavailable,
+  );
+
+/** Fixed words for small talk, when no language model answers. */
+export const smallTalkText = (kind: SmallTalk, language: Locale): AnswerText =>
+  both(fill(copyOf(language).smallTalk[kind]));
 
 export type NameField = 'place' | 'project' | 'developer';
 export const whichText = (field: NameField, language: Locale): AnswerText =>

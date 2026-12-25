@@ -1,4 +1,4 @@
-import { MARKET, type Money, wholeBaseAmount } from '@reih/contracts';
+import { MARKET, marketDate, type Money, wholeBaseAmount } from '@reih/contracts';
 import { arabicCount, type CountedNoun, type Locale, messages } from '@reih/i18n';
 import { formatNumber } from '../../support/localization/index.js';
 
@@ -82,6 +82,16 @@ const feminine = (noun: Omit<CountedNoun, 'feminine'>): CountedNoun => ({
   ...noun,
   feminine: true,
 });
+
+/** An instant in Syria (NFR-06): "25 كانون الأول 2026، 11:00". */
+export function timeText(time: Date, language: Locale): string {
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: MARKET.timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(time);
+  return `${dayText(marketDate(time), language)}${messages[language].assistant.separator}${clock}`;
+}
 
 /** The count for a voice: in words in Arabic, where voices misread digits. */
 export function spokenUnitCount(count: number, language: Locale): string {

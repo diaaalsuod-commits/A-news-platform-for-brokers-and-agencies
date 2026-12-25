@@ -9,7 +9,11 @@ import {
   toDisplayRange,
   toSypRange,
 } from '../../../src/policies/assistant/price.policy.js';
-import { providerDay, userDay } from '../../../src/policies/assistant/limits.policy.js';
+import {
+  nextProviderDay,
+  providerDay,
+  userDay,
+} from '../../../src/policies/assistant/limits.policy.js';
 import { quarterText, unitFilter } from '../../../src/policies/assistant/unit-filter.policy.js';
 
 const price = (over: Partial<SaidPrice>): SaidPrice => ({
@@ -133,5 +137,15 @@ describe('FR-AIA-07 the days that limits are counted in', () => {
     expect(providerDay(new Date('2026-12-24T07:59:59Z'))).toBe('2026-12-23');
     expect(providerDay(new Date('2026-12-24T08:00:00Z'))).toBe('2026-12-24');
     expect(providerDay(new Date('2027-07-01T07:00:00Z'))).toBe('2027-07-01');
+  });
+});
+
+describe('FR-AIA-07 when the provider counts anew', () => {
+  it('is midnight in California: 11:00 in Syria in winter, 10:00 in summer', () => {
+    const next = (iso: string) => nextProviderDay(new Date(iso)).toISOString();
+    expect(next('2026-12-24T21:00:00Z')).toBe('2026-12-25T08:00:00.000Z');
+    expect(next('2026-12-25T07:59:59Z')).toBe('2026-12-25T08:00:00.000Z');
+    expect(next('2026-12-25T08:00:00Z')).toBe('2026-12-26T08:00:00.000Z');
+    expect(next('2026-07-01T12:00:00Z')).toBe('2026-07-02T07:00:00.000Z');
   });
 });

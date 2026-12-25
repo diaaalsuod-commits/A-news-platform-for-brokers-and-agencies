@@ -1692,7 +1692,16 @@
     "currencyUnavailable": "This currency is not available. Write the price in one of these: {currencies}.",
     "choiceExpired": "This question has expired. Write your request again.",
     "chatReplaced": "I cannot answer this in general words: prices, units and projects come from REIH data only. Ask me, for example: “Apartment in Mezzeh under 30 million”.",
-    "unavailable": "The assistant is not available now. Use the filters on the map, or try again shortly.",
+    "unavailable": "The assistant is not available now because of a temporary fault in the service. Try again shortly, or use the filters on the map.",
+    "unavailableUntil": "The assistant is not available now: it has reached its daily quota and returns on {time}, Syria time. Until then write a simple request, such as “Apartment in Mezzeh under 30 million”, or use the filters.",
+    "smallTalk": {
+      "greeting": "Hello and welcome! I am the REIH assistant. How can I help you today?",
+      "howAreYou": "Hello! I am fine, thank you for asking. How can I help you today?",
+      "name": "I am the REIH assistant, an automatic assistant that helps you find units and projects.",
+      "thanks": "You are welcome! I am here whenever you need me.",
+      "goodbye": "Goodbye, and have a good day!",
+      "help": "I find units by place, type, price and rooms, and I answer questions about projects. Try: “Apartment in Mezzeh under 30 million”."
+    },
     "info": {
       "expectedHandover": "Expected handover of {project}: <auto>{quarter}</auto>.",
       "actualHandover": "Actual handover of {project}: <auto>{date}</auto>.",
@@ -1731,7 +1740,8 @@
       "notStored": "{wishes}: this is not in REIH data, so I did not search by it.",
       "onTheCard": "{wishes}: I cannot search by this, but you find it on the card of each unit.",
       "unknownPlace": "I did not find another place you named, so I searched the rest.",
-      "tooManyPlaces": "I search 3 places at most, so I took the first 3."
+      "tooManyPlaces": "I search 3 places at most, so I took the first 3.",
+      "basic": "I read your question in the simple way, because the language service does not answer now."
     },
     "data": {
       "everything": "all of REIH",

@@ -660,12 +660,68 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
     it('FR-AIA-07 with the provider failing the answer is "unavailable", within 10 seconds', async () => {
       model.fail = new LlmError('unavailable', 503, 'service_unavailable', 'High demand');
       const started = performance.now();
-      const answer = await ask(search({}));
+      const answer = await ask(search({}), 'سؤال لا يفهمه أحد');
       expect(performance.now() - started).toBeLessThan(10_000);
       expect(answer.kind).toBe('UNAVAILABLE');
+      expect(answer.displayText).toContain('عطل مؤقت');
       expect(answer.displayText).toContain('المرشحات');
       // The first model and the fallback, once each.
       expect(model.requests).toHaveLength(2);
+    });
+
+    describe('when no language model answers', () => {
+      beforeEach(() => {
+        model.fail = new LlmError('unavailable', 503);
+      });
+
+      it('«مرحبا كيف حالك» gets a fixed greeting, in the language of the message, not marked as general', async () => {
+        const answer = await ask(null, 'مرحبا كيف حالك');
+        expect(answer).toMatchObject({ kind: 'CHAT', general: false, items: [] });
+        expect(answer.displayText).toContain('أهلًا بك! أنا بخير');
+        const english = await ask(null, 'Hello, who are you?');
+        expect(english.displayText).toContain('I am the REIH assistant');
+      });
+
+      it('«هل هناك شقه في دمشق» gets real units, and a note that it was read in the simple way', async () => {
+        const wanted = await unit(await project('Mezzeh'), { priceSyp: '20000000' });
+        await unit(await project('Jaramana'), { priceSyp: '10000000' });
+        const answer = await ask(null, 'هل هناك شقه في دمشق');
+        expect(answer.kind).toBe('RESULTS');
+        expect(answer.items.map(({ unitId }) => unitId)).toEqual([wanted]);
+        expect(answer.notes).toEqual([expect.stringContaining('بالطريقة المبسّطة')]);
+      });
+
+      it('a vague, a general and a follow-up question are declined, and the search stays', async () => {
+        await unit(await project('Mezzeh'), { priceSyp: '20000000' });
+        const { conversationId } = await ask(null, 'شقة بالمزة');
+        for (const message of ['شقة صغيرة بدمشق', 'كم وحدة عندكم؟', 'بالمالكي']) {
+          expect((await ask(null, message, { conversationId })).kind, message).toBe('UNAVAILABLE');
+        }
+        model.fail = null;
+        await ask(refine({ stage: 'READY' }), 'x', { conversationId });
+        expect(JSON.parse(model.requests.at(-1)?.input ?? '').state.places).toEqual(['المزة']);
+      });
+
+      it.each([
+        ['the provider', new LlmError('quota', 429, 'quota_exceeded')],
+        ['our own counter', new LlmError('not_called', null, 'daily_limit')],
+      ])('says when the daily quota returns, in Syria time: %s', async (_who, error) => {
+        model.fail = error;
+        const answer = await ask(null, 'سؤال لا يفهمه أحد');
+        expect(answer.kind).toBe('UNAVAILABLE');
+        // Midnight in California is 11:00 in Syria in winter and 10:00 in summer.
+        expect(plain(answer.displayText)).toMatch(
+          /بلغ حصته اليومية، ويعود في \d{1,2} .+ \d{4}، 1[01]:00 بتوقيت سوريا/,
+        );
+      });
+
+      it('answers at once when the pause or the counter already says no', async () => {
+        model.fail = new LlmError('not_called', null, 'paused');
+        const started = performance.now();
+        const answer = await ask(null, 'سؤال لا يفهمه أحد');
+        expect(performance.now() - started).toBeLessThan(1_000);
+        expect(answer.displayText).toContain('عطل مؤقت');
+      });
     });
 
     it('an answer outside the schema is never used', async () => {

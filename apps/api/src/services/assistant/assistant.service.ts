@@ -16,6 +16,8 @@ import {
   currencyText,
   fixedText,
   type NameField,
+  smallTalkText,
+  unavailableText,
   unknownText,
   whichText,
 } from '../../policies/assistant/answer-text.policy.js';
@@ -28,8 +30,9 @@ import {
   searchByName,
 } from '../../policies/assistant/conversation.policy.js';
 import { withSaidCurrency } from '../../policies/assistant/currency-words.policy.js';
+import { basicReading } from '../../policies/assistant/basic-reader.policy.js';
 import { checkedReply, firstSentences } from '../../policies/assistant/chat-reply.policy.js';
-import { CHAT_MEMORY } from '../../policies/assistant/limits.policy.js';
+import { CHAT_MEMORY, nextProviderDay } from '../../policies/assistant/limits.policy.js';
 import { maskContacts } from '../../policies/assistant/masking.policy.js';
 import { modelOutput } from '../../policies/assistant/model-output.policy.js';
 import { matchName } from '../../policies/assistant/name-match.policy.js';
@@ -46,8 +49,15 @@ import {
   vagueNotes,
   wishNotes,
 } from '../../policies/assistant/understood.policy.js';
+import { languageOf, smallTalk } from '../../policies/assistant/small-talk.policy.js';
 import { AppError, type RequestUser } from '../../support/http/index.js';
-import { askModels, LLM_MODELS, type LlmModels } from '../../support/llm/index.js';
+import {
+  askModels,
+  LLM_MODELS,
+  type LlmAnswer,
+  type LlmAttempt,
+  type LlmModels,
+} from '../../support/llm/index.js';
 import { pickName } from '../../support/localization/index.js';
 import { type Answer, textAnswer } from './answer.js';
 import {
@@ -124,10 +134,8 @@ export class AssistantService {
 
   private async read(before: Conversation, message: string, display: Display): Promise<Turn> {
     const { language } = display;
-    const understood = await this.understand(before, message);
-    if (!understood) {
-      return { answer: textAnswer('UNAVAILABLE', fixedText('unavailable', language)), next: null };
-    }
+    const { value: understood, attempts } = await this.understand(before, message);
+    if (!understood) return this.withoutModel(before, message, attempts, display);
     const output = withSaidCurrency(understood, message);
     if (output.intent === 'CHAT')
       return this.chat(before.chat, message, output.reply ?? '', language);
@@ -197,12 +205,12 @@ export class AssistantService {
     return { places: known, notes: [...tooMany, ...unknown] };
   }
 
-  /** The model's reading of the message, or null when no model gives a valid one (FR-AIA-07). */
+  /** The model's reading of the message; its value is null when no model gives a valid one (FR-AIA-07). */
   private async understand(
     { search, topic, chat }: Conversation,
     message: string,
-  ): Promise<AssistantModelOutput | null> {
-    if (!this.models) return null;
+  ): Promise<LlmAnswer<AssistantModelOutput>> {
+    if (!this.models) return { value: null, attempts: [] };
     const types = (await this.reference.listActive('property-types')).flatMap(
       ({ code, nameAr, nameEn }) => (code === null ? [] : [{ code, nameAr, nameEn }]),
     );
@@ -229,7 +237,49 @@ export class AssistantService {
         })),
       });
     }
-    return value;
+    return { value, attempts };
+  }
+
+  // ---------------------------------------------------------------- no model answers (FR-AIA-07)
+
+  /**
+   * Small talk has fixed words, a plain search the basic reader. Anything else is not guessed at: the broker
+   * hears why nobody answers, and when that ends.
+   */
+  private async withoutModel(
+    before: Conversation,
+    message: string,
+    attempts: readonly LlmAttempt[],
+    display: Display,
+  ): Promise<Turn> {
+    const { language } = display;
+    const talk = smallTalk(message);
+    if (talk) {
+      return {
+        answer: textAnswer('CHAT', smallTalkText(talk, languageOf(message))),
+        next: null,
+      };
+    }
+    const [governorates, types] = await Promise.all([
+      this.readModel.listFilterAreas(),
+      this.reference.listActive('property-types'),
+    ]);
+    const places = governorates.flatMap((governorate) => [governorate, ...governorate.districts]);
+    const names = {
+      places: places.flatMap(({ nameAr, nameEn }) => [nameAr, nameEn]),
+      types: types.flatMap(({ code }) => (code === null ? [] : [code])),
+    };
+    const plain = basicReading(message, names, !isEmptySearch(before.search));
+    if (plain) {
+      const { answer, next } = await this.answer(before, plain, message, display);
+      const note = messages[language].assistant.understood.basic;
+      return { answer: { ...answer, notes: [...answer.notes, note] }, next };
+    }
+    const quota =
+      attempts.length > 0 &&
+      attempts.every(({ outcome, error }) => outcome === 'quota' || error?.code === 'daily_limit');
+    const text = unavailableText(quota ? nextProviderDay(new Date()) : null, language);
+    return { answer: textAnswer('UNAVAILABLE', text), next: null };
   }
 
   // ---------------------------------------------------------------- general chat (BR-17)
