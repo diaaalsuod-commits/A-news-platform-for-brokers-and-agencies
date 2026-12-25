@@ -6,6 +6,9 @@ import { callsOf, questionLines, type TryReport, type TryResult } from './assist
 const RIGHT_INTENT = 90;
 const RIGHT_FILTERS = 85;
 
+/** Decided on 25 December 2026, before the next run: so many questions in a row without any HTTP answer. */
+export const LOST_IN_ROW = 3;
+
 const USAGE = 'Usage: assistant:eval [--from <question>] [--max-calls <number>]';
 
 /** Where to begin, and when to stop: a run may be split so that a day's calls are enough. */
@@ -57,8 +60,20 @@ export const hasPassedEval = (score: EvalScore, questions: number): boolean =>
   score.rightIntent * 100 >= RIGHT_INTENT * questions &&
   score.exact * 100 >= RIGHT_FILTERS * questions;
 
+/** No score and no percentage: what was asked before the connection was lost is not patched later. */
+export const invalidText = (why: string): string =>
+  [
+    '   INVALID (connection): no figures and no verdict.',
+    `   ${why}. Repeat the whole run from question 1.`,
+    '',
+  ].join('\n');
+
 export function formatEval(report: TryReport, from: number, questions: number): string {
   const { results, stopped } = report;
+  if (report.invalid) {
+    const asked = `-- ${results.length} questions asked, ${callsOf(report)} real calls`;
+    return [...questionLines(results, from), asked, invalidText(stopped ?? '')].join('\n');
+  }
   const score = scoreOf(results);
   const percent = (part: number) => `${((part * 100) / Math.max(score.asked, 1)).toFixed(1)}%`;
   const first = results.filter((result) => result.first.length === 0).length;

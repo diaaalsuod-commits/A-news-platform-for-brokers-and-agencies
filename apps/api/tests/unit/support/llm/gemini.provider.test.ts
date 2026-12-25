@@ -2,7 +2,11 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { serializeError } from '../../../../src/support/http/log-safety.js';
-import { GeminiProvider, LlmError } from '../../../../src/support/llm/index.js';
+import {
+  geminiConnectionProblem,
+  GeminiProvider,
+  LlmError,
+} from '../../../../src/support/llm/index.js';
 
 const KEY = 'test-key-1234567890';
 const REQUEST = {
@@ -190,5 +194,25 @@ describe('GeminiProvider', () => {
     };
     expect((await failure()).kind).toBe('unavailable');
     expect(calls.map(({ url }) => url)).toEqual(['/v1beta/interactions']);
+  });
+
+  it('NFR-19 the check of the connection is satisfied by any HTTP answer, and sends no key', async () => {
+    const { port } = server.address() as AddressInfo;
+    answer(403, { error: { code: 403, message: 'No key.' } });
+    expect(await geminiConnectionProblem(`http://127.0.0.1:${port}`)).toBeNull();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.method).toBe('GET');
+    expect(calls[0]?.headers).not.toHaveProperty('x-goog-api-key');
+  });
+
+  it('NFR-19 the check of the connection says why there is none', async () => {
+    const { port } = server.address() as AddressInfo;
+    handler = () => undefined;
+    expect(await geminiConnectionProblem(`http://127.0.0.1:${port}`, 50)).toBe('timeout');
+    const closed = createServer();
+    await new Promise<void>((resolve) => closed.listen(0, '127.0.0.1', resolve));
+    const free = (closed.address() as AddressInfo).port;
+    await new Promise((resolve) => closed.close(resolve));
+    expect(await geminiConnectionProblem(`http://127.0.0.1:${free}`)).toBe('ECONNREFUSED');
   });
 });

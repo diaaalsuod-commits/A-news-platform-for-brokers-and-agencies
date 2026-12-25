@@ -148,6 +148,24 @@ export class GeminiProvider implements LlmProvider {
   }
 }
 
+/**
+ * Whether Google's API can be reached at all: null when any HTTP answer comes, otherwise why none did. It
+ * sends no key and asks no model, so it costs no call.
+ */
+export async function geminiConnectionProblem(
+  baseUrl = GEMINI_URL,
+  timeoutMs = TIMEOUT_MS,
+): Promise<string | null> {
+  const limit = AbortSignal.timeout(timeoutMs);
+  try {
+    const response = await fetch(`${baseUrl}/v1beta/models`, { redirect: 'manual', signal: limit });
+    await response.body?.cancel();
+    return null;
+  } catch (error) {
+    return limit.aborted ? 'timeout' : (connectionCode(error) ?? 'no connection');
+  }
+}
+
 /** Why no connection was made, such as ENOTFOUND or ECONNRESET: ours to fix, not the provider's. */
 function connectionCode(error: unknown): string | null {
   const cause = error instanceof Error ? error.cause : null;

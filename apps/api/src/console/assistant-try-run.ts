@@ -97,6 +97,8 @@ export interface TryReport {
   results: TryResult[];
   /** Why the run ended before the last question, or null. */
   stopped: string | null;
+  /** The connection was lost, so the run says nothing about the model. */
+  invalid: boolean;
 }
 
 export const callsOf = ({ results }: TryReport): number =>
@@ -104,6 +106,16 @@ export const callsOf = ({ results }: TryReport): number =>
 
 /** What the owner has to see at once: C6 and the rule to stop at the day's limit. */
 const STOPS = new Set<LlmAttempt['outcome']>(['refused', 'bad_request', 'quota']);
+
+/** No model gave any HTTP answer: each call ran into our own time limit or never reached the service. */
+const isLost = ({ valid, attempts }: TryResult): boolean =>
+  !valid &&
+  attempts.every(
+    ({ error }) =>
+      error !== null &&
+      error.status === null &&
+      (error.kind === 'timeout' || error.kind === 'unavailable'),
+  );
 
 /** The valid one, or the last when there is none. */
 const answerOf = (attempts: readonly LlmAttempt[]): LlmAttempt =>
@@ -124,12 +136,20 @@ export async function runTrial(
     paceMs = PACE_MS,
     headStartMs,
     maxCalls = Infinity,
-  }: { paceMs?: number; headStartMs?: number; maxCalls?: number } = {},
+    maxLostInRow = Infinity,
+  }: {
+    paceMs?: number;
+    headStartMs?: number;
+    maxCalls?: number;
+    /** So many questions in a row without any HTTP answer make the run invalid. */
+    maxLostInRow?: number;
+  } = {},
 ): Promise<TryReport> {
   const instructions = systemPrompt(TRY_PROPERTY_TYPES, today);
   const { schema, read } = modelOutput(TRY_PROPERTY_TYPES.map(({ code }) => code));
-  const report: TryReport = { model: models[0].model, results: [], stopped: null };
+  const report: TryReport = { model: models[0].model, results: [], stopped: null, invalid: false };
 
+  let lostInRow = 0;
   for (const question of questions) {
     // One question may take two calls.
     if (callsOf(report) + 2 > maxCalls) {
@@ -148,14 +168,21 @@ export async function runTrial(
     const first = firstCall.text === null ? null : read(firstCall.text);
     const judge = (answer: AssistantModelOutput | null, attempt: LlmAttempt): Wrong =>
       answer === null ? [describe(attempt)] : differences(answer, question.expected);
-    report.results.push({
+    const result: TryResult = {
       question,
       attempts,
       first: judge(first, firstCall),
       final: judge(value, answerOf(attempts)),
       valid: value !== null,
       milliseconds: Math.round(performance.now() - started),
-    });
+    };
+    report.results.push(result);
+    lostInRow = isLost(result) ? lostInRow + 1 : 0;
+    if (lostInRow >= maxLostInRow) {
+      report.stopped = `${lostInRow} questions in a row got no HTTP answer`;
+      report.invalid = true;
+      break;
+    }
     const stop = attempts.find(({ outcome }) => STOPS.has(outcome));
     if (stop) {
       report.stopped = describe(stop);

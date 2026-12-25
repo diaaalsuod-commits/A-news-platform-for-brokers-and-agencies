@@ -4,6 +4,8 @@ import { EVAL_QUESTIONS } from '../../../src/console/assistant-eval-questions.js
 import {
   formatEval,
   hasPassedEval,
+  invalidText,
+  LOST_IN_ROW,
   parseEvalArgs,
   scoreOf,
 } from '../../../src/console/assistant-eval-run.js';
@@ -12,7 +14,7 @@ import { TRY_QUESTIONS_2 } from '../../../src/console/assistant-try-questions-2.
 import { assertTryAllowed, runTrial } from '../../../src/console/assistant-try-run.js';
 import { maskContacts } from '../../../src/policies/assistant/masking.policy.js';
 import { promptInput, systemPrompt } from '../../../src/policies/assistant/system-prompt.policy.js';
-import { FakeProvider } from '../../../src/support/llm/index.js';
+import { FakeProvider, LlmError, type LlmProvider } from '../../../src/support/llm/index.js';
 
 const TODAY = { year: 2026, quarter: 4 };
 const codes = TRY_PROPERTY_TYPES.map(({ code }) => code) as [string, ...string[]];
@@ -118,5 +120,63 @@ describe('NFR-19 assistant:eval', () => {
     expect(text).toContain('questions 1 to 9 of 60');
     expect(text).toContain('no verdict');
     expect(formatEval(await run(right), 1, 60)).toContain('   PASSED');
+  });
+
+  describe('a lost connection (decided on 25 December 2026, before the next run)', () => {
+    /** Both models fail as `failure` says for the numbered questions, and are right for the others. */
+    const failing = (failure: (index: number, model: string) => LlmError | null) => {
+      const model = (name: string): LlmProvider => ({
+        model: name,
+        complete: async (request) => {
+          const index = EVAL_QUESTIONS.findIndex(
+            ({ message, state }) => promptInput(message, state ?? null) === request.input,
+          );
+          const error = failure(index, name);
+          if (error) throw error;
+          return right.complete(request);
+        },
+      });
+      return runTrial([model('a'), model('b')], EVAL_QUESTIONS, TODAY, {
+        paceMs: 0,
+        maxLostInRow: LOST_IN_ROW,
+      });
+    };
+    const lost = (_index: number, model: string) =>
+      model === 'a' ? new LlmError('timeout') : new LlmError('unavailable', null, 'ECONNRESET');
+
+    it('NFR-19 three questions in a row without any HTTP answer end the run as INVALID, without a figure', async () => {
+      const report = await failing((index, model) => (index >= 10 ? lost(index, model) : null));
+      expect(report.results).toHaveLength(13);
+      expect(report.invalid).toBe(true);
+      const text = formatEval(report, 1, 60);
+      expect(text).toContain('INVALID (connection)');
+      expect(text).toContain('from question 1');
+      expect(text).not.toContain('%');
+      expect(text).not.toContain('PASSED');
+      expect(text).not.toContain('right intent');
+    });
+
+    it('NFR-19 two in a row, and one after a question that was answered, do not end it', async () => {
+      const report = await failing((index, model) =>
+        [3, 4, 6, 7].includes(index) ? lost(index, model) : null,
+      );
+      expect(report.results).toHaveLength(60);
+      expect(report.invalid).toBe(false);
+      expect(scoreOf(report.results)).toEqual({ asked: 60, rightIntent: 56, exact: 56 });
+    });
+
+    it('NFR-19 an HTTP answer from one of the models, also an error, is no lost connection', async () => {
+      const report = await failing((_index, model) =>
+        model === 'a' ? new LlmError('timeout') : new LlmError('unavailable', 503),
+      );
+      expect(report.results).toHaveLength(60);
+      expect(report.invalid).toBe(false);
+      expect(formatEval(report, 1, 60)).toContain('NOT PASSED');
+    });
+
+    it('NFR-19 a connection that fails before question 1 is INVALID too', () => {
+      expect(invalidText('ENOTFOUND')).toContain('INVALID (connection)');
+      expect(invalidText('ENOTFOUND')).not.toContain('%');
+    });
   });
 });

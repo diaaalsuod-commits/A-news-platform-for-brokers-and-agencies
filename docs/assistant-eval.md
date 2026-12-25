@@ -70,3 +70,8 @@ order: a vague word with its own number is no order (C32).
 pnpm --filter "@reih/api..." build
 pnpm --filter @reih/api assistant:eval
 ```
+
+**An invalid run (decided on 25 December 2026, before the next run).** The command checks the connection once before question 1. When three
+questions in a row get no HTTP answer from either model (no connection, or our own time limit), it stops and reports
+`INVALID (connection)`, without any percentage. An invalid run is repeated from question 1 and never patched, so `--from` is not used to
+complete one. The questions, the expected answers and the prompt did not change with this rule.
