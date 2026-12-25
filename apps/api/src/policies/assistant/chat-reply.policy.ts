@@ -18,7 +18,7 @@ const FIELD_NAME = /[a-z]+_[a-z]+/i;
 const YEARS = /(?<!\d)(?:1[0-9]|20)\d{2}(?:-\d{2}-\d{2})?(?!\d)/g;
 const LONG_NUMBER = /\d(?:[\s().-]*\d){6,}/;
 
-// Pieces, because no tracked file may name that currency (tests/unit/architecture/no-dollar.test.ts).
+// In pieces, because no tracked file may name that currency (D-04; a test of tests/unit/architecture finds it).
 const OTHER = ['دول' + 'ار', 'dol' + 'lars?', 'us' + 'd'];
 const CURRENCY = `(?:ليرات|لير[ةه]|ل\\s?\\.\\s?س|يورو|دراهم|درهم|ريال|جنيه|syp|eur|aed|sar|euros?|pounds?|liras?|dirhams?|riyals?|${OTHER.join('|')}|\\p{Sc})`;
 const DIGITS = '\\d[\\d.,\\u066B\\u066C]*';
