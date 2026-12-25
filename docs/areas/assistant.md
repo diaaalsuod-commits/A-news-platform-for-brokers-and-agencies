@@ -33,7 +33,7 @@ All paths are under `apps/api/src/`.
 | `policies/assistant/` | `system-prompt`, `model-output`, `conversation`, `price`, `unit-filter`, `name-match`, `masking`, `limits`, `currency-words`, `place-synonyms`, `letters`, `understood` (vague words, wishes), `chat-reply` (the check), `small-talk`, `basic-reader`, `text-format`, `answer-text`, `data-text`, `recorded-answers` | Every rule and every text, without Nest or a database |
 | `support/llm/` | `gemini.provider.ts`, `ask-models.ts`, `call-guard.ts`, `fake.provider.ts` | The port to a language model, the first model and the fallback beside it, the day's limit and the pause |
 | `providers/` | `assistant.module.ts`, `llm.module.ts` | Nest wiring; which provider answers |
-| `console/` | `assistant-try`, `assistant-eval`, `assistant-ask` | The commands that call the real provider |
+| `console/` | `assistant-try`, `assistant-eval`, `assistant-ask`, `assistant-free`, `assistant-call-try` | The commands that call the real provider; the last is the proof of docs/plans/voice-call.md |
 
 ## What it calls in other areas
 
