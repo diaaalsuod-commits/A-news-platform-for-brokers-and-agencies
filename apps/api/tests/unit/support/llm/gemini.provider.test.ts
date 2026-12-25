@@ -173,10 +173,14 @@ describe('GeminiProvider', () => {
     expect(error.providerMessage()).toBeNull();
   });
 
-  it('a refused connection is "unavailable"', async () => {
+  it('a refused connection is "unavailable", with the code of the connection', async () => {
     const offline = provider();
     await new Promise((resolve) => server.close(resolve));
-    await expect(offline.complete(REQUEST)).rejects.toMatchObject({ kind: 'unavailable' });
+    await expect(offline.complete(REQUEST)).rejects.toMatchObject({
+      kind: 'unavailable',
+      status: null,
+      code: 'ECONNREFUSED',
+    });
     server.listen(0);
   });
 

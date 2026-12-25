@@ -104,9 +104,10 @@ export class GeminiProvider implements LlmProvider {
       });
       status = response.status;
       body = await response.text();
-    } catch {
+    } catch (error) {
       if (signal?.aborted) throw new LlmError('aborted');
-      throw new LlmError(limit.aborted ? 'timeout' : 'unavailable');
+      if (limit.aborted) throw new LlmError('timeout');
+      throw new LlmError('unavailable', null, connectionCode(error));
     }
 
     const json = parseJson(body);
@@ -145,6 +146,13 @@ export class GeminiProvider implements LlmProvider {
       message.replaceAll(this.#apiKey, '[key]'),
     );
   }
+}
+
+/** Why no connection was made, such as ENOTFOUND or ECONNRESET: ours to fix, not the provider's. */
+function connectionCode(error: unknown): string | null {
+  const cause = error instanceof Error ? error.cause : null;
+  const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : null;
+  return typeof code === 'string' && /^[A-Z0-9_]{1,40}$/.test(code) ? code : null;
 }
 
 function parseJson(text: string): unknown {
