@@ -313,7 +313,7 @@ test.describe('accessibility (NFR-14, WCAG 2.1 AA)', () => {
     });
 
     test(`NFR-14 the assistant's panel in each of its states (${lang})`, async ({ page }) => {
-      test.setTimeout(150_000);
+      test.setTimeout(240_000);
       const { assistantPanel: t } = text;
       for (const [size, viewport] of [
         ['desktop', DESKTOP],
@@ -329,9 +329,12 @@ test.describe('accessibility (NFR-14, WCAG 2.1 AA)', () => {
         await check(page, `assistant, first time, ${size}`, lang);
         for (const kind of [
           'results',
+          'vague',
           'alternatives',
           'clarify',
           'project',
+          'places',
+          'chat',
           'unavailable',
         ] as const) {
           next.kind = kind;

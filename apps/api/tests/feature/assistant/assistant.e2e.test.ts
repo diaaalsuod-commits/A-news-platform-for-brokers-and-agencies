@@ -908,11 +908,13 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
       it('two or three places stand side by side, also one without units', async () => {
         await content();
         const answer = await ask(data('PRICE_RANGE', { places: ['المزة', 'جرمانا', 'درعا'] }));
-        expect(plain(answer.displayText).split('\n').slice(1)).toEqual([
+        for (const line of [
           'المزة: مشروعان، 3 وحدات متاحة، الأسعار من 20,000,000 ل.س إلى 30,000,000 ل.س.',
           'جرمانا: مشروع واحد، وحدة واحدة متاحة، الأسعار 9,000,000 ل.س.',
           'درعا: لا توجد وحدات متاحة.',
-        ]);
+        ]) {
+          expect(answer.speechText).toContain(line);
+        }
         expect(answer.data?.places).toHaveLength(3);
         expect(answer.data?.places[2]).toMatchObject({ units: 0, price: null });
       });

@@ -3282,6 +3282,7 @@ button.reih-reveal:not([aria-disabled='true']):hover {
 
 .reih-assistant-text {
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .reih-assistant-units {
@@ -3300,6 +3301,37 @@ button.reih-reveal:not([aria-disabled='true']):hover {
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
   background: var(--surface);
+}
+
+/* BR-17: the model's own words are no REIH data, and the answer says so. */
+.reih-assistant-general {
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--ctl);
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.reih-assistant-notes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--r-ctl);
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: 13px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+/* Two or three places side by side; one under the other when an amount needs the room. */
+.reih-assistant-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* FR-AIA-03: not what was asked for. The badge says it in words. */

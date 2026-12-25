@@ -85,8 +85,11 @@ export function dataText(
     };
     lines.push(fill(copy.topics[topic], values));
   }
-  if (asked.length > 1) lines.push(...asked.map((place) => placeLine(place, language)));
-  if (topic === 'OVERVIEW') lines.push(copy.askMore);
-  const displayText = lines.join('\n');
-  return { displayText, speechText: spoken(lines.join(' ')) };
+  const more = topic === 'OVERVIEW' ? [copy.askMore] : [];
+  // The panel shows each place as a card; a voice has no cards.
+  const places = asked.length > 1 ? asked.map((place) => placeLine(place, language)) : [];
+  return {
+    displayText: [...lines, ...more].join('\n'),
+    speechText: spoken([...lines, ...places, ...more].join(' ')),
+  };
 }

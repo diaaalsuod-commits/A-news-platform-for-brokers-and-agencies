@@ -52,6 +52,10 @@ for (const lang of ['ar', 'en'] as const) {
         ['3-alternatives', 'alternatives'],
         ['4-clarify', 'clarify'],
         ['5-project', 'project'],
+        ['9-chat', 'chat'],
+        ['10-vague-places-wish', 'vague'],
+        ['11-figures-side-by-side', 'places'],
+        ['12-simple-reading', 'basic'],
       ] as const) {
         await send(kind);
         await expect(page.locator('li[data-last] .reih-assistant-question')).toContainText(

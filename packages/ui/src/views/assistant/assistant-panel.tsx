@@ -12,7 +12,7 @@ import { limitOf } from '../../view-models/assistant-model';
 import type { DisplayPrefs } from '../../view-models/explore-model';
 import { AssistantAnswer, type AssistantLinks } from './assistant-answer';
 
-const EXAMPLES = ['price', 'cheapest', 'ready'] as const;
+const EXAMPLES = ['price', 'cheapest', 'term'] as const;
 /** After this the waiting line says that the search still runs. */
 const STILL_WAITING_MS = 3_000;
 /** The space above a question that has been scrolled to, as styles.css has it. */

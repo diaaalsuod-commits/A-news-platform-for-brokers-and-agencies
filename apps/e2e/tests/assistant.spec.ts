@@ -29,8 +29,8 @@ test.describe.serial('the assistant (FR-AIA)', () => {
   let operator: Page;
   let admin: Page;
   let broker: Page;
-  /** One user may send 30 messages an hour, and this spec sends more: the last tests have their own. */
-  let otherBroker: Page;
+  /** One user may send 30 messages an hour, and this spec sends more: a user for each language, and one more. */
+  const brokers = {} as Record<Lang | 'last', Page>;
   let restoreEuro: () => Promise<void>;
   const stamp = `${Date.now()}`;
   const spot = {
@@ -48,9 +48,11 @@ test.describe.serial('the assistant (FR-AIA)', () => {
     assertFakeAssistant();
     ({ operator, admin } = await createDataOperator(browser));
     restoreEuro = await enableCurrency(admin, 'EUR');
-    broker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
-    otherBroker = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
-    for (const page of [broker, otherBroker]) await useLocalMapStyle(page);
+    for (const user of [...LANGS, 'last'] as const) {
+      brokers[user] = await activateAndLogIn(browser, inviteAgencyAdmin('en').email);
+      await useLocalMapStyle(brokers[user]);
+    }
+    broker = brokers.last;
     const developer = { nameAr: `مطوّر السؤال ${stamp}`, nameEn: `E2E Ask Developer ${stamp}` };
     const made = await publishProject(operator, broker, {
       ...tower,
@@ -96,8 +98,7 @@ test.describe.serial('the assistant (FR-AIA)', () => {
       () => retireCreated(operator),
       () => operator?.context().close(),
       () => admin?.context().close(),
-      () => broker?.context().close(),
-      () => otherBroker?.context().close(),
+      ...[...new Set(Object.values(brokers))].map((page) => () => page.context().close()),
     );
   });
 
@@ -118,6 +119,7 @@ test.describe.serial('the assistant (FR-AIA)', () => {
       .or(broker.getByRole('dialog', { name: copy(lang).title }));
   const input = (lang: Lang) => panel(lang).getByRole('textbox', { name: copy(lang).inputLabel });
   const cards = (lang: Lang) => panel(lang).locator('li[data-last] .reih-assistant-unit');
+  const last = (lang: Lang) => panel(lang).locator('li[data-last]');
   const answer = (lang: Lang) => panel(lang).locator('li[data-last] .reih-assistant-text');
   const ask = async (lang: Lang, question: string) => {
     await input(lang).fill(question);
@@ -129,6 +131,7 @@ test.describe.serial('the assistant (FR-AIA)', () => {
   };
   /** The map near this spec's units, with an empty conversation. */
   const start = async (lang: Lang, currency = 'SYP') => {
+    broker = brokers[lang];
     await broker.unroute(MESSAGES_URL);
     expect((await apiCall(broker, 'patch', '/me/preferences', { currency })).status).toBe(200);
     await openMapAt(broker, { ...spot, zoom: 13 }, lang);
@@ -272,7 +275,7 @@ test.describe.serial('the assistant (FR-AIA)', () => {
       await expect(answer(lang)).toBeFocused();
     });
 
-    test(`FR-AIA-04 FR-AIA-05 a question about a project, and one out of scope (${lang})`, async () => {
+    test(`FR-AIA-04 FR-AIA-05 BR-17 a question about a project, and general chat with its label (${lang})`, async () => {
       await start(lang);
       const name = nameIn(lang, tower);
       await ask(
@@ -287,9 +290,68 @@ test.describe.serial('the assistant (FR-AIA)', () => {
 
       await ask(lang, lang === 'ar' ? 'اكتب لي قصيدة عن الشام' : 'Write me a poem');
       expect(plain(await answer(lang).textContent())).toContain(
-        lang === 'ar' ? 'أساعدك في البحث عن الوحدات' : 'I only help to find units',
+        lang === 'ar' ? 'يا شام يا وردة الصباح' : 'Damascus wakes with jasmine',
       );
+      await expect(last(lang)).toContainText(t.general);
       await expect(cards(lang)).toHaveCount(0);
+
+      // "Tell me more" is a chat too; a reply with a price is replaced, and is no general answer.
+      await ask(lang, lang === 'ar' ? 'اشرح أكثر' : 'Tell me more');
+      await expect(last(lang)).toContainText(t.general);
+      if (lang === 'ar') {
+        await ask(lang, 'اخترع سعرًا');
+        await expect(last(lang)).not.toContainText('20 مليون');
+        await expect(last(lang)).not.toContainText(t.general);
+      }
+    });
+
+    test(`FR-AIA-01 a vague question about two places says how it was read (${lang})`, async () => {
+      const missing = watchMissingMessages(broker);
+      await start(lang);
+      const [first, second] = [nameIn(lang, south), nameIn(lang, north)];
+      await ask(
+        lang,
+        lang === 'ar'
+          ? `هل هناك غرفة صغيرة في ${first} أو في ${second}؟`
+          : `Is there a small room in ${first} or in ${second}?`,
+      );
+      await expect(cards(lang)).toHaveCount(1);
+      await expect(cards(lang)).toContainText(first);
+      const notes = last(lang).getByRole('list', { name: t.notes }).getByRole('listitem');
+      await expect(notes).toHaveCount(3);
+      await expect(notes.nth(1)).toContainText(lang === 'ar' ? 'صغيرة' : 'small');
+      expect(plain(await notes.nth(2).textContent())).toBe(
+        lang === 'ar'
+          ? `${first}: وحدة واحدة، ${second}: لا توجد وحدات`
+          : `${first}: 1 unit, ${second}: no units`,
+      );
+      expect(missing).toEqual([]);
+    });
+
+    test(`FR-AIA-04 a general question gets its figure from the database (${lang})`, async () => {
+      const missing = watchMissingMessages(broker);
+      await start(lang);
+      const place = nameIn(lang, north);
+      await ask(
+        lang,
+        lang === 'ar' ? `كم وحدة عندكم في ${place}؟` : `How many units do you have in ${place}?`,
+      );
+      expect(plain(await answer(lang).textContent())).toBe(
+        lang === 'ar'
+          ? `الوحدات المتاحة (${place}): وحدتان في مشروع واحد.`
+          : `Available units (${place}): 2 units in 1 project.`,
+      );
+      expect(missing).toEqual([]);
+    });
+
+    test(`FR-AIA-07 without a language model: a greeting, and real units for a plain question (${lang})`, async () => {
+      await start(lang);
+      await ask(lang, lang === 'ar' ? 'مرحبا كيف حالك' : 'Hello, how are you?');
+      await expect(answer(lang)).toContainText(lang === 'ar' ? 'أنا بخير' : 'I am fine');
+      await expect(last(lang)).not.toContainText(t.general);
+      await ask(lang, lang === 'ar' ? 'هل هناك شقه في دمشق' : 'Is there an apartment in Damascus?');
+      await expect(cards(lang).first()).toBeVisible();
+      await expect(last(lang)).toContainText(messages[lang].assistant.understood.basic);
     });
 
     test(`FR-AIA-07 no answer: the question stays, with Retry and the filters (${lang})`, async () => {
@@ -365,8 +427,8 @@ test.describe.serial('the assistant (FR-AIA)', () => {
   }
 
   test('SRS 3.1 a change of language keeps the conversation and the open panel', async () => {
-    await broker.context().close();
-    broker = otherBroker;
+    brokers.ar = brokers.last;
+    brokers.en = brokers.last;
     await start('en');
     await ask('en', under('en', north, 30));
     await expect(cards('en')).toHaveCount(2);

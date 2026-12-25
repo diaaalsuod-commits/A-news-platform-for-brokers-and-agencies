@@ -1768,13 +1768,13 @@
     "title": "Assistant",
     "close": "Close the assistant",
     "newConversation": "New conversation",
-    "notice": "An external language service processes your messages, so do not type client details.",
+    "notice": "An external language service processes your messages and the last turns of the chat, so do not type client details.",
     "conversation": "Conversation",
-    "start": "Ask about units or about a project. For example:",
+    "start": "Ask me about units and projects, or anything else. For example:",
     "examples": {
       "price": "Apartment in Mezzeh under <ltr>30</ltr> million",
-      "cheapest": "Cheapest villa in Rural Damascus",
-      "ready": "Ready apartments with three bedrooms in Damascus"
+      "cheapest": "What is your cheapest district?",
+      "term": "What does a green title deed mean?"
     },
     "you": "You asked:",
     "inputLabel": "Your question",
@@ -1815,6 +1815,15 @@
         "noConnection": "The service that turns speech into text cannot be reached. Check your connection, or type your question.",
         "failed": "Your speech could not be turned into text. Type your question."
       }
-    }
+    },
+    "general": "A general answer from artificial intelligence, not from REIH data",
+    "notes": "How your question was read",
+    "places": "Places",
+    "projects": "Projects",
+    "developers": "Developers",
+    "from": "From",
+    "openProjectOf": "Open project {project}",
+    "unitCount": "{count, plural, =0 {No available units} one {<ltr>{count}</ltr> available unit} other {<ltr>{count}</ltr> available units}}",
+    "projectCount": "{count, plural, =0 {No published project} one {<ltr>{count}</ltr> project} other {<ltr>{count}</ltr> projects}}"
   }
 }

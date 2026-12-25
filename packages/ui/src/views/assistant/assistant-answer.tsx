@@ -7,6 +7,7 @@ import { richTags } from '../../components/text';
 import { fitsMap } from '../../view-models/assistant-model';
 import type { DisplayPrefs } from '../../view-models/explore-model';
 import { ListRate } from '../project/unit-parts';
+import { AssistantFigures } from './assistant-figures';
 import { AssistantUnit } from './assistant-unit';
 
 /** Where the links of an answer lead: the project card and the map belong to the map explorer. */
@@ -32,7 +33,7 @@ export function AssistantAnswer({
   onOption: ((option: { id: string; name: string }) => void) | null;
 }) {
   const t = useTranslations('assistantPanel');
-  const { items, total, options, project, map } = answer;
+  const { items, total, options, project, map, notes, data } = answer;
   const outside = answer.kind === 'ALTERNATIVES';
   return (
     <div className="reih-assistant-answer">
@@ -40,6 +41,14 @@ export function AssistantAnswer({
       <p ref={textRef} tabIndex={-1} className="reih-assistant-text">
         {answer.displayText}
       </p>
+      {answer.general && <p className="reih-assistant-general">{t('general')}</p>}
+      {notes.length > 0 && (
+        <ul className="reih-assistant-notes" aria-label={t('notes')}>
+          {notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      )}
       {options.length > 0 && (
         <div className="reih-assistant-actions" role="group" aria-label={t('options')}>
           {options.map((option) => (
@@ -53,6 +62,15 @@ export function AssistantAnswer({
             </button>
           ))}
         </div>
+      )}
+      {data && (
+        <>
+          <ListRate rate={answer.rate} />
+          <AssistantFigures
+            data={data}
+            onProject={(found) => links.onProject(found, 'information')}
+          />
+        </>
       )}
       {items.length > 0 && (
         <>

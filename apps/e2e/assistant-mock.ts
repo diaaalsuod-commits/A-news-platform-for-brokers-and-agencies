@@ -7,7 +7,16 @@ import { messages } from '@reih/i18n';
  * The projects are those of the demo seed (D-02), with the units of a day that never was.
  */
 export type Lang = 'ar' | 'en';
-export type AnswerKind = 'results' | 'alternatives' | 'clarify' | 'project' | 'unavailable';
+export type AnswerKind =
+  | 'results'
+  | 'vague'
+  | 'alternatives'
+  | 'clarify'
+  | 'project'
+  | 'places'
+  | 'chat'
+  | 'basic'
+  | 'unavailable';
 
 const id = (number: number) => `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
 const both = (ar: string, en: string) => ({ ar, en });
@@ -152,6 +161,84 @@ function answerOf(kind: AnswerKind, lang: Lang) {
           request: wish('mezzeh', '30,000,000'),
         }),
       };
+    case 'vague':
+      return {
+        ...units(RESULTS.slice(0, 2), 2, '236220.48'),
+        kind: 'RESULTS',
+        displayText: text(copy.found, {
+          count: text(copy.counts.units.two, { count: '2' }),
+          request: [`${place('mezzeh')}${copy.or}${place('mazraa')}`, copy.request.smallest].join(
+            copy.separator,
+          ),
+        }),
+        notes: [
+          text(copy.understood.AREA_ASC, { word: both('صغيرة', 'small')[lang] }),
+          text(copy.understood.notStored, {
+            wishes: `«${both('قريبة من الجامعة', 'near the university')[lang]}»`,
+          }),
+          [
+            text(copy.placeWith, {
+              place: place('mezzeh'),
+              count: text(copy.counts.units.two, { count: '2' }),
+            }),
+            text(copy.placeWithout, { place: place('mazraa') }),
+          ].join(copy.separator),
+        ],
+      };
+    case 'basic':
+      return {
+        ...units(RESULTS.slice(0, 1), 1, '236220.48'),
+        kind: 'RESULTS',
+        displayText: text(copy.found, {
+          count: text(copy.counts.units.one),
+          request: wish('mezzeh', '30,000,000'),
+        }),
+        notes: [copy.understood.basic],
+      };
+    case 'chat':
+      return {
+        ...nothing,
+        kind: 'CHAT',
+        general: true,
+        displayText: both(
+          'الطابو الأخضر هو سند ملكية مسجّل في السجل العقاري، وهو أقوى أنواع التملك. قبل الشراء يُستحسن طلب قيد عقاري حديث واستشارة محامٍ.',
+          'A green title deed is ownership recorded in the land registry, the strongest kind there is. Before buying, ask for a recent extract and a lawyer’s advice.',
+        )[lang],
+      };
+    case 'places': {
+      const money = (syp: number) => ({
+        syp: `${syp}.00`,
+        converted: { currency: 'EUR', amount: (syp / 127).toFixed(2) },
+      });
+      const scope = `${place('mezzeh')}${copy.or}${place('malki')}${copy.or}${place('mazraa')}`;
+      return {
+        ...nothing,
+        kind: 'DATA_INFO',
+        displayText: text(copy.data.topics.PRICE_RANGE, {
+          scope,
+          prices: text(copy.data.fromTo, {
+            min: million('17,920,000'),
+            max: million('58,240,000'),
+          }),
+        }),
+        data: {
+          places: [
+            { ...DISTRICTS.mezzeh, projects: 2, units: 34, price: [17_920_000, 44_100_000] },
+            { ...DISTRICTS.malki, projects: 2, units: 21, price: [24_500_000, 58_240_000] },
+            { ...DISTRICTS.mazraa, projects: 1, units: 0, price: null },
+          ].map(({ id: key, name, projects, units: count, price }) => ({
+            id: key,
+            name: name[lang],
+            projects,
+            units: count,
+            price: price && { min: money(price[0]!), max: money(price[1]!) },
+          })),
+          projects: [],
+          developers: [],
+        },
+        rate: { currency: 'EUR', sypPerUnit: '127.00000000', effectiveDate: '2026-12-20' },
+      };
+    }
     case 'alternatives':
       return {
         ...units(ALTERNATIVES, 2, '283464.57'),
@@ -187,13 +274,29 @@ function answerOf(kind: AnswerKind, lang: Lang) {
       };
     }
     case 'unavailable':
-      return { ...nothing, kind: 'UNAVAILABLE', displayText: copy.unavailable };
+      return {
+        ...nothing,
+        kind: 'UNAVAILABLE',
+        displayText: text(copy.unavailableUntil, {
+          time: both('26 كانون الأول 2026، 11:00', '26 Dec 2026, 11:00')[lang],
+        }),
+      };
   }
 }
 
 /** What the broker asks to get each answer. */
 export const QUESTIONS: Record<AnswerKind, Record<Lang, string>> = {
   results: both('في شقة بالمزة بأقل من 30 مليون؟', 'Apartment in Mezzeh under 30 million?'),
+  vague: both(
+    'شقة صغيرة بالمزة أو بالمزرعة، قريبة من الجامعة',
+    'A small flat in Mezzeh or Al-Mazraa, near the university',
+  ),
+  places: both(
+    'قارن الأسعار بين المزة والمالكي والمزرعة',
+    'Compare the prices of Mezzeh, Al-Malki and Al-Mazraa',
+  ),
+  chat: both('شو يعني طابو أخضر؟', 'What is a green title deed?'),
+  basic: both('شقة بالمزة بأقل من 30 مليون', 'Apartment in Mezzeh under 30 million'),
   alternatives: both('شقة بالمالكي لحد 30 مليون', 'Apartment in Al-Malki up to 30 million'),
   clarify: both('شو في شقق بالمزعة؟', 'Any apartments in Mazzaa?'),
   project: both('إيمتى تسليم أبراج العقيق؟', 'When is the handover of Garnet Towers?'),
