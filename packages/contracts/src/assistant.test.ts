@@ -9,7 +9,7 @@ const schema = assistantModelOutputSchema(['apartment', 'villa']);
 const answer = {
   intent: 'SEARCH_UNITS',
   mode: 'NEW',
-  set: { place_text: 'المزة', price_max: 30_000_000 },
+  set: { places: ['المزة'], price_max: 30_000_000 },
   clear: [],
   topic: null,
   price_unit: 'UNSPECIFIED',
@@ -20,7 +20,7 @@ const withSet = (set: Record<string, unknown>) => ({ ...answer, set });
 describe("the language model's answer (docs/plans/ai-assistant.md, section 5)", () => {
   it('accepts filters that are named, null or missing', () => {
     expect(schema.safeParse(answer).success).toBe(true);
-    expect(schema.safeParse(withSet({ place_text: null, bedrooms_min: null })).success).toBe(true);
+    expect(schema.safeParse(withSet({ places: null, bedrooms_min: null })).success).toBe(true);
   });
 
   it.each([
@@ -30,7 +30,7 @@ describe("the language model's answer (docs/plans/ai-assistant.md, section 5)", 
     ['a price that is not whole', withSet({ price_max: 1.5 })],
     ['a negative price', withSet({ price_min: -1 })],
     ['seven bedrooms', withSet({ bedrooms_min: 7 })],
-    ['a place longer than 80 characters', withSet({ place_text: 'x'.repeat(81) })],
+    ['a place longer than 80 characters', withSet({ places: ['x'.repeat(81)] })],
     ['a fifth quarter', withSet({ handover_to_quarter: 5 })],
     ['an unknown intent', { ...answer, intent: 'POEM' }],
     ['a missing topic', { ...answer, topic: undefined }],
@@ -58,7 +58,7 @@ describe("the language model's answer (docs/plans/ai-assistant.md, section 5)", 
     ]);
     const { set } = json.properties;
     expect(set.required ?? []).toEqual([]);
-    expect(set.properties.place_text).toEqual({ type: ['string', 'null'], maxLength: 80 });
+    expect(set.properties.project_text).toEqual({ type: ['string', 'null'], maxLength: 120 });
     expect(set.properties.price_max).toEqual({ type: ['integer', 'null'], minimum: 0 });
     expect(set.properties.bedrooms_min).toEqual({
       type: ['integer', 'null'],

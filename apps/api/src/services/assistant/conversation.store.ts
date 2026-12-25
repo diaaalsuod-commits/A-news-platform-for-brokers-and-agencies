@@ -22,8 +22,8 @@ export interface AskedName {
   text: string;
 }
 
-/** What a message asks for, beside its filters. */
-export type Asked = Pick<AssistantModelOutput, 'intent' | 'topic'>;
+/** What a message asks for, beside its filters; `notes` say how it was read (FR-AIA-01). */
+export type Asked = Pick<AssistantModelOutput, 'intent' | 'topic'> & { notes: string[] };
 
 /** A question of the assistant that waits for the broker's choice (FR-AIA-05). */
 export type Pending =
@@ -35,7 +35,7 @@ export type Pending =
       later: AskedName[];
       asked: Asked;
     }
-  | { about: 'price_unit' };
+  | { about: 'price_unit'; asked: Asked };
 
 /** One turn of general chat, for "tell me more": masked, and never an answer from the database (NFR-18). */
 export interface ChatExchange {
@@ -46,9 +46,18 @@ export interface ChatExchange {
 export interface Conversation {
   search: Search;
   pending: Pending | null;
+  /** What a general question was about, so that "and in Daraa?" goes on with it; null after a search. */
+  topic: AssistantModelOutput['topic'];
   /** The last ones, the oldest first. */
   chat: ChatExchange[];
 }
+
+const EMPTY_CONVERSATION: Conversation = {
+  search: EMPTY_SEARCH,
+  pending: null,
+  topic: null,
+  chat: [],
+};
 
 /** The shape below; another number makes a state of an older release unreadable, so it is dropped. */
 const VERSION = 2;
@@ -80,8 +89,9 @@ export class ConversationStore {
   async load(userId: string, conversationId: string): Promise<Conversation> {
     const text = await this.reach(() => this.redis.get(keyOf(userId, conversationId)));
     const saved = text ? (JSON.parse(text) as Conversation & { v: number }) : null;
-    if (saved?.v !== VERSION) return { search: EMPTY_SEARCH, pending: null, chat: [] };
-    return { search: saved.search, pending: saved.pending, chat: saved.chat };
+    if (saved?.v !== VERSION) return EMPTY_CONVERSATION;
+    const { v: _version, ...conversation } = saved;
+    return conversation;
   }
 
   async save(userId: string, conversationId: string, conversation: Conversation): Promise<void> {

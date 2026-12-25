@@ -80,11 +80,14 @@ export function unitFilter(
   if ((search.bedroomsMin !== null || search.bedroomsMax !== null) && bedrooms.length === 0) {
     return null;
   }
-  const { place, handoverFrom, handoverTo } = search;
+  const { places, handoverFrom, handoverTo } = search;
+  const idsOf = (level: 'governorate' | 'district') =>
+    places.filter((place) => place.level === level).map(({ id }) => id);
   return {
     projectId: search.project?.id ?? null,
-    governorateIds: place?.level === 'governorate' ? [place.id] : [],
-    districtIds: place?.level === 'district' ? [place.id] : [],
+    // Content takes a project in any of them (FR-FLT-02).
+    governorateIds: idsOf('governorate'),
+    districtIds: idsOf('district'),
     developerIds: search.developer ? [search.developer.id] : [],
     stages: search.stage ? [STAGES[search.stage]] : [],
     handover:
@@ -103,5 +106,33 @@ export function unitFilter(
       sizeMinSqm: search.areaMin === null ? null : String(search.areaMin),
       sizeMaxSqm: search.areaMax === null ? null : String(search.areaMax),
     },
+  };
+}
+
+/** Whether the search asks anything of the units themselves, and not only of their project. */
+export const hasUnitFilter = ({ unit }: UnitFilter): boolean =>
+  Object.values(unit).some((value) => (Array.isArray(value) ? value.length > 0 : value !== null));
+
+/** How many degrees of the map show a district, a district with its neighbours, and a governorate. */
+const SPAN = { district: 0.05, nearby: 0.14, governorate: 0.9 };
+
+/** Where "Show on map" goes: the middle of the places, with all of them on the screen. */
+export function mapView(
+  places: Search['places'],
+  nearby: boolean,
+): { lng: number; lat: number; span: number } | null {
+  if (places.length === 0) return null;
+  const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+  const extent = (values: number[]) => Math.max(...values) - Math.min(...values);
+  const [lngs, lats] = [places.map((p) => p.center.lng), places.map((p) => p.center.lat)];
+  const around = nearby
+    ? SPAN.nearby
+    : Math.max(
+        ...places.map(({ level }) => (level === 'district' ? SPAN.district : SPAN.governorate)),
+      );
+  return {
+    lng: middle(lngs),
+    lat: middle(lats),
+    span: Math.max(extent(lngs), extent(lats)) + around,
   };
 }

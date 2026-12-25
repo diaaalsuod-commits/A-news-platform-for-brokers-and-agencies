@@ -62,11 +62,13 @@ export function differences(
   for (const name of [...names].sort() as (keyof AssistantModelOutput['set'])[]) {
     const got = actual.set[name] ?? undefined;
     const want = expected.set[name] ?? undefined;
-    const sameName =
-      name.endsWith('_text') &&
-      typeof got === 'string' &&
-      typeof want === 'string' &&
-      plainName(got) === plainName(want);
+    const plain = (value: typeof got) =>
+      Array.isArray(value)
+        ? value.map(plainName).sort().join('|')
+        : name.endsWith('_text') && typeof value === 'string'
+          ? plainName(value)
+          : null;
+    const sameName = plain(got) !== null && plain(got) === plain(want);
     if (!sameName) compare(name, got, want);
   }
   compare('clear', [...new Set(actual.clear)].sort(), [...expected.clear].sort());

@@ -104,7 +104,7 @@ describe('NFR-19 assistant:eval', () => {
       if (index === 0) return null;
       const expected = expectedOf(input);
       if (index === 1) return JSON.stringify({ ...expected, intent: 'CHAT', reply: 'x' });
-      if (index === 2) return JSON.stringify({ ...expected, set: { place_text: 'x' } });
+      if (index === 2) return JSON.stringify({ ...expected, set: { places: ['x'] } });
       return JSON.stringify({ ...expected, reply: 'x' });
     });
     const { results } = await run(wrong);

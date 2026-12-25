@@ -5,10 +5,16 @@ import { displayRateSchema, moneySchema, projectDisplayQuerySchema } from './pro
 // The AI assistant (docs/plans/ai-assistant.md, section 5): what the language model may answer. It turns a
 // question into filters; only for general chat does it write a text, which is checked and labelled (BR-17).
 
-export const assistantIntentValues = ['SEARCH_UNITS', 'PROJECT_INFO', 'CHAT'] as const;
+export const assistantIntentValues = ['SEARCH_UNITS', 'PROJECT_INFO', 'DATA_INFO', 'CHAT'] as const;
 export const assistantModeValues = ['NEW', 'REFINE'] as const;
 export const assistantStageValues = ['UPCOMING', 'UNDER_CONSTRUCTION', 'READY'] as const;
-export const assistantSortValues = ['PRICE_ASC', 'PRICE_DESC', 'NEWEST'] as const;
+export const assistantSortValues = [
+  'PRICE_ASC',
+  'PRICE_DESC',
+  'AREA_ASC',
+  'AREA_DESC',
+  'NEWEST',
+] as const;
 export const assistantClearValues = [
   'place',
   'project',
@@ -32,6 +38,19 @@ export const assistantTopicValues = [
   'PRICES',
   'OTHER',
 ] as const;
+/** DATA_INFO: what may be asked about all projects and units together. */
+export const assistantDataTopicValues = [
+  'PROJECT_COUNT',
+  'UNIT_COUNT',
+  'PRICE_RANGE',
+  'PROJECT_LIST',
+  'DEVELOPER_LIST',
+  'PLACE_LIST',
+  'CHEAPEST_PLACE',
+  'DEAREST_PLACE',
+  'OVERVIEW',
+] as const;
+export type AssistantDataTopic = (typeof assistantDataTopicValues)[number];
 export const assistantPriceUnitValues = ['NEW_POUND', 'OLD_POUND', 'UNSPECIFIED'] as const;
 /** NOT_SAID: the message names no currency. A word of its own, because models filled a null with SYP. */
 export const assistantCurrencyValues = [
@@ -61,7 +80,7 @@ export function assistantModelOutputSchema(propertyTypeCodes: readonly [string, 
     intent: z.enum(assistantIntentValues),
     mode: z.enum(assistantModeValues),
     set: z.strictObject({
-      place_text: text(80),
+      places: z.array(z.string().max(80)).max(10).nullable().optional(),
       project_text: text(120),
       developer_text: text(120),
       property_type: z.enum(propertyTypeCodes).nullable().optional(),
@@ -79,9 +98,11 @@ export function assistantModelOutputSchema(propertyTypeCodes: readonly [string, 
       sort: z.enum(assistantSortValues).nullable().optional(),
     }),
     clear: z.array(z.enum(assistantClearValues)),
-    topic: z.enum(assistantTopicValues).nullable(),
+    topic: z.enum([...assistantTopicValues, ...assistantDataTopicValues]).nullable(),
     price_unit: z.enum(assistantPriceUnitValues),
     price_currency: z.enum(assistantCurrencyValues),
+    /** Wishes that no filter has, in the broker's own words: accepted only when the message has them. */
+    not_stored: z.array(z.string().max(80)).max(10).nullable().optional(),
     /** CHAT only: the model's own words. */
     reply: text(4_000),
   });
@@ -139,6 +160,7 @@ export const assistantKindValues = [
   'ALTERNATIVES',
   'NO_RESULTS',
   'PROJECT_INFO',
+  'DATA_INFO',
   'CLARIFY',
   'CHAT',
   'UNAVAILABLE',
@@ -176,14 +198,8 @@ export type AssistantItem = z.infer<typeof assistantItemSchema>;
 export const assistantMapSchema = z.object({
   /** Each governorate with its districts; none of them means all. Empty when no place was named. */
   locations: z.array(z.object({ governorateId: z.uuid(), districtIds: z.array(z.uuid()) })),
-  /** Where the map goes and how much it shows; null when no place was named. */
-  view: z
-    .object({
-      lng: z.number(),
-      lat: z.number(),
-      area: z.enum(['district', 'nearby', 'governorate']),
-    })
-    .nullable(),
+  /** Where the map goes and how many degrees it has to show; null when no place was named. */
+  view: z.object({ lng: z.number(), lat: z.number(), span: z.number().positive() }).nullable(),
   developerId: z.uuid().nullable(),
   currency: z.string().length(3),
   priceMin: z.string().nullable(),
@@ -198,6 +214,31 @@ export const assistantMapSchema = z.object({
 });
 export type AssistantMap = z.infer<typeof assistantMapSchema>;
 
+/** Nothing matches: no price. Otherwise the lowest and the highest price of an available unit. */
+const priceRangeSchema = z.object({ min: moneySchema, max: moneySchema }).nullable();
+
+/** DATA_INFO: the figures of an answer about all projects and units, only published and available ones. */
+export const assistantDataSchema = z.object({
+  places: z.array(
+    z.object({
+      ...named,
+      projects: z.number().int().min(0),
+      units: z.number().int().min(0),
+      price: priceRangeSchema,
+    }),
+  ),
+  projects: z.array(
+    z.object({
+      ...named,
+      district: z.string(),
+      units: z.number().int().min(0),
+      from: moneySchema.nullable(),
+    }),
+  ),
+  developers: z.array(z.object({ ...named, projects: z.number().int().min(0) })),
+});
+export type AssistantData = z.infer<typeof assistantDataSchema>;
+
 /**
  * BR-17: displayText and speechText are written by the API from its own data. Numbers inside them are
  * isolated with Unicode marks, the text form of <bdi>. The units of an answer are in `items` only.
@@ -207,6 +248,8 @@ export const assistantResponseSchema = z.object({
   kind: z.enum(assistantKindValues),
   displayText: z.string(),
   speechText: z.string(),
+  /** How the question was read, and what of it could not be used. */
+  notes: z.array(z.string()),
   items: z.array(assistantItemSchema).max(ASSISTANT_ITEMS_MAX),
   /** CHAT: the model's own words, checked. The panel says that they are not REIH data (BR-17). */
   general: z.boolean(),
@@ -218,6 +261,7 @@ export const assistantResponseSchema = z.object({
   project: z.object(named).nullable(),
   /** Null without units, and for the units of one project: the map has no filter for a project. */
   map: assistantMapSchema.nullable(),
+  data: assistantDataSchema.nullable(),
   rate: displayRateSchema.nullable(),
 });
 export type AssistantResponse = z.infer<typeof assistantResponseSchema>;

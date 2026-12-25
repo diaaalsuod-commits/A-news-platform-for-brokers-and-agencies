@@ -31,7 +31,7 @@ const answer = (
 });
 const upTo30: Search = {
   ...EMPTY_SEARCH,
-  place: mezzeh,
+  places: [mezzeh],
   propertyType: 'apartment',
   price: { min: null, max: 30_000_000, unit: 'UNSPECIFIED', currency: 'SYP' },
 };
@@ -56,7 +56,6 @@ describe('FR-AIA-02 the filters of a conversation', () => {
   });
 
   it.each([
-    ['place', 'place'],
     ['price', 'price'],
     ['property_type', 'propertyType'],
   ] as const)('clear "%s" drops that filter alone', (word, field) => {
@@ -64,6 +63,10 @@ describe('FR-AIA-02 the filters of a conversation', () => {
       ...upTo30,
       [field]: null,
     });
+  });
+
+  it('clear "place" drops every place', () => {
+    expect(mergeSearch(upTo30, answer({}, { clear: ['place'] })).places).toEqual([]);
   });
 
   it('a filter given as null changes nothing', () => {
@@ -157,7 +160,7 @@ describe('NFR-18 what the model sees of a conversation', () => {
   it('names and numbers, and no id', () => {
     const state = searchByName({ ...upTo30, bedroomsMin: 3 });
     expect(state).toEqual({
-      place: 'المزة',
+      places: ['المزة'],
       property_type: 'apartment',
       bedrooms_min: 3,
       price_max: 30_000_000,

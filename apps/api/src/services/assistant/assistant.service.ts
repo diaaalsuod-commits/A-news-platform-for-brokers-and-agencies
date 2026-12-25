@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import {
+  type AssistantDataTopic,
+  assistantDataTopicValues,
   type AssistantMessageRequest,
   type AssistantModelOutput,
   type AssistantResponse,
@@ -13,10 +15,12 @@ import { type NameCandidate, ProjectReadModel } from '../content/index.js';
 import {
   currencyText,
   fixedText,
+  type NameField,
   unknownText,
   whichText,
 } from '../../policies/assistant/answer-text.policy.js';
 import {
+  isEmptySearch,
   mergeSearch,
   type NamedRef,
   type PlaceRef,
@@ -36,6 +40,12 @@ import {
   promptToday,
   systemPrompt,
 } from '../../policies/assistant/system-prompt.policy.js';
+import { fill } from '../../policies/assistant/text-format.policy.js';
+import {
+  acceptedWishes,
+  vagueNotes,
+  wishNotes,
+} from '../../policies/assistant/understood.policy.js';
 import { AppError, type RequestUser } from '../../support/http/index.js';
 import { askModels, LLM_MODELS, type LlmModels } from '../../support/llm/index.js';
 import { pickName } from '../../support/localization/index.js';
@@ -47,11 +57,14 @@ import {
   type Conversation,
   ConversationStore,
 } from './conversation.store.js';
+import { DataAnswerService } from './data-answer.service.js';
 import { ProjectAnswerService } from './project-answer.service.js';
 import { type Display, UnitAnswerService } from './unit-answer.service.js';
 
 /** More than are ever offered, so that a close second is always seen. */
 const CANDIDATES = 5;
+/** FR-AIA-01 */
+const PLACES_MAX = 3;
 const UNITS_OF_POUNDS = ['OLD_POUND', 'NEW_POUND'] as const;
 
 /** An answer, with what it changes of the conversation; null leaves it as it was. */
@@ -78,6 +91,7 @@ export class AssistantService {
     private readonly rates: RatesReader,
     private readonly units: UnitAnswerService,
     private readonly projects: ProjectAnswerService,
+    private readonly data: DataAnswerService,
   ) {}
 
   async ask(
@@ -117,17 +131,75 @@ export class AssistantService {
     const output = withSaidCurrency(understood, message);
     if (output.intent === 'CHAT')
       return this.chat(before.chat, message, output.reply ?? '', language);
-    const names = (['place', 'project', 'developer'] as const).flatMap((field): AskedName[] => {
-      const text = output.set[`${field}_text`]?.trim();
-      return text ? [{ field, text: field === 'place' ? placeName(text) : text }] : [];
-    });
-    const asked = { intent: output.intent, topic: output.topic };
-    return this.resolve(mergeSearch(before.search, output), names, asked, display);
+    return this.answer(before, output, message, display);
+  }
+
+  /** The filters of a message, and what it wants to know about them, become an answer. */
+  private async answer(
+    before: Conversation,
+    output: AssistantModelOutput,
+    message: string,
+    display: Display,
+  ): Promise<Turn> {
+    const { language } = display;
+    const copy = messages[language].assistant.understood;
+    const { places, notes: placeNotes } = await this.knownPlaces(output.set.places ?? []);
+    const wishes = acceptedWishes(message, output.not_stored);
+    const notes = [
+      ...vagueNotes(message, output, language),
+      ...placeNotes.map((note) => fill(copy[note])),
+      ...wishNotes(wishes, language),
+    ];
+
+    const names: AskedName[] = [
+      ...places.map((text) => ({ field: 'place' as const, text })),
+      ...(['project', 'developer'] as const).flatMap((field): AskedName[] => {
+        const text = output.set[`${field}_text`]?.trim();
+        return text ? [{ field, text }] : [];
+      }),
+    ];
+    const merged = mergeSearch(before.search, output);
+    // The places of a message are the whole list: "in Daraa then" leaves no Damascus behind.
+    const search = places.length > 0 ? { ...merged, places: [] } : merged;
+    if (
+      output.intent === 'SEARCH_UNITS' &&
+      wishes.length > 0 &&
+      names.length === 0 &&
+      isEmptySearch(search)
+    ) {
+      const text = fixedText('whichFilter', language);
+      return { answer: textAnswer('CLARIFY', text, { notes }), next: { search, pending: null } };
+    }
+    const asked: Asked = { intent: output.intent, topic: output.topic, notes };
+    return this.resolve(search, names, asked, display);
+  }
+
+  /**
+   * FR-AIA-01: at most three places. One of several that no name comes near is left out and said so; a
+   * single one goes on to its own answer.
+   */
+  private async knownPlaces(
+    said: readonly string[],
+  ): Promise<{ places: string[]; notes: ('unknownPlace' | 'tooManyPlaces')[] }> {
+    const all = [
+      ...new Set(said.map((text) => placeName(text.trim())).filter((text) => text !== '')),
+    ];
+    const first = all.slice(0, PLACES_MAX);
+    const tooMany = all.length > PLACES_MAX ? (['tooManyPlaces'] as const) : [];
+    if (first.length < 2) return { places: first, notes: [...tooMany] };
+    const known: string[] = [];
+    for (const text of first) {
+      const candidates = await this.readModel.nameCandidates('place', text, CANDIDATES);
+      if (matchName(candidates).outcome !== 'none') known.push(text);
+    }
+    if (known.length === 0) return { places: first.slice(0, 1), notes: [...tooMany] };
+    const unknown = known.length < first.length ? (['unknownPlace'] as const) : [];
+    return { places: known, notes: [...tooMany, ...unknown] };
   }
 
   /** The model's reading of the message, or null when no model gives a valid one (FR-AIA-07). */
   private async understand(
-    { search, chat }: Conversation,
+    { search, topic, chat }: Conversation,
     message: string,
   ): Promise<AssistantModelOutput | null> {
     if (!this.models) return null;
@@ -139,7 +211,7 @@ export class AssistantService {
       this.models,
       {
         instructions: systemPrompt(types, promptToday(marketToday())),
-        input: promptInput(maskContacts(message), searchByName(search), chat),
+        input: promptInput(maskContacts(message), searchByName(search, topic), chat),
         schema,
       },
       read,
@@ -191,14 +263,19 @@ export class AssistantService {
     if (pending?.about === 'price_unit') {
       const unit = UNITS_OF_POUNDS.find((value) => value === choiceId);
       if (unit && search.price) {
-        return this.search({ ...search, price: { ...search.price, unit } }, display);
+        const said = { ...search, price: { ...search.price, unit } };
+        return this.find(said, pending.asked, display);
       }
     }
     if (pending?.about === 'name') {
       const chosen = pending.options.find(({ id }) => id === choiceId);
       if (chosen) {
-        const named = { ...search, [pending.field]: chosen };
-        return this.resolve(named, pending.later, pending.asked, display);
+        return this.resolve(
+          withName(search, pending.field, chosen),
+          pending.later,
+          pending.asked,
+          display,
+        );
       }
     }
     return {
@@ -218,11 +295,14 @@ export class AssistantService {
   ): Promise<Turn> {
     const { language } = display;
     if (!name) {
-      if (asked.intent === 'SEARCH_UNITS') return this.search(search, display);
+      if (asked.intent !== 'PROJECT_INFO') return this.find(search, asked, display);
       const answer = search.project
         ? await this.projects.answer(search.project.id, asked.topic, display)
         : textAnswer('CLARIFY', fixedText('whichProject', language));
-      return { answer, next: { search, pending: null } };
+      return {
+        answer: { ...answer, notes: asked.notes },
+        next: { search, pending: null, topic: null },
+      };
     }
 
     const { field, text } = name;
@@ -231,7 +311,7 @@ export class AssistantService {
       return { answer: textAnswer('NO_RESULTS', unknownText(field, language)), next: null };
     }
     if (match.outcome === 'found') {
-      return this.resolve({ ...search, [field]: refOf(match.value) }, later, asked, display);
+      return this.resolve(withName(search, field, refOf(match.value)), later, asked, display);
     }
     const options = match.options.map(refOf);
     return {
@@ -242,7 +322,8 @@ export class AssistantService {
     };
   }
 
-  private async search(search: Search, display: Display): Promise<Turn> {
+  /** The units of a search, or the figures of a general question (FR-AIA-04), once its price is in SYP. */
+  private async find(search: Search, asked: Asked, display: Display): Promise<Turn> {
     const { language } = display;
     const { price } = search;
     let sypPerUnit: string | null = null;
@@ -264,14 +345,32 @@ export class AssistantService {
         answer: textAnswer('CLARIFY', fixedText('askOldPounds', language), {
           options: UNITS_OF_POUNDS.map((id) => ({ id, name: names[id] })),
         }),
-        next: { search, pending: { about: 'price_unit' } },
+        next: { search, pending: { about: 'price_unit', asked } },
       };
     }
+    const range = toSypRange(price, sypPerUnit);
+    const topic = asked.intent === 'DATA_INFO' ? dataTopic(asked.topic) : null;
+    const answer = topic
+      ? await this.data.answer(search, range, topic, display)
+      : await this.units.answer(search, range, display);
     return {
-      answer: await this.units.answer(search, toSypRange(price, sypPerUnit), display),
-      next: { search, pending: null },
+      answer: { ...answer, notes: [...asked.notes, ...answer.notes] },
+      next: { search, pending: null, topic },
     };
   }
+}
+
+/** A general question always has a topic of its own; a topic of one project is answered with the overview. */
+function dataTopic(topic: AssistantModelOutput['topic']): AssistantDataTopic {
+  if (topic === 'PRICES') return 'PRICE_RANGE';
+  return assistantDataTopicValues.find((value) => value === topic) ?? 'OVERVIEW';
+}
+
+/** The search with a name that was found; a place joins the others, once. */
+function withName(search: Search, field: NameField, ref: NamedRef | PlaceRef): Search {
+  if (field !== 'place') return { ...search, [field]: ref };
+  const others = search.places.filter(({ id }) => id !== ref.id);
+  return { ...search, places: [...others, ref as PlaceRef] };
 }
 
 function refOf({ id, nameAr, nameEn, place }: NameCandidate): NamedRef | PlaceRef {

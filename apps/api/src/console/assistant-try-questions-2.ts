@@ -21,7 +21,7 @@ export const TRY_QUESTIONS_2: readonly TryQuestion[] = [
     message: 'بدي شقة بالمزرعة لحد 22 مليون',
     expected: {
       ...search,
-      set: { place_text: 'المزرعة', property_type: 'apartment', price_max: 22_000_000 },
+      set: { places: ['المزرعة'], property_type: 'apartment', price_max: 22_000_000 },
     },
   },
   {
@@ -29,7 +29,7 @@ export const TRY_QUESTIONS_2: readonly TryQuestion[] = [
     message: 'Villas in Qudsaya over 60 million',
     expected: {
       ...search,
-      set: { place_text: 'Qudsaya', property_type: 'villa', price_min: 60_000_000 },
+      set: { places: ['Qudsaya'], property_type: 'villa', price_min: 60_000_000 },
     },
   },
   {
@@ -37,20 +37,20 @@ export const TRY_QUESTIONS_2: readonly TryQuestion[] = [
     message: 'أبحث عن شقة في صحنايا لا يتجاوز سعرها 35 مليونًا',
     expected: {
       ...search,
-      set: { place_text: 'صحنايا', property_type: 'apartment', price_max: 35_000_000 },
+      set: { places: ['صحنايا'], property_type: 'apartment', price_max: 35_000_000 },
     },
   },
   {
     kind: 'studio',
     message: 'في استوديو بالبرامكة؟',
-    expected: { ...search, set: { place_text: 'البرامكة', bedrooms_min: 0, bedrooms_max: 0 } },
+    expected: { ...search, set: { places: ['البرامكة'], bedrooms_min: 0, bedrooms_max: 0 } },
   },
   {
     kind: 'studio',
     message: 'Looking for a studio in Jaramana that is ready now',
     expected: {
       ...search,
-      set: { place_text: 'Jaramana', bedrooms_min: 0, bedrooms_max: 0, stage: 'READY' },
+      set: { places: ['Jaramana'], bedrooms_min: 0, bedrooms_max: 0, stage: 'READY' },
     },
   },
   {
@@ -58,7 +58,7 @@ export const TRY_QUESTIONS_2: readonly TryQuestion[] = [
     message: 'معي 27 مليون ليرة، شو بيطلعلي بالقدم؟',
     expected: {
       ...search,
-      set: { place_text: 'القدم', price_max: 27_000_000 },
+      set: { places: ['القدم'], price_max: 27_000_000 },
       price_currency: 'SYP',
     },
   },
@@ -67,7 +67,7 @@ export const TRY_QUESTIONS_2: readonly TryQuestion[] = [
     message: 'شقة أربع غرف نوم بالمهاجرين',
     expected: {
       ...search,
-      set: { place_text: 'المهاجرين', property_type: 'apartment', bedrooms_min: 4 },
+      set: { places: ['المهاجرين'], property_type: 'apartment', bedrooms_min: 4 },
     },
   },
   {
@@ -76,7 +76,7 @@ export const TRY_QUESTIONS_2: readonly TryQuestion[] = [
     expected: {
       ...search,
       set: {
-        place_text: 'كفرسوسة',
+        places: ['كفرسوسة'],
         property_type: 'apartment',
         handover_from_year: 2027,
         handover_to_year: 2027,
@@ -85,7 +85,7 @@ export const TRY_QUESTIONS_2: readonly TryQuestion[] = [
   },
   {
     kind: 'follow-up in euros',
-    state: { place: 'المالكي', price_max: 150_000, price_currency: 'EUR' },
+    state: { places: ['المالكي'], price_max: 150_000, price_currency: 'EUR' },
     message: 'خليها 120 ألف',
     expected: { ...search, mode: 'REFINE', set: { price_max: 120_000 } },
   },

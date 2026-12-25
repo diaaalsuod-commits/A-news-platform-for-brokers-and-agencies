@@ -10,9 +10,9 @@ const search: AssistantModelOutput = {
   price_currency: 'NOT_SAID',
 };
 
-const apartment = (place_text: string, millions: string): AssistantModelOutput => ({
+const apartment = (place: string, millions: string): AssistantModelOutput => ({
   ...search,
-  set: { place_text, property_type: 'apartment', price_max: Number(millions) * 1_000_000 },
+  set: { places: [place], property_type: 'apartment', price_max: Number(millions) * 1_000_000 },
 });
 const handover = (project_text: string): AssistantModelOutput => ({
   ...search,
@@ -20,10 +20,24 @@ const handover = (project_text: string): AssistantModelOutput => ({
   set: { project_text },
   topic: 'HANDOVER',
 });
+const small = (first: string, second: string): AssistantModelOutput => ({
+  ...search,
+  set: { places: [first, second], bedrooms_max: 1, sort: 'AREA_ASC' },
+});
+const count = (place: string): AssistantModelOutput => ({
+  ...search,
+  intent: 'DATA_INFO',
+  set: { places: [place] },
+  topic: 'UNIT_COUNT',
+});
 /** The same answers with another name or price in them, for the e2e specs, which name their own content. */
 const SENTENCES: readonly [RegExp, (name: string, number: string) => AssistantModelOutput][] = [
   [/^شقة في (.+) بأقل من (\d+) مليون$/, apartment],
   [/^Apartment in (.+) under (\d+) million$/, apartment],
+  [/^هل هناك غرفة صغيرة في (.+) أو في (.+)؟$/, small],
+  [/^Is there a small room in (.+) or in (.+)\?$/, small],
+  [/^كم وحدة عندكم في (.+)؟$/, count],
+  [/^How many units do you have in (.+)\?$/, count],
   [/^متى تسليم مشروع (.+)؟$/, handover],
   [/^When is the handover of (.+)\?$/, handover],
 ];
@@ -32,11 +46,11 @@ const SENTENCES: readonly [RegExp, (name: string, number: string) => AssistantMo
 const RECORDED: Readonly<Record<string, AssistantModelOutput>> = {
   'في شقة بالمزة بأقل من 30 مليون؟': {
     ...search,
-    set: { place_text: 'المزة', property_type: 'apartment', price_max: 30_000_000 },
+    set: { places: ['المزة'], property_type: 'apartment', price_max: 30_000_000 },
   },
   'وبثلاث غرف؟': { ...search, mode: 'REFINE', set: { bedrooms_min: 3 } },
   'With three bedrooms?': { ...search, mode: 'REFINE', set: { bedrooms_min: 3 } },
-  'طيب وبالمالكي؟': { ...search, mode: 'REFINE', set: { place_text: 'المالكي' } },
+  'طيب وبالمالكي؟': { ...search, mode: 'REFINE', set: { places: ['المالكي'] } },
   'إيمتى تسليم مشروع الياسمين؟': {
     ...search,
     intent: 'PROJECT_INFO',

@@ -21,6 +21,8 @@ import {
 import {
   alternativesText,
   noResultsText,
+  placesNote,
+  type RequestNames,
   requestText,
   resultsText,
   type TriedRules,
@@ -33,6 +35,7 @@ import {
 } from '../../policies/assistant/price.policy.js';
 import {
   layoutIds,
+  mapView,
   propertyTypeIds,
   quarterText,
   STAGES,
@@ -44,7 +47,13 @@ import type { Answer } from './answer.js';
 
 /** FR-AIA-03: the nearest districts that are offered, and how far away they may be. */
 const NEARBY = { districts: 3, meters: 5_000 };
-const SORTS = { PRICE_ASC: 'cheapest', PRICE_DESC: 'dearest', NEWEST: 'newest' } as const;
+const SORTS = {
+  PRICE_ASC: 'cheapest',
+  PRICE_DESC: 'dearest',
+  AREA_ASC: 'smallest',
+  AREA_DESC: 'largest',
+  NEWEST: 'newest',
+} as const;
 
 export interface Display {
   language: Locale;
@@ -67,23 +76,13 @@ export class UnitAnswerService {
 
   async answer(search: Search, price: SypRange, display: Display): Promise<Answer> {
     const { language } = display;
-    const [types, layouts] = await this.references();
-    const typeName = types.find(({ code }) => code !== null && code === search.propertyType);
-    const nameOf = (ref: NamedRef | null) => ref && pickName(ref, language);
-    const request = requestText(
-      search,
-      {
-        place: nameOf(search.place),
-        project: nameOf(search.project),
-        developer: nameOf(search.developer),
-        propertyType: typeName ? pickName(typeName, language) : null,
-      },
-      price,
-      language,
-    );
+    const { filter, names, types, layouts } = await this.filterOf(search, price, language);
+    const request = requestText(search, names, price, language);
     const { project } = search;
     const base = {
       general: false,
+      notes: [] as string[],
+      data: null,
       options: [],
       project: project && { id: project.id, name: pickName(project, language) },
     };
@@ -101,13 +100,27 @@ export class UnitAnswerService {
       effectiveDate: display.rate.effectiveDate,
     };
 
-    const filter = unitFilter(search, price, types, layouts);
+    /** FR-AIA-01: which of several places have units, and which have none. */
+    const inEachPlace = async (all: UnitFilter): Promise<string[]> => {
+      if (search.places.length < 2) return [];
+      const counted = search.places.map(async (place) => {
+        const only = unitFilter({ ...search, places: [place] }, price, types, layouts);
+        const one = only && { ...only, unit: all.unit };
+        const units = one
+          ? (await this.readModel.searchAvailableUnits(one, 'cheapest', 1)).total
+          : 0;
+        return { name: pickName(place, language), units };
+      });
+      return [placesNote(await Promise.all(counted), language)];
+    };
+
     const tried: TriedRules = { price: false, nearbyDistricts: null };
     if (filter) {
       const found = await find(filter);
       if (found.total > 0) {
         const text = resultsText(found, request, language);
-        return { ...base, ...found, rate, map: map(price), kind: 'RESULTS', text };
+        const notes = await inEachPlace(filter);
+        return { ...base, ...found, notes, rate, map: map(price), kind: 'RESULTS', text };
       }
 
       // Rule 1: the same place, the maximum price raised by 20%.
@@ -115,18 +128,22 @@ export class UnitAnswerService {
       if (raised?.max) {
         tried.price = true;
         const unit = { ...filter.unit, priceMaxSyp: raised.max };
-        const dearer = await find({ ...filter, unit });
+        const wider = { ...filter, unit };
+        const dearer = await find(wider);
         if (dearer.total > 0) {
           const alternative = { rule: 'price', maxSyp: raised.max } as const;
           const text = alternativesText(dearer, request, alternative, language);
-          return { ...base, ...dearer, rate, map: map(raised), kind: 'ALTERNATIVES', text };
+          const notes = await inEachPlace(wider);
+          return { ...base, ...dearer, notes, rate, map: map(raised), kind: 'ALTERNATIVES', text };
         }
       }
 
-      // Rule 2: the nearest districts, at the price that was asked. A project has one place only.
-      if (search.place?.level === 'district' && !search.project) {
+      // Rule 2: the nearest districts of the one that was asked for, at the same price. A project has one place
+      // only, and several places were a choice already.
+      const [place, another] = search.places;
+      if (place?.level === 'district' && !another && !search.project) {
         const near = await this.readModel.nearbyDistricts(
-          search.place.id,
+          place.id,
           NEARBY.meters,
           NEARBY.districts,
         );
@@ -149,6 +166,20 @@ export class UnitAnswerService {
       map: null,
       rate: null,
     };
+  }
+
+  /** What content is asked for, with the names of the database for everything that was named. */
+  async filterOf(search: Search, price: SypRange, language: Locale) {
+    const [types, layouts] = await this.references();
+    const type = types.find(({ code }) => code !== null && code === search.propertyType);
+    const nameOf = (ref: NamedRef | null) => ref && pickName(ref, language);
+    const names: RequestNames = {
+      places: search.places.map((place) => pickName(place, language)),
+      project: nameOf(search.project),
+      developer: nameOf(search.developer),
+      propertyType: type ? pickName(type, language) : null,
+    };
+    return { filter: unitFilter(search, price, types, layouts), names, types, layouts };
   }
 
   /** The currencies a price may be said in, for the text that refuses another one (FR-LOC-01). */
@@ -228,27 +259,21 @@ function mapOf(
   { rate }: Display,
   nearby?: readonly NearbyDistrict[],
 ): AssistantMap {
-  const { place } = search;
-  const governorates = [...new Set(nearby?.map(({ governorateId }) => governorateId))];
-  const area = place?.level === 'district' ? 'district' : 'governorate';
+  const places = nearby
+    ? nearby.map(({ id, governorateId }) => ({ id, governorateId, whole: false }))
+    : search.places.map((place) => ({ ...place, whole: place.level === 'governorate' }));
+  const governorates = [...new Set(places.map(({ governorateId }) => governorateId))];
   const shown = toDisplayRange(price, rate?.sypPerUnit ?? null);
   return {
-    locations: nearby
-      ? governorates.map((governorateId) => ({
-          governorateId,
-          districtIds: nearby
-            .filter((item) => item.governorateId === governorateId)
-            .map(({ id }) => id),
-        }))
-      : place
-        ? [
-            {
-              governorateId: place.governorateId,
-              districtIds: place.level === 'district' ? [place.id] : [],
-            },
-          ]
-        : [],
-    view: place && { ...place.center, area: nearby ? 'nearby' : area },
+    locations: governorates.map((governorateId) => {
+      const own = places.filter((place) => place.governorateId === governorateId);
+      // A whole governorate holds the districts that were named beside it.
+      return {
+        governorateId,
+        districtIds: own.some(({ whole }) => whole) ? [] : own.map(({ id }) => id),
+      };
+    }),
+    view: mapView(search.places, nearby !== undefined),
     developerId: search.developer?.id ?? null,
     currency: rate?.code ?? 'SYP',
     priceMin: shown.min,

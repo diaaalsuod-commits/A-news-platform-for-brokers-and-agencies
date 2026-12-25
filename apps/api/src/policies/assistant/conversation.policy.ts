@@ -32,7 +32,8 @@ export interface SaidQuarter {
 
 /** The filters of a conversation (FR-AIA-02). */
 export interface Search {
-  place: PlaceRef | null;
+  /** Up to three: any of them will do. Empty when no place was named. */
+  places: PlaceRef[];
   project: NamedRef | null;
   developer: NamedRef | null;
   propertyType: string | null;
@@ -48,7 +49,7 @@ export interface Search {
 }
 
 export const EMPTY_SEARCH: Search = {
-  place: null,
+  places: [],
   project: null,
   developer: null,
   propertyType: null,
@@ -65,7 +66,7 @@ export const EMPTY_SEARCH: Search = {
 
 /** What each word of "clear" empties. */
 const CLEARED: Record<AssistantModelOutput['clear'][number], Partial<Search>> = {
-  place: { place: null },
+  place: { places: [] },
   project: { project: null },
   developer: { developer: null },
   property_type: { propertyType: null },
@@ -152,12 +153,20 @@ export function mergeSearch(previous: Search, answer: AssistantModelOutput): Sea
   };
 }
 
+/** Nothing to search by: an order alone is no filter. */
+export const isEmptySearch = ({ sort: _sort, places, ...rest }: Search): boolean =>
+  places.length === 0 && Object.values(rest).every((value) => value === null);
+
 /** NFR-18: what the model sees of the conversation: names and numbers, never an id. Null when empty. */
-export function searchByName(search: Search): PromptState | null {
+export function searchByName(
+  search: Search,
+  /** What the last general question was about, or null after a search. */
+  topic: string | null = null,
+): PromptState | null {
   const name = (ref: NamedRef | null) => ref?.nameAr || ref?.nameEn || null;
   const { price, handoverFrom, handoverTo } = search;
   const state = {
-    place: name(search.place),
+    places: search.places.length > 0 ? search.places.map((place) => name(place) ?? '') : null,
     project: name(search.project),
     developer: name(search.developer),
     property_type: search.propertyType,
@@ -175,9 +184,10 @@ export function searchByName(search: Search): PromptState | null {
     handover_to_year: handoverTo?.year ?? null,
     handover_to_quarter: handoverTo?.quarter ?? null,
     sort: search.sort,
+    question: topic,
   };
   const said = Object.entries(state).filter(
-    (entry): entry is [string, string | number] => entry[1] !== null,
+    (entry): entry is [string, string | number | string[]] => entry[1] !== null,
   );
   return said.length === 0 ? null : Object.fromEntries(said);
 }

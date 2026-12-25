@@ -33,7 +33,7 @@ const item = (over: Partial<AssistantItem> = {}): AssistantItem => ({
 const list = (items: AssistantItem[], total = items.length) => ({ items, total });
 /** Without the marks that are only for the direction of the text. */
 const seen = (text: { displayText: string }) => spoken(text.displayText);
-const NO_NAMES = { place: null, project: null, developer: null, propertyType: null };
+const NO_NAMES = { places: [], project: null, developer: null, propertyType: null };
 const request = (search: Partial<Search>, names = {}, price = {}, language: Locale = 'ar') =>
   spoken(
     requestText(
@@ -55,12 +55,12 @@ describe('FR-AIA-01 the request as it was understood', () => {
       handoverTo: { year: 2027, quarter: 2 },
       sort: 'PRICE_ASC',
     };
-    const names = { place: 'المزة', propertyType: 'شقة' };
+    const names = { places: ['المزة'], propertyType: 'شقة' };
     expect(request(search, names, { max: '30000000' })).toBe(
       'المزة، شقة، غرف النوم: 3 أو أكثر، السعر: حتى 30,000,000 ل.س، المساحة: من 90 م² إلى 120 م²، ' +
         'جاهز، التسليم: حتى الربع 2 من 2027، الأرخص أولًا',
     );
-    expect(request(search, { place: 'Mezzeh' }, { max: '30000000' }, 'en')).toBe(
+    expect(request(search, { places: ['Mezzeh'] }, { max: '30000000' }, 'en')).toBe(
       'Mezzeh, bedrooms: 3 or more, price: up to SYP 30,000,000, size: 90 m² to 120 m², ' +
         'Ready, handover: up to Q2 2027, cheapest first',
     );
@@ -296,7 +296,7 @@ describe('the fixed texts', () => {
   });
 
   it('the units have every plural form that Arabic asks for', () => {
-    expect(Object.keys(messages.ar.assistant.units)).toEqual([
+    expect(Object.keys(messages.ar.assistant.counts.units)).toEqual([
       'one',
       'two',
       'few',

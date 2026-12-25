@@ -114,6 +114,9 @@ function answerOf(kind: AnswerKind, lang: Lang) {
     total: 0,
     options: [],
     project: null,
+    general: false,
+    notes: [] as string[],
+    data: null as object | null,
     map: null,
     rate: null,
   };
@@ -145,7 +148,7 @@ function answerOf(kind: AnswerKind, lang: Lang) {
         ...units(RESULTS, 12, '236220.48'),
         kind: 'RESULTS',
         displayText: text(copy.found, {
-          count: text(copy.units.other, { count: '12' }),
+          count: text(copy.counts.units.other, { count: '12' }),
           request: wish('mezzeh', '30,000,000'),
         }),
       };
@@ -155,7 +158,7 @@ function answerOf(kind: AnswerKind, lang: Lang) {
         kind: 'ALTERNATIVES',
         displayText: `${text(copy.notFound, { request: wish('malki', '30,000,000') })}${copy.separator}${text(
           copy.butPrice,
-          { count: text(copy.units.two, { count: '2' }), price: million('36,000,000') },
+          { count: text(copy.counts.units.two, { count: '2' }), price: million('36,000,000') },
         )}`,
       };
     case 'clarify':

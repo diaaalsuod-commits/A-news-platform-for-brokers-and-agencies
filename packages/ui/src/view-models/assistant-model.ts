@@ -30,8 +30,8 @@ export const mapFilters = (map: AssistantMap): ExploreFilters => ({
   sizeMax: map.sizeMax ?? '',
 });
 
-/** How many degrees must fit on the shorter side of the map. */
-const SPAN = { district: 0.05, nearby: 0.14, governorate: 0.9, country: 7.5 };
+/** How many degrees show the whole country on the shorter side of the map. */
+const COUNTRY_SPAN = 7.5;
 /** MapLibre draws the whole world, 360 degrees, on 512 pixels at zoom 0. */
 const WORLD_PX = 512;
 
@@ -39,7 +39,7 @@ const WORLD_PX = 512;
 export function mapViewOf({ view }: AssistantMap, shorterSidePx: number): MapView {
   const { west, east, south, north } = MARKET.bounds;
   const center = view ?? { lng: (west + east) / 2, lat: (south + north) / 2 };
-  const zoom = Math.log2((360 * shorterSidePx) / (WORLD_PX * SPAN[view?.area ?? 'country']));
+  const zoom = Math.log2((360 * shorterSidePx) / (WORLD_PX * (view?.span ?? COUNTRY_SPAN)));
   return { lng: center.lng, lat: center.lat, zoom: Math.max(MIN_ZOOM, Math.floor(zoom)) };
 }
 

@@ -1598,12 +1598,35 @@
     "disclaimerPreliminary": "المشاريع القادمة تحمل وسم «مبدئي»: تفاصيلها غير نهائية."
   },
   "assistant": {
-    "units": {
-      "one": "وحدة واحدة",
-      "two": "وحدتان",
-      "few": "<ltr>{count}</ltr> وحدات",
-      "many": "<ltr>{count}</ltr> وحدة",
-      "other": "<ltr>{count}</ltr> وحدة"
+    "counts": {
+      "units": {
+        "one": "وحدة واحدة",
+        "two": "وحدتان",
+        "few": "<ltr>{count}</ltr> وحدات",
+        "many": "<ltr>{count}</ltr> وحدة",
+        "other": "<ltr>{count}</ltr> وحدة"
+      },
+      "projects": {
+        "one": "مشروع واحد",
+        "two": "مشروعان",
+        "few": "<ltr>{count}</ltr> مشاريع",
+        "many": "<ltr>{count}</ltr> مشروعًا",
+        "other": "<ltr>{count}</ltr> مشروع"
+      },
+      "developers": {
+        "one": "مطوّر واحد",
+        "two": "مطوّران",
+        "few": "<ltr>{count}</ltr> مطوّرين",
+        "many": "<ltr>{count}</ltr> مطوّرًا",
+        "other": "<ltr>{count}</ltr> مطوّر"
+      },
+      "districts": {
+        "one": "حي واحد",
+        "two": "حيّان",
+        "few": "<ltr>{count}</ltr> أحياء",
+        "many": "<ltr>{count}</ltr> حيًّا",
+        "other": "<ltr>{count}</ltr> حي"
+      }
     },
     "unitNoun": {
       "one": "وحدة",
@@ -1628,8 +1651,13 @@
       "handover": "التسليم: {range}",
       "cheapest": "الأرخص أولًا",
       "dearest": "الأغلى أولًا",
-      "newest": "الأحدث أولًا"
+      "newest": "الأحدث أولًا",
+      "smallest": "الأصغر مساحة أولًا",
+      "largest": "الأكبر مساحة أولًا"
     },
+    "or": " أو ",
+    "placeWith": "{place}: {count}",
+    "placeWithout": "{place}: لا توجد وحدات",
     "range": {
       "min": "{min} أو أكثر",
       "max": "حتى {max}",
@@ -1657,6 +1685,7 @@
       "developer": "لم أجد مطوّرًا بهذا الاسم له مشاريع منشورة."
     },
     "whichProject": "عن أي مشروع تسأل؟ اكتب اسمه.",
+    "whichFilter": "بماذا أبحث لك؟ اذكر المكان أو الميزانية.",
     "askOldPounds": "السعر الذي ذكرته أعلى بكثير من أسعار الوحدات. هل تقصد بالليرة القديمة؟",
     "oldPoundsYes": "نعم، بالليرة القديمة",
     "oldPoundsNo": "لا، بالليرة الجديدة",
@@ -1691,6 +1720,38 @@
       "butNearby": "لكن توجد {count} خارج طلبك، في أحياء قريبة.",
       "first": "أولها {type} في مشروع {project}، السعر {price}، وآخر تحقق <auto>{date}</auto>.",
       "stale": "انتبه، البيانات قديمة."
+    },
+    "understood": {
+      "AREA_ASC": "فهمت \"{word}\" على أنها الأصغر مساحة.",
+      "AREA_DESC": "فهمت \"{word}\" على أنها الأكبر مساحة.",
+      "PRICE_ASC": "فهمت \"{word}\" على أنها الأقل سعرًا.",
+      "PRICE_DESC": "فهمت \"{word}\" على أنها الأعلى سعرًا.",
+      "room": "فهمت \"{word}\" على أنها بيت بغرفة نوم واحدة على الأكثر، والاستوديو منه.",
+      "secondOrder": "لا أستطيع الترتيب بطريقتين معًا، فلم أراعِ \"{word}\".",
+      "notStored": "{wishes}: هذا ليس في بيانات REIH، فلم أبحث به.",
+      "onTheCard": "{wishes}: لا أستطيع البحث بهذا، لكنك تجده في بطاقة كل وحدة.",
+      "unknownPlace": "لم أجد مكانًا آخر ذكرته، فبحثت في الباقي.",
+      "tooManyPlaces": "أبحث في <ltr>3</ltr> أماكن على الأكثر، فأخذت أول <ltr>3</ltr>."
+    },
+    "data": {
+      "everything": "كل REIH",
+      "fromTo": "من {min} إلى {max}",
+      "place": "{place}: {projects}، {units} متاحة، الأسعار {prices}.",
+      "placeEmpty": "{place}: لا توجد وحدات متاحة.",
+      "nothing": "لا يوجد مشروع منشور يطابق ذلك ({scope}).",
+      "noUnits": "لا توجد وحدات متاحة تطابق ذلك ({scope}).",
+      "askMore": "في أي مكان تبحث، وما ميزانيتك؟",
+      "topics": {
+        "PROJECT_COUNT": "المشاريع المنشورة ({scope}): {projects}.",
+        "UNIT_COUNT": "الوحدات المتاحة ({scope}): {units} في {projects}.",
+        "PRICE_RANGE": "أسعار الوحدات المتاحة ({scope}): {prices}.",
+        "PROJECT_LIST": "المشاريع المنشورة ({scope}): {projects}.",
+        "DEVELOPER_LIST": "المطوّرون الذين لهم مشاريع منشورة ({scope}): {developers}.",
+        "PLACE_LIST": "الوحدات المتاحة ({scope}) موجودة في {districts}.",
+        "CHEAPEST_PLACE": "أرخص مكان ({scope}) هو {place}: فيه أقل سعر لوحدة متاحة، وهو {price}.",
+        "DEAREST_PLACE": "أغلى مكان ({scope}) هو {place}: فيه أعلى سعر لوحدة متاحة، وهو {price}.",
+        "OVERVIEW": "عندنا الآن {projects} فيها {units} متاحة، في {districts}، والأسعار {prices}."
+      }
     }
   },
   "assistantPanel": {

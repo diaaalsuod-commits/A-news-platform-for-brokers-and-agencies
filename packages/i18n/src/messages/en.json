@@ -1598,12 +1598,35 @@
     "disclaimerPreliminary": "Upcoming projects are marked Preliminary: their details are not final."
   },
   "assistant": {
-    "units": {
-      "one": "1 unit",
-      "two": "{count} units",
-      "few": "{count} units",
-      "many": "{count} units",
-      "other": "{count} units"
+    "counts": {
+      "units": {
+        "one": "1 unit",
+        "two": "{count} units",
+        "few": "{count} units",
+        "many": "{count} units",
+        "other": "{count} units"
+      },
+      "projects": {
+        "one": "1 project",
+        "two": "{count} projects",
+        "few": "{count} projects",
+        "many": "{count} projects",
+        "other": "{count} projects"
+      },
+      "developers": {
+        "one": "1 developer",
+        "two": "{count} developers",
+        "few": "{count} developers",
+        "many": "{count} developers",
+        "other": "{count} developers"
+      },
+      "districts": {
+        "one": "1 district",
+        "two": "{count} districts",
+        "few": "{count} districts",
+        "many": "{count} districts",
+        "other": "{count} districts"
+      }
     },
     "unitNoun": {
       "one": "unit",
@@ -1628,8 +1651,13 @@
       "handover": "handover: {range}",
       "cheapest": "cheapest first",
       "dearest": "most expensive first",
-      "newest": "newest first"
+      "newest": "newest first",
+      "smallest": "smallest first",
+      "largest": "largest first"
     },
+    "or": " or ",
+    "placeWith": "{place}: {count}",
+    "placeWithout": "{place}: no units",
     "range": {
       "min": "{min} or more",
       "max": "up to {max}",
@@ -1657,6 +1685,7 @@
       "developer": "I found no developer with this name that has published projects."
     },
     "whichProject": "Which project do you ask about? Write its name.",
+    "whichFilter": "What shall I search by? Name a place or a budget.",
     "askOldPounds": "The price you gave is far above the prices of the units. Do you mean old pounds?",
     "oldPoundsYes": "Yes, old pounds",
     "oldPoundsNo": "No, new pounds",
@@ -1691,6 +1720,38 @@
       "butNearby": "But outside your request: {count}, in nearby districts.",
       "first": "The first is {type} in {project}, price {price}, last verified <auto>{date}</auto>.",
       "stale": "Careful, the data is stale."
+    },
+    "understood": {
+      "AREA_ASC": "I read \"{word}\" as the smallest size first.",
+      "AREA_DESC": "I read \"{word}\" as the largest size first.",
+      "PRICE_ASC": "I read \"{word}\" as the lowest price first.",
+      "PRICE_DESC": "I read \"{word}\" as the highest price first.",
+      "room": "I read \"{word}\" as a home with one bedroom at most, studios included.",
+      "secondOrder": "I can sort in one way at a time, so I left out \"{word}\".",
+      "notStored": "{wishes}: this is not in REIH data, so I did not search by it.",
+      "onTheCard": "{wishes}: I cannot search by this, but you find it on the card of each unit.",
+      "unknownPlace": "I did not find another place you named, so I searched the rest.",
+      "tooManyPlaces": "I search 3 places at most, so I took the first 3."
+    },
+    "data": {
+      "everything": "all of REIH",
+      "fromTo": "from {min} to {max}",
+      "place": "{place}: {projects}, {units} available, prices {prices}.",
+      "placeEmpty": "{place}: no units available.",
+      "nothing": "No published project matches this ({scope}).",
+      "noUnits": "No available unit matches this ({scope}).",
+      "askMore": "Where are you looking, and what is your budget?",
+      "topics": {
+        "PROJECT_COUNT": "Published projects ({scope}): {projects}.",
+        "UNIT_COUNT": "Available units ({scope}): {units} in {projects}.",
+        "PRICE_RANGE": "Prices of the available units ({scope}): {prices}.",
+        "PROJECT_LIST": "Published projects ({scope}): {projects}.",
+        "DEVELOPER_LIST": "Developers with published projects ({scope}): {developers}.",
+        "PLACE_LIST": "The available units ({scope}) are in {districts}.",
+        "CHEAPEST_PLACE": "The cheapest place ({scope}) is {place}: it has the lowest price of an available unit, {price}.",
+        "DEAREST_PLACE": "The most expensive place ({scope}) is {place}: it has the highest price of an available unit, {price}.",
+        "OVERVIEW": "We have {projects} now with {units} available, in {districts}, with prices {prices}."
+      }
     }
   },
   "assistantPanel": {

@@ -63,14 +63,20 @@ export function dayText(day: string, language: Locale): string {
   return `${date.getUTCDate()} ${MONTHS[language].format(date)} ${date.getUTCFullYear()}`;
 }
 
-/** "4 وحدات": the form of the noun follows the number. */
-export function unitCount(count: number, language: Locale): string {
-  const forms: Partial<Record<Intl.LDMLPluralRule, string>> = messages[language].assistant.units;
+/** "4 وحدات", «3 مشاريع»: the form of the noun follows the number. */
+export function countText(
+  noun: keyof (typeof messages)['en']['assistant']['counts'],
+  count: number,
+  language: Locale,
+): string {
+  const { counts } = messages[language].assistant;
+  const forms: Partial<Record<Intl.LDMLPluralRule, string>> = counts[noun];
   const rule = new Intl.PluralRules(language).select(count);
-  return fill(forms[rule] ?? messages[language].assistant.units.other, {
+  return fill(forms[rule] ?? counts[noun].other, {
     count: formatNumber(String(count), language, 0),
   });
 }
+export const unitCount = (count: number, language: Locale) => countText('units', count, language);
 
 const feminine = (noun: Omit<CountedNoun, 'feminine'>): CountedNoun => ({
   ...noun,

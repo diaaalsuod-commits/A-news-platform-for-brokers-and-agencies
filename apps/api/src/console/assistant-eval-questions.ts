@@ -23,7 +23,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'بدي شقة بباب توما غرفتين وصالون',
     expected: {
       ...search,
-      set: { place_text: 'باب توما', property_type: 'apartment', bedrooms_min: 2 },
+      set: { places: ['باب توما'], property_type: 'apartment', bedrooms_min: 2 },
     },
   },
   {
@@ -31,25 +31,25 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'في فيلا بيعفور تحت الـ 80 مليون؟',
     expected: {
       ...search,
-      set: { place_text: 'يعفور', property_type: 'villa', price_max: 80_000_000 },
+      set: { places: ['يعفور'], property_type: 'villa', price_max: 80_000_000 },
     },
   },
   {
     kind: 'dialect',
     message: 'شو الجديد عندكن بكفرسوسة؟',
-    expected: { ...search, set: { place_text: 'كفرسوسة', sort: 'NEWEST' } },
+    expected: { ...search, set: { places: ['كفرسوسة'], sort: 'NEWEST' } },
   },
   {
     kind: 'dialect',
     message: 'ورجيني شقق روف بالمالكي',
-    expected: { ...search, set: { place_text: 'المالكي', property_type: 'roof_apartment' } },
+    expected: { ...search, set: { places: ['المالكي'], property_type: 'roof_apartment' } },
   },
   {
     kind: 'dialect',
     message: 'بدي شقة عالهيكل بقدسيا',
     expected: {
       ...search,
-      set: { place_text: 'قدسيا', property_type: 'apartment', stage: 'UNDER_CONSTRUCTION' },
+      set: { places: ['قدسيا'], property_type: 'apartment', stage: 'UNDER_CONSTRUCTION' },
     },
   },
   {
@@ -62,33 +62,33 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'معي أربعين مليون وبدي شقة بدمر',
     expected: {
       ...search,
-      set: { place_text: 'دمر', property_type: 'apartment', price_max: 40_000_000 },
+      set: { places: ['دمر'], property_type: 'apartment', price_max: 40_000_000 },
     },
   },
   {
     kind: 'dialect',
     message: 'بدي شقة أرضية مع جنينة بجرمانا',
-    expected: { ...search, set: { place_text: 'جرمانا', property_type: 'garden_apartment' } },
+    expected: { ...search, set: { places: ['جرمانا'], property_type: 'garden_apartment' } },
   },
   {
     kind: 'dialect',
     message: 'شقة صغيرة تحت السبعين متر بالميدان',
     expected: {
       ...search,
-      set: { place_text: 'الميدان', property_type: 'apartment', area_max_m2: 70 },
+      set: { places: ['الميدان'], property_type: 'apartment', area_max_m2: 70 },
     },
   },
   {
     kind: 'dialect',
     message: 'في شي بالتل ما بيزيد عن 9 مليون؟',
-    expected: { ...search, set: { place_text: 'التل', price_max: 9_000_000 } },
+    expected: { ...search, set: { places: ['التل'], price_max: 9_000_000 } },
   },
   {
     kind: 'dialect',
     message: 'بدي شقة تلات غرف وما فوق بالمزرعة وتكون جاهزة',
     expected: {
       ...search,
-      set: { place_text: 'المزرعة', property_type: 'apartment', bedrooms_min: 3, stage: 'READY' },
+      set: { places: ['المزرعة'], property_type: 'apartment', bedrooms_min: 3, stage: 'READY' },
     },
   },
   {
@@ -97,7 +97,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     expected: {
       ...search,
       set: {
-        place_text: 'الشعلان',
+        places: ['الشعلان'],
         property_type: 'apartment',
         area_min_m2: 100,
         area_max_m2: 150,
@@ -109,13 +109,13 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'مين عندو أرخص استوديو بالشام؟',
     expected: {
       ...search,
-      set: { place_text: 'الشام', bedrooms_min: 0, bedrooms_max: 0, sort: 'PRICE_ASC' },
+      set: { places: ['الشام'], bedrooms_min: 0, bedrooms_max: 0, sort: 'PRICE_ASC' },
     },
   },
   {
     kind: 'standard',
     message: 'أبحث عن فيلا متلاصقة في صحنايا',
-    expected: { ...search, set: { place_text: 'صحنايا', property_type: 'attached_villa' } },
+    expected: { ...search, set: { places: ['صحنايا'], property_type: 'attached_villa' } },
   },
   {
     kind: 'standard',
@@ -123,7 +123,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     expected: {
       ...search,
       price_currency: 'SYP',
-      set: { place_text: 'دمشق', price_max: 45_000_000 },
+      set: { places: ['دمشق'], price_max: 45_000_000 },
     },
   },
   {
@@ -131,7 +131,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'أريد شقة من أربع غرف نوم على الأقل في أبو رمانة',
     expected: {
       ...search,
-      set: { place_text: 'أبو رمانة', property_type: 'apartment', bedrooms_min: 4 },
+      set: { places: ['أبو رمانة'], property_type: 'apartment', bedrooms_min: 4 },
     },
   },
   {
@@ -140,7 +140,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     expected: {
       ...search,
       set: {
-        place_text: 'المهاجرين',
+        places: ['المهاجرين'],
         property_type: 'apartment',
         handover_from_year: 2_028,
         handover_to_year: 2_028,
@@ -152,7 +152,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'شقق في ركن الدين تبدأ من 18 مليون',
     expected: {
       ...search,
-      set: { place_text: 'ركن الدين', property_type: 'apartment', price_min: 18_000_000 },
+      set: { places: ['ركن الدين'], property_type: 'apartment', price_min: 18_000_000 },
     },
   },
   {
@@ -165,7 +165,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'أريد شقة لا تزيد مساحتها عن 110 أمتار مربعة في القصاع',
     expected: {
       ...search,
-      set: { place_text: 'القصاع', property_type: 'apartment', area_max_m2: 110 },
+      set: { places: ['القصاع'], property_type: 'apartment', area_max_m2: 110 },
     },
   },
   {
@@ -174,7 +174,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     expected: {
       ...search,
       set: {
-        place_text: 'ريف دمشق',
+        places: ['ريف دمشق'],
         property_type: 'apartment',
         stage: 'UNDER_CONSTRUCTION',
         sort: 'PRICE_ASC',
@@ -187,7 +187,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     expected: {
       ...search,
       price_currency: 'EUR',
-      set: { place_text: 'المالكي', property_type: 'apartment', price_max: 75_000 },
+      set: { places: ['المالكي'], property_type: 'apartment', price_max: 75_000 },
     },
   },
   {
@@ -196,7 +196,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     expected: {
       ...search,
       set: {
-        place_text: 'Kafr Sousa',
+        places: ['Kafr Sousa'],
         property_type: 'apartment',
         bedrooms_min: 2,
         price_max: 35_000_000,
@@ -208,13 +208,13 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'Villas in Rural Damascus with at least 250 square meters',
     expected: {
       ...search,
-      set: { place_text: 'Rural Damascus', property_type: 'villa', area_min_m2: 250 },
+      set: { places: ['Rural Damascus'], property_type: 'villa', area_min_m2: 250 },
     },
   },
   {
     kind: 'english',
     message: 'Newest listings in Dummar',
-    expected: { ...search, set: { place_text: 'Dummar', sort: 'NEWEST' } },
+    expected: { ...search, set: { places: ['Dummar'], sort: 'NEWEST' } },
   },
   {
     kind: 'english',
@@ -223,7 +223,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
       ...search,
       price_currency: 'SYP',
       set: {
-        place_text: 'Rukn al-Din',
+        places: ['Rukn al-Din'],
         property_type: 'apartment',
         stage: 'READY',
         price_min: 15_000_000,
@@ -236,7 +236,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'Roof apartment in Al-Mazraa for no more than 60 million',
     expected: {
       ...search,
-      set: { place_text: 'Al-Mazraa', property_type: 'roof_apartment', price_max: 60_000_000 },
+      set: { places: ['Al-Mazraa'], property_type: 'roof_apartment', price_max: 60_000_000 },
     },
   },
   {
@@ -244,13 +244,13 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'Homes in Jaramana delivered by Q3 2027',
     expected: {
       ...search,
-      set: { place_text: 'Jaramana', handover_to_year: 2_027, handover_to_quarter: 3 },
+      set: { places: ['Jaramana'], handover_to_year: 2_027, handover_to_quarter: 3 },
     },
   },
   {
     kind: 'english',
     message: 'Anything upcoming in Qudsaya?',
-    expected: { ...search, set: { place_text: 'Qudsaya', stage: 'UPCOMING' } },
+    expected: { ...search, set: { places: ['Qudsaya'], stage: 'UPCOMING' } },
   },
   {
     kind: 'english',
@@ -258,7 +258,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     expected: {
       ...search,
       price_currency: 'AED',
-      set: { place_text: 'Abu Rummaneh', property_type: 'apartment', price_max: 300_000 },
+      set: { places: ['Abu Rummaneh'], property_type: 'apartment', price_max: 300_000 },
     },
   },
   {
@@ -266,7 +266,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'The most expensive villa in Yaafour',
     expected: {
       ...search,
-      set: { place_text: 'Yaafour', property_type: 'villa', sort: 'PRICE_DESC' },
+      set: { places: ['Yaafour'], property_type: 'villa', sort: 'PRICE_DESC' },
     },
   },
   {
@@ -274,7 +274,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'Studio under 6 million in Al-Qassaa',
     expected: {
       ...search,
-      set: { place_text: 'Al-Qassaa', bedrooms_min: 0, bedrooms_max: 0, price_max: 6_000_000 },
+      set: { places: ['Al-Qassaa'], bedrooms_min: 0, bedrooms_max: 0, price_max: 6_000_000 },
     },
   },
   {
@@ -282,7 +282,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'شقة بالمزة بتلاتة وتلاتين مليون كحد أقصى',
     expected: {
       ...search,
-      set: { place_text: 'المزة', property_type: 'apartment', price_max: 33_000_000 },
+      set: { places: ['المزة'], property_type: 'apartment', price_max: 33_000_000 },
     },
   },
   {
@@ -290,7 +290,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'بدي فيلا بأقل من مية وعشرين مليون بالديماس',
     expected: {
       ...search,
-      set: { place_text: 'الديماس', property_type: 'villa', price_max: 120_000_000 },
+      set: { places: ['الديماس'], property_type: 'villa', price_max: 120_000_000 },
     },
   },
   {
@@ -299,7 +299,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     expected: {
       ...search,
       set: {
-        place_text: 'التل',
+        places: ['التل'],
         property_type: 'apartment',
         price_min: 10_000_000,
         price_max: 15_000_000,
@@ -311,7 +311,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'ما بدي تتجاوز تسعة مليون وربع، شقة بصحنايا',
     expected: {
       ...search,
-      set: { place_text: 'صحنايا', property_type: 'apartment', price_max: 9_250_000 },
+      set: { places: ['صحنايا'], property_type: 'apartment', price_max: 9_250_000 },
     },
   },
   {
@@ -319,7 +319,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
     message: 'Apartment in Al-Midan for up to twenty two and a half million',
     expected: {
       ...search,
-      set: { place_text: 'Al-Midan', property_type: 'apartment', price_max: 22_500_000 },
+      set: { places: ['Al-Midan'], property_type: 'apartment', price_max: 22_500_000 },
     },
   },
   {
@@ -329,7 +329,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
       ...search,
       price_unit: 'OLD_POUND',
       price_currency: 'SYP',
-      set: { place_text: 'المزة', property_type: 'apartment', price_max: 1_500_000_000 },
+      set: { places: ['المزة'], property_type: 'apartment', price_max: 1_500_000_000 },
     },
   },
   {
@@ -339,7 +339,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
       ...search,
       price_unit: 'OLD_POUND',
       price_currency: 'SYP',
-      set: { place_text: 'دمر', property_type: 'apartment', price_max: 900_000_000 },
+      set: { places: ['دمر'], property_type: 'apartment', price_max: 900_000_000 },
     },
   },
   {
@@ -349,7 +349,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
       ...search,
       price_unit: 'OLD_POUND',
       price_currency: 'SYP',
-      set: { place_text: 'Yaafour', property_type: 'villa', price_max: 8_000_000_000 },
+      set: { places: ['Yaafour'], property_type: 'villa', price_max: 8_000_000_000 },
     },
   },
   {
@@ -359,7 +359,7 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
       ...search,
       price_unit: 'NEW_POUND',
       price_currency: 'SYP',
-      set: { place_text: 'الصبورة', property_type: 'villa', price_max: 50_000_000 },
+      set: { places: ['الصبورة'], property_type: 'villa', price_max: 50_000_000 },
     },
   },
   {
@@ -369,55 +369,60 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
       ...search,
       price_unit: 'OLD_POUND',
       price_currency: 'SYP',
-      set: { place_text: 'كفرسوسة', price_max: 6_000_000_000 },
+      set: { places: ['كفرسوسة'], price_max: 6_000_000_000 },
     },
   },
   {
     kind: 'follow-up',
     message: 'بس تكون جاهزة',
-    state: { place: 'المزة', price_max: 40_000_000 },
+    state: { places: ['المزة'], price_max: 40_000_000 },
     expected: { ...search, mode: 'REFINE', set: { stage: 'READY' } },
   },
   {
     kind: 'follow-up',
     message: 'وبأقل من 28 مليون',
-    state: { place: 'دمر', property_type: 'apartment', bedrooms_min: 2 },
+    state: { places: ['دمر'], property_type: 'apartment', bedrooms_min: 2 },
     expected: { ...search, mode: 'REFINE', set: { price_max: 28_000_000 } },
   },
   {
     kind: 'follow-up',
     message: 'شو في بأبو رمانة بدالها؟',
-    state: { place: 'المالكي', property_type: 'apartment', price_max: 90_000_000 },
-    expected: { ...search, mode: 'REFINE', set: { place_text: 'أبو رمانة' } },
+    state: { places: ['المالكي'], property_type: 'apartment', price_max: 90_000_000 },
+    expected: { ...search, mode: 'REFINE', set: { places: ['أبو رمانة'] } },
   },
   {
     kind: 'follow-up',
     message: 'And the cheapest ones first',
-    state: { place: 'Mezzeh', price_max: 30_000_000, stage: 'READY' },
+    state: { places: ['Mezzeh'], price_max: 30_000_000, stage: 'READY' },
     expected: { ...search, mode: 'REFINE', set: { sort: 'PRICE_ASC' } },
   },
   {
     kind: 'follow-up',
     message: 'مو مهم المكان',
-    state: { place: 'جرمانا', price_max: 12_000_000 },
+    state: { places: ['جرمانا'], price_max: 12_000_000 },
     expected: { ...search, mode: 'REFINE', clear: ['place'] },
   },
   {
     kind: 'follow-up',
     message: 'خليها فيلا',
-    state: { place: 'القصاع', property_type: 'apartment', area_min_m2: 90 },
+    state: { places: ['القصاع'], property_type: 'apartment', area_min_m2: 90 },
     expected: { ...search, mode: 'REFINE', set: { property_type: 'villa' } },
   },
   {
     kind: 'follow-up',
     message: 'What about up to 500,000?',
-    state: { place: 'Yaafour', property_type: 'villa', price_max: 400_000, price_currency: 'EUR' },
+    state: {
+      places: ['Yaafour'],
+      property_type: 'villa',
+      price_max: 400_000,
+      price_currency: 'EUR',
+    },
     expected: { ...search, mode: 'REFINE', set: { price_max: 500_000 } },
   },
   {
     kind: 'follow-up',
     message: 'وتسليم 2028',
-    state: { place: 'المزة', bedrooms_min: 2 },
+    state: { places: ['المزة'], bedrooms_min: 2 },
     expected: {
       ...search,
       mode: 'REFINE',
@@ -427,8 +432,8 @@ export const EVAL_QUESTIONS: readonly TryQuestion[] = [
   {
     kind: 'new search',
     message: 'انسى كل شي، بدي فيلا بيعفور',
-    state: { place: 'المزة', bedrooms_min: 3, price_max: 30_000_000 },
-    expected: { ...search, set: { place_text: 'يعفور', property_type: 'villa' } },
+    state: { places: ['المزة'], bedrooms_min: 3, price_max: 30_000_000 },
+    expected: { ...search, set: { places: ['يعفور'], property_type: 'villa' } },
   },
   {
     kind: 'project',

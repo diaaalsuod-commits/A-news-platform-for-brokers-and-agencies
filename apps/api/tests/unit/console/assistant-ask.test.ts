@@ -16,6 +16,8 @@ describe('assistant:ask', () => {
       displayText: 'أي مكان \u20665\u2069 تقصد؟',
       speechText: 'أي مكان تقصد؟',
       general: false,
+      notes: [],
+      data: null,
       items: [],
       total: 0,
       options: [

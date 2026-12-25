@@ -183,7 +183,35 @@ export interface AvailableUnitsFilter extends PublishedFilter {
   projectId: string | null;
 }
 
-export type AvailableUnitsSort = 'cheapest' | 'dearest' | 'newest';
+export type AvailableUnitsSort = 'cheapest' | 'dearest' | 'smallest' | 'largest' | 'newest';
+
+/** FR-AIA-04: what a district has for the filters of a question. */
+export interface DistrictFigures {
+  district: { id: string; nameAr: string; nameEn: string };
+  governorateId: string;
+  /** Published projects that match. */
+  projects: number;
+  /** Their available units that match. */
+  units: number;
+  minPriceSyp: string | null;
+  maxPriceSyp: string | null;
+}
+
+export interface ProjectFigures {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  district: { nameAr: string; nameEn: string };
+  units: number;
+  minPriceSyp: string | null;
+}
+
+export interface DeveloperFigures {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  projects: number;
+}
 
 /** An available unit with what a list across projects has to say about its project. */
 export interface AvailableUnit {
@@ -413,6 +441,8 @@ const plainName = (text: SQL | typeof projects.nameAr): SQL => sql`regexp_replac
 const UNIT_ORDER: Record<AvailableUnitsSort, SQL[]> = {
   cheapest: [sql`${units.priceSyp} ASC`],
   dearest: [sql`${units.priceSyp} DESC`],
+  smallest: [sql`${units.internalAreaSqm} ASC`, sql`${units.priceSyp} ASC`],
+  largest: [sql`${units.internalAreaSqm} DESC`, sql`${units.priceSyp} ASC`],
   // C14 of docs/plans/ai-assistant.md: the newest is the project published last.
   newest: [sql`${projects.publishedAt} DESC NULLS LAST`, sql`${units.priceSyp} ASC`],
 };
@@ -882,6 +912,107 @@ export class ProjectReadRepository {
         },
         lastVerifiedAt: row.lastVerifiedAt as Date,
       })),
+    };
+  }
+
+  /**
+   * FR-AIA-04: published projects and their available units for general questions. The rules of the map and the
+   * search (BR-08, BR-09): a sold, reserved or on-request unit is in no count and no price. With a unit
+   * filter a project counts only when one of its units matches; without one it counts without units too.
+   */
+  private figures(filter: AvailableUnitsFilter) {
+    const matching = and(...unitConditions(filter.unit));
+    const where = and(
+      ...projectConditions(filter),
+      filter.projectId === null ? undefined : eq(projects.id, filter.projectId),
+      filter.unit ? isNotNull(units.id) : undefined,
+    );
+    const columns = {
+      units: sql<number>`count(${units.id})`.mapWith(Number),
+      minPriceSyp: sql<string | null>`min(${units.priceSyp})`,
+      maxPriceSyp: sql<string | null>`max(${units.priceSyp})`,
+    };
+    return { matching, where, columns };
+  }
+
+  /** The districts that have a matching project, each with its figures; all other sums follow from them. */
+  async figuresByDistrict(filter: AvailableUnitsFilter): Promise<DistrictFigures[]> {
+    const { matching, where, columns } = this.figures(filter);
+    const rows = await this.db
+      .select({
+        id: district.id,
+        nameAr: district.nameAr,
+        nameEn: district.nameEn,
+        governorateId: sql<string>`${district.parentId}`,
+        projects: sql<number>`count(DISTINCT ${projects.id})`.mapWith(Number),
+        ...columns,
+      })
+      .from(projects)
+      .innerJoin(district, eq(district.id, projects.districtId))
+      .leftJoin(units, matching)
+      .where(where)
+      .groupBy(district.id)
+      .orderBy(asc(district.nameEn), asc(district.id));
+    return rows.map(({ id, nameAr, nameEn, ...row }) => ({
+      ...row,
+      district: { id, nameAr, nameEn },
+    }));
+  }
+
+  /** The projects with the most matching units first. */
+  async figuresByProject(filter: AvailableUnitsFilter, limit: number): Promise<ProjectFigures[]> {
+    const { matching, where, columns } = this.figures(filter);
+    const rows = await this.db
+      .select({
+        id: projects.id,
+        nameAr: projects.nameAr,
+        nameEn: projects.nameEn,
+        districtAr: district.nameAr,
+        districtEn: district.nameEn,
+        ...columns,
+      })
+      .from(projects)
+      .innerJoin(district, eq(district.id, projects.districtId))
+      .leftJoin(units, matching)
+      .where(where)
+      .groupBy(projects.id, district.id)
+      .orderBy(sql`count(${units.id}) DESC`, asc(projects.nameEn), asc(projects.id))
+      .limit(limit);
+    return rows.map((row) => ({
+      id: row.id,
+      nameAr: row.nameAr,
+      nameEn: row.nameEn,
+      district: { nameAr: row.districtAr, nameEn: row.districtEn },
+      units: row.units,
+      minPriceSyp: row.minPriceSyp,
+    }));
+  }
+
+  /** The developers with the most matching projects first. */
+  async figuresByDeveloper(
+    filter: AvailableUnitsFilter,
+    limit: number,
+  ): Promise<{ items: DeveloperFigures[]; total: number }> {
+    const { matching, where } = this.figures(filter);
+    const rows = await this.db
+      .select({
+        id: developers.id,
+        nameAr: developers.nameAr,
+        nameEn: developers.nameEn,
+        projects: sql<number>`count(DISTINCT ${projects.id})`.mapWith(Number),
+        total: sql<number>`count(*) OVER ()`.mapWith(Number),
+      })
+      .from(projects)
+      .innerJoin(developers, eq(developers.id, projects.developerId))
+      .innerJoin(district, eq(district.id, projects.districtId))
+      .leftJoin(units, matching)
+      .where(where)
+      .groupBy(developers.id)
+      .orderBy(sql`count(DISTINCT ${projects.id}) DESC`, asc(developers.nameEn), asc(developers.id))
+      .limit(limit);
+    return {
+      total: rows[0]?.total ?? 0,
+      items: rows.map(({ total: _total, ...row }) => row),
     };
   }
 

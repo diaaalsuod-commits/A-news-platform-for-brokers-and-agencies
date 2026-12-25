@@ -13,16 +13,18 @@ export interface Answer extends Omit<
 export const textAnswer = (
   kind: Answer['kind'],
   text: AnswerText,
-  more: Partial<Pick<Answer, 'options' | 'project' | 'general'>> = {},
+  more: Partial<Pick<Answer, 'options' | 'project' | 'general' | 'notes'>> = {},
 ): Answer => ({
   kind,
   text,
   general: false,
+  notes: [],
   items: [],
   total: 0,
   options: [],
   project: null,
   map: null,
+  data: null,
   rate: null,
   ...more,
 });

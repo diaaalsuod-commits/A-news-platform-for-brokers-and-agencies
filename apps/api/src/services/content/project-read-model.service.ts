@@ -4,11 +4,14 @@ import {
   type AvailableUnit,
   type AvailableUnitsFilter,
   type AvailableUnitsSort,
+  type DeveloperFigures,
+  type DistrictFigures,
   type FilterGovernorate,
   type NameCandidate,
   type NameKind,
   type NearbyDistrict,
   type PriceAndArea,
+  type ProjectFigures,
   type PublishedMedia,
   type PublishedPaymentPlan,
   type PublishedProject,
@@ -25,11 +28,14 @@ export type {
   AvailableUnit,
   AvailableUnitsFilter,
   AvailableUnitsSort,
+  DeveloperFigures,
+  DistrictFigures,
   FilterGovernorate,
   NameCandidate,
   NameKind,
   NearbyDistrict,
   PriceAndArea,
+  ProjectFigures,
   PublishedMedia,
   PublishedPaymentPlan,
   PublishedProject,
@@ -126,6 +132,24 @@ export class ProjectReadModel {
     limit: number,
   ): Promise<{ items: AvailableUnit[]; total: number }> {
     return this.repository.searchAvailableUnits(filter, sort, limit);
+  }
+
+  /** FR-AIA-04: published projects and their available units, for each district that has a match. */
+  figuresByDistrict(filter: AvailableUnitsFilter): Promise<DistrictFigures[]> {
+    return this.repository.figuresByDistrict(filter);
+  }
+
+  /** FR-AIA-04: the matching projects, those with the most units first. */
+  figuresByProject(filter: AvailableUnitsFilter, limit: number): Promise<ProjectFigures[]> {
+    return this.repository.figuresByProject(filter, limit);
+  }
+
+  /** FR-AIA-04: their developers, those with the most projects first, and how many there are. */
+  figuresByDeveloper(
+    filter: AvailableUnitsFilter,
+    limit: number,
+  ): Promise<{ items: DeveloperFigures[]; total: number }> {
+    return this.repository.figuresByDeveloper(filter, limit);
   }
 
   /** The highest price of an available unit, to notice an amount in old pounds. */

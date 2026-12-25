@@ -31,7 +31,7 @@ const [first] = TRY_QUESTIONS as readonly [TryQuestion];
 const QUESTIONS = [...TRY_QUESTIONS, ...TRY_QUESTIONS_2];
 const TODAY = { year: 2026, quarter: 4 };
 /** A valid answer that is right for none of the questions. */
-const OTHER = JSON.stringify({ ...first.expected, set: { place_text: 'x' } });
+const OTHER = JSON.stringify({ ...first.expected, set: { places: ['x'] } });
 const indexOf = (input: string) =>
   QUESTIONS.findIndex(({ message, state }) => promptInput(message, state ?? null) === input);
 
@@ -179,11 +179,11 @@ describe('assistant:try', () => {
     });
 
     it('a name is right with another spelling of the same letters or without its article', () => {
-      for (const place_text of ['المزه', 'مزة', ' المزّة']) {
-        expect(differences(withSet({ ...expected.set, place_text }), expected)).toEqual([]);
+      for (const place of ['المزه', 'مزة', ' المزّة']) {
+        expect(differences(withSet({ ...expected.set, places: [place] }), expected)).toEqual([]);
       }
-      expect(differences(withSet({ ...expected.set, place_text: 'المزرعة' }), expected)).toEqual([
-        'place_text: "المزرعة", expected "المزة"',
+      expect(differences(withSet({ ...expected.set, places: ['المزرعة'] }), expected)).toEqual([
+        'places: ["المزرعة"], expected ["المزة"]',
       ]);
     });
 

@@ -53,12 +53,12 @@ describe('FR-AIA-01 "Show on map"', () => {
   });
 
   it('goes to the place, close enough to see it and far enough to see all of it', () => {
-    const zoom = (area: 'district' | 'nearby' | 'governorate', side: number) =>
-      mapViewOf(map({ view: { lng: 36.2, lat: 33.5, area } }), side);
-    expect(zoom('district', 700)).toEqual({ lng: 36.2, lat: 33.5, zoom: 13 });
-    expect(zoom('nearby', 700).zoom).toBe(11);
-    expect(zoom('governorate', 700).zoom).toBe(9);
-    expect(zoom('governorate', 390).zoom).toBe(8);
+    const zoom = (span: number, side: number) =>
+      mapViewOf(map({ view: { lng: 36.2, lat: 33.5, span } }), side);
+    expect(zoom(0.05, 700)).toEqual({ lng: 36.2, lat: 33.5, zoom: 13 });
+    expect(zoom(0.14, 700).zoom).toBe(11);
+    expect(zoom(0.9, 700).zoom).toBe(9);
+    expect(zoom(0.9, 390).zoom).toBe(8);
   });
 
   it('shows the whole country when no place was named, and never fails without a size', () => {

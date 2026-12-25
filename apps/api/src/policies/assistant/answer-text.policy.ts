@@ -30,7 +30,7 @@ const copyOf = (language: Locale) => messages[language].assistant;
 
 /** The names of the database for what was asked, in the language of the answer. */
 export interface RequestNames {
-  place: string | null;
+  places: string[];
   project: string | null;
   developer: string | null;
   propertyType: string | null;
@@ -84,13 +84,15 @@ export function requestText(
   const sorts = {
     PRICE_ASC: copy.request.cheapest,
     PRICE_DESC: copy.request.dearest,
+    AREA_ASC: copy.request.smallest,
+    AREA_DESC: copy.request.largest,
     NEWEST: copy.request.newest,
   };
   const stages = { UPCOMING: 'upcoming', UNDER_CONSTRUCTION: 'under_construction', READY: 'ready' };
 
   const parts = [
     named(names.project),
-    named(names.place),
+    names.places.length > 0 ? names.places.map(isolated).join(copy.or) : null,
     named(names.developer),
     names.propertyType,
     least === 0 && most === 0
@@ -183,6 +185,22 @@ export function alternativesText(
   };
 }
 
+/** «المزة: 12 وحدة، درعا: لا توجد وحدات»: which of several places have units. */
+export const placesNote = (
+  places: readonly { name: string; units: number }[],
+  language: Locale,
+): string =>
+  places
+    .map(({ name, units }) =>
+      units === 0
+        ? fill(copyOf(language).placeWithout, { place: isolated(name) })
+        : fill(copyOf(language).placeWith, {
+            place: isolated(name),
+            count: unitCount(units, language),
+          }),
+    )
+    .join(copyOf(language).separator);
+
 /** What was tried in vain; null when the rule did not apply. */
 export interface TriedRules {
   price: boolean;
@@ -206,6 +224,9 @@ export function noResultsText(request: string, tried: TriedRules, language: Loca
 }
 
 /* ------------------------------------------------------------------ one project (FR-AIA-04) */
+
+/** Any topic; one of all projects together is "other" for a single one. */
+export type ProjectTopic = AssistantModelOutput['topic'];
 
 /** What is stored about a project, with names in the language of the answer. */
 export interface ProjectFacts {
@@ -249,11 +270,7 @@ function whenText(milestone: PlanMilestone, language: Locale): string {
   }
 }
 
-function topicText(
-  topic: AssistantModelOutput['topic'],
-  facts: ProjectFacts,
-  language: Locale,
-): string {
+function topicText(topic: ProjectTopic, facts: ProjectFacts, language: Locale): string {
   const { info, separator } = copyOf(language);
   const project = isolated(facts.name);
   switch (topic) {
@@ -329,7 +346,7 @@ function topicText(
 }
 
 export function projectText(
-  topic: AssistantModelOutput['topic'],
+  topic: ProjectTopic,
   facts: ProjectFacts,
   language: Locale,
 ): AnswerText {
@@ -348,7 +365,12 @@ export function projectText(
 /* ------------------------------------------------------------------ everything else */
 
 export type FixedText =
-  'whichProject' | 'askOldPounds' | 'choiceExpired' | 'chatReplaced' | 'unavailable';
+  | 'whichProject'
+  | 'whichFilter'
+  | 'askOldPounds'
+  | 'choiceExpired'
+  | 'chatReplaced'
+  | 'unavailable';
 
 export const fixedText = (key: FixedText, language: Locale): AnswerText =>
   both(fill(copyOf(language)[key]));

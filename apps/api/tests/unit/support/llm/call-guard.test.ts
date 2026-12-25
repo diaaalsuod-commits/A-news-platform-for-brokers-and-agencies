@@ -175,7 +175,7 @@ describe('which provider answers', () => {
     const answer = (message: string) =>
       JSON.parse(recordedAnswer(promptInput(message, null)) ?? 'null') as unknown;
     expect(answer('شقة في حي الاختبار 17 بأقل من 30 مليون')).toMatchObject({
-      set: { place_text: 'حي الاختبار 17', price_max: 30_000_000 },
+      set: { places: ['حي الاختبار 17'], price_max: 30_000_000 },
     });
     expect(answer('When is the handover of E2E Tower 1?')).toMatchObject({
       intent: 'PROJECT_INFO',
