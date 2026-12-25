@@ -17,6 +17,7 @@ describe('BR-17 the check of a general reply', () => {
     'You can walk 10,000 steps a day, about 7 kilometres.',
     'About 5 million people live there.',
     'اضرب 12 في 8 فتحصل على 96، أي 50% أكثر.',
+    'كلمة שלום عبرية، و«привет» روسية.',
     'The rule: 3 bedrooms and 2 bathrooms suit a family of 5.',
   ])('lets through: %s', (reply) => {
     expect(checkedReply(reply)).toBe(reply);
@@ -47,6 +48,7 @@ describe('BR-17 the check of a general reply', () => {
     '<b>مرحبا</b>',
     'intent هو SEARCH_UNITS',
     'I put it in price_max.',
+    'قلو السנסار: مو مشكلة.',
     '   ',
     'ا'.repeat(1_001),
   ])('stops: %s', (reply) => {

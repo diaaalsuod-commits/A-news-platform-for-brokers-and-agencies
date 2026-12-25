@@ -174,7 +174,7 @@ function answerOf(kind: AnswerKind, lang: Lang) {
         notes: [
           text(copy.understood.AREA_ASC, { word: both('صغيرة', 'small')[lang] }),
           text(copy.understood.notStored, {
-            wishes: `«${both('قريبة من الجامعة', 'near the university')[lang]}»`,
+            wishes: both('«قريبة من الجامعة»', '“near the university”')[lang],
           }),
           [
             text(copy.placeWith, {

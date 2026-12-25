@@ -25,10 +25,12 @@ describe('assistant:free', () => {
   });
 
   it('takes a set and a limit of calls, and nothing else', () => {
-    expect(parseFreeArgs(['--set', 'data'])).toEqual({ set: 'data', maxCalls: 50 });
+    expect(parseFreeArgs(['--set', 'data'])).toEqual({ set: 'data', only: [], maxCalls: 50 });
+    expect(parseFreeArgs(['--set', 'general', '--only', '2,16'])).toMatchObject({ only: [2, 16] });
     for (const args of [
       [],
       ['--set', 'x'],
+      ['--set', 'data', '--only', 'a'],
       ['--set', 'constructor'],
       ['--set', 'data', '--max-calls', '61'],
     ]) {

@@ -1691,7 +1691,7 @@
     "oldPoundsNo": "No, new pounds",
     "currencyUnavailable": "This currency is not available. Write the price in one of these: {currencies}.",
     "choiceExpired": "This question has expired. Write your request again.",
-    "chatReplaced": "I cannot answer this in general words: prices, units and projects come from REIH data only. Ask me, for example: “Apartment in Mezzeh under 30 million”.",
+    "chatReplaced": "I found no suitable answer to show for this. Prices, units and projects come from REIH data only, so ask me, for example: “Apartment in Mezzeh under 30 million”.",
     "unavailable": "The assistant is not available now because of a temporary fault in the service. Try again shortly, or use the filters on the map.",
     "unavailableUntil": "The assistant is not available now: it has reached its daily quota and returns on {time}, Syria time. Until then write a simple request, such as “Apartment in Mezzeh under 30 million”, or use the filters.",
     "smallTalk": {
@@ -1741,7 +1741,10 @@
       "onTheCard": "{wishes}: I cannot search by this, but you find it on the card of each unit.",
       "unknownPlace": "I did not find another place you named, so I searched the rest.",
       "tooManyPlaces": "I search 3 places at most, so I took the first 3.",
-      "basic": "I read your question in the simple way, because the language service does not answer now."
+      "basic": "I read your question in the simple way, because the language service does not answer now.",
+      "quoted": "“{words}”",
+      "notUsed": "I did not use \"{word}\" in the search.",
+      "exception": "{wishes}: I cannot leave a place or a type out of the search."
     },
     "data": {
       "everything": "all of REIH",

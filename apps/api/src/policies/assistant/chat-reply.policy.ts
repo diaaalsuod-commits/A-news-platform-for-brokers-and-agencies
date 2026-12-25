@@ -11,6 +11,9 @@ const PICTURES = /\p{Extended_Pictographic}/gu;
 
 const LINK = /https?:|www\.|\b[a-z0-9-]+\.(?:com|net|org|sy|io|info|me|co|app|dev|gov|edu)\b/i;
 const TAG = /<\/?[a-z][^>]*>/i;
+/** An Arabic word with letters of a third script inside, which a model sometimes writes. */
+const MIXED_WORD =
+  /[\u0621-\u064A](?=[^\P{L}\p{Script=Arabic}\p{Script=Latin}])|[^\P{L}\p{Script=Arabic}\p{Script=Latin}](?=[\u0621-\u064A])/u;
 /** The names of the fields we ask for: a reply that has one repeats its instructions. */
 const FIELD_NAME = /[a-z]+_[a-z]+/i;
 
@@ -56,7 +59,8 @@ export function checkedReply(reply: string): string | null {
   const masked = maskContacts(text);
   if (masked.includes('[phone]') || masked.includes('[email]')) return null;
   if (LONG_NUMBER.test(masked.replace(YEARS, ' '))) return null;
-  if ([LINK, TAG, FIELD_NAME, ...MONEY].some((pattern) => pattern.test(masked))) return null;
+  if ([LINK, TAG, MIXED_WORD, FIELD_NAME, ...MONEY].some((pattern) => pattern.test(masked)))
+    return null;
   return text;
 }
 

@@ -15,16 +15,26 @@ const SETS: Record<string, readonly FreeQuestion[]> = {
   general: GENERAL_MESSAGES,
   data: DATA_QUESTIONS,
 };
-const USAGE = 'Usage: assistant:free --set general|data [--max-calls <number>]';
+const USAGE =
+  'Usage: assistant:free --set general|data [--only <number>,<number>...] [--max-calls <number>]';
 /** 15 requests a minute are free for each model, and a question asks a model once. */
 const PACE_MS = 5_500;
 
-export function parseFreeArgs(args: string[]): { set: keyof typeof SETS; maxCalls: number } {
-  let values: { set?: string; 'max-calls'?: string };
+export function parseFreeArgs(args: string[]): {
+  set: keyof typeof SETS;
+  /** The numbers of the questions to ask; empty for all. */
+  only: number[];
+  maxCalls: number;
+} {
+  let values: { set?: string; only?: string; 'max-calls'?: string };
   try {
     ({ values } = parseArgs({
       args,
-      options: { set: { type: 'string' }, 'max-calls': { type: 'string' } },
+      options: {
+        set: { type: 'string' },
+        only: { type: 'string' },
+        'max-calls': { type: 'string' },
+      },
       strict: true,
     }));
   } catch {
@@ -34,7 +44,10 @@ export function parseFreeArgs(args: string[]): { set: keyof typeof SETS; maxCall
   if (!values.set || !Object.hasOwn(SETS, values.set) || !(maxCalls >= 2 && maxCalls <= 60)) {
     throw new SeedRefused(USAGE);
   }
-  return { set: values.set, maxCalls };
+  const only = (values.only?.split(',') ?? []).map(Number);
+  if (!only.every((number) => Number.isInteger(number) && number >= 1))
+    throw new SeedRefused(USAGE);
+  return { set: values.set, only, maxCalls };
 }
 
 const money = ({ syp, converted }: Money) =>
@@ -76,7 +89,7 @@ export function shownAnswer(answer: AssistantResponse, language: 'ar' | 'en'): s
 async function main(): Promise<void> {
   assertTryAllowed(process.env, 'assistant:free');
   assertE2eAllowed(parseEnv(process.env));
-  const { set, maxCalls } = parseFreeArgs(process.argv.slice(2));
+  const { set, only, maxCalls } = parseFreeArgs(process.argv.slice(2));
   process.env.DATABASE_URL = readOnlyUrl(process.env.DATABASE_URL ?? '');
   // The real one, whatever .env says for the development server.
   process.env.ASSISTANT_PROVIDER = 'gemini';
@@ -124,6 +137,7 @@ async function main(): Promise<void> {
     const questions = SETS[set] as readonly FreeQuestion[];
     let conversationId: string | undefined;
     for (const [index, { message, follows }] of questions.entries()) {
+      if (only.length > 0 && !only.includes(index + 1)) continue;
       if (quota || calls + 2 > maxCalls) {
         process.stdout.write(
           `stopped before ${index + 1}: ${quota ? 'quota' : 'the limit of calls'}\n`,

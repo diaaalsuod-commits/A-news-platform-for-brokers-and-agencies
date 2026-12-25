@@ -766,6 +766,12 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
         'فهمت "رخيصة" على أنها الأقل سعرًا.',
         'لا أستطيع الترتيب بطريقتين معًا، فلم أراعِ "صغيرة".',
       ]);
+      // The order that was taken came from the other word: this one is still named.
+      const cheap = await ask(search({ sort: 'PRICE_ASC' }), 'شقة صغيرة بس ما تكون غالية');
+      expect(notes(cheap)).toEqual(['لا أستطيع الترتيب بطريقتين معًا، فلم أراعِ "صغيرة".']);
+      expect(notes(await ask(search({}), 'شقة صغيرة'))).toEqual(['لم أراعِ "صغيرة" في البحث.']);
+      // With its own number it is not vague.
+      expect((await ask(search({ area_max_m2: 70 }), 'شقة صغيرة تحت 70 متر')).notes).toEqual([]);
       // A superlative is no vague word.
       expect((await ask(search({ sort: 'AREA_ASC' }), 'أصغر شقة عندكم')).notes).toEqual([]);
     });
@@ -971,6 +977,30 @@ describe('the assistant (FR-AIA, BR-17, NFR-18)', () => {
           'شقة بالمزة',
         );
         expect(answer.notes).toEqual([]);
+      });
+
+      it.each([
+        ['the model wrote it in another way', ['للاججار']],
+        ['the model forgot it', []],
+      ])(
+        'a question about renting is never answered as one about buying: %s',
+        async (_how, not_stored) => {
+          await unit(await project('Mezzeh'), { priceSyp: '20000000' });
+          const answer = await ask(
+            search({ places: ['المزة'] }, { not_stored }),
+            'في عندكن شقق للاجار بالمزه؟',
+          );
+          expect(notes(answer)).toEqual(['«اجار»: هذا ليس في بيانات REIH، فلم أبحث به.']);
+        },
+      );
+
+      it('an exception is not searched by, and the answer says so', async () => {
+        await unit(await project('Mezzeh'), { priceSyp: '20000000' });
+        const answer = await ask(
+          data('PLACE_LIST', {}, { not_stored: ['غير دمشق'] }),
+          'وين في وحدات غير دمشق؟',
+        );
+        expect(notes(answer)).toEqual(['«غير دمشق»: لا أستطيع استثناء مكان أو نوع من البحث.']);
       });
 
       it('asks one short question when nothing is left to search by', async () => {
